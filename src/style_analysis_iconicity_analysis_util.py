@@ -74,7 +74,9 @@ if not os.path.isfile(ratings):
         message="The ICONICITY analysis routine expects a csv dictionary file 'iconicity_ratings.csv' in a directory 'lib' expected to be a subdirectory of the directory where the style_analysis_iconicity_analysis_util.py script is stored.\n\nPlease, check your lib directory and try again.",
     )
     sys.exit()
-data = pd.read_csv(ratings, encoding="utf-8", on_bad_lines="skip")
+# keep_default_na=False: a rated word such as "null" or "nan" is a word, not a missing value (pandas 3 left it a
+# float, and the .strip() below then emptied the whole lookup)
+data = pd.read_csv(ratings, encoding="utf-8", on_bad_lines="skip", keep_default_na=False)
 data_dict = {col: list(data[col]) for col in data.columns}
 # O(1) lookup {lowercase word -> (rating, rating_sd)}. Replaces a per-word linear scan of the
 # ~14k-word ratings list (data_dict['word'].index(...)), which was a major slowdown.

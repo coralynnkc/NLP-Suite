@@ -71,7 +71,9 @@ if not os.path.isfile(ratings):
         message='The concreteness analysis routine expects a csv dictionary file "Concreteness_ratings_Brysbaert_et_al_BRM.csv" in a directory "lib" expected to be a subdirectory of the directory where the concreteness_analysis.py script is stored.\n\nPlease, check your lib directory and try again',
     )
     sys.exit()
-data = pd.read_csv(ratings, encoding="utf-8", on_bad_lines="skip")
+# keep_default_na=False: the list rates the words "null" and "none"; by default pandas reads "null" as a missing
+# value, which pandas 2 then rated as the word "nan" and pandas 3 left as a float that emptied the whole lookup.
+data = pd.read_csv(ratings, encoding="utf-8", on_bad_lines="skip", keep_default_na=False)
 data_dict = {col: list(data[col]) for col in data.columns}
 # O(1) lookup {lowercase word -> Conc.M mean}. Replaces a per-word linear scan of the ~40k-word
 # ratings list (data_dict['Word'].index(...)), which was a major slowdown.

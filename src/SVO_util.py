@@ -528,28 +528,28 @@ def lemmatize_filter_svo(
         s_filtered_set = set()
     else:
         # convert all WordNet categories to lower case to make comparison easier
-        temp_pd = pd.read_csv(filter_s_fileName)["Term"]
+        # keep_default_na=False: "nan" (grandmother) is a social actor, not a missing value; pandas 3 kept it a float
+        temp_pd = pd.read_csv(filter_s_fileName, keep_default_na=False)["Term"]
         temp_pd = temp_pd.astype(str).str.lower()
         s_filtered_set = set(temp_pd)
-        sorted(s_filtered_set)
         # s_filtered_set = set(pd.read_csv(filter_s_fileName)['Term'])
     if not filter_v:
         v_filtered_set = set()
     else:
         # convert all WordNet categories to lower case to make comparison easier
-        temp_pd = pd.read_csv(filter_v_fileName)["Term"]
+        # keep_default_na=False: "nan" (grandmother) is a social actor, not a missing value; pandas 3 kept it a float
+        temp_pd = pd.read_csv(filter_v_fileName, keep_default_na=False)["Term"]
         temp_pd = temp_pd.astype(str).str.lower()
         v_filtered_set = set(temp_pd)
-        sorted(v_filtered_set)
         # v_filtered_set = set(pd.read_csv(filter_v_fileName)['Term'])
     if not filter_o:
         o_filtered_set = set()
     else:
         # convert all WordNet categories to lower case to make comparison easier
-        temp_pd = pd.read_csv(filter_o_fileName)["Term"]
+        # keep_default_na=False: "nan" (grandmother) is a social actor, not a missing value; pandas 3 kept it a float
+        temp_pd = pd.read_csv(filter_o_fileName, keep_default_na=False)["Term"]
         temp_pd = temp_pd.astype(str).str.lower()
         o_filtered_set = set(temp_pd)
-        sorted(o_filtered_set)
         # o_filtered_set = set(pd.read_csv(filter_o_fileName)['Term'])
     # should add any PERSON or ORGANIZATION or LOCATION to the list, if these PERSON or ORGANIZATION or LOCATION values are not in the WordNet social-actor-list
     # multi name S & O (e.g., Mao Zedong) in WordNet are listed with underscores (Mao_Zedong); we must do the same for multi-word names

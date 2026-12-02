@@ -73,3 +73,30 @@ def test_profiler_words_skip_missing_values_on_either_pandas(real_pandas, monkey
     profiler = _load("corpus_profiler_util", real_pandas, monkeypatch)
     lemmas = real_pandas.Series(["Run", None, " ", "42", "nan", "go"])
     assert profiler._alpha_words(lemmas) == {"run", "go"}
+
+
+def test_csv_statistics_skip_text_columns_on_either_pandas(real_pandas, monkeypatch):
+    # pandas 3: the 'object' check let text columns through to mean(), which raised TypeError
+    stats = _load("statistics_csv_util", real_pandas, monkeypatch)
+    df = real_pandas.DataFrame({"Word": ["a", "b"], "Score": [1.0, 2.0]})
+    assert stats.is_text_column(df["Word"])
+    assert not stats.is_text_column(df["Score"])
+
+
+@pytest.mark.parametrize(
+    "module, lookup",
+    [
+        ("style_analysis_abstract_concreteness_analysis_util", "_conc"),
+        ("style_analysis_iconicity_analysis_util", "_icon"),
+    ],
+)
+def test_rating_lists_keep_the_word_null_on_either_pandas(real_pandas, monkeypatch, module, lookup):
+    # pandas reads the rated word "null" as a missing value: pandas 3 then emptied the whole lookup, pandas 2 rated "nan"
+    lib = os.path.join(os.path.dirname(_SRC), "lib")
+    gui_io = mock.MagicMock(
+        concreteness_libPath=os.path.join(lib, "concretenessLib"), iconicity_libPath=os.path.join(lib, "iconicityLib")
+    )
+    monkeypatch.setitem(sys.modules, "GUI_IO_util", gui_io)
+    ratings = getattr(_load(module, real_pandas, monkeypatch), lookup)
+    assert len(ratings) > 10000
+    assert "null" in ratings and "nan" not in ratings

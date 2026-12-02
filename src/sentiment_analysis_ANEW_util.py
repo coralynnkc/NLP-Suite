@@ -67,7 +67,8 @@ if not os.path.isfile(anew):
         + " could not be found. The ANEW sentiment analysis routine expects a csv dictionary file 'EnglishShortenedANEW.csv' in a directory 'lib' expected to be a subdirectory of the directory where the sentiment_analysis_ANEW.py script is stored.\n\nPlease, check your lib directory and try again."
     )
     sys.exit()
-data = pd.read_csv(anew, encoding="utf-8", on_bad_lines="skip")
+# keep_default_na=False: ANEW rates the word "null", which pandas would otherwise read as a missing value
+data = pd.read_csv(anew, encoding="utf-8", on_bad_lines="skip", keep_default_na=False)
 data_dict = {col: list(data[col]) for col in data.columns}
 
 

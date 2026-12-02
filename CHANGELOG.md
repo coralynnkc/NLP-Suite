@@ -5,6 +5,7 @@ on the corresponding GitHub Release page (the top section is added automatically
 release workflow). Keep the newest version's section at the very top and update it before tagging.
 
 ## Unreleased
+- **Word lists keep the words "null" and "nan".** The concreteness, iconicity and ANEW ratings and the social-actor list (SVO filters) read the rated word "null" (and "nan", grandmother) as a missing value: concreteness and iconicity rated it as the word "nan", ANEW and the SVO filters never matched it. They are now read as words.
 - **Ready for pandas 3 (behind the scenes).** Four places that pandas 3 changes or removes now work the same on pandas 2 and 3; nothing changes with the pandas the NLP Suite ships today.
 
 ## v1.6.49

@@ -34,6 +34,11 @@ import IO_files_util
 import IO_user_interface_util
 
 
+def is_text_column(series):
+    """True for a column of text: object in pandas 2, the str dtype in pandas 3 (where dtype == "object" is False)."""
+    return series.dtype == object or isinstance(series.dtype, pd.StringDtype)
+
+
 def get_file_size(file_path, file_size_dict):
     if file_path in file_size_dict:
         return file_size_dict[file_path]
@@ -229,7 +234,7 @@ def compute_csv_column_statistics_NoGroupBy(
                 + "\n\nhas character encoding that breaks the code. The statistical function only works with utf-8 compliant files.\n\nPlease, check your input file encoding and try again!",
             )
             return None
-        if df.iloc[:, currentColumn].dtypes != "object":  # alphabetic field; do NOT process
+        if not is_text_column(df.iloc[:, currentColumn]):  # alphabetic field; do NOT process
             currentName = df.iloc[:, currentColumn].name
             # currentStats=df.iloc[:, currentColumn].describe()
             inputFile_headers = IO_csv_util.get_csvfile_headers(inputFilename)
