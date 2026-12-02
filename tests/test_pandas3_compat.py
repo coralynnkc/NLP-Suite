@@ -100,3 +100,14 @@ def test_rating_lists_keep_the_word_null_on_either_pandas(real_pandas, monkeypat
     ratings = getattr(_load(module, real_pandas, monkeypatch), lookup)
     assert len(ratings) > 10000
     assert "null" in ratings and "nan" not in ratings
+
+
+def test_group_stats_use_the_sample_standard_deviation_on_either_pandas(real_pandas, monkeypatch):
+    # pandas 3 calls np.std as numpy's population std (ddof=0); pandas 2 swapped it for the sample std
+    stats = _load("statistics_csv_util", real_pandas, monkeypatch)
+    named = [f for f in stats.group_stat_functions() if isinstance(f, str)]
+    assert named == ["sum", "mean", "median", "std", "min", "max"]
+    df = real_pandas.DataFrame({"g": ["a", "a", "a", "b"], "x": [1.0, 2.0, 3.0, 5.0]})
+    out = df.groupby("g")["x"].agg(named)
+    assert out.loc["a", "std"] == 1.0  # sample std of 1, 2, 3 (the population std would be 0.816)
+    assert real_pandas.isna(out.loc["b", "std"])  # one value: no sample std, written as a blank

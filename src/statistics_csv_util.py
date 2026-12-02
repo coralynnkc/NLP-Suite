@@ -336,6 +336,29 @@ def compute_csv_column_statistics_NoGroupBy(
     return filesToOpen
 
 
+def group_stat_functions():
+    """The group statistics, in the order of the group_stats headers.
+
+    Named, not np.sum, np.std, ...: pandas 2 swapped those numpy functions for its own methods, pandas 3 calls
+    them as they are, and np.std is the population standard deviation (ddof=0) where pandas' std is the sample
+    one (ddof=1). On pandas 3 every group's standard deviation came out sqrt((n-1)/n) times too small.
+    """
+    return [
+        "sum",
+        "mean",
+        lambda x: stats.mode(x, keepdims=False)[0],
+        "median",
+        "std",
+        "min",
+        "max",
+        stats.skew,
+        stats.kurtosis,
+        percentile(25),
+        percentile(50),
+        percentile(75),
+    ]
+
+
 def percentile(n):
     def percentile_(x):
         return np.percentile(x, n)
@@ -429,22 +452,7 @@ def compute_csv_column_statistics_groupBy(
                 return None
 
             # mode always returns a series and it must be processed lambda x: stats.mode(x, keepdims=False)[0]
-            df_group = df.groupby(groupByField)[_numeric_cols].agg(
-                [
-                    np.sum,
-                    np.mean,
-                    lambda x: stats.mode(x, keepdims=False)[0],
-                    np.median,
-                    np.std,
-                    np.min,
-                    np.max,
-                    stats.skew,
-                    stats.kurtosis,
-                    percentile(25),
-                    percentile(50),
-                    percentile(75),
-                ]
-            )
+            df_group = df.groupby(groupByField)[_numeric_cols].agg(group_stat_functions())
         except ValueError as e:
             IO_user_interface_util.timed_alert(
                 GUI_util.window,
