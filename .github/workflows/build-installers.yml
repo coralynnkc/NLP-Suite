@@ -178,6 +178,11 @@ jobs:
           # Verify (including that the spaCy English model actually loads)
           "$PYTHON" -c "import pandas, requests, numpy, matplotlib, scipy, sklearn, stanza, spacy, nltk, plotly, seaborn, folium, gensim, wordcloud, transformers, sentence_transformers, bertopic, PIL; spacy.load('en_core_web_sm'); print('All critical packages + en_core_web_sm OK')"
           echo "Bundled portable Python environment"
+          # Remove files the zip does not need. pyLDAvis 3.4.1's wheel carries a stray copy of pip and setuptools
+          # under pyLDAvis/lib (1418 files, 22 MB, never imported); its paths were the longest in the zip, too long
+          # to unzip under a user's AppData on Windows (#1653, tests/zip_path_budget.py).
+          "$PYTHON" -c "import os, shutil, pyLDAvis; d = os.path.join(os.path.dirname(pyLDAvis.__file__), 'lib'); shutil.rmtree(d, ignore_errors=True); print('removed', d)"
+          "$PYTHON" -c "import pyLDAvis, pyLDAvis.gensim; print('pyLDAvis OK')"
 
       - name: Bundle Java runtime (JRE) for Stanford CoreNLP tools
         shell: bash
@@ -417,6 +422,13 @@ jobs:
         run: |
           Compress-Archive -Path "dist/NLP_Suite" -DestinationPath "${{ matrix.artifact }}.zip" -Force
           Write-Host "Created ${{ matrix.artifact }}.zip"
+
+      # Windows stops at 260 characters unless LongPathsEnabled is set: a deep path fails to unzip under
+      # C:\Users\<user>\AppData\Local\Programs, or to update there (#1653)
+      - name: Check the zip's paths fit Windows' path limit
+        if: runner.os == 'Windows'
+        shell: bash
+        run: python tests/zip_path_budget.py "${{ matrix.artifact }}.zip"
 
       # GitHub refuses a release file of 2 GiB or more. Without this check both builds pass and the
       # release job fails at the very end with an upload error that does not name the cause. v1.6.41's

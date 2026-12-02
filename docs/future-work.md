@@ -344,7 +344,6 @@ All 2026 PRs are by coralynnkc and target `roberto`.
 | # | Title | Kind | Note |
 |---|---|---|---|
 | 1671 | BERT word embeddings are context-free | Design | Each word is encoded alone, so vectors don't depend on the corpus. Affects a homework question. Decide: keep, document, or encode in context |
-| 1653 | Windows zip: JavaScript paths too long under `AppData\Local\Programs` | Bug | MAX_PATH in bundled node_modules. Shorten in the build or document the install location. Also matters for the self-updater's `_update` folder |
 | 1623 | Boxplot: asks for an option but none appear | Bug | |
 | 1620 | pdf → txt converter error | Retest | v1.6.34 fixed several pdf → txt faults |
 | 1619 | Selecting a new input file/directory (pdf converter) | Bug | CANCEL path in the I/O setup |
@@ -461,7 +460,6 @@ Deleting someone else's remote branch is Roberto's call.
 
 ## 15. The updater: known limits
 
-- **Long paths:** staging is 17 characters deeper than the install; without Windows LongPathsEnabled the deep `node_modules` paths (#1653) fail to unpack. Fails safely with a message. Fix with #1653.
 - No checksum (GitHub's asset `digest` is unused) and no resume of a broken download. Ctrl-C during the download leaves `_update` behind, which blocks updates for 24 h (the message says which folder to delete).
 - GitHub allows 60 unauthenticated API calls an hour per IP; on a shared campus network the exit-time release lookup can get 403. The fallback is the download page with the reason.
 - A release file the NLP Suite itself rewrites at run time would keep the backup every time; none is known.
