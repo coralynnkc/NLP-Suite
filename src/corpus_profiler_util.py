@@ -53,6 +53,16 @@ CATEGORY_TITLE = {
 # They lazily import the underlying util module so this file imports cleanly for report testing.
 # Signatures are taken verbatim from the working calls in each analysis GUI's run().
 # ---------------------------------------------------------------------------------------------
+def _alpha_words(values):
+    """The distinct lower-cased words with a letter in them, blanks and missing values left out.
+
+    dropna: pandas 3's astype(str) keeps a missing value missing (pandas 2 wrote "nan"), and iterating it
+    then failed on the float.
+    """
+    s = values.dropna().astype(str).str.strip().str.lower()
+    return {w for w in s if w and w != "nan" and any(ch.isalpha() for ch in w)}
+
+
 def _analysis_dir(c, label, sub=""):
     """A subfolder of the profile for ONE analysis's files. The profile folder if it cannot be made.
 
@@ -1110,8 +1120,7 @@ def _stanza_pos_noun_verb_files(c):
             _lemmatizer = None
 
     def _lemmas(mask, wn_pos):
-        s = df.loc[mask, lemcol].astype(str).str.strip().str.lower()
-        words = {w for w in s if w and w != "nan" and any(ch.isalpha() for ch in w)}
+        words = _alpha_words(df.loc[mask, lemcol])
         if _lemmatizer is not None:
             lemmatized = set()
             for w in words:

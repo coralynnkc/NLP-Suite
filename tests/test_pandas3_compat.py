@@ -32,7 +32,7 @@ def _load(name, pandas, monkeypatch):
     # the helpers tested here need no scipy; the real scipy does not import next to conftest's other stubs
     with mock.patch.dict(sys.modules, {"scipy": mock.MagicMock(), "scipy.stats": mock.MagicMock()}):
         spec.loader.exec_module(module)
-    monkeypatch.setattr(module, "pd", pandas)
+    monkeypatch.setattr(module, "pd", pandas, raising=False)
     return module
 
 
@@ -66,3 +66,10 @@ def test_location_heads_skip_blank_expressions_on_either_pandas(real_pandas, mon
     csv = tmp_path / "NLP_NER.csv"
     csv.write_text("NER,Multi-Word Expression\nGPE,New York\nB-GPE,\nLOCATION,O\nPERSON,Harry\n", encoding="utf-8")
     assert ner.count_location_entities(str(csv)) == 1
+
+
+def test_profiler_words_skip_missing_values_on_either_pandas(real_pandas, monkeypatch):
+    # pandas 3: a missing lemma came through astype(str) as a float, and any(ch.isalpha() for ch in w) failed
+    profiler = _load("corpus_profiler_util", real_pandas, monkeypatch)
+    lemmas = real_pandas.Series(["Run", None, " ", "42", "nan", "go"])
+    assert profiler._alpha_words(lemmas) == {"run", "go"}
