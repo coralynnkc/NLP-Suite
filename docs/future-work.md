@@ -86,6 +86,12 @@ Each of these was found while testing 1.6.47 and is pinned or patched so that re
 | fastcoref 2.1.6 patched at load | `coreference_neural_util.patch_fastcoref_post_init` | Unmaintained since 2023; on transformers 5 `FCorefModel` misses `post_init()` ("no attribute 'all_tied_weights_keys'"). The patch calls it; weights and clusters match 4.51.3 | Drop the patch if fastcoref gets a release, or replace fastcoref |
 | Transitive moves 3.11 brought | python-dateutil 3 → 4, datasets 2.14 → 5.2 (fastcoref), numpy 2.2 → 2.4, scikit-learn 1.7 → 1.9, scipy 1.15 → 1.17 | Not pinned: the 1.6.47 sweep showed no change from them | Watch in the next sweeps |
 
+**pandas 3 scan (2 Dec, pandas 3.1.2 in a copy of the 1.6.49 Mac bundle).** Already compatible on `spike/1.6.51-pandas3` (pandas 2 output unchanged, `tests/test_pandas3_compat.py` passes on both): `DataFrame.applymap` (removed) in `IO_csv_util.df_to_csv`; `to_datetime(infer_datetime_format=)` (removed: the statistical tests' date check silently returned False); `dtype == "object"` for text columns (pandas 3 says `str`) and `== "datetime64[ns]"` (pandas 3 parses dates as `[us]`) in `statistics_statistical_tests_util`. Still to go, each needing a look at what the code means:
+- 26 comparisons with the string `"nan"` in 14 files (`GIS_*`, `corpus_profiler_util`, `DB_PCACE_data_analysis_util`, `character_emotion_arcs_util`, `SRL_util`, ...). They work because pandas 2's `astype(str)` writes `"nan"`; pandas 3 keeps the value missing. 133 `astype(str)` calls in all.
+- Chained assignment (`df[col][i] = x`) silently does nothing under copy-on-write; the grep is noisy (103 hits, most are dicts), so the sweep is the check.
+- The two failing tests named above; `tests/test_CoNLL_util.py::test_noun_and_verb_lists` sorts `astype(str)` values with NaN in them.
+The pandas 2 vs 3 tool sweep (same src, roberto of 30 Nov) is the measure: run `tool_sweep.py compare` on the two.
+
 The local dev env for 3.11 is `NLP311` (conda, Python 3.11.18, Tcl 8.6.15). It did not catch the Tcl 9 crash, because conda's Python has Tcl 8.6: only a sweep or `bundle_gate.py` on the built zip did.
 
 ### 3.3 Tcl/Tk 9 on the Mac (since 1.6.49)

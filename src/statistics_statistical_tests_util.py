@@ -614,7 +614,7 @@ def run_mann_kendall_trend_test(
         return filesToOpen
 
     try:
-        df[date_col] = pd.to_datetime(df[date_col], infer_datetime_format=True)
+        df[date_col] = pd.to_datetime(df[date_col])
     except:
         mb.showwarning(title="Date parse error", message='Could not parse dates in column "' + date_col + '".')
         return filesToOpen
@@ -1253,7 +1253,7 @@ def run_change_point_test(
         return filesToOpen
 
     try:
-        df[date_col] = pd.to_datetime(df[date_col], infer_datetime_format=True)
+        df[date_col] = pd.to_datetime(df[date_col])
         df = df.sort_values(date_col).reset_index(drop=True)
         x_is_date = True
     except:
@@ -1861,14 +1861,20 @@ _SKIP_COLS = {
 }
 
 
+def _is_text_column(series):
+    """True for a column of text: object in pandas 2, the str dtype in pandas 3 (where dtype == "object" is False)."""
+    return series.dtype == object or isinstance(series.dtype, pd.StringDtype)
+
+
 def _is_date_column(series):
-    if series.dtype == "datetime64[ns]":
+    # any resolution: pandas 3 parses dates as datetime64[us], pandas 2 as datetime64[ns]
+    if pd.api.types.is_datetime64_any_dtype(series.dtype):
         return True
     name_lower = series.name.lower().strip()
     if any(hint in name_lower for hint in _DATE_HINTS):
         sample = series.dropna().head(20)
         try:
-            pd.to_datetime(sample, infer_datetime_format=True)
+            pd.to_datetime(sample)
             return True
         except:
             return False
@@ -1891,7 +1897,7 @@ def _get_categorical_group_col(df):
         name = col.lower().strip()
         if name in _SKIP_COLS:
             continue
-        if df[col].dtype == "object" and 2 <= df[col].nunique() <= 50:
+        if _is_text_column(df[col]) and 2 <= df[col].nunique() <= 50:
             return col
     return None
 
@@ -1951,7 +1957,7 @@ def run_automatic_tests(inputFilename, outputDir, chartPackage="Excel", dataTran
                 for col in df.columns:
                     if col == group_col or col.lower().strip() in _SKIP_COLS:
                         continue
-                    if df[col].dtype == "object" and 2 <= df[col].nunique() <= 50:
+                    if _is_text_column(df[col]) and 2 <= df[col].nunique() <= 50:
                         other_cat = col
                         break
                 if other_cat:
