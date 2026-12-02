@@ -218,9 +218,10 @@ def read_NLP_package_language_config():
             #   they also need to be changed in one line in NLP_setup_package_language_main.py
             # package_display_area_value = f"MAIN NLP PACKAGE: {package}, LEMMATIZER PACKAGE: {basics_package}, LANGUAGE(S): {language}"
         except Exception:
-            # setup default values if config is not available for first tme users
-            package = "Stanford CoreNLP"
-            parsers = ["Neural Network", "Probabilistic Context Free Grammar (PCFG)"]
+            # default values when the config cannot be read: Stanza, as in lib/config_defaults (Stanford CoreNLP
+            # needs a separate download and Java; docs/future-work.md §5.1 #5)
+            package = "Stanza"
+            parsers = ["Dependency parser", "Constituency parser"]
             basics_package = "Stanza"
             language = ""
             encoding_var = "utf-8"

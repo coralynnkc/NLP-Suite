@@ -45,10 +45,11 @@ def _pandas_reading(pd, path):
             int(d.iat[0, 8]),
         )
     except Exception:
+        # the fallback became Stanza in 1.6.51 (it was Stanford CoreNLP), as in lib/config_defaults
         return (
             True,
-            "Stanford CoreNLP",
-            ["Neural Network", "Probabilistic Context Free Grammar (PCFG)"],
+            "Stanza",
+            ["Dependency parser", "Constituency parser"],
             "Stanza",
             "",
             "utf-8",

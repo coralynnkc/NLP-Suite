@@ -155,7 +155,7 @@ def run():
                 outputCorefedDir = os.path.dirname(files_to_open[0])
 
         else:
-            # ── Stanford CoreNLP coreference path (default) ──
+            # ── Stanford CoreNLP coreference path ──
             if language_var != "English" and language_var != "Chinese":
                 mb.showwarning(
                     title="Language",
@@ -305,7 +305,7 @@ input_main_dir_path = GUI_util.input_main_dir_path
 
 
 def clear(e):
-    CoRef_var.set("Stanford CoreNLP")
+    CoRef_var.set("Stanza")
     manual_Coref_var.set(0)
     manual_Coref_checkbox.configure(state="disabled")
     corefed_txt_file_var.set("")
@@ -345,8 +345,8 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, CoRef_lb, True
 )
 
-CoRef_var.set("Stanford CoreNLP")
-CoRef_var_menu = tk.OptionMenu(window, CoRef_var, "Stanford CoreNLP", "Stanza", "BERT")
+CoRef_var.set("Stanza")
+CoRef_var_menu = tk.OptionMenu(window, CoRef_var, "Stanza", "BERT", "Stanford CoreNLP")
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,

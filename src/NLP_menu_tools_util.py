@@ -84,7 +84,7 @@ TOOL_NAMES = {
     "File cleaner (file content) (Find & Replace string)": "Clean: find & replace",
     "File cleaner (file content) (Remove blank lines from txt file(s))": "Clean: remove blank lines",
     "File cleaner (file content) (Add full stop . at the end of paragraphs without end-of-paragraph punctuation)": "Clean: end unpunctuated paragraphs with a full stop",
-    "File cleaner (file content) (Pronominal resolution via CoreNLP)": "Clean: replace pronouns with what they refer to (CoreNLP)",
+    "File cleaner (file content) (Pronominal resolution via Stanza, BERT, CoreNLP)": "Clean: replace pronouns with what they refer to (Stanza, BERT, CoreNLP)",
     "File finder (file name)": "Find files by name",
     # Statistics
     "Statistics (csv files)": "Statistics for csv files",
@@ -94,7 +94,7 @@ TOOL_NAMES = {
     "Sentence visualization: Dependency tree viewer (png graphs)": "Dependency tree viewer (png images)",
     "Sentence visualization: Dynamic sentence network viewer (Gephi graphs)": "Dynamic sentence network viewer (Gephi)",
     # Other tools (search only)
-    "Co-Reference PRONOMINAL resolution (via Stanford CoreNLP)": "Pronoun coreference resolution (CoreNLP)",
+    "Co-Reference PRONOMINAL resolution (via Stanza, BERT, CoreNLP)": "Pronoun coreference resolution (Stanza, BERT, CoreNLP)",
     "Symbolic space: characters in NON-geocodable space (house, field, forest, threshold)": "Symbolic space: places that cannot be mapped (house, field, forest, threshold)",
 }
 
@@ -174,7 +174,7 @@ TOOL_DESCRIPTIONS = {
     "File cleaner (file content) (Find & Replace string)": "Find and replace text across many files.",
     "File cleaner (file content) (Remove blank lines from txt file(s))": "Delete empty lines from text files.",
     "File cleaner (file content) (Add full stop . at the end of paragraphs without end-of-paragraph punctuation)": "Add a full stop to paragraphs that lack one, so parsers split sentences.",
-    "File cleaner (file content) (Pronominal resolution via CoreNLP)": "Rewrite texts with each pronoun replaced by what it refers to.",
+    "File cleaner (file content) (Pronominal resolution via Stanza, BERT, CoreNLP)": "Rewrite texts with each pronoun replaced by what it refers to.",
     "File finder (file name)": "Find files whose names match a pattern.",
     # Statistics
     "Statistics (csv files)": "Descriptive statistics for the columns of a csv file.",
@@ -196,7 +196,7 @@ TOOL_DESCRIPTIONS = {
     "HTML annotator extractor": "Extract the annotated words from HTML-annotated files.",
     "Statistics (txt files): Number of documents, words, syllables": "Count documents, sentences, words, lines and syllables.",
     "Statistics (txt files): Number of nouns, verbs, adjectives, pronouns, ...": "Count nouns, verbs, adjectives, pronouns and other parts of speech.",
-    "Co-Reference PRONOMINAL resolution (via Stanford CoreNLP)": "Link pronouns to the people and things they refer to.",
+    "Co-Reference PRONOMINAL resolution (via Stanza, BERT, CoreNLP)": "Link pronouns to the people and things they refer to.",
     "Corpus checker (PC-ACE data)": "Automated checks on whether a corpus is complete and reliable.",
     "Duplicate documents (find near-duplicates via TF-IDF)": "Find documents that are copies or near-copies of one another.",
     "Duplicates (documents that copy one another)": "Find documents that are copies or near-copies of one another.",

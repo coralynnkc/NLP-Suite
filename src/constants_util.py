@@ -1008,7 +1008,7 @@ NLP_Suite_pre_processing_tools_menu = (
     "File cleaner (file content) (Find & Replace string)",
     "File cleaner (file content) (Remove blank lines from txt file(s))",
     "File cleaner (file content) (Add full stop . at the end of paragraphs without end-of-paragraph punctuation)",
-    "File cleaner (file content) (Pronominal resolution via CoreNLP)",
+    "File cleaner (file content) (Pronominal resolution via Stanza, BERT, CoreNLP)",
     "File finder (file name)",
     "File manager (file name) (List, Rename, Copy, Move, Delete, Count, Split)",
 )
