@@ -28,7 +28,6 @@ import Stanford_CoreNLP_util
 import Stanza_util
 
 # location NER tags across all schemes (CoreNLP, OntoNotes, CoNLL); BIOES prefixes are stripped before testing
-_LOCATION_TAGS = ("GPE", "LOC", "LOCATION", "CITY", "STATE_OR_PROVINCE", "COUNTRY")
 
 
 def _find_main_NER_csv(files):
@@ -44,26 +43,6 @@ def _find_main_NER_csv(files):
         ):
             return f
     return ""
-
-
-def _count_location_entities(ner_csv):
-    # count location entities in an NER output csv (entity heads when a Multi-Word Expression column exists)
-    import pandas as pd
-
-    try:
-        df = pd.read_csv(ner_csv, encoding="utf-8", on_bad_lines="skip")
-    except Exception:
-        return 0
-    if "NER" not in df.columns:
-        return 0
-    loc_mask = df["NER"].astype(str).apply(lambda t: str(t).split("-")[-1] in _LOCATION_TAGS)
-    sub = df[loc_mask]
-    if "Multi-Word Expression" in df.columns and len(sub) > 0:
-        mwe = sub["Multi-Word Expression"].astype(str)
-        heads = sub[(mwe.str.strip() != "") & (mwe.str.lower() != "nan") & (mwe != "O")]
-        if len(heads) > 0:
-            return len(heads)
-    return len(sub)
 
 
 # RUN section ______________________________________________________________________________________________________________________________________________________
@@ -305,7 +284,9 @@ def run():
     # Offer to geocode & map extracted locations -------------------------------------------------
     if not skip_NER_extraction:
         ner_csv = _find_main_NER_csv(filesToOpen)
-        nLocations = _count_location_entities(ner_csv) if ner_csv else 0
+        import NER_location_tracking_util  # here, not at the top: it imports pandas, which a window opening does not need
+
+        nLocations = NER_location_tracking_util.count_location_entities(ner_csv) if ner_csv else 0
         if nLocations > 0:
             if mb.askyesno(
                 "Map extracted locations?",

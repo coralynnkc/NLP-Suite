@@ -58,3 +58,11 @@ def test_save_without_headers_uses_dataframe_map(real_pandas, monkeypatch, tmp_p
     df = real_pandas.DataFrame([["café", 1], ["b", 2]])
     io_csv.df_to_csv(None, df, str(out), headers=None, index=False)
     assert out.read_text(encoding="utf-8").splitlines() == ["café,1", "b,2"]
+
+
+def test_location_heads_skip_blank_expressions_on_either_pandas(real_pandas, monkeypatch, tmp_path):
+    # NER_main reports the number of locations from this count; pandas 3 counted a blank expression as a head
+    ner = _load("NER_location_tracking_util", real_pandas, monkeypatch)
+    csv = tmp_path / "NLP_NER.csv"
+    csv.write_text("NER,Multi-Word Expression\nGPE,New York\nB-GPE,\nLOCATION,O\nPERSON,Harry\n", encoding="utf-8")
+    assert ner.count_location_entities(str(csv)) == 1

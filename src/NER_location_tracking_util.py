@@ -171,3 +171,25 @@ def main(inputFilename, inputDir, outputDir, chartPackage="", dataTransformation
     )
 
     return filesToOpen
+
+
+LOCATION_TAGS = ("GPE", "LOC", "LOCATION", "CITY", "STATE_OR_PROVINCE", "COUNTRY")
+
+
+def count_location_entities(ner_csv):
+    """The location entities in an NER output csv: their heads when there is a Multi-Word Expression column."""
+    try:
+        df = pd.read_csv(ner_csv, encoding="utf-8", on_bad_lines="skip")
+    except Exception:
+        return 0
+    if "NER" not in df.columns:
+        return 0
+    loc_mask = df["NER"].astype(str).apply(lambda t: str(t).split("-")[-1] in LOCATION_TAGS)
+    sub = df[loc_mask]
+    if "Multi-Word Expression" in df.columns and len(sub) > 0:
+        mwe = sub["Multi-Word Expression"].astype(str)
+        # notna: pandas 3's astype(str) keeps a blank cell missing, where pandas 2 wrote "nan"
+        heads = sub[mwe.notna() & (mwe.str.strip() != "") & (mwe.str.lower() != "nan") & (mwe != "O")]
+        if len(heads) > 0:
+            return len(heads)
+    return len(sub)
