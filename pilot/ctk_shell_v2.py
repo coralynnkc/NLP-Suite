@@ -46,6 +46,22 @@ if os.environ.get("NLP_PILOT_PALETTE") == "red-run":
     ACCENT, ACCENT_HOVER = "#2b2d33", "#000000"
 
 
+def logo_image(width=88):
+    """The logo cropped to its artwork (logo.png has a wide transparent border), at a given width."""
+    logo = Image.open(LOGO)
+    logo = logo.crop(logo.getbbox())
+    return ctk.CTkImage(logo, size=(width, round(logo.height * width / logo.width)))
+
+
+def brand(parent):
+    """Logo centred over the version line."""
+    frame = ctk.CTkFrame(parent, fg_color="transparent")
+    ctk.CTkLabel(frame, image=logo_image(), text="").pack(anchor="center")
+    ctk.CTkLabel(frame, text="1.6.56 (up to date)", font=font(11), text_color=MUTED).pack(anchor="center",
+                                                                                         pady=(2, 0))
+    return frame
+
+
 def font(size=13, weight="normal", family=None):
     return ctk.CTkFont(size=size, weight=weight, **({"family": family} if family else {}))
 
@@ -98,13 +114,7 @@ class ToolWindow:
         bar = ctk.CTkFrame(self.root, fg_color="transparent")
         bar.grid(row=0, column=0, sticky="ew", padx=PAD, pady=(PAD - 4, 12))
         bar.grid_columnconfigure(1, weight=1)
-        logo = Image.open(LOGO)
-        height = 40
-        image = ctk.CTkImage(logo, size=(round(logo.width * height / logo.height), height))
-        brand = ctk.CTkFrame(bar, fg_color="transparent")
-        brand.grid(row=0, column=0, rowspan=2, sticky="nw", padx=(0, 18))
-        ctk.CTkLabel(brand, image=image, text="").pack(anchor="w")
-        ctk.CTkLabel(brand, text="1.6.56 (up to date)", font=font(11), text_color=MUTED).pack(anchor="w")
+        brand(bar).grid(row=0, column=0, rowspan=2, sticky="w", padx=(0, 22))
         ctk.CTkLabel(bar, text=title, font=font(20, "bold"), text_color=TEXT, anchor="w").grid(
             row=0, column=1, sticky="sw")
         ctk.CTkLabel(bar, text=description + "  Point at any ⓘ for help on its line.", font=font(13),
@@ -119,12 +129,12 @@ class ToolWindow:
         body.grid_columnconfigure(0, minsize=28)
         body.grid_columnconfigure(2, weight=1)
         self.help(body, "INPUT/OUTPUT", "Setup INPUT/OUTPUT configuration picks the input file or folder and the "
-                  "output folder. The menu chooses between the default I/O, used by every tool, and one for this "
-                  "tool only.").grid(row=0, column=0, sticky="w")
+                  "output folder. The menu switches between the default I/O, which every tool shares, and any other "
+                  "saved I/O csv config file, to work on another corpus in this tool.").grid(row=0, column=0, sticky="w")
         buttons = ctk.CTkFrame(body, fg_color="transparent")
         buttons.grid(row=0, column=1, columnspan=2, sticky="w")
         self.button(buttons, "Setup INPUT/OUTPUT configuration").pack(side="left", padx=(0, 8))
-        self.dropdown(buttons, ["Default I/O configuration", "GUI-specific I/O configuration"], width=230).pack(
+        self.dropdown(buttons, ["Default I/O configuration", "Select any I/O csv config file"], width=230).pack(
             side="left", padx=(0, 8))
         self.button(buttons, "Paste text…").pack(side="left")
         for i, (label, name, where) in enumerate((("INPUT DIR", input_dir, "~/Documents/qtm446"),
@@ -202,8 +212,7 @@ class ToolWindow:
                                   (["No transformation", "Log", "Min-max", "Z-score"], 160)):
                 self.dropdown(holder, values, width=width).pack(side="left", padx=(0, 8))
         self.dropdown(holder, ["Data tools"] + list(self.data_tools), width=120).pack(side="left", padx=(10, 0))
-        self.row("Open output files opens the results when the tool finishes. The menus pick the chart package, "
-                 "chart type and how values are transformed before charting.", "Open output files",
+        self.row(None, "Open output files",
                  (holder, 1, 0))
         holder.grid_configure(columnspan=3)
 

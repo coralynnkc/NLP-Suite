@@ -12,9 +12,9 @@ def build():
     menu = w.dropdown(more, ["Shape of stories", "Sentiments/emotions (ALL options)"], width=220)
     menu.configure(state="disabled")
     menu.pack(side="left")
-    w.row("Tick to pick another GUI that takes these results further.", "More analyses", more)
+    w.row(None, "More analyses", more)
     more.grid_configure(columnspan=3)
-    w.row("Each document's mean and median sentence score.", "Mean/median",
+    w.row(None, "Mean/median",
           (w.check("Calculate sentence mean", True), 1), (w.check("Calculate sentence median", True), 2))
     algorithm = shell.ctk.CTkFrame(w.body, fg_color="transparent")
     w.label("Select sentiment analysis algorithm", parent=algorithm).pack(side="left", padx=(0, 14))
@@ -34,7 +34,7 @@ def build():
         box = w.check(text, enabled=enabled)
         w.row(tip, "Fluctuation", (box, 1, 28))
         box.grid_configure(columnspan=3)
-    w.row("Every sentiment and emotion tool in one GUI.", "ALL options",
+    w.row(None, "ALL options",
           w.button(w.body, "Sentiments/emotions (ALL options GUI)"))
     w.output_row()
     w.bottom()

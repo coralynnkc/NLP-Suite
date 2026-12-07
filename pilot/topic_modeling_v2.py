@@ -3,6 +3,13 @@
 import ctk_shell_v2 as shell
 
 
+SUB_HELP = {
+    "Split documents into sentences": "Model each sentence as its own document. Better when the corpus is a few long "
+                                      "documents.",
+    "Optimize topic intervals": "Let MALLET re-estimate how common each topic is while it trains.",
+}
+
+
 def build():
     w = shell.ToolWindow(
         "Topic modeling", "Find the topics that run through a corpus with BERTopic, MALLET or Gensim.",
@@ -29,7 +36,7 @@ def build():
         w.row("Run " + method.split("via ")[1].rstrip(")") + ".", method, (box, 1, 0))
         for text, value, indent in subs:
             sub = w.check(text, value)
-            w.row(text + ".", text, (sub, 1, indent))
+            w.row(SUB_HELP.get(text.split(" (")[0]), text, (sub, 1, indent))
             sub.grid_configure(columnspan=3)
     w.output_row()
 

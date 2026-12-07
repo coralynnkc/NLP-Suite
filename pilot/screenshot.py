@@ -17,7 +17,7 @@ def shoot(name):
     window = module.build()
     root = window.root
     root.update_idletasks()
-    root.geometry("%dx%d+40+40" % (window.width, root.winfo_reqheight()))
+    root.geometry("%dx%d+40+40" % (window.width, getattr(window, "height", 0) or root.winfo_reqheight()))
     root.lift()
     root.attributes("-topmost", True)
     for _ in range(10):
