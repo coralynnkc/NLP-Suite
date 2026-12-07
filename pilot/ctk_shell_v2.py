@@ -46,7 +46,7 @@ if os.environ.get("NLP_PILOT_PALETTE") == "red-run":
     ACCENT, ACCENT_HOVER = "#2b2d33", "#000000"
 
 
-def logo_image(width=88):
+def logo_image(width=66):
     """The logo cropped to its artwork (logo.png has a wide transparent border), at a given width."""
     logo = Image.open(LOGO)
     logo = logo.crop(logo.getbbox())
