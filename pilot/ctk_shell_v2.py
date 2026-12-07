@@ -62,6 +62,35 @@ def brand(parent):
     return frame
 
 
+def select_button(parent, values, value=None, width=0, title=None, command=None):
+    """A menu as an outlined button with a small \u25be after its label, like Read Me beside it.
+
+    With title, the button keeps that label and each entry is an action (Open TIPS files, Setup); None in values
+    is a separator. Without it, the button shows the chosen value (Excel, Bar chart), kept in .var."""
+    var = tk.StringVar(value=value or values[0])
+    button = ctk.CTkButton(parent, text=(title or var.get()) + "  \u25be", width=width, height=30, font=font(13),
+                           fg_color=CARD, border_width=1, border_color=BUTTON_BORDER, text_color=TEXT,
+                           text_color_disabled="#9a9aa0", hover_color=FIELD, corner_radius=6,
+                           anchor="w" if width else "center")
+    menu = tk.Menu(button, tearoff=0)
+
+    def pick(v):
+        if title is None:
+            var.set(v)
+            button.configure(text=v + "  \u25be")
+        if command:
+            command(v)
+
+    for v in values:
+        if v is None:
+            menu.add_separator()
+        else:
+            menu.add_command(label=v, command=lambda v=v: pick(v))
+    button.configure(command=lambda: menu.tk_popup(button.winfo_rootx(), button.winfo_rooty() + button.winfo_height()))
+    button.var = var
+    return button
+
+
 def font(size=13, weight="normal", family=None):
     return ctk.CTkFont(size=size, weight=weight, **({"family": family} if family else {}))
 
@@ -167,20 +196,14 @@ class ToolWindow:
         var = tk.BooleanVar(value=value)
         box = ctk.CTkCheckBox(parent or self.body, text=text, variable=var, font=font(13), text_color=TEXT,
                               text_color_disabled="#8a8a90", fg_color=ACCENT, hover_color=ACCENT_HOVER,
-                              border_color="#8a8a90", checkbox_width=18, checkbox_height=18, border_width=2,
+                              border_color="#8a8a90", checkbox_width=16, checkbox_height=16, border_width=2,
                               corner_radius=4, command=command, state="normal" if enabled else "disabled")
         box.var = var
         return box
 
-    def dropdown(self, parent, values, value=None, width=150, command=None):
-        var = tk.StringVar(value=value or values[0])
-        menu = ctk.CTkOptionMenu(parent, values=list(values), variable=var, width=width, height=30, font=font(13),
-                                 dropdown_font=font(13), fg_color=FIELD, button_color=FIELD,
-                                 button_hover_color=FIELD_HOVER, text_color=TEXT, dropdown_fg_color=CARD,
-                                 dropdown_text_color=TEXT, dropdown_hover_color=FIELD, corner_radius=6,
-                                 command=command)
-        menu.var = var
-        return menu
+    def dropdown(self, parent, values, value=None, width=0, command=None, title=None):
+        # sized to its text, so the \u25be sits right after the value (width is kept for the callers' sake)
+        return select_button(parent, values, value, 0, title, command)
 
     def label(self, text, bold=False, parent=None):
         return ctk.CTkLabel(parent or self.body, text=text, font=font(13, "bold" if bold else "normal"),
@@ -225,11 +248,12 @@ class ToolWindow:
         left = ctk.CTkFrame(bar, fg_color="transparent")
         left.grid(row=0, column=0, sticky="w")
         self.button(left, "Read Me", lambda: self.say("Shows what this tool does."), width=96).pack(side="left", padx=(0, 8))
+        say = lambda v: self.say("Opens " + v + ".")  # noqa: E731
         if self.videos:
-            self.dropdown(left, ["Watch videos"] + list(self.videos), width=140).pack(side="left", padx=(0, 8))
-        self.dropdown(left, ["Open TIPS files"] + list(self.tips), width=150).pack(side="left", padx=(0, 8))
-        self.dropdown(left, ["Setup", "NLP package & language", "External software", "Reminders"], width=100).pack(
-            side="left")
+            self.dropdown(left, list(self.videos), title="Watch videos", command=say).pack(side="left", padx=(0, 8))
+        self.dropdown(left, list(self.tips), title="Open TIPS files", command=say).pack(side="left", padx=(0, 8))
+        self.dropdown(left, ["Setup NLP package (parsers & annotators) and corpus language", "Setup external software",
+                             None, "Reminders\u2026"], title="Setup", command=say).pack(side="left")
         right = ctk.CTkFrame(bar, fg_color="transparent")
         right.grid(row=0, column=2, sticky="e")
         self.status = ctk.CTkLabel(right, text="", font=font(12), text_color=TEXT, wraplength=240, justify="right")

@@ -29,7 +29,7 @@ import constants_util  # noqa: E402  (plain lists, no side effects)
 import customtkinter as ctk  # noqa: E402
 import NLP_menu_tools_util  # noqa: E402
 from ctk_shell_v2 import (  # noqa: E402
-    BUTTON_BORDER, CARD, CARD_BORDER, FIELD, FIELD_HOVER, MUTED, TEXT, WINDOW_BG, Tooltip, brand, font,
+    BUTTON_BORDER, CARD, CARD_BORDER, FIELD, FIELD_HOVER, MUTED, TEXT, WINDOW_BG, Tooltip, brand, font, select_button,
 )
 
 RED, RED_HOVER = "#b10a0a", "#8f0808"
@@ -275,10 +275,8 @@ class Menu:
         for values, width in ((["Watch videos", "Introduction to the NLP Suite"], 140),
                               (["Open TIPS files", "NLP Suite overview", "Corpus profiler"], 150),
                               (["Reminders", "NLP menu"], 120)):
-            ctk.CTkOptionMenu(left, values=values, width=width, height=30, font=font(13), dropdown_font=font(13),
-                              fg_color=FIELD, button_color=FIELD, button_hover_color=FIELD_HOVER, text_color=TEXT,
-                              dropdown_fg_color=CARD, dropdown_text_color=TEXT, dropdown_hover_color=FIELD,
-                              corner_radius=6).pack(side="left", padx=(0, 8))
+            select_button(left, values[1:], title=values[0], command=lambda v: say("Opens " + v + ".")).pack(
+                side="left", padx=(0, 8))
         ctk.CTkButton(bar, text="Close", width=92, height=34, font=font(14), fg_color=CARD, border_width=1,
                       border_color=BUTTON_BORDER, text_color=TEXT, hover_color=FIELD, corner_radius=6,
                       command=self.root.destroy).grid(row=0, column=2, sticky="e")
