@@ -90,7 +90,7 @@ Scanned 28 Nov 2026 from `requirements.txt`, the model IDs in `src/` and the GUI
 | # | Change | Where | Risk |
 |---|---|---|---|
 | 1 | Retire the `transformer-srl` / AllenNLP 3.8 env | `SRL_util.py`, `SRL_worker.py`, `setup_SRL.py`, `lib/SRL/` | High: no maintained drop-in (SRL, SVO, OpenIE) |
-| 2 | GlotLID for language detection | `file_spell_checker_util.py`, `corpus_profiler_util.py:256`, style analysis | Low; adds `fasttext` |
+| 2 | GlotLID for low-resource languages (only if a corpus needs them) | `language_fasttext_util.py`, `file_spell_checker_util.py` | Low: fastText identification is already in |
 | 3 | Maverick as a coreference option (licence: Roberto's call, NER and coreference) | `coreference_neural_util.py`, `coreference_main.py:348` | Medium: licence |
 | 4 | A non-CoreNLP path for OpenIE, enhanced dependencies, clauses and dates (Stanza is the default parser since 1.6.56; these still need CoreNLP) | `SVO_main.py`, `Stanford_CoreNLP_util.py` | High |
 
@@ -101,13 +101,12 @@ Scanned 28 Nov 2026 from `requirements.txt`, the model IDs in `src/` and the GUI
 
 ### NER and coreference
 
-- **NER, `djagatiya/ner-roberta-base-ontonotesv5-englishv4`:** adequate RoBERTa-base fine-tune (*judgment*). Add [GLiNER](https://github.com/urchade/GLiNER) for user-named entity types; a fork, [neuml/gliner](https://github.com/neuml/gliner), exists to relax its transformers pin.
+- **NER, `djagatiya/ner-roberta-base-ontonotesv5-englishv4`:** adequate RoBERTa-base fine-tune (*judgment*). GLiNER sits beside it since 1.6.56, asked for the same 18 OntoNotes tags; letting users name their own entity types is what GLiNER could still add.
 - **Coreference:** CoreNLP (about 2016, pronouns only) and Stanza are the menu's first options; fastcoref ("BERT") also clusters nominal mentions. [Maverick](https://aclanthology.org/2024.acl-long.722) (ACL 2024, `pip install maverick-coref`) reports state of the art on CoNLL-2012 at much lower memory and time, but its official README licenses it CC BY-NC-SA 4.0 (checked 4 Dec 2026): non-commercial. Roberto's call whether an optional download under that licence is acceptable; if so, a second backend in `coreference_neural_util.py`.
 
 ### Sentiment and emotion
 
 - **Cardiff RoBERTa / XLM-R** (`cardiffnlp/twitter-*`): trained on tweets, but measured on narrative (4 Dec 2026, `tests/sentiment_model_eval.py`: Alm's annotated fairy tales and SST-5) the English one is the best licensed model: 67% on the fairy tales against 70% for j-hartmann's 3-class RoBERTa-large (no licence, 13 times slower) and 29% for SiEBERT (no neutral class; most story sentences are neutral). Kept as the default; the multilingual one stays for other languages.
-- **Obsolete for accuracy:** CoreNLP sentiment (RNTN, 2013), Stanza sentiment, SentiWordNet 3.0, TextBlob/Pattern. Move to "Legacy".
 - **Keep:** VADER, hedonometer (also feeds Shape of Stories), NRC EmoLex.
 
 ### SRL, SVO, OpenIE
@@ -135,7 +134,7 @@ Stay on 2.0.8 (mallet.cs.umass.edu) until the bundled Java has `jdk.jshell`. 2.1
 
 - **DBpedia Spotlight** (`knowledge_graphs_DBpedia_util.py:34`, a public http endpoint) and **YAGO**: aging; Wikidata is the natural fourth target (*judgment*).
 - **WordNet** through NLTK is Princeton 3.0; Open English WordNet through `wn`. Wrap access in one helper first: the APIs differ.
-- **Language detection:** `langdetect`, `langid`, `spacy-langdetect` → [GlotLID](https://huggingface.co/cis-lmu/glotlid) v3 (fastText, about 2,000 labels, Apache 2.0; [GitHub](https://github.com/AI-Natural-Language-Processing-Lab/GlotLID-language-identification-model)). Map its ISO 639-3 codes to the 2-letter codes the language config uses.
+- **Language detection:** fastText's 176-language model runs beside langdetect, spaCy, langid and Stanza since 1.6.56 (`language_fasttext_util`, through fast-langdetect). For low-resource languages, [GlotLID](https://huggingface.co/cis-lmu/glotlid) v3 (fastText, about 2,000 labels, Apache 2.0; [GitHub](https://github.com/AI-Natural-Language-Processing-Lab/GlotLID-language-identification-model)); map its ISO 639-3 codes to the 2-letter codes the language config uses.
 - **Fine as they are:** textstat formulas, geopy/Nominatim, Gephi, word clouds. Spell checkers are basic (SymSpell or LanguageTool would be upgrades, *judgment*). The name-based gender annotator is a contested method, not an outdated model: a caveat in its TIPS file is enough.
 
 ## Documentation site
