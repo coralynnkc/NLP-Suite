@@ -39,6 +39,12 @@ BUTTON_BORDER = "#c9c9ce"
 
 PAD = 20
 
+# NLP_PILOT_PALETTE=red-run: red earned by the one main action (Run) only, ticks in near-black.
+RUN, RUN_HOVER = ACCENT, ACCENT_HOVER
+if os.environ.get("NLP_PILOT_PALETTE") == "red-run":
+    RUN, RUN_HOVER = "#b10a0a", "#8f0808"
+    ACCENT, ACCENT_HOVER = "#2b2d33", "#000000"
+
 
 def font(size=13, weight="normal", family=None):
     return ctk.CTkFont(size=size, weight=weight, **({"family": family} if family else {}))
@@ -220,7 +226,7 @@ class ToolWindow:
         self.status = ctk.CTkLabel(right, text="", font=font(12), text_color=TEXT, wraplength=240, justify="right")
         self.status.pack(side="left", padx=(0, 12))
         self.run_button = ctk.CTkButton(right, text="Run", width=92, height=34, font=font(14, "bold"),
-                                        fg_color=ACCENT, hover_color=ACCENT_HOVER, text_color_disabled="#6b6b70",
+                                        fg_color=RUN, hover_color=RUN_HOVER, text_color_disabled="#6b6b70",
                                         corner_radius=6, command=lambda: self.say("Run would start " + self.title
                                                                                   + "."))
         self.run_button.pack(side="left", padx=(0, 8))
@@ -233,7 +239,7 @@ class ToolWindow:
         reason = self.run_check()
         self.status.configure(text=reason)
         self.run_button.configure(state="disabled" if reason else "normal",
-                                  fg_color="#d6d6da" if reason else ACCENT)
+                                  fg_color="#d6d6da" if reason else RUN)
 
     def say(self, text):
         mb.showinfo(self.title, text + "\n\n(Pilot: not wired to the analysis yet.)")

@@ -26,7 +26,7 @@ def shoot(name):
     full = ImageGrab.grab()
     scale = full.width / root.winfo_screenwidth()
     x, y, w, h = root.winfo_rootx(), root.winfo_rooty(), root.winfo_width(), root.winfo_height()
-    out = os.path.join(HERE, "screenshots", name.replace("_pilot", "") + ".png")
+    out = os.path.join(HERE, "screenshots", name.replace("_pilot", "") + ("_" + os.environ["NLP_PILOT_PALETTE"] if os.environ.get("NLP_PILOT_PALETTE") else "") + ".png")
     full.crop((round(x * scale), round(y * scale), round((x + w) * scale), round((y + h) * scale))).save(out)
     root.destroy()
     print(out)
