@@ -237,7 +237,10 @@ def openConfigFile():
 
 
 openInputConfigFile_button = tk.Button(
-    window, width=GUI_IO_util.open_file_directory_button_width, text="", command=lambda: openConfigFile()
+    window,
+    width=GUI_IO_util.open_file_directory_button_width,
+    text=GUI_IO_util.OPEN_MARK,
+    command=lambda: openConfigFile(),
 )
 # place widget with hover-over info
 x_coordinate_hover_over = 1100  # Mac 1150

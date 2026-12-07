@@ -1519,7 +1519,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 openInputFile_subjects_button = tk.Button(
     window,
     width=GUI_IO_util.open_file_directory_button_width,
-    text="",
+    text=GUI_IO_util.OPEN_MARK,
     command=lambda: IO_files_util.openFile(window, subject_filePath),
 )
 # place widget with hover-over info
@@ -1591,7 +1591,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 openInputFile_verbs_button = tk.Button(
     window,
     width=GUI_IO_util.open_file_directory_button_width,
-    text="",
+    text=GUI_IO_util.OPEN_MARK,
     command=lambda: IO_files_util.openFile(window, verb_filePath),
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -1664,7 +1664,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 openInputFile_objects_button = tk.Button(
     window,
     width=GUI_IO_util.open_file_directory_button_width,
-    text="",
+    text=GUI_IO_util.OPEN_MARK,
     command=lambda: IO_files_util.openFile(window, object_filePath),
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(

@@ -694,7 +694,7 @@ current_y_multiplier_integer = y_multiplier_integer - 1
 openInputFile_button = tk.Button(
     window,
     width=GUI_IO_util.open_file_directory_button_width,
-    text="",
+    text=GUI_IO_util.OPEN_MARK,
     command=lambda: IO_files_util.openFile(window, selectedCsvFile_var.get()),
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(

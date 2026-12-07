@@ -466,7 +466,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 open_input_csv_file_button = tk.Button(
     window,
     width=GUI_IO_util.open_file_directory_button_width,
-    text="",
+    text=GUI_IO_util.OPEN_MARK,
     command=lambda: IO_files_util.openFile(window, input_csv_file_var.get()),
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(

@@ -3115,7 +3115,7 @@ valid_y = GUI_IO_util.placeWidget(validation_tab, GUI_IO_util.labels_x_coordinat
 openInputFile_button = tk.Button(
     validation_tab,
     width=GUI_IO_util.open_file_directory_button_width,
-    text="",
+    text=GUI_IO_util.OPEN_MARK,
     command=lambda: IO_files_util.openFile(validation_tab, csv_file_var.get()),
 )
 valid_y = GUI_IO_util.placeWidget(

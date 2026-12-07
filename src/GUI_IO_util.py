@@ -260,13 +260,18 @@ _help_mark_font = None
 
 
 def _help_mark_font_for(parent):
-    """The ⓘ's font, sized once per process against a plain button on this machine."""
+    """The ⓘ's font, sized once per process to the window's text: a line at most 2 px taller than a label's, and
+    never taller than a plain button. Sized to the button alone it was larger than the labels beside it (Cora,
+    7 Dec)."""
     global _help_mark_font
     if _help_mark_font is None:
         probe = tk.Button(parent, text="? HELP")
-        row_height = probe.winfo_reqheight()
+        button_height = probe.winfo_reqheight()
         probe.destroy()
-        family = tkfont.nametofont("TkDefaultFont").actual("family")
+        default_font = tkfont.nametofont("TkDefaultFont")
+        family = default_font.actual("family")
+        text_height = default_font.metrics("linespace")
+        row_height = min(button_height, text_height + 2) if isinstance(text_height, int) else button_height
         if isinstance(row_height, int):
             px = help_mark_pixel_size(
                 row_height, lambda size: tkfont.Font(family=family, size=-size).metrics("linespace")
@@ -731,6 +736,7 @@ _GRID_PAD_Y = 3
 _grid_placements = {}  # row -> [(x, widget), ...] in placement order
 _grid_centered = []  # [(row, widget), ...] for centerX rows
 _grid_right = []  # [(row, widget), ...] pinned to the right edge (RUN and CLOSE, place_bottom_right)
+_grid_left = []  # [(row, widget), ...] spanning the row from the left edge (the bottom bar, place_bottom_left)
 _grid_columns = {}  # x -> column, built by finalize_grid_layout
 
 
@@ -755,6 +761,7 @@ def _reset_grid_layout():
     _grid_placements.clear()
     del _grid_centered[:]
     del _grid_right[:]
+    del _grid_left[:]
     _grid_columns.clear()
 
 
@@ -859,6 +866,25 @@ def finalize_grid_layout(window):
             widget.grid_configure(row=row, column=0, columnspan=last_column + 1, sticky="e")
         except Exception:
             pass
+    for row, widget in _grid_left:
+        try:
+            widget.grid_configure(row=row, column=0, columnspan=last_column + 1, sticky="w")
+        except Exception:
+            pass
+
+
+def place_bottom_left(widget, y_multiplier_integer):
+    """Lay a widget (the bottom bar: Read Me, Watch videos, TIPS, Setup) from the window's left edge across its row,
+    so that what it holds sits side by side, with no gap where a tool lacks one of them (Cora, 7 Dec). It spans the
+    columns in the grid layout, so its width does not move the columns of the rows above."""
+    if not grid_layout_enabled:
+        widget.place(x=legacy_x(read_button_x_coordinate), y=90 + 40 * y_multiplier_integer)
+        return
+    row = _GRID_HEADER_ROWS + int(round(float(y_multiplier_integer) * _GRID_ROW_SCALE))
+    _grid_left.append((row, widget))
+    widget.grid(
+        row=row, column=0, columnspan=_GRID_TOTAL_COLUMNS, padx=(_GRID_LEFT_MARGIN, 0), pady=_GRID_PAD_Y, sticky="w"
+    )
 
 
 def place_bottom_right(widget, y_multiplier_integer):
@@ -978,6 +1004,9 @@ OK_button_width = 3
 select_file_directory_button_width = 30
 IO_button_name_width = 30
 open_file_directory_button_width = 3
+# the mark on the small buttons that open the selected file, folder or config in the computer's own app: they were
+# blank, and said what they did only on hover (Cora, 7 Dec; a word would widen every I/O row, future-work #3)
+OPEN_MARK = "\u2197"
 IO_configuration_menu = 350  # position of menu of default and GUI specific IO options
 setup_pop_up_text_widget = 560  # widget to eventually open a text widget to enter text
 setup_IO_brief_coordinate = 610  # Position of text entry for Input and Output display

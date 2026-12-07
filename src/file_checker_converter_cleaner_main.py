@@ -40,9 +40,9 @@ def run():
     openOutputFiles = GUI_util.open_csv_output_checkbox.get()
     chartPackage = GUI_util.charts_package_options_widget.get()
     dataTransformation = GUI_util.data_transformation_options_widget.get()
-    check_tools = check_tools_var.get()
-    convert_tools = convert_tools_var.get()
-    clean_tools = clean_tools_var.get()
+    check_tools = chosen(check_tools_var)
+    convert_tools = chosen(convert_tools_var)
+    clean_tools = chosen(clean_tools_var)
     menu_option = globals()["menu_option"]
     script_to_run = globals()["script_to_run"]
     function_to_run = globals()["function_to_run"]
@@ -203,6 +203,15 @@ pydict["Add full stop (.) at the end of paragraphs without end-of-paragraph punc
 # pydict["Short words"] = ["style_analysis_main.Short words"]
 # pydict["Vowel words"] = ["style_analysis_main.Vowel words"]
 
+# what the three menus show until an option is picked; it reads as nothing chosen (they were blank, UI review 7 Dec)
+CHOOSE = "Choose\u2026"
+
+
+def chosen(var):
+    """The option picked in a menu, or "" for none."""
+    return "" if var.get() == CHOOSE else var.get()
+
+
 check_tools_var = tk.StringVar()
 convert_tools_var = tk.StringVar()
 clean_tools_var = tk.StringVar()
@@ -211,9 +220,9 @@ selectedCsvFile_var = tk.StringVar()
 
 
 def clear(e):
-    check_tools_var.set("")
-    convert_tools_var.set("")
-    clean_tools_var.set("")
+    check_tools_var.set(CHOOSE)
+    convert_tools_var.set(CHOOSE)
+    clean_tools_var.set(CHOOSE)
     GUI_util.clear("Escape")
 
 
@@ -226,7 +235,7 @@ window.bind("<Escape>", clear)
 # check_files_lb = tk.Label(window, text='Check files',font=("Courier", 12, "bold"))
 # y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.labels_x_coordinate,y_multiplier_integer,check_files_lb)
 
-check_tools_var.set("")
+check_tools_var.set(CHOOSE)
 check_lb = tk.Label(window, text="Check Files")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, check_lb, True
@@ -258,7 +267,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 # convert_files_lb = tk.Label(window, text='Convert files',font=("Courier", 12, "bold"))
 # y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.labels_x_coordinate,y_multiplier_integer,convert_files_lb)
 
-convert_tools_var.set("")
+convert_tools_var.set(CHOOSE)
 convert_lb = tk.Label(window, text="Convert Files")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, convert_lb, True
@@ -278,7 +287,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.IO_configuration_menu, y_multiplier_integer, convert_menu
 )
 
-clean_tools_var.set("")
+clean_tools_var.set(CHOOSE)
 clean_lb = tk.Label(window, text="Clean Files")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, clean_lb, True
@@ -366,7 +375,7 @@ def get_dictionary_file(window, title, fileType):
 openInputFile_button = tk.Button(
     window,
     width=GUI_IO_util.open_file_directory_button_width,
-    text="",
+    text=GUI_IO_util.OPEN_MARK,
     command=lambda: IO_files_util.openFile(window, selectedCsvFile_var.get()),
 )
 # the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info
@@ -435,9 +444,9 @@ def getScript(script):
     activate_all_options()
 
 
-check_tools_var.trace_add("write", lambda x, y, z: getScript(check_tools_var.get()))
-convert_tools_var.trace_add("write", lambda x, y, z: getScript(convert_tools_var.get()))
-clean_tools_var.trace_add("write", lambda x, y, z: getScript(clean_tools_var.get()))
+check_tools_var.trace_add("write", lambda x, y, z: getScript(chosen(check_tools_var)))
+convert_tools_var.trace_add("write", lambda x, y, z: getScript(chosen(convert_tools_var)))
+clean_tools_var.trace_add("write", lambda x, y, z: getScript(chosen(clean_tools_var)))
 
 activate_all_options()
 

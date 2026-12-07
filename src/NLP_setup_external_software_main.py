@@ -100,7 +100,10 @@ def openConfigFile():
 
 
 openInputConfigFile_button = tk.Button(
-    window, width=GUI_IO_util.open_file_directory_button_width, text="", command=lambda: openConfigFile()
+    window,
+    width=GUI_IO_util.open_file_directory_button_width,
+    text=GUI_IO_util.OPEN_MARK,
+    command=lambda: openConfigFile(),
 )
 # place widget with hover-over info
 x_coordinate_hover_over = 1150
@@ -181,7 +184,7 @@ def openWebsite(software_website_url):
 openWebsite_button = tk.Button(
     window,
     width=GUI_IO_util.open_file_directory_button_width,
-    text="",
+    text=GUI_IO_util.OPEN_MARK,
     command=lambda: openWebsite(software_website_url_var.get()),
 )
 # place widget with hover-over info
@@ -257,7 +260,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 opensoftware_dir_button = tk.Button(
     window,
     width=GUI_IO_util.open_file_directory_button_width,
-    text="",
+    text=GUI_IO_util.OPEN_MARK,
     command=lambda: openSoftwareDir(software_install_dir_var.get()),
 )
 # place widget with hover-over info

@@ -29,6 +29,10 @@ import IO_files_util
 import IO_user_interface_util
 
 
+# what each group's menu shows to run all its analyses; it showed "*" (UI review, 7 Dec)
+ALL_ANALYSES = "All"
+
+
 def run():
     # widgets read at RUN time
     inputFilename = GUI_util.inputFilename.get()
@@ -75,7 +79,7 @@ def run():
     def expand(category, menu_value):
         ids = corpus_profiler_util.analyses_in_category(category)
         norm = str(menu_value).lstrip("- ").strip()
-        if norm == "*" or norm == "":
+        if norm in ("*", "", ALL_ANALYSES):
             return ids
         return [aid for aid in ids if corpus_profiler_util.REGISTRY[aid]["label"] == norm]
 
@@ -398,11 +402,11 @@ counts_checkbox = tk.Checkbutton(
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, counts_checkbox, True
 )
-counts_menu_var.set("*")
+counts_menu_var.set(ALL_ANALYSES)
 counts_menu = tk.OptionMenu(
     window,
     counts_menu_var,
-    "*",
+    ALL_ANALYSES,
     "--- Statistics (sentences, words, syllables)",
     "     N-grams",
     "     Sentence length",
@@ -452,8 +456,8 @@ entities_checkbox = tk.Checkbutton(
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, entities_checkbox, True
 )
-entities_menu_var.set("*")
-entities_menu = tk.OptionMenu(window, entities_menu_var, "*", "Gender, dates, dialogue (via CoreNLP)")
+entities_menu_var.set(ALL_ANALYSES)
+entities_menu = tk.OptionMenu(window, entities_menu_var, ALL_ANALYSES, "Gender, dates, dialogue (via CoreNLP)")
 y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier_integer, entities_menu, False)
 
 # 3b. Spatial — geocodable & symbolic space (network-heavy: pointers to the GIS / Symbolic Space GUIs)
@@ -468,11 +472,11 @@ spatial_checkbox = tk.Checkbutton(
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, spatial_checkbox, True
 )
-spatial_menu_var.set("*")
+spatial_menu_var.set(ALL_ANALYSES)
 spatial_menu = tk.OptionMenu(
     window,
     spatial_menu_var,
-    "*",
+    ALL_ANALYSES,
     "Geocodable space: proportional-symbol map of corpus locations (Nominatim/Google)",
     "Full geocoding & mapping: geocoder choice, API key, Google Earth / folium / distances  (opens GIS GUI)",
     "Symbolic space: actors in non-geocodable space (house, field, forest, threshold)",
@@ -488,11 +492,11 @@ syntax_checkbox = tk.Checkbutton(
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, syntax_checkbox, True
 )
-syntax_menu_var.set("*")
+syntax_menu_var.set(ALL_ANALYSES)
 syntax_menu = tk.OptionMenu(
     window,
     syntax_menu_var,
-    "*",
+    ALL_ANALYSES,
     "Parts of speech: nouns, verbs, adjectives, adverbs, pronouns (Stanza POS)",
     "Dependency · clause · function words · complexity · readability  (opens CoNLL Analyzer)",
 )
@@ -506,11 +510,11 @@ semantics_checkbox = tk.Checkbutton(
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, semantics_checkbox, True
 )
-semantics_menu_var.set("*")
+semantics_menu_var.set(ALL_ANALYSES)
 semantics_menu = tk.OptionMenu(
     window,
     semantics_menu_var,
-    "*",
+    ALL_ANALYSES,
     "Noun & verb classes (WordNet top synsets)",
     "Word embeddings (BERT): interactive 2-D t-SNE semantic map",
     "WSD · semantic similarity · nominalization  (opens Semantic Analysis GUI)",
@@ -523,11 +527,11 @@ topics_checkbox = tk.Checkbutton(window, text="What is it about?  (Topics)", var
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, topics_checkbox, True
 )
-topics_menu_var.set("*")
+topics_menu_var.set(ALL_ANALYSES)
 topics_menu = tk.OptionMenu(
     window,
     topics_menu_var,
-    "*",
+    ALL_ANALYSES,
     "Topic modeling (Gensim LDA)",
     "BERTopic · MALLET · coherence tuning  (opens Topic Modeling GUI)",
 )
@@ -541,11 +545,11 @@ narrative_checkbox = tk.Checkbutton(
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, narrative_checkbox, True
 )
-narrative_menu_var.set("*")
+narrative_menu_var.set(ALL_ANALYSES)
 narrative_menu = tk.OptionMenu(
     window,
     narrative_menu_var,
-    "*",
+    ALL_ANALYSES,
     "SVO (Subject-Verb-Object)",
     "SRL (Semantic Role Labeling)",
     "Coreference · 5 Ws  (opens SVO GUI)",
@@ -560,11 +564,11 @@ sentiment_checkbox = tk.Checkbutton(
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, sentiment_checkbox, True
 )
-sentiment_menu_var.set("*")
+sentiment_menu_var.set(ALL_ANALYSES)
 sentiment_menu = tk.OptionMenu(
     window,
     sentiment_menu_var,
-    "*",
+    ALL_ANALYSES,
     "Sentiment (Stanza)",
     "BERT · spaCy · VADER · NRC · SentiWordNet  (opens Sentiment GUI)",
 )
@@ -582,11 +586,11 @@ characters_checkbox = tk.Checkbutton(
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, characters_checkbox, True
 )
-characters_menu_var.set("*")
+characters_menu_var.set(ALL_ANALYSES)
 characters_menu = tk.OptionMenu(
     window,
     characters_menu_var,
-    "*",
+    ALL_ANALYSES,
     "Emotion arcs (NRC 8 emotions, per character across the story)",
     "Movement in time & space (each character’s places over the story, mapped)",
 )

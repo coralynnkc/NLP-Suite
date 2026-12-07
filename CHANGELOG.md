@@ -18,6 +18,15 @@ release workflow). Keep the newest version's section at the very top and update 
 - SVO has a Subjects, Verbs and Objects header over its three groups of Lemmatize and Filter options.
 - A missing parser & language config is copied from the defaults the NLP Suite ships, instead of a warning in every tool that opens; if it cannot be read, the Parser & language setup opens without the warning.
 - Sliders (CoreNLP memory, document and sentence length, k-means, keywords, confidence) show their value beside them.
+- The bottom row is one bar from the left: Read Me, Watch videos (where a tool has videos), Open TIPS files and Setup sit side by side with no gap where one is missing, all in black. "Open reminders" is gone from it: a tool's reminders are under Setup > Reminders, or a small Reminders menu where there is no Setup menu.
+- The ⓘ is the height of the text beside it, not of a button.
+- The small buttons that open the selected file, folder or config show ↗; they were blank.
+- "Data tools" sits next to "Open output files" in the tools that make no chart, not alone at the far right.
+- The NLP menu has no RUN button: its Open button does the same.
+- Disabled text is darker, about 5:1 against the background (Windows and Linux; the Mac draws it in its own grey).
+- File search by word: its three options after +K have labels (Extract -K +K sentences, Words must co-occur, Create subcorpus of the files found), on a row of their own.
+- File checker/converter/cleaner: its Check, Convert and Clean menus say "Choose…" until you pick one; Corpus profiler's group menus say "All", not "*".
+- File classifier: an empty row with a repeated help text is gone.
 
 ## v1.6.56
 - **Menu: two tools no longer shown as "not available yet".** "Spelling checker cleaner" and WordNet (Semantic aggregation) were greyed out because their menu labels did not match the tools; they open again. "Hedge/uncertainty annotator", which has no tool behind it, is gone from the menu. A test now checks every menu label. Also fixed: typos in messages ("currently", "Setup INPUT/OUTPUT", "Square root", "subdirectory"), the menu's missing-input warnings titled "Warning" rather than "Fatal error", and tooltips that described a red/black colour code the buttons no longer use.

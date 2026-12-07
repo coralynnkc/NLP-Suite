@@ -64,7 +64,9 @@ for _n in ('askyesno', 'askokcancel', 'askretrycancel', 'askquestion'):
     setattr(_mb, _n, lambda *a, **k: True)
 target, png = sys.argv[1], sys.argv[2]
 try:
-    spec = importlib.util.spec_from_file_location("_gui", os.path.join(SRC, target))
+    # run as a script would, so a GUI that builds its window under `if __name__ == "__main__":` (data_manipulation)
+    # is built too
+    spec = importlib.util.spec_from_file_location("__main__", os.path.join(SRC, target))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
 except SystemExit:
@@ -95,7 +97,7 @@ def walk(widget, ox, oy):
         try:
             cx, cy = ox + ch.winfo_x(), oy + ch.winfo_y()
             manager = ch.winfo_manager()  # in_= frames, as in gui_layout_gate.py
-            info = ch.grid_info() if manager == 'grid' else ch.place_info() if manager == 'place' else {}
+            info = {'grid': ch.grid_info, 'place': ch.place_info, 'pack': ch.pack_info}.get(manager, dict)()
             rects.append((cx, cy, cx + ch.winfo_width(), cy + ch.winfo_height(), str(ch), str(info.get('in', ''))))
             if ch.winfo_class() != 'TNotebook':
                 walk(ch, cx, cy)

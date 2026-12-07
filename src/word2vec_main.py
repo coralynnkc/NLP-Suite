@@ -462,7 +462,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 open_word_distance_file_button = tk.Button(
     window,
     width=GUI_IO_util.open_file_directory_button_width,
-    text="",
+    text=GUI_IO_util.OPEN_MARK,
     command=lambda: IO_files_util.openFile(window, word_distance_file_var.get()),
 )
 # openInputFile_button.configure(state='disabled')

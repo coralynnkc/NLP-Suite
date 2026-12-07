@@ -45,7 +45,9 @@ import GUI_IO_util
 GUI_util.window.mainloop = lambda *a, **k: None
 target = sys.argv[1]
 try:
-    spec = importlib.util.spec_from_file_location("_gui", os.path.join(SRC, target))
+    # run as a script would, so a GUI that builds its window under `if __name__ == "__main__":` (data_manipulation)
+    # is built too
+    spec = importlib.util.spec_from_file_location("__main__", os.path.join(SRC, target))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
 except SystemExit:
@@ -68,10 +70,10 @@ def walk(widget, ox, oy):
     for ch in widget.winfo_children():
         try:
             cx, cy = ox + ch.winfo_x(), oy + ch.winfo_y()
-            # the frame a widget is gridded or placed IN (in_=), when that is not its parent: RUN and CLOSE sit in
+            # the frame a widget is gridded, placed or packed IN (in_=), when that is not its parent: RUN and CLOSE sit in
             # a corner frame but keep the window as parent (GUI_util.GUI_bottom)
             manager = ch.winfo_manager()
-            info = ch.grid_info() if manager == 'grid' else ch.place_info() if manager == 'place' else {}
+            info = {'grid': ch.grid_info, 'place': ch.place_info, 'pack': ch.pack_info}.get(manager, dict)()
             rects.append((cx, cy, cx + ch.winfo_width(), cy + ch.winfo_height(), ch.winfo_class(), str(ch),
                           str(info.get('in', ''))))
             if ch.winfo_class() != 'TNotebook':
