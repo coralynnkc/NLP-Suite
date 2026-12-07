@@ -1,4 +1,4 @@
-"""The window header: the release label says what its numbers are, the title is the tool's name (6.2 #4, #6)."""
+"""The window header: the release label says what its numbers are, the title is the tool's name (UI overhaul #4, #6)."""
 
 import window_header_util as r
 

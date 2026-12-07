@@ -1,7 +1,7 @@
 """GUIs listed in GUI_IO_util.NO_CHART_GUIS show no chart menus, so none of them may use a chart setting.
 
 GUI_bottom leaves out the chart package, chart type and data transformation menus in these GUIs
-(docs/future-work.md 6.2 #5). A GUI that reads one of those settings and passes the value on must not be listed:
+(future-work, UI overhaul #5). A GUI that reads one of those settings and passes the value on must not be listed:
 the user could no longer change it. Reading it into a variable that is never used is allowed (several GUIs did).
 """
 

@@ -301,7 +301,7 @@ run_button.bind("<ButtonRelease-1>", _track_run_click, add="+")
 
 
 def show_run_status(beside=None):
-    """Say why RUN is disabled in a line under it, in place of the popups some GUIs showed on opening (6.2 #9).
+    """Say why RUN is disabled in a line beside it, in place of the popups some GUIs showed at open (UI overhaul #9).
 
     RUN is enabled and disabled by GUI_util and by each GUI's own callbacks, so the line follows the button's
     state rather than any one of them. A click on the disabled RUN still gives the full message.

@@ -14,7 +14,7 @@ Order decided by Cora on 3 Dec: the analyses students use most come before the U
    - re-time a fresh unzip's first BERTopic run on Windows [Performance]
    - GLiNER in the course (a TIPS session)
 3. **Characters and the classifier:** check the character tools against a hand-coded chapter before they change again; characters from coreference, not only names; the classifier with the configurable embeddings.
-4. **UI overhaul**, as its own releases [UI overhaul]. Start from `spike/ui-chrome` (fork) and fix its problems first (finding #20: bottom-row alignment, "Paste text", the taller ⓘ on Windows). Then the first-run experience (#580) and running-time estimates in the reminders (#883, #547).
+4. **UI overhaul**, as its own releases [UI overhaul]. First `ui/chrome-fixes` (the ⓘ, version label, "Paste text…", RUN and CLOSE in the corner): check it on Windows (finding #20), then the rest of "Content and chrome first". Then the first-run experience (#580) and running-time estimates in the reminders (#883, #547).
 5. **SRL** (#129) and a non-CoreNLP path for OpenIE, enhanced dependencies, clauses and dates [Outdated NLP tools and models].
 6. **A documentation site in place of the wiki** [Documentation site]. Tell Roberto before switching.
 7. **MALLET 2.1**, its own release with its own release check [MALLET 2.1].

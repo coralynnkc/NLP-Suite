@@ -1,6 +1,6 @@
 """The window title and the release label beside the logo, in every window (GUI_util).
 
-The release label showed "Release 1.6.49/1.6.54" with no word on what the two numbers were (docs/future-work.md 6.2 #4); the
+The release label showed "Release 1.6.49/1.6.54" with no word on what the two numbers were (UI overhaul #4); the
 hover text that explained them was lost in the grid layout. No third-party imports; tested in
 tests/test_window_header_util.py.
 """

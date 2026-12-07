@@ -132,7 +132,7 @@ remindersPath = os.path.join(NLPPath, "reminders")
 
 
 # The function places and displays a message for each ? HELP button in the GUIs
-HELP_MARK = "\u24d8"  # ⓘ, in place of the "? HELP" button that started every row (docs/future-work.md 6.2 #2)
+HELP_MARK = "\u24d8"  # ⓘ, in place of the "? HELP" button that started every row (future-work, UI overhaul #2)
 
 
 BUTTON_GAP = 10  # px between a button and the widget right of it
@@ -572,7 +572,7 @@ grid_layout_enabled = True
 #               the smaller Mac screen, so on Mac these keep the compact hand-tuned .place coordinates.
 # To add a Windows-/Linux-only opt-out later, just use scope 'win32' / 'linux'.
 # GUIs whose RUN makes no chart: GUI_bottom leaves out the chart package, chart type and data transformation
-# menus, which did nothing there (docs/future-work.md 6.2 #5). tests/test_no_chart_guis.py fails if one of these
+# menus, which did nothing there (future-work, UI overhaul #5). tests/test_no_chart_guis.py fails if one of these
 # starts reading a chart setting, so the list cannot hide a menu a GUI uses.
 NO_CHART_GUIS = {
     "charts_Excel_main.py",

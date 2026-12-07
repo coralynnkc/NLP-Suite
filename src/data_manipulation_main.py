@@ -1409,7 +1409,7 @@ if __name__ == "__main__":
 
     if (GUI_util.input_main_dir_path.get() != "") or (os.path.basename(GUI_util.inputFilename.get())[-4:] != ".csv"):
         GUI_util.run_button.configure(state="disabled")
-        # said in the red line under RUN (GUI_util.show_run_status), not in a popup when the window opens (6.2 #9)
+        # said in the red line beside RUN (GUI_util.show_run_status), not in a popup at open (UI overhaul #9)
         GUI_util.last_input_problem = (
             "the Data manipulation tools need a csv FILE in INPUT (Setup INPUT/OUTPUT configuration)"
         )
