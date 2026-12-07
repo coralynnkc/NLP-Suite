@@ -23,13 +23,39 @@ def shoot(name):
     for _ in range(10):
         root.update()
         time.sleep(0.1)
-    full = ImageGrab.grab()
-    scale = full.width / root.winfo_screenwidth()
-    x, y, w, h = root.winfo_rootx(), root.winfo_rooty(), root.winfo_width(), root.winfo_height()
     out = os.path.join(HERE, "screenshots", name.replace("_pilot", "") + ("_" + os.environ["NLP_PILOT_PALETTE"] if os.environ.get("NLP_PILOT_PALETTE") else "") + ".png")
-    full.crop((round(x * scale), round(y * scale), round((x + w) * scale), round((y + h) * scale))).save(out)
+    # ImageGrab copies the screen, so another window in front of the pilot ends up in the shot. Check the
+    # window's own background at its four corners, and try again (raising it each time) before giving up.
+    for attempt in range(5):
+        root.lift()
+        root.focus_force()
+        for _ in range(5):
+            root.update()
+            time.sleep(0.1)
+        full = ImageGrab.grab()
+        scale = full.width / root.winfo_screenwidth()
+        x, y, w, h = root.winfo_rootx(), root.winfo_rooty(), root.winfo_width(), root.winfo_height()
+        shot = full.crop((round(x * scale), round(y * scale), round((x + w) * scale), round((y + h) * scale)))
+        if is_own_window(shot, root.cget("fg_color")):
+            shot.save(out)
+            root.destroy()
+            print(out)
+            return
+        time.sleep(1)
     root.destroy()
-    print(out)
+    print("SKIPPED " + name + ": another window covers it; nothing saved", file=sys.stderr)
+
+
+def is_own_window(shot, background):
+    """True when the shot's corners are the window's background colour (a window in front would cover them)."""
+    if isinstance(background, (list, tuple)):
+        background = background[0]
+    target = tuple(int(background.lstrip("#")[i : i + 2], 16) for i in (0, 2, 4))
+    rgb = shot.convert("RGB")
+    inset = 12
+    corners = [(inset, inset + 20), (rgb.width - inset, inset + 20), (inset, rgb.height - inset - 20),
+               (rgb.width - inset, rgb.height - inset - 20)]
+    return all(sum(abs(a - b) for a, b in zip(rgb.getpixel(c), target)) < 24 for c in corners)
 
 
 if __name__ == "__main__":
