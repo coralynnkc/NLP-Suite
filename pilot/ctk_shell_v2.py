@@ -164,7 +164,13 @@ class ToolWindow:
         buttons.grid(row=0, column=1, columnspan=2, sticky="w")
         self.button(buttons, "Setup INPUT/OUTPUT configuration").pack(side="left", padx=(0, 8))
         self.dropdown(buttons, ["Default I/O configuration", "Select any I/O csv config file"], width=230).pack(
-            side="left", padx=(0, 8))
+            side="left")
+        # the fourth \u2197 of the Tk window: the csv the menu's configuration is saved in
+        config = ctk.CTkButton(buttons, text="\u2197", width=30, height=30, font=font(13), fg_color="transparent",
+                               text_color=TEXT, hover_color=FIELD_HOVER, corner_radius=6,
+                               command=lambda: self.say("Opens NLP_default_IO_config.csv."))
+        config.pack(side="left", padx=(2, 8))
+        Tooltip(config, "Open NLP_default_IO_config.csv, where this configuration is saved")
         self.button(buttons, "Paste text…").pack(side="left")
         for i, (label, name, where) in enumerate((("INPUT DIR", input_dir, "~/Documents/qtm446"),
                                                    ("OUTPUT DIR", output_dir, "~/Documents/qtm446"))):
@@ -178,7 +184,7 @@ class ToolWindow:
                                    text_color=TEXT, hover_color=FIELD_HOVER, corner_radius=6,
                                    command=lambda n=name: self.say("Opens " + n + "."))
             opener.pack(side="right", padx=4, pady=2)
-            Tooltip(opener, "Open the folder")
+            Tooltip(opener, "Open the input folder" if label.startswith("INPUT") else "Open the output folder")
 
     # --- widgets --------------------------------------------------------------------------------------
     def help(self, parent, title, text):
