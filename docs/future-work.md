@@ -197,11 +197,11 @@ Built from Markdown since 1.6.56 (`TIPS md/`, `build_tips.py`). `Universal depen
 | 1616 | Progress indicator never shows "complete" | Needs info | Probably the OS busy cursor; reporter asked for OS and screenshot (1 Dec) |
 | 1614 | GIS country-bias list has only 2 countries | Needs info | Not reproduced; reporter asked for a screenshot (1 Dec) |
 | 1566 | Excel "by Document" charts: no Document ID, no hyperlink | Enhancement | |
-| 1561 | CoNLL analyzer passive verbs: wrong DEPRELs in output | Bug | Possibly the DEPREL filter fixed by PR #1679 |
+| 1561 | CoNLL analyzer passive verbs: wrong DEPRELs in output | Bug | Retest: the DEPREL filter fix (re-applied from #1679 in `cad59788`) may have fixed it |
 
 ### Roberto's notes (2021–2024)
 
-Every student bug report from those years was closed as stale on 2–3 Dec, with a comment asking to reopen with steps if it still happens on v1.6.49 or later. Roberto's own notes (`Emory-NLP`) were triaged by Claude on 3 Dec; #311, #1324, #1527 (done) and #1513 (Stanza's behaviour) were closed. 103 remain, sorted by what to do with each.
+Roberto's own notes (`Emory-NLP`), triaged on 3 Dec, sorted by what to do with each.
 
 **Larger features.**
 - Speed: pandas instead of per-record loops (#1507; see Performance).
