@@ -1450,6 +1450,19 @@ def getDictFile(lemma_checkbox_var, filter_checkbox_var, dict_path_var, checkbox
     dict_path_var.set(filePath)
 
 
+# a header over each of the three Lemmatize/Filter groups, which did not say what they were for (future-work, UI
+# overhaul #12)
+for header_text, header_x in (
+    ("Subjects", GUI_IO_util.labels_x_coordinate),
+    ("Verbs", GUI_IO_util.open_reminders_x_coordinate),
+    ("Objects", GUI_IO_util.run_button_x_coordinate),
+):
+    header_lb = tk.Label(window, text=header_text, font=GUI_IO_util.heading_font())
+    GUI_IO_util.placeWidget(
+        window, header_x, y_multiplier_integer, header_lb, True, True, False, False, 90, header_x, ""
+    )
+y_multiplier_integer = y_multiplier_integer + 1
+
 lemmatize_subjects_var.set(1)
 lemmatize_subjects_checkbox = tk.Checkbutton(
     window,
@@ -2104,6 +2117,14 @@ def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
         help_button_x_coordinate,
         y_multiplier_integer,
         "NLP Suite Help",
+        "The three groups of options below are for the Subjects, the Verbs and the Objects of the SVO triplets: "
+        "lemmatize each and filter it with a dictionary." + GUI_IO_util.msg_Esc,
+    )
+    y_multiplier_integer = GUI_IO_util.place_help_button(
+        window,
+        help_button_x_coordinate,
+        y_multiplier_integer,
+        "NLP Suite Help",
         "Please, tick the 'Lemmatize' checkboxes to produce lemmatized subjects, verbs, or objects. When SVOs are lemmatized, the algorithm will aggregate the Subjects and Objects (nouns) and Verbs (verbs) into WordNet top synset categories (e.g., 'run' into 'motion').\n\nTick the 'Filter' checkboxes to filter all SVO extracted triplets for Subjects, Verbs, and Objects via dictionary filter files.\n\nDictionary filter files can be created via WordNet and saved in the 'lib/wordLists' subfolder.\n\nFor instance, you can filter SVO by social actors and social action. In fact, the file 'social-actor-list.csv', created via WordNet with multiple keywords (act, group, person) and saved in the 'lib/wordLists' subfolder, will be automatically loaded as the DEFAULT dictionary file (Press ESCape to clear selection); the file 'social-action-list.csv' is similarly created via WordNet using multiple keywords (change, cognition, communication, contact, emotion, motion, social), saved in the 'lib/wordLists' subfolder, and automatically loaded as the DEFAULT dictionary file for verbs.\n\nWhen working on folktales, animals, or even plants, may also act and speak. You may use the animal_list.csv filter file, based on the multiple multiple keywords (act, group, person, animal) or (act, group, person, animal, plants) and saved in the 'lib/wordLists' subfolder.\n\nYou can edit these lists, adding and deleting entries at any time, using any text editor.\n\nWordNet produces thousands of entries for nouns and verbs. For more limited domains, you way want to pair down the number to a few hundred entries.\n\nFILTER FILES BASED ON WordNet MUST CONTAIN LEMMATIZED ENTRIES, SINCE WordNet IS BASED ON LEMMATIZED ENTRIES.\n\nA NOTE ON CONTRACTED FORMS: CoreNLP tokenizes contractions, so a contracted auxiliary or copula verb (e.g., 'It's in the area' → It / 's / area) is extracted with its original contracted surface form ('s, 've, 're, 'll, 'd). The Suite leaves these AS IN THE ORIGINAL text and does not normalize them; ticking the 'Lemmatize' Verb checkbox maps them to their base form ('s → be, 've → have, 'll → will). The Saxon (possessive) genitive 's, as in 'Claude's book', is tagged as a possessive ending, not a verb, so it is NEVER extracted as a Verb (V); it can only appear glued to a Subject or Object noun phrase."
         + GUI_IO_util.msg_Esc,
     )
@@ -2288,10 +2309,9 @@ GUI_util.setup_menu.trace_add("write", activate_NLP_options)
 activate_NLP_options()
 
 if error:
-    mb.showwarning(
-        title="Warning",
-        message="The config file 'NLP_default_package_language_config.csv' could not be found in the sub-directory 'config' of your main NLP Suite folder.\n\nThe Parser & language setup window opens next (it may be behind this one). Choose the options and CLOSE it: this window waits until then.",
-    )
+    # the config could not be read (it is copied from lib/config_defaults when missing): open the setup window,
+    # no warning dialog first (future-work, UI overhaul #9)
+    print("The parser & language config could not be read: opening the Parser & language setup window.")
     run_script_util.run_script("NLP_setup_package_language_main.py")
 
 # this will display the correct hover-over info after the python call, in case options were changed

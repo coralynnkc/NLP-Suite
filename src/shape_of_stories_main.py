@@ -640,7 +640,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.shape_of_stories_memory_lb_pos, y_multiplier_integer, memory_var_lb, True
 )
 
-memory_var = tk.Scale(window, from_=1, to=16, orient=tk.HORIZONTAL)
+memory_var = GUI_IO_util.Slider(window, 1, 16)
 memory_var.set(6)
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.shape_of_stories_memory_pos, y_multiplier_integer, memory_var

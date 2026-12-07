@@ -887,7 +887,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Tick the checkbox to run the word sense induction (WSI) algorithm to automatically identify the different senses expressed by a word used in your corpus based on Lucy & Bamman, 2021, BERT model.\nAdjust the various options in the next line of widgets to control the model parameters.",
 )
 
-k_means_min_var = tk.Scale(window, from_=2, to=9, orient=tk.HORIZONTAL)
+k_means_min_var = GUI_IO_util.Slider(window, 2, 9)
 k_means_min_var.set(4)
 # place widget with hover-over info # memory_pos
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -904,7 +904,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Use the slider widget to set the K-means MINIMUM value you wish to use for word sense induction",
 )
 
-k_means_max_var = tk.Scale(window, from_=3, to=15, orient=tk.HORIZONTAL)
+k_means_max_var = GUI_IO_util.Slider(window, 3, 15)
 k_means_max_var.set(6)
 # place widget with hover-over info # memory_pos
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -945,7 +945,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Use the dropdown menu to select the N-grams to be used in computing the highest scoring N-grams to return as cluster key terms ",
 )
 
-top_keywords_var = tk.Scale(window, from_=5, to=20, orient=tk.HORIZONTAL)
+top_keywords_var = GUI_IO_util.Slider(window, 5, 20)
 top_keywords_var.set(10)
 # place widget with hover-over info # memory_pos
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -1357,10 +1357,9 @@ GUI_util.setup_menu.trace_add("write", activate_NLP_options)
 activate_NLP_options()
 
 if error:
-    mb.showwarning(
-        title="Warning",
-        message="The config file 'NLP_default_package_language_config.csv' could not be found in the sub-directory 'config' of your main NLP Suite folder.\n\nThe Parser & language setup window opens next (it may be behind this one). Choose the options and CLOSE it: this window waits until then.",
-    )
+    # the config could not be read (it is copied from lib/config_defaults when missing): open the setup window,
+    # no warning dialog first (future-work, UI overhaul #9)
+    print("The parser & language config could not be read: opening the Parser & language setup window.")
     run_script_util.run_script("NLP_setup_package_language_main.py")
     # this will display the correct hover-over info after the python call, in case options were changed
     (

@@ -12,6 +12,12 @@ release workflow). Keep the newest version's section at the very top and update 
 - When RUN is disabled, a red line beside it says why ("RUN is disabled: set the Input files directory (Setup INPUT/OUTPUT configuration)."); click it, or RUN, for the full message.
 - The paste button at the INPUT/OUTPUT row reads "Paste text…", with room before the INPUT/OUTPUT box, in every tool (it read "Paste" in the tools on the old fixed layout, flush against the box).
 - The chart menus (Excel/Plotly, chart type, data transformation) are gone from the nine tools that make no chart, among them Wordclouds, the Text classifier and the file tools; "Data tools" stays.
+- "Watch videos" appears only in the tools that have videos, in one colour; it was a red or black "No videos available" menu in 41 tools.
+- The chart-type menu lists only chart types (bar, line, pie). Its "(Open GUI)" entries, Geographic maps and Wordclouds, are in the "Data tools" menu, which opens a tool when you pick one instead of setting a value.
+- Headings and notebook tabs in Data visualization, PC-ACE data analysis and Narrative analysis are in the window's own font, bold, not red Courier.
+- SVO has a Subjects, Verbs and Objects header over its three groups of Lemmatize and Filter options.
+- A missing parser & language config is copied from the defaults the NLP Suite ships, instead of a warning in every tool that opens; if it cannot be read, the Parser & language setup opens without the warning.
+- Sliders (CoreNLP memory, document and sentence length, k-means, keywords, confidence) show their value beside them.
 
 ## v1.6.56
 - **Menu: two tools no longer shown as "not available yet".** "Spelling checker cleaner" and WordNet (Semantic aggregation) were greyed out because their menu labels did not match the tools; they open again. "Hedge/uncertainty annotator", which has no tool behind it, is gone from the menu. A test now checks every menu label. Also fixed: typos in messages ("currently", "Setup INPUT/OUTPUT", "Square root", "subdirectory"), the menu's missing-input warnings titled "Warning" rather than "Fatal error", and tooltips that described a red/black colour code the buttons no longer use.

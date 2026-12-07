@@ -730,11 +730,11 @@ try:
     nb_style.theme_use("clam")
 except Exception:
     pass
-nb_style.configure("PCACE.TNotebook.Tab", font=("Courier", 11, "bold"), foreground="red", padding=[12, 4])
+nb_style.configure("PCACE.TNotebook.Tab", font=GUI_IO_util.heading_font(), padding=[12, 4])
 nb_style.map(
     "PCACE.TNotebook.Tab",
     background=[("selected", "#d0e0f0"), ("!selected", "#e8e8e8")],
-    foreground=[("selected", "red"), ("!selected", "#999999")],
+    foreground=[("selected", "black"), ("!selected", "#555555")],
 )
 
 notebook = ttk.Notebook(window, style="PCACE.TNotebook")

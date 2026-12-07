@@ -342,7 +342,7 @@ extra_GUIs_menu_var.trace_add("write", open_extra_GUI)
 
 # ── 1. Characters: Who & Whom ──
 
-characters_lb = tk.Label(window, text="Characters: Who & Whom", foreground="red", font=("Courier", 12, "bold"))
+characters_lb = tk.Label(window, text="Characters: Who & Whom", font=GUI_IO_util.heading_font())
 # Section title on its own grid row (it used to .place-float at an absolute y, which the grid layout no
 # longer matches -- it landed on the checkboxes). help_buttons() skips a row to keep ? HELP aligned.
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -483,7 +483,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 
 # ── 2. Action: What ──
 
-action_lb = tk.Label(window, text="Action: What", foreground="red", font=("Courier", 12, "bold"))
+action_lb = tk.Label(window, text="Action: What", font=GUI_IO_util.heading_font())
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, action_lb, False, True
 )
@@ -574,9 +574,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 
 # ── 3. Characters in action: Who does/says What ──
 
-character_action_lb = tk.Label(
-    window, text="Characters in action: Who does/says What", foreground="red", font=("Courier", 12, "bold")
-)
+character_action_lb = tk.Label(window, text="Characters in action: Who does/says What", font=GUI_IO_util.heading_font())
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, character_action_lb, False, True
 )
@@ -636,7 +634,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 
 # ── 4. Scenes/settings: When & Where ──
 
-scene_lb = tk.Label(window, text="Scenes/settings: When & Where", foreground="red", font=("Courier", 12, "bold"))
+scene_lb = tk.Label(window, text="Scenes/settings: When & Where", font=GUI_IO_util.heading_font())
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, scene_lb, False, True
 )
@@ -761,9 +759,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 
 # ── 5. Characters & emotions: How they feel ──
 
-emotions_lb = tk.Label(
-    window, text="Characters & emotions: How they feel", foreground="red", font=("Courier", 12, "bold")
-)
+emotions_lb = tk.Label(window, text="Characters & emotions: How they feel", font=GUI_IO_util.heading_font())
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, emotions_lb, False, True
 )

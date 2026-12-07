@@ -2339,35 +2339,9 @@ def GUI_bottom(
             )
 
             # TODO chart type widget (same as setup)
-            if scriptName == "data_visualization_main.py":
-                charts_type_options = [
-                    "_________________ Excel & Python options",
-                    "Bar chart",
-                    "Line chart",
-                    "Pie chart",
-                    "_________________ Open GUI",
-                    "Geographic maps (Open GUI)",
-                    "Wordcloud (Open GUI)",
-                ]
-            else:
-                charts_type_options = [
-                    "_________________ Excel & Python options",
-                    "Bar chart",
-                    "Line chart",
-                    "Pie chart",
-                    "_________________ Open GUI",
-                    "Bubble, Radar, Scatter plots (Open GUI)",
-                    "Boxplot (Open GUI)",
-                    "Colormap (Open GUI)",
-                    "Comparative bar charts (Open GUI)",
-                    "Geographic maps (Open GUI)",
-                    "Gephi (Open GUI)",
-                    "Sankey flowchart (Open GUI)",
-                    "Sunburst chart (Open GUI)",
-                    "Time mapper (Open GUI)",
-                    "Treemap chart (Open GUI)",
-                    "Wordcloud (Open GUI)",
-                ]
+            # chart types only: picking an entry chooses it. The "(Open GUI)" entries that opened another window are
+            # in the Data tools menu below (future-work, UI overhaul #18)
+            charts_type_options = ["Bar chart", "Line chart", "Pie chart"]
             charts_type_options_widget.set("Bar chart")
             charts_type_menu_lb = tk.OptionMenu(window, charts_type_options_widget, *charts_type_options)
             # place widget with hover-over info
@@ -2421,22 +2395,17 @@ def GUI_bottom(
 
             data_transformation_options_widget.trace_add("write", run_data_transformation)
 
-        def open_GUI(*args):
-            if "Geographic" in charts_type_options_widget.get():
-                run_script_util.run_script("GIS_main.py")
-            if "Wordcloud" in charts_type_options_widget.get():
-                run_script_util.run_script("wordclouds_main.py")
-            if "_____________" in charts_type_options_widget.get():
-                charts_type_options_widget.set("Bar chart")
-
-        if makes_charts:
-            charts_type_options_widget.trace_add("write", open_GUI)
-
         # if not 'data_manipulation_main.py' in scriptName and not 'data_visualization_1_main.py' in scriptName :
-        data_tools_options = ["Data/corpus sampling", "Data manipulation", "Data statistics", "Data visualization"]
-        data_tools_options_widget.set("Data tools")
-        data_tools_menu_lb = tk.OptionMenu(window, data_tools_options_widget, *data_tools_options)
-        # place widget with hover-over info
+        # A menu button, not a dropdown: each entry opens a GUI, which a list that sets a value should not do
+        # (future-work, UI overhaul #18). Geographic maps and Wordclouds were "(Open GUI)" entries of the chart list.
+        data_tools_menu_lb = tk.Menubutton(window, text="Data tools", indicatoron=True, relief=tk.RAISED)
+        data_tools_menu = tk.Menu(data_tools_menu_lb, tearoff=0)
+        data_tools_menu_lb.configure(menu=data_tools_menu)
+        for label, gui in GUI_IO_util.data_tools_entries(os.path.basename(scriptName)):
+            if label is None:
+                data_tools_menu.add_separator()
+            else:
+                data_tools_menu.add_command(label=label, command=lambda gui=gui: run_script_util.run_script(gui))
         y_multiplier_integer = GUI_IO_util.placeWidget(
             window,
             GUI_IO_util.run_button_x_coordinate,
@@ -2448,20 +2417,9 @@ def GUI_bottom(
             False,
             90,
             GUI_IO_util.open_TIPS_x_coordinate,
-            "Select the option to open the GUI that will allow you to perform selected data sampling (corpus sampling), manipulation, statistics, and visualization.",
+            "Open the GUI for data sampling (corpus sampling), manipulation, statistics or visualization, "
+            "or the Geographic maps or Wordclouds GUI.",
         )
-
-        def run_data_tool(*args):
-            if "data_manipulation_main.py" not in scriptName and "manipulation" in data_tools_options_widget.get():
-                run_script_util.run_script("data_manipulation_main.py")
-            if "statistics_csv_main.py" not in scriptName and "statistics" in data_tools_options_widget.get():
-                run_script_util.run_script("statistics_csv_main.py")
-            if "data_visualization_main.py" not in scriptName and "visualization" in data_tools_options_widget.get():
-                run_script_util.run_script("data_visualization_main.py")
-            if "sample_corpus_main.py" not in scriptName and "sampling" in data_tools_options_widget.get():
-                run_script_util.run_script("sample_corpus_main.py")
-
-        data_tools_options_widget.trace_add("write", run_data_tool)
     # else:
     #     y_multiplier_integer += 1
 
@@ -2494,45 +2452,36 @@ def GUI_bottom(
 
     # GUI_IO_util.placeWidget(window,GUI_IO_util.read_button_x_coordinate,y_multiplier_integer,readme_button,True,False,True)
 
-    videos_dropdown_field.set("Watch videos")
-    if len(videos_lookup) == 1:
-        if videos_options == "No videos available":
+    # Watch videos: one colour in every tool, and no widget in a tool without videos (Cora, 7 Dec). The red/black
+    # colour only said whether a tool had videos, and 41 tools showed a full-size "No videos available" menu
+    # (future-work, UI overhaul #5, #17).
+    if GUI_IO_util.has_videos(videos_lookup, videos_options):
+        videos_dropdown_field.set("Watch videos")
+        if isinstance(videos_options, str):
             videos_menu_lb = tk.OptionMenu(window, videos_dropdown_field, videos_options)
         else:
-            videos_menu_lb = tk.OptionMenu(window, videos_dropdown_field, videos_options)
-            videos_menu_lb.configure(foreground="red")
-    else:
-        videos_menu_lb = tk.OptionMenu(window, videos_dropdown_field, *videos_options)
-        videos_menu_lb.configure(foreground="red")
-    # place widget with hover-over info
-    y_multiplier_integer = GUI_IO_util.placeWidget(
-        window,
-        GUI_IO_util.watch_videos_x_coordinate,
-        y_multiplier_integer,
-        videos_menu_lb,
-        True,
-        False,
-        False,
-        False,
-        90,
-        GUI_IO_util.watch_videos_x_coordinate,
-        "Use the dropdown menu to select the video to watch.",
-    )
-    if not GUI_IO_util.grid_layout_enabled:
-        # the old fixed layout moves what is right of the ⓘ further left than Read Me, which sits in the ⓘ column
-        # (GUI_IO_util.legacy_x): keep Watch videos clear of Read Me's right edge
-        window.update_idletasks()
-        clear_x = int(readme_button.place_info().get("x", 0)) + readme_button.winfo_reqwidth() + 8
-        if int(videos_menu_lb.place_info().get("x", 0)) < clear_x:
-            videos_menu_lb.place_configure(x=clear_x)
-    # the video names are set in each GUI with these commands
-    #   videos_lookup = {'Setup NLP package & language options': 'https://www.youtube.com/watch?v=-F8C22F_T_E_###'}
-    #   videos_options = 'Setup NLP package & language options'
-    # or, when no videos are avilable
-    #   videos_lookup = {'No videos available': ''}
-    #   videos_options = 'No videos available'
-
-    videos_dropdown_field.trace_add("write", lambda x, y, z: watch_video(videos_lookup, scriptName))
+            videos_menu_lb = tk.OptionMenu(window, videos_dropdown_field, *videos_options)
+        y_multiplier_integer = GUI_IO_util.placeWidget(
+            window,
+            GUI_IO_util.watch_videos_x_coordinate,
+            y_multiplier_integer,
+            videos_menu_lb,
+            True,
+            False,
+            False,
+            False,
+            90,
+            GUI_IO_util.watch_videos_x_coordinate,
+            "Use the dropdown menu to select the video to watch.",
+        )
+        if not GUI_IO_util.grid_layout_enabled:
+            # the old fixed layout moves what is right of the ⓘ further left than Read Me, which sits in the ⓘ
+            # column (GUI_IO_util.legacy_x): keep Watch videos clear of Read Me's right edge
+            window.update_idletasks()
+            clear_x = int(readme_button.place_info().get("x", 0)) + readme_button.winfo_reqwidth() + 8
+            if int(videos_menu_lb.place_info().get("x", 0)) < clear_x:
+                videos_menu_lb.place_configure(x=clear_x)
+        videos_dropdown_field.trace_add("write", lambda x, y, z: watch_video(videos_lookup, scriptName))
 
     tips_dropdown_field.set("Open TIPS files")
     if len(TIPS_lookup) == 1:

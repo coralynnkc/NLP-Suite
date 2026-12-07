@@ -57,3 +57,44 @@ def test_help_mark_never_below_the_smallest_size(gui_io):
 def test_clear_x_leaves_the_gap(gui_io):
     assert gui_io.clear_x(560, 95) == 560 + 95 + gui_io.BUTTON_GAP
     assert gui_io.clear_x(560, 95, gap=0) == 655
+
+
+# --- Watch videos only in a tool that has videos (future-work, UI overhaul #5, #17) --------------------------
+
+
+def test_no_videos_means_no_widget(gui_io):
+    assert not gui_io.has_videos({"No videos available": ""}, "No videos available")
+    assert not gui_io.has_videos({}, [])
+
+
+def test_one_or_more_videos(gui_io):
+    assert gui_io.has_videos({"Setup": "https://example.org/v"}, "Setup")
+    assert gui_io.has_videos({"A": "u", "B": "v"}, ["A", "B"])
+
+
+# --- the Data tools menu opens GUIs; the chart list only chooses (future-work, UI overhaul #18) --------------
+
+
+def test_data_tools_menu_leaves_out_the_gui_itself(gui_io):
+    guis = [gui for _, gui in gui_io.data_tools_entries("wordclouds_main.py") if gui]
+    assert "wordclouds_main.py" not in guis
+    assert {"GIS_main.py", "data_visualization_main.py", "sample_corpus_main.py"} <= set(guis)
+
+
+def test_data_tools_menu_has_a_separator_before_maps_and_wordclouds(gui_io):
+    labels = [label for label, _ in gui_io.data_tools_entries("NER_main.py")]
+    assert labels.index(None) == labels.index("Geographic maps") - 1
+
+
+# --- sliders give values on their step, as tk.Scale did (future-work, UI overhaul #15) -----------------------
+
+
+def test_whole_steps_give_whole_numbers(gui_io):
+    assert gui_io.snap_to_step(4.4, 1, 1) == 4
+    assert isinstance(gui_io.snap_to_step(4.6, 1, 1), int)
+    assert gui_io.snap_to_step(61499.0, 40000, 1000) == 61000
+
+
+def test_tenth_steps(gui_io):
+    assert gui_io.snap_to_step(0.5300001, 0.0, 0.1) == 0.5
+    assert gui_io.snap_to_step(0.96, 0.0, 0.1) == 1.0

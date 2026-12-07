@@ -12,18 +12,6 @@ SRC = os.path.join(os.path.dirname(__file__), "..", "src")
 DIALOGS = {"showwarning", "showinfo", "showerror", "askyesno", "askokcancel", "askyesnocancel"}
 
 ALLOWED = {
-    # the language config file is missing: a broken install, not a choice the user made
-    "NGrams_CoOccurrences_main.py",
-    "SVO_main.py",
-    "file_checker_converter_cleaner_main.py",
-    "file_search_byWord_main.py",
-    "file_splitter_main.py",
-    "parsers_annotators_main.py",
-    "semantic_analysis_main.py",
-    "sentiment_analysis_main.py",
-    "style_analysis_main.py",
-    "syntactic_analysis_ALL_main.py",
-    "wordclouds_main.py",
     # the setup windows and the menu have no RUN line of this kind
     "NLP_menu_main.py",
     "NLP_setup_IO_main.py",

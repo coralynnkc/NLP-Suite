@@ -138,6 +138,105 @@ HELP_MARK = "\u24d8"  # ⓘ, in place of the "? HELP" button that started every 
 BUTTON_GAP = 10  # px between a button and the widget right of it
 
 
+_heading_font = None
+
+
+def heading_font():
+    """The font of section headings and notebook tabs: the window's own font, bold. Headings were red bold Courier in
+    a few tools, unlike every other text (future-work, UI overhaul #10)."""
+    global _heading_font
+    if _heading_font is None:
+        _heading_font = tkfont.nametofont("TkDefaultFont").copy()
+        _heading_font.configure(weight="bold")
+    return _heading_font
+
+
+def snap_to_step(value, lower, step):
+    """A slider value rounded to its step from the lower bound: whole numbers when the step is whole."""
+    snapped = lower + round((float(value) - lower) / step) * step
+    if float(step).is_integer() and float(lower).is_integer():
+        return int(round(snapped))
+    return round(snapped, 10)
+
+
+def Slider(parent, from_, to, step=1, length=120):
+    """A ttk.Scale with its value shown beside it, in place of tk.Scale (future-work, UI overhaul #15): a frame whose
+    get() gives the value on the step (a whole number for whole steps), as tk.Scale did, and whose
+    configure(state=) greys it out. A plain frame given these methods, not a subclass, so the smoke test's stand-in
+    tkinter (whose Frame is a function) builds it too."""
+    frame = tk.Frame(parent)
+    value_lb = tk.Label(frame, width=len(str(to)) + 1, anchor="e")
+    scale = ttk.Scale(frame, from_=from_, to=to, orient=tk.HORIZONTAL, length=length)
+    frame_configure, frame_cget = frame.configure, frame.cget
+    label_options = ("foreground", "fg", "text", "state")  # options a frame lacks: the hover code reads and sets them
+
+    def get():
+        return snap_to_step(scale.get(), from_, step)
+
+    def show(_value=None):
+        snapped = get()
+        if scale.get() != snapped:
+            scale.set(snapped)
+        value_lb.configure(text=str(snapped))
+
+    def set_value(value):
+        scale.set(value)
+        show()
+
+    def configure(cnf=None, **kw):
+        state = kw.pop("state", None)
+        if state is not None:
+            scale.state(["disabled"] if state == "disabled" else ["!disabled"])
+            value_lb.configure(state=state)
+        label_kw = {k: kw.pop(k) for k in list(kw) if k in label_options}
+        if label_kw:
+            value_lb.configure(**label_kw)
+        if cnf or kw:
+            return frame_configure(cnf, **kw)
+
+    def cget(key):
+        return value_lb.cget(key) if key in label_options else frame_cget(key)
+
+    scale.configure(command=show)
+    scale.pack(side=tk.LEFT)
+    value_lb.pack(side=tk.LEFT)
+    # on the instance, so they shadow tk.Frame's own methods for this frame only
+    for name, method in (
+        ("get", get),
+        ("set", set_value),
+        ("configure", configure),
+        ("config", configure),
+        ("cget", cget),
+    ):
+        setattr(frame, name, method)
+    show()
+    return frame
+
+
+_DATA_TOOLS = (
+    ("Data/corpus sampling", "sample_corpus_main.py"),
+    ("Data manipulation", "data_manipulation_main.py"),
+    ("Data statistics", "statistics_csv_main.py"),
+    ("Data visualization", "data_visualization_main.py"),
+    (None, None),
+    ("Geographic maps", "GIS_main.py"),
+    ("Wordclouds", "wordclouds_main.py"),
+)
+
+
+def data_tools_entries(script_name):
+    """The Data tools menu of a GUI: (label, GUI) pairs, (None, None) for a separator, without the GUI itself."""
+    return [(label, gui) for label, gui in _DATA_TOOLS if gui != script_name]
+
+
+def has_videos(videos_lookup, videos_options):
+    """Whether a tool has any video to show: GUIs pass {"No videos available": ""} and that string when it has none."""
+    if not videos_lookup:
+        return False
+    options = [videos_options] if isinstance(videos_options, str) else list(videos_options)
+    return any(option and option != "No videos available" for option in options)
+
+
 def clear_x(left_x, left_width, gap=BUTTON_GAP):
     """The first x right of a widget at left_x, left_width wide, that leaves gap px free."""
     return int(left_x) + int(left_width) + gap
@@ -378,6 +477,7 @@ def hover_over_widget(
         or "combobox" in str(widget_name)
         or "listbox" in str(widget_name)
         or "entry" in str(widget_name)
+        or widget_name.winfo_class() == "Frame"  # a frame has no text, e.g. GUI_IO_util.Slider
     ):
         wording = ""
     else:
@@ -1624,7 +1724,7 @@ def slider_widget(window, textCaption, lower_bound, upper_bound, default_value):
     top = tk.Toplevel(window)
     l = tk.Label(top, text=textCaption)
     l.pack()  # put the widget on the window
-    s = tk.Scale(top, from_=lower_bound, to=upper_bound, orient=tk.HORIZONTAL)
+    s = Slider(top, lower_bound, upper_bound)
     s.set(default_value)
     s.pack()  # put the widget on the window
 
