@@ -16,10 +16,11 @@ def build():
         tips=["Topic modeling", "BERTopic", "MALLET", "Gensim"])
     topics = shell.ctk.CTkFrame(w.body, fg_color="transparent")
     w.label("Number of topics", parent=topics).pack(side="left", padx=(0, 14))
-    entry = shell.ctk.CTkEntry(topics, width=60, height=30, font=shell.font(13), corner_radius=6,
-                               border_color=shell.BUTTON_BORDER, fg_color="white")
+    entry = shell.ctk.CTkEntry(topics, width=56, height=30, font=shell.font(13), corner_radius=6, border_width=1,
+                               border_color=shell.BUTTON_BORDER, fg_color="white", text_color=shell.TEXT,
+                               justify="center")
     entry.insert(0, "20")
-    entry.pack(side="left")
+    entry.pack(side="left", pady=(2, 0))  # CTkEntry sits 2px above a CTkLabel of the same height on the Mac
     w.row("How many topics each model finds.", "Number of topics", topics)
     methods = []
     for method, subs in (
