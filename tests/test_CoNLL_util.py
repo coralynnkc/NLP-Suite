@@ -230,7 +230,7 @@ def test_heads_written_as_floats_are_followed():
 
 def test_noun_and_verb_lists_come_out_in_the_same_order_every_run(real_pandas, tmp_path):
     # they went through a set and were written unsorted: Python randomizes string hashing per process, so the
-    # same words came out in a different order on every run (the 1.6.47 and 1.6.49 tool sweeps, future-work 12.4)
+    # same words came out in a different order on every run (the 1.6.47 and 1.6.49 tool sweeps)
     nouns = [f"noun{i:02d}" for i in range(30)]
     path = tmp_path / "NLP_CoNLL.csv"
     with open(path, "w", newline="", encoding="utf-8") as f:

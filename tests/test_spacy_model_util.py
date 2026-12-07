@@ -1,4 +1,4 @@
-"""spacy_model_util: real model names per language, the transformer choice, one cached load (future-work 12.2)."""
+"""spacy_model_util: real model names per language, the transformer choice, one cached load (docs/future-work.md, Parsers)."""
 
 import ast
 import os

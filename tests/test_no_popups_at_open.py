@@ -1,4 +1,4 @@
-"""No tool window opens with a popup about its INPUT (docs/future-work.md 6.2 #9).
+"""No tool window opens with a popup about its INPUT (docs/future-work.md, UI overhaul, finding #9).
 
 Why RUN is disabled is said when the disabled RUN is clicked (GUI_util._explain_disabled_run). This reads every
 *_main.py and lists the dialogs in code that runs when the window opens (outside any function); only the files

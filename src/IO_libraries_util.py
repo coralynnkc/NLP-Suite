@@ -417,7 +417,7 @@ def check_CoreNLPVersion(CoreNLPdir, calling_script="", silent=False):
     import requests
 
     # get latest downloadable version. It runs at the start of every CoreNLP run: without a timeout a stalled
-    # connection froze the GUI indefinitely (docs/future-work.md 6.6)
+    # connection froze the GUI indefinitely
     try:
         response = requests.get("https://api.github.com/repos/stanfordnlp/CoreNLP/releases/latest", timeout=5)
     except Exception:
@@ -701,7 +701,7 @@ def open_url(
 
     import requests
 
-    # a timeout, so that a stalled connection cannot freeze the GUI (docs/future-work.md 6.6)
+    # a timeout, so that a stalled connection cannot freeze the GUI
     try:
         status_code = requests.get(url, timeout=10).status_code
     except requests.RequestException as e:

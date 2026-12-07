@@ -1,5 +1,5 @@
 """NER with GLiNER (https://github.com/urchade/GLiNER), a zero-shot model, in place of the IBM zshot option the
-NER GUI listed but never implemented (future-work 12.1).
+NER GUI listed but never implemented (docs/future-work.md, Outdated NLP tools and models).
 
 GLiNER is prompted with plain-language entity types rather than trained on a fixed tag set. The NLP Suite asks
 it for the OntoNotes tags its other NER packages (BERT, spaCy, Stanza) use, each as a prompt, and writes the

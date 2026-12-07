@@ -1,4 +1,4 @@
-"""Helpers that behave the same on pandas 2 and pandas 3 (1.6.52, future-work 3.2).
+"""Helpers that behave the same on pandas 2 and pandas 3 (1.6.52).
 
 pandas 3 stores text columns as the "str" dtype, not "object", so a test like dtype == "object" stops
 recognising them: the statistics would then treat a text column as a number column.
