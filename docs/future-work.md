@@ -27,7 +27,7 @@ Scanned 10 Nov 2026: every `src/*.py` whose module name appears nowhere else in 
 
 ## 2. Bundle size
 
-Zips of 1.6.49: 818 MB (Mac), 877 MB (Windows). 1.6.44 trimmed the spec to what the menu runs and dropped TensorFlow and 14 unused packages. Measured on the 1.6.52 Mac candidate (3 Dec; zip 700 MB, unpacked 2.2 GB): `python-env` 1,920 MB, `jre` 130, `lib` 71, `TIPS` 61, `_internal` 58. In site-packages: torch 646 MB (`libtorch_cpu.dylib` alone 418), llvmlite 126 (numba, for UMAP and HDBSCAN), transformers 120, scipy 100, pandas 83, sympy 79 (torch needs it), plotly 61, scikit-learn 49, gensim 46. Bytecode (`__pycache__`) is 323 MB unpacked, 124 MB of the zip: kept on purpose (5.1, the first open). 1.6.52 removes the packages' own test suites (201 MB unpacked, 69 MB zipped; gensim 21, pandas 11, scipy 8, sympy 7) and torch's C++ headers (38 MB, 9 zipped) in the build.
+Zips of 1.6.56: 665 MB (Mac), 707 MB (Windows), against 818 and 877 for 1.6.49. 1.6.44 trimmed the spec to what the menu runs and dropped TensorFlow and 14 unused packages. Measured on a 1.6.56 Mac candidate (3 Dec; zip 700 MB, unpacked 2.2 GB): `python-env` 1,920 MB, `jre` 130, `lib` 71, `TIPS` 61, `_internal` 58. In site-packages: torch 646 MB (`libtorch_cpu.dylib` alone 418), llvmlite 126 (numba, for UMAP and HDBSCAN), transformers 120, scipy 100, pandas 83, sympy 79 (torch needs it), plotly 61, scikit-learn 49, gensim 46. Bytecode (`__pycache__`) is 323 MB unpacked, 124 MB of the zip: kept on purpose (5.1, the first open). The build removes the packages' own test suites (201 MB unpacked, 69 MB zipped; gensim 21, pandas 11, scipy 8, sympy 7) and torch's C++ headers (38 MB, 9 zipped) in the build.
 
 What is left is mostly torch. A CPU-only torch is what the Mac wheel already is; on Windows, check that pip resolves the CPU wheel and not a CUDA one (the Windows zip is 44 MB larger).
 
@@ -54,7 +54,7 @@ The local dev env for 3.11 is `NLP311` (conda, Python 3.11.18, Tcl 8.6.15). It d
 
 ### 3.3 Tcl/Tk 9 on the Mac (since 1.6.49)
 
-1.6.49 bundles CPython 3.11.18 and 1.6.52 3.13.18 (python-build-standalone `20261124`): Tcl/Tk 9 on the Mac, 8.6 on Windows (the build's Tcl check expects exactly that). What keeps the Mac looking like 8.6, all in `src/tk9_fonts_util.py`, macOS + Tk 9 only:
+1.6.56 bundles CPython 3.13.18 (python-build-standalone `20261124`; 1.6.49 had 3.11.18): Tcl/Tk 9 on the Mac, 8.6 on Windows (the build's Tcl check expects exactly that). What keeps the Mac looking like 8.6, all in `src/tk9_fonts_util.py`, macOS + Tk 9 only:
 - **Fonts:** Tk 9 draws N points as 4/3 N pixels whatever `tk scaling` says; the shim turns point size N into -N px in widget options, ttk styles and `tkinter.font.Font`.
 - **`tk scaling` stays at Tk 9's 1.333.** Tk 9 converts a pixel size to points with it before drawing, so setting 8.6's 1.0 made every -N px font a third larger again (the first 1.6.49 candidate; #1819). Distances in c/i/m/p units follow it too: the only ones in `src/` were the welcome screen's three unsized canvases, which now get 8.6's 283x198 px.
 - With both, the default font, buttons, labels and canvases measure the same as Tk 8.6 to the pixel, and the layout gate gives the same result per GUI on a Mac (30 Nov).
@@ -63,15 +63,15 @@ Open:
 - **Disabled ttk comboboxes: Tk 9's own drawing, no fix at the style level.** On Tk 9 (aqua) they draw a white field with a separate square arrow box, like an enabled one, where 8.6 drew them greyed; they are also 7 px wider. In DB SQL the fourth Cross-complex query box (x +680, width 20) now touches the + button (x +840; the other boxes are 180–190 px apart, this gap 160); the same look in DB PC-ACE data validation, CoNLL table analyzer, Knowledge graphs, GIS and Semantic aggregation (10 px wider window). Tk's source (`macosx/ttkMacOSXTheme.c`, the same in 9.0.4, `core-9-0-branch` and `main` on 28 Nov): the aqua `TCombobox` layout is `Combobox.button` > padding > textarea, and `Combobox.button` reads no style options (`TtkNullElementOptions`) and draws the disabled case like the enabled one (`// Need to add the disabled case to entryDesign.`), so a style map for `fieldbackground` changes nothing; `aquaTheme.tcl` already maps the disabled text to `systemDisabledControlTextColor`. The padding grew from `{4, 4, 20, 4}` (8.6.14) to `{7, 5, 24, 5}`. Options: accept it until Tk draws a disabled state; or, for DB SQL only, move the + button a few px right, or give the four boxes width 19 on macOS + Tk 9 (measure on a Mac first: the expand checkbox is 40 px after the + button).
 - **Windows on Tk 9** comes only with Python 3.14 (3.4). Then: whether Tk 9 declares the process DPI-aware and what 150 % scaling does to the placed layout, and a fallback for any Tk 9 feature used (SVG images, `tk sysnotify`, `tk print`). The shim does nothing on Windows.
 
-### 3.4 Python 3.13 (1.6.52), and why not 3.14 yet
+### 3.4 Python 3.13 (1.6.56), and why not 3.14 yet
 
-1.6.52 moves the download from 3.11.18 to 3.13.18 (python-build-standalone `20261124`; Mac Tcl/Tk 9, Windows 8.6), so the end of support moves from October 2027 to October 2029. Checked on 3 Dec on uv's standalone 3.13.15: every requirement installs from wheels (gensim 4.4.0, torch 2.15, spaCy 3.8.18, BERTopic 0.17.4, pandas 3.1.2) and pytest passes (1270). Anaconda's own 3.13 build segfaults in `test_word2vec_charts_util` while collecting garbage; the standalone build does not, and the zip ships the standalone one. The release checks (sweep compare, bundle gate, self-update from 1.6.51) are the check on the built zips.
+1.6.56 moved the download from 3.11.18 to 3.13.18 (python-build-standalone `20261124`; Mac Tcl/Tk 9, Windows 8.6), so the end of support moves from October 2027 to October 2029. Checked on 3 Dec on uv's standalone 3.13.15: every requirement installs from wheels (gensim 4.4.0, torch 2.15, spaCy 3.8.18, BERTopic 0.17.4, pandas 3.1.2) and pytest passes (1270). Anaconda's own 3.13 build segfaults in `test_word2vec_charts_util` while collecting garbage; the standalone build does not, and the zip ships the standalone one. The release checks (sweep compare, bundle gate, self-update from 1.6.49) are the check on the built zips.
 
 **Why not 3.14: gensim.** Its last release, 4.4.0 (Oct 2025), has wheels for cp39–cp313; the repo's last push was Nov 2025, with 465 open issues. On 3.14 pip would build it from C/Cython source on each runner. Everything else resolved on 3.14 on 28 Nov (uv pip compile): torch, transformers, spaCy, stanza, BERTopic and its stack, scikit-learn all have cp314 wheels. Windows gets Tcl/Tk 9 only with 3.14 (3.11–3.13 Windows builds carry 8.6), which nothing needs yet.
 
 **What gensim does here, and what could replace it** (if no cp314 wheel comes before 3.13's end, or earlier by choice):
-- **Gensim LDA** (`topic_modeling_gensim_util`; the corpus profiler's topics step): `Dictionary`, `Phrases` (bigrams), `LdaModel`, `CoherenceModel` (c_v), `pyLDAvis.gensim`. Replaceable by scikit-learn's `LatentDirichletAllocation` (variational Bayes, like gensim's), with `pyLDAvis.lda_model` for the map and a short c_v coherence of our own (NPMI over a sliding window). Topics would differ from gensim's run to run anyway; the sweep compare says how much. MALLET and BERTopic stay as the other two topic models. The MALLET-through-gensim path (`gensim.models.wrappers`, removed in gensim 4.0) could not be reached and was deleted in 1.6.52.
-- **Word2Vec** (`word2vec_Gensim_util`, the "Word2Vec (via Gensim)" option): no maintained library trains skip-gram/CBOW as gensim does. Options: build gensim from source on the runners (it is still pure C/Cython against numpy and scipy), or keep Word2Vec and BERT side by side until then. The in-context BERT embeddings (1.6.53) cover the course's use of word vectors.
+- **Gensim LDA** (`topic_modeling_gensim_util`; the corpus profiler's topics step): `Dictionary`, `Phrases` (bigrams), `LdaModel`, `CoherenceModel` (c_v), `pyLDAvis.gensim`. Replaceable by scikit-learn's `LatentDirichletAllocation` (variational Bayes, like gensim's), with `pyLDAvis.lda_model` for the map and a short c_v coherence of our own (NPMI over a sliding window). Topics would differ from gensim's run to run anyway; the sweep compare says how much. MALLET and BERTopic stay as the other two topic models. The MALLET-through-gensim path (`gensim.models.wrappers`, removed in gensim 4.0) could not be reached and was deleted in 1.6.56.
+- **Word2Vec** (`word2vec_Gensim_util`, the "Word2Vec (via Gensim)" option): no maintained library trains skip-gram/CBOW as gensim does. Options: build gensim from source on the runners (it is still pure C/Cython against numpy and scipy), or keep Word2Vec and BERT side by side until then. The in-context BERT embeddings (1.6.56) cover the course's use of word vectors.
 - `statistics_txt_util` only has a commented-out import.
 
 ## 4. Outdated flows and copy
@@ -80,11 +80,11 @@ Open:
 
 | What | Evidence | Proposal |
 |---|---|---|
-| Google Earth Pro: keep until June 2027, then remove (Cora, 3 Dec) | About 45 files mention it or its KML output: `GIS_Google_Earth_main`, `GIS_Google_pin_util`, the KML steps of `GIS_pipeline_util`, `GIS_geocode_util` (`geocode`, `process_geocoded_data_for_kml`, `convertToGEP`) and `GIS_main`, the GIS options of SVO, NER, PC-ACE data analysis and the corpus profiler, the external-software setup, the menu, reminders, `simplekml`, the Pillow `ImageTk` icon preview (10), the TIPS on Google Earth, and the wiki. The pipeline already falls back to the folium HTML maps when Google Earth Pro is missing, and `GIS_main` takes a csv of locations, so the menu's "From csv file to maps" can point there. QGIS users are told to import the KML: point them to the geocoded csv (Layer > Add Delimited Text Layer, Latitude/Longitude) | Before June 2027, its own branch: remove the Google Earth GUI and KML outputs, folium everywhere, swept. The styling options it never applied (group icons, icon type, NAME, Color) go with it; RUN lists them since 1.6.51 (#1603) |
+| Google Earth Pro: keep until June 2027, then remove (Cora, 3 Dec) | About 45 files mention it or its KML output: `GIS_Google_Earth_main`, `GIS_Google_pin_util`, the KML steps of `GIS_pipeline_util`, `GIS_geocode_util` (`geocode`, `process_geocoded_data_for_kml`, `convertToGEP`) and `GIS_main`, the GIS options of SVO, NER, PC-ACE data analysis and the corpus profiler, the external-software setup, the menu, reminders, `simplekml`, the Pillow `ImageTk` icon preview (10), the TIPS on Google Earth, and the wiki. The pipeline already falls back to the folium HTML maps when Google Earth Pro is missing, and `GIS_main` takes a csv of locations, so the menu's "From csv file to maps" can point there. QGIS users are told to import the KML: point them to the geocoded csv (Layer > Add Delimited Text Layer, Latitude/Longitude) | Before June 2027, its own branch: remove the Google Earth GUI and KML outputs, folium everywhere, swept. The styling options it never applied (group icons, icon type, NAME, Color) go with it; RUN lists them since 1.6.56 (#1603) |
 
 ### 4.2 TIPS files
 
-Built from Markdown since 1.6.51 (`TIPS md/`, `build_tips.py`). `Universal dependencies` (a 2020 copy of universaldependencies.org) breaks some paragraphs where the browser broke pages.
+Built from Markdown since 1.6.56 (`TIPS md/`, `build_tips.py`). `Universal dependencies` (a 2020 copy of universaldependencies.org) breaks some paragraphs where the browser broke pages.
 
 - The Google Earth TIPS go with 4.1.
 
@@ -93,11 +93,11 @@ Built from Markdown since 1.6.51 (`TIPS md/`, `build_tips.py`). `Universal depen
 
 ### 5.1 Opening a GUI
 
-1.6.50 took pandas, the blocking alerts, the fixed sleeps and the network checks off every GUI's start. 1.6.51 moves 54 heavy imports from the `*_main.py` files into the functions that use them (Mac, every GUI opened warm: 239 → 126 s) and stops the Parser & language setup's Stanza download at open (19 → 1.6 s). Left:
+1.6.56 took pandas, the blocking alerts, the fixed sleeps and the network checks off every GUI's start, and moved 54 heavy imports from the `*_main.py` files into the functions that use them (Mac, every GUI opened warm: 239 → 126 s) and the Parser & language setup's Stanza download out of its opening (19 → 1.6 s). Left:
 
 - The shared `_util` modules still import their heavy libraries at the top, so any tool that imports one pays for all of them at RUN.
 - Re-measure on Windows with `tests/startup_bench.py` on the zip (the 9 Nov Windows figures were 2–3 times the Mac's).
-- **The first open after unzipping is the slow one** (Mac, 27 Nov): BERTopic 40 s against 9.7 warm, spaCy 21–26 s against 1.2–1.4. 1.6.53 imports the heavy libraries once in the background when a new version's menu opens (`first_open_warmup_util`); measure a fresh unzip's first BERTopic run with and without it on both systems.
+- **The first open after unzipping is the slow one** (Mac, 27 Nov): BERTopic 40 s against 9.7 warm, spaCy 21–26 s against 1.2–1.4. 1.6.56 imports the heavy libraries once in the background when a new version's menu opens (`first_open_warmup_util`); measure a fresh unzip's first BERTopic run with and without it on both systems.
 
 ### 5.2 The analyses themselves
 
@@ -128,7 +128,7 @@ Most of these are about content and chrome, not the widget toolkit; CTk alone fi
 | 4 | "Release 1.6.56/1.6.56": local/GitHub version, not explained | `GUI_util.display_release` |
 | 5 | Read Me, Watch videos, Open TIPS files, Open reminders and Setup on every analysis GUI. "Watch videos" is red in some GUIs and black in others; the colour code is not explained | `GUI_util.GUI_bottom` |
 | 7 | The grid spreads columns across the full 1350 px, so a value can sit far from its label (GIS "Country bias", N-grams "Options", Sample corpus "Date type"); columns do not line up across rows | grid layout |
-| 8 | Disabled controls are very faint, and a disabled RUN looks almost like an enabled one (a click on it now says why: 1.6.53, `run_disabled_reason_util`) | all |
+| 8 | Disabled controls are very faint, and a disabled RUN looks almost like an enabled one (a click on it says why, `run_disabled_reason_util`, but nothing says so before the click) | all |
 | 9 | A few windows still open with a popup: Setup external software (2, one asks to watch a video), PC-ACE data analysis (when it switches the I/O to its own config), and eleven tools when the language config file is missing. `tests/test_no_popups_at_open.py` lists them and fails on a new one | those GUIs |
 | 10 | Mixed fonts: tab labels and section headings in red bold Courier (PC-ACE data analysis, Data visualization, Narrative analysis ALL); italic red headings in the welcome window | those GUIs |
 | 11 | The five "ALL" hubs (File handler, File search, Semantic analysis, Sentiments & emotions, Syntactic analysis) are lists of "(Open GUI)" buttons, each with a HELP button. The menu's searchable tool list already does this | the `_ALL_main` GUIs |
@@ -143,7 +143,7 @@ Most of these are about content and chrome, not the widget toolkit; CTk alone fi
 
 ### 6.3 Proposed order (its own releases)
 
-0. **Settings files (decided 2 Dec, not started):** `reminders.csv` mixes the reminder texts, which the code owns, with the user's on/off choice, which the updater must keep, so a changed text never reaches an existing install and every title can exist twice (1.6.50 only made the copies agree). Keep the texts in code or `lib/`, and the user's choices in a small key-value file (title → on/off); move the `config/` CSVs to the same key-value format. Do it with the toolkit work, not before: today's CSVs are read byte-identically without pandas (1.6.50).
+0. **Settings files (decided 2 Dec, not started):** `reminders.csv` mixes the reminder texts, which the code owns, with the user's on/off choice, which the updater must keep, so a changed text never reaches an existing install and every title can exist twice (1.6.56 only made the copies agree). Keep the texts in code or `lib/`, and the user's choices in a small key-value file (title → on/off); move the `config/` CSVs to the same key-value format. Do it with the toolkit work, not before: today's CSVs are read byte-identically without pandas (1.6.56).
 
 1. **Content and chrome first, no new toolkit** (6.2 #1–9, #11): cut the welcome block to one line or nothing; replace the HELP column with an ⓘ beside each label that shows the same text; label or icon the four I/O buttons; show the chart row only in GUIs that chart; say why RUN is disabled next to RUN (the popups are gone since 1.6.56; titles are short since 1.6.56). Start from `spike/ui-chrome` (6.2 #20) and fix its two problems first. Almost all of it lives in `GUI_util` and `GUI_IO_util`, so all 55 GUIs change at once.
 2. **Bring the CTk groundwork over as new files** (no conflicts): `GUI_theme_util.py`, `ctk_bundle_util.py`, the theme JSON, `tests/ctk_bundle_smoke.py`. Run the bundle smoke test inside a built zip on Windows and on a Mac before anything uses it.
@@ -155,14 +155,11 @@ Each PR carries before/after screenshots from `tests/gui_gallery.py` (in `robert
 
 ## 7. Open pull requests
 
-| PR | What | State |
-|---|---|---|
-| #1682 | spaCy CoNLL ID/HEAD sentence-level and 1-based | Merged with `roberto` 3 Dec, mergeable, CHANGELOG line (old spaCy tables number differently; the CoNLL search, which follows HEAD since #1765, now finds the right related words in spaCy tables). In `spike/1.6.51-backlog`. Merge after HW 5, into 1.6.51 |
-| #1683 | Gender dictionary colours only first names NER tags PERSON | Fixed 3 Dec: the configured parser's NER, names coloured where tagged, the first name of each person, ties uncoloured, a csv of the names. Changes output: merge after HW 5, into 1.6.51 |
+None open (7 Dec 2026).
 
 ## 8. Open issues
 
-119 open on 3 Dec 2026, after #1598, #1609, #1130, #1256, #1287, #611 and #769 were closed.
+75 open on 7 Dec 2026, after the 1.6.56 merge (#1842) closed 51.
 
 ### 8.1 Since 2025
 
@@ -172,24 +169,17 @@ Each PR carries before/after screenshots from `tests/gui_gallery.py` (in `robert
 |---|---|---|---|
 | 1616 | Progress indicator never shows "complete" | Needs info | Probably the OS busy cursor; reporter asked for OS and screenshot (1 Dec) |
 | 1614 | GIS country-bias list has only 2 countries | Needs info | Not reproduced; reporter asked for a screenshot (1 Dec) |
-| 1599 | PC-ACE analyzer: complex-object frequencies count identifiers | Enhancement | |
-| 1575 | WSI output: csv extension, chartable | Enhancement | v1.6.39 fixed the crash, not the output format |
-| 1573 | Normalize punctuation frequencies | Enhancement | |
 | 1566 | Excel "by Document" charts: no Document ID, no hyperlink | Enhancement | |
-| 1564 | Search words by document: chart and word label | Enhancement | 4 comments |
 | 1561 | CoNLL analyzer passive verbs: wrong DEPRELs in output | Bug | Possibly the DEPREL filter fixed by PR #1679 |
 
 ### 8.2 Roberto's notes (2021–2024)
 
 Every student bug report from those years was closed as stale on 2–3 Dec, with a comment asking to reopen with steps if it still happens on v1.6.49 or later. Roberto's own notes (`Emory-NLP`) were triaged by Claude on 3 Dec; #311, #1324, #1527 (done) and #1513 (Stanza's behaviour) were closed. 103 remain, sorted by what to do with each.
 
-**1.6.52: options the GUI offers that do not work.** Wire each one up or take it out of the GUI, as 1.6.50 did for the menus:
-- File spell checker: colloquial gerunds (tellin') flagged as typos (#1523).
-
-**1.6.53: analysis.**
+**Analysis.**
 - Speed: pandas instead of per-record loops (#1507). Goes with the profiling item (5.2).
 
-**1.6.54 and on: larger features.**
+**Larger features.**
 - SRL (#129, already planned).
 - Imperatives (#1494); nominalization (#288, #312).
 - A documentation site (Docusaurus, GitHub Pages) from the TIPS Markdown and `docs/wiki/`, in place of the wiki.
@@ -198,7 +188,7 @@ Every student bug report from those years was closed as stale on 2–3 Dec, with
 **Roberto's call: wishlist or close.**
 - Charts: #44, #302, #445, #695, #734, #735, #1203, #1308, #1331, #1339.
 - csv tools: #273, #276, #713, #733, #1313.
-- Search: #1306, #1403.
+- Search: #1306.
 - SVO social-actor filters: #664, #1323, #1342.
 - Spelling: #87, #724, #1504.
 - Data and knowledge bases: #186, #481, #496, #497, #498, #770, #825, #1491.
@@ -210,7 +200,8 @@ Every student bug report from those years was closed as stale on 2–3 Dec, with
 
 Measured 18 Nov 2026 over `src/` (223 files).
 
-- **Silent failures:** no bare `except:` is left, and since 1.6.51 the user-facing handlers of `IO_files_util`, `charts_util` (the all-charts function) and `file_filename_util` report in a window (`IO_user_interface_util.report_not_produced`). Left: `pass`/`print` handlers in the other modules; most are per-row or per-sentence and rightly go on. Next by size: `DB_PCACE_data_analysis_util`, `corpus_profiler_util`, `statistics_txt_util`.
+- **Silent failures:** no bare `except:` is left, and since 1.6.56 the user-facing handlers of `IO_files_util`, `charts_util` (the all-charts function) and `file_filename_util` report in a window (`IO_user_interface_util.report_not_produced`). Left: `pass`/`print` handlers in the other modules; most are per-row or per-sentence and rightly go on. Next by size: `DB_PCACE_data_analysis_util`, `corpus_profiler_util`, `statistics_txt_util`.
+- **Statistics "Count" column:** `statistics_csv_util.ungrouped_stats_row` writes the column's sum under the header "Count" (as 1.6.49 did; seen in the 1.6.56 checks: VADER's Sentence ID "Count" 7782). Rename the header "Sum", or add a real count; either changes output, so a CHANGELOG line.
 - **Hygiene:** 496 unused variables (F841); about 900 `print()` calls (move to `logging` over time). Large modules (lines): `DB_PCACE_data_analysis_util` 7,731 · `charts_util` 5,620 · `corpus_profiler_util` 4,191 · `Stanford_CoreNLP_util` 3,563 · `statistics_txt_util` 3,033. When you open one for a feature, pull testable helpers out instead of adding in place.
 
 ## 10. Release checks and settled decisions
@@ -221,7 +212,7 @@ Measured 18 Nov 2026 over `src/` (223 files).
 - **A release may delete files.** The self-updater installs the new release as a whole folder and carries over only `config/`, `reminders/` and files the user added (not in the old manifest); a release file the new release drops is left in `<folder>_previous` and goes with it. A dropped file the user had edited stays in that backup, which is then kept (`user_files` in `NLP_setup_self_update_util.py`).
 - **Pillow** is pinned to 13.0.0 (1.6.47). The old 10.4.0 pin was for a Tcl/Tk crash in `PIL.ImageTk`, which only the Google Earth icon preview still uses, inside a try/except. Don't add new `ImageTk` callers: use `GUI_util.tk_image_from_pil`.
 - **transformers** is `>=5.10` (1.6.47). Don't add a package that holds it below 5; `bert-extractive-summarizer` did, and was removed for it.
-- **CI Python:** 3.13 for tests and installers (1.6.52; 3.11 before). The bundled `python-env` is CPython 3.13.18 from python-build-standalone `20261124`: Tcl/Tk 9.0.4 on the Mac, 8.6.15 on Windows; the build fails if that changes (3.3). The dev env `NLP311` (conda) has Tcl 8.6, so it cannot show Mac Tk 9 problems: use the zip's `python-env`.
+- **CI Python:** 3.13 for tests and installers (1.6.56; 3.11 before). The bundled `python-env` is CPython 3.13.18 from python-build-standalone `20261124`: Tcl/Tk 9.0.4 on the Mac, 8.6.15 on Windows; the build fails if that changes (3.3). The dev env `NLP311` (conda) has Tcl 8.6, so it cannot show Mac Tk 9 problems: use the zip's `python-env`.
 - **Mac runners:** `macos-15` since 2 Nov 2026 (`macos-14` retired). No Intel Mac build.
 - **`src/` is Ruff-formatted** (v1.6.40). PRs opened before that need a rebase, not a hand merge.
 - **Update order matters.** The in-app check reads `current-stable`'s `lib/release_version.txt`, which changes before the tag's zips finish building. The self-updater and the launch popup both wait until that version's zip is on the release page.
@@ -246,7 +237,7 @@ Scanned 28 Nov 2026. What each tool uses, whether it is still current, and what 
 | # | Change | Where | Risk |
 |---|---|---|---|
 | 1 | Retire the `transformer-srl` / AllenNLP 3.8 env | `SRL_util.py`, `SRL_worker.py`, `setup_SRL.py`, `lib/SRL/` | High: no maintained drop-in (12.5) |
-| 2 | One configurable embedding model: done for BERTopic, semantic similarity and word embeddings (1.6.53, `embedding_model_util`; unset keeps each tool's model). WSI keeps `bert-base-uncased` on purpose (decided 3 Dec): its method (Lucy & Bamman) clusters the last four layers of that model's word pieces; the setting's models are sentence encoders tuned for similarity, which would change what WSI measures | `WSI_util.py` | Done |
+| 2 | One configurable embedding model: done for BERTopic, semantic similarity and word embeddings (1.6.56, `embedding_model_util`; unset keeps each tool's model). WSI keeps `bert-base-uncased` on purpose (decided 3 Dec): its method (Lucy & Bamman) clusters the last four layers of that model's word pieces; the setting's models are sentence encoders tuned for similarity, which would change what WSI measures | `WSI_util.py` | Done |
 | 3 | GlotLID for language detection | `file_spell_checker_util.py`, `corpus_profiler_util.py:256`, style analysis | Low; adds `fasttext` |
 | 4 | Maverick as a coreference option (licence: Roberto's call, 12.3) | `coreference_neural_util.py`, `coreference_main.py:348` | Medium: licence |
 | 9 | CoreNLP no longer the default parser | `NLP_setup_package_language_main.py`; first give OpenIE, enhanced dependencies and clauses a non-CoreNLP path | High |
