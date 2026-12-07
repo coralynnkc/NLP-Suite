@@ -1,7 +1,7 @@
 """What a click on a disabled RUN button says (GUI_util.run_button).
 
 A disabled Tk button ignores clicks, so a user who clicked RUN got nothing; why it was disabled had been said only
-in a popup when the window opened (docs/future-work.md, UI overhaul, finding #8). GUI_util keeps the last I/O check's result and,
+in a popup when the window opened (future-work, UI overhaul #8). GUI_util keeps the last I/O check's result and,
 on a click on the disabled button, shows reason(). No third-party imports; tested in
 tests/test_run_disabled_reason_util.py.
 """

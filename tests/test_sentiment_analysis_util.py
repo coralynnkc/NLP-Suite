@@ -94,7 +94,7 @@ class TestShapeOfStoriesScoresReady:
         assert u.sentiment_scores_ready(0, str(tmp_path), "", str(tmp_path))
 
 
-# --- the menu's headings, including "Legacy" (docs/future-work.md, Sentiment and emotion) ------------------------------
+# --- the menu's headings, including "Legacy" (future-work, Sentiment and emotion) ---------------------
 
 
 @pytest.mark.parametrize(

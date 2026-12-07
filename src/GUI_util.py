@@ -299,7 +299,7 @@ run_button.bind("<ButtonRelease-1>", _track_run_click, add="+")
 
 
 def _explain_disabled_run(event):
-    # A disabled Tk button ignores clicks: say why RUN is disabled instead of doing nothing (docs/future-work.md, UI overhaul, finding #8)
+    # A disabled Tk button ignores clicks: say why RUN is disabled, not nothing (future-work, UI overhaul #8)
     inside = 0 <= event.x < event.widget.winfo_width() and 0 <= event.y < event.widget.winfo_height()
     if inside and str(run_button.cget("state")) == "disabled":
         mb.showinfo(

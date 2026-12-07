@@ -1,4 +1,4 @@
-"""Which spaCy model to load for a language, and one cached loader for every tool (docs/future-work.md, Parsers).
+"""Which spaCy model to load for a language, and one cached loader for every tool (future-work, Parsers).
 
 Model names come from spaCy's own list (explosion/spacy-models, compatibility.json, spaCy 3.8): only English
 and Chinese have "core_web" models; every other language's is "core_news" (de_core_news_sm). The tools used to

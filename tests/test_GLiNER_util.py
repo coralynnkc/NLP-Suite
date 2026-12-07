@@ -1,4 +1,4 @@
-"""GLiNER NER (zero-shot) in place of the never-implemented IBM zshot option (docs/future-work.md, Outdated NLP tools and models).
+"""GLiNER NER (zero-shot) in place of the never-implemented IBM zshot option (future-work, Outdated NLP tools).
 
 GLiNER is prompted with plain-language entity types; the NLP Suite asks for the OntoNotes tags its other NER
 packages use and writes the tag back, so charts and later tools read GLiNER's csv like BERT's.
