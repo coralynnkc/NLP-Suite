@@ -68,7 +68,12 @@ def walk(widget, ox, oy):
     for ch in widget.winfo_children():
         try:
             cx, cy = ox + ch.winfo_x(), oy + ch.winfo_y()
-            rects.append((cx, cy, cx + ch.winfo_width(), cy + ch.winfo_height(), ch.winfo_class(), str(ch)))
+            # the frame a widget is gridded or placed IN (in_=), when that is not its parent: RUN and CLOSE sit in
+            # a corner frame but keep the window as parent (GUI_util.GUI_bottom)
+            manager = ch.winfo_manager()
+            info = ch.grid_info() if manager == 'grid' else ch.place_info() if manager == 'place' else {}
+            rects.append((cx, cy, cx + ch.winfo_width(), cy + ch.winfo_height(), ch.winfo_class(), str(ch),
+                          str(info.get('in', ''))))
             if ch.winfo_class() != 'TNotebook':
                 walk(ch, cx, cy)
         except Exception:
@@ -104,6 +109,8 @@ for i in range(len(S)):
             continue
         # a frame and the widgets inside it (the I/O box: its text and open buttons) are one widget, not a collision
         if b[5].startswith(a[5] + ".") or a[5].startswith(b[5] + "."):
+            continue
+        if a[6] == b[5] or b[6] == a[5]:  # managed inside the other (in_=)
             continue
         if v_overlap(a, b) and min(a[2], b[2]) - max(a[0], b[0]) > 8:
             overlaps += 1

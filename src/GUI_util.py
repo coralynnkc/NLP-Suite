@@ -280,6 +280,8 @@ reminders_dropdown_field = tk.StringVar()
 setup_menu = tk.StringVar()
 data_tools_options_widget = tk.StringVar()
 
+# RUN and CLOSE keep their large size on a row of their own, under the bottom row (Cora, 7 Dec): in the bottom row
+# they were taller than the dropdowns beside them and left it ragged (future-work, UI overhaul #20)
 run_button = tk.Button(window, text="RUN", width=10, height=2)
 
 # Anonymous, opt-in usage tracking (see usage_util; a no-op unless a PostHog key is configured).
@@ -298,14 +300,17 @@ def _track_run_click(event):
 run_button.bind("<ButtonRelease-1>", _track_run_click, add="+")
 
 
-def show_run_status():
+def show_run_status(beside=None):
     """Say why RUN is disabled in a line under it, in place of the popups some GUIs showed on opening (6.2 #9).
 
     RUN is enabled and disabled by GUI_util and by each GUI's own callbacks, so the line follows the button's
     state rather than any one of them. A click on the disabled RUN still gives the full message.
     """
     status = tk.Label(window, text="", foreground="#b3261e", cursor="hand2")
-    status.place(relx=1.0, rely=1.0, anchor="se", x=-24, y=-6)
+    if beside is not None:  # just left of the RUN and CLOSE corner, on their row
+        status.place(in_=beside, relx=0.0, rely=0.5, anchor="e", x=-GUI_IO_util.BUTTON_GAP)
+    else:
+        status.place(relx=1.0, rely=1.0, anchor="se", x=-24, y=-6)
     status.bind("<Button-1>", lambda e: _explain_disabled_run_message())
 
     def update():
@@ -1167,10 +1172,9 @@ def IO_config_setup_brief(window, y_multiplier_integer, config_filename, scriptN
     # else:
     #     config_filename = config_filename_selected_config.get()
     # setup button to open a pop-up text entry widget where users can paste text to be used instead of an input file
-    # the old .place layout leaves this button only its old blank button's width: "Paste text" would be cut off
-    openTextWidget_button = tk.Button(
-        window, text="Paste text" if GUI_IO_util.grid_layout_enabled else "Paste", command=open_paste_text_popup
-    )
+    # "…": the button opens a window. The same label in both layouts: the old .place layout moves the I/O box right
+    # to make room (below), where it used to cut the label to "Paste" and put the box flush against it
+    openTextWidget_button = tk.Button(window, text="Paste text\u2026", command=open_paste_text_popup)
     # place widget with hover-over info
     y_multiplier_integer = GUI_IO_util.placeWidget(
         window,
@@ -1185,6 +1189,9 @@ def IO_config_setup_brief(window, y_multiplier_integer, config_filename, scriptN
         GUI_IO_util.read_button_x_coordinate,
         "Click to open a text-entry widget where you can paste text for a quick test run, instead of setting up a full I/O configuration.",
     )
+    if GUI_IO_util.grid_layout_enabled:
+        # a gap after the button, so it does not read as the I/O box's caption (future-work, UI overhaul #20)
+        openTextWidget_button.grid_configure(padx=(0, GUI_IO_util.BUTTON_GAP))
 
     # display text area for setup brief
 
@@ -1192,7 +1199,10 @@ def IO_config_setup_brief(window, y_multiplier_integer, config_filename, scriptN
         date_hover_over_label, IO_setup_display_string, config_input_output_alphabetic_options, missing_IO = (
             set_IO_brief_values(config_filename, y_multiplier_integer)
         )
-    IO_setup_brief_display_area = tk.Text(width=60, height=2)
+    # set_IO_brief_values (just above) already made and placed the box when there was none: a second one here lay
+    # exactly on top of it, unseen until the old layout moved one of them right of "Paste text…"
+    if IO_setup_brief_display_area is None or not IO_setup_brief_display_area.winfo_exists():
+        IO_setup_brief_display_area = tk.Text(width=60, height=2)
     # place widget with hover-over info
     y_multiplier_integer = GUI_IO_util.placeWidget(
         window,
@@ -1208,6 +1218,13 @@ def IO_config_setup_brief(window, y_multiplier_integer, config_filename, scriptN
         date_hover_over_label,
     )
     update_display_area(IO_setup_display_string, IO_setup_brief_display_area)
+    if not GUI_IO_util.grid_layout_enabled:
+        window.update_idletasks()
+        paste_x = int(openTextWidget_button.place_info().get("x", 0))
+        box_x = int(IO_setup_brief_display_area.place_info().get("x", 0))
+        clear_x = GUI_IO_util.clear_x(paste_x, openTextWidget_button.winfo_reqwidth())
+        if box_x < clear_x:
+            IO_setup_brief_display_area.place_configure(x=clear_x)
 
     # setup buttons to open an input file, an input directory, an output directory, and a csv config file
     x_coordinate_hover_over = GUI_IO_util.IO_configuration_menu + GUI_IO_util.open_file_button_brief
@@ -2455,7 +2472,7 @@ def GUI_bottom(
     #         charts_package_options_widget.set('Plotly')
     # charts_package_options_widget.trace_add('write',warning_message)
 
-    readme_button = tk.Button(window, text="Read Me", command=readMe_command, width=10, height=2)
+    readme_button = tk.Button(window, text="Read Me", command=readMe_command, width=10)
     # In NLP_setup_IO_main and NLP_setup_package_language_main an extra line of widgets is added to the GUI
     # if "NLP_setup_IO_main" in scriptName:
     #     y_multiplier_integer = y_multiplier_integer +1
@@ -2617,19 +2634,22 @@ def GUI_bottom(
     # there is no RUN button when setting up IO information in any of the NLP_setup scripts
     #   or in any of the GUIs that are ALL options GUIs (except for narrative_analysis where we use checkboxes instead of buttons))
     # TODO RUN button
+    # RUN and CLOSE: in the bottom-right corner, on a row of their own under Read Me .. Setup (Cora, 7 Dec). Both
+    # sit in one frame pinned to the right edge; the buttons keep the window as parent (run_button is made before
+    # any GUI is) and are only managed inside the frame, so they are raised above it.
+    run_close_row = y_multiplier_integer_SV + 1
+    run_close_frame = tk.Frame(window)
     if ("narrative_analysis" in scriptName) or ("NLP_setup_" not in scriptName and ("ALL_main" not in scriptName)):
-        # place widget with hover-over info
-        y_multiplier_integer = GUI_IO_util.placeWidget(
+        run_button.grid(in_=run_close_frame, row=0, column=0, padx=(0, GUI_IO_util.BUTTON_GAP))
+        run_button.lift(run_close_frame)
+        GUI_IO_util.hover_over_widget(
             window,
-            GUI_IO_util.run_button_x_coordinate,
-            y_multiplier_integer_SV,
+            None,
+            None,
             run_button,
-            True,
             False,
             False,
-            False,
-            90,
-            GUI_IO_util.open_setup_x_coordinate,
+            None,
             "Click on the button to run the algorithm(s) behind the selected option(s)",
         )
 
@@ -2651,24 +2671,33 @@ def GUI_bottom(
     # do not display CLOSE button for the 3 NLP_setup GUIs; the CLOSE is handled in those GUIs
     if "NLP_setup_" not in scriptName:
         close_button = tk.Button(window, text="CLOSE", width=10, height=2, command=lambda: _close_window())
-        # place widget with hover-over info
-        y_multiplier_integer = GUI_IO_util.placeWidget(
+        close_button.grid(in_=run_close_frame, row=0, column=1)
+        close_button.lift(run_close_frame)
+        GUI_IO_util.hover_over_widget(
             window,
-            GUI_IO_util.close_button_x_coordinate,
-            y_multiplier_integer,
+            None,
+            None,
             close_button,
-            True,
             False,
             False,
-            False,
-            90,
-            GUI_IO_util.read_button_x_coordinate,
+            None,
             "When a new release of the NLP Suite is out, pressing the CLOSE button offers to download and install it. The new release is used the next time you open the NLP Suite."
             "\nYou must be connected to the internet for the auto update to work.",
         )
 
+    if run_close_frame.grid_slaves():
+        GUI_IO_util.place_bottom_right(run_close_frame, run_close_row)
+
+    if not GUI_IO_util.grid_layout_enabled and "NLP_setup_" not in scriptName:
+        # an opted-out GUI keeps its hand-tuned size, measured without the RUN/CLOSE row: one row (40 px) more
+        try:
+            tuned_width, tuned_height = (int(v) for v in GUI_size.split("+")[0].split("x"))
+            window.geometry("%dx%d" % (tuned_width, tuned_height + 40))
+        except (ValueError, tk.TclError):
+            pass  # keep the hand-tuned geometry
+
     # An opted-out GUI (GUI_IO_util.GRID_OPT_OUT) is absolutely .place'd -- nothing to finalize, and its
-    # window keeps its hand-tuned size. Everything below is grid-only.
+    # window keeps its hand-tuned size (plus the RUN/CLOSE row). Everything below is grid-only.
     if GUI_IO_util.grid_layout_enabled:
         # Every widget is placed by now, so every x-coordinate this GUI uses is known: turn them into
         # columns and give each widget the span its x-coordinate implied.
@@ -2702,7 +2731,7 @@ def GUI_bottom(
 
     # Any message should be displayed after the whole GUI has been displayed
     if run_button.winfo_manager():  # GUIs without a RUN button (setup and ALL GUIs) have nothing to explain
-        show_run_status()
+        show_run_status(beside=run_close_frame)
 
     # although the release version appears in the top part of the GUI,
     #   it is run here otherwise a message will be displayed with an incomplete GUI

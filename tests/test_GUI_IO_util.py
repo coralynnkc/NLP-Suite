@@ -36,3 +36,24 @@ def test_without_silent_mode_the_window_still_opens(gui_io, monkeypatch):
     monkeypatch.delenv("NLP_SILENT", raising=False)
     with mock.patch.object(gui_io.tk, "Toplevel", side_effect=RuntimeError("window")), pytest.raises(RuntimeError):
         gui_io.message_box_widget(None, "Analysis start", "Started running X.", "OK", 2000)
+
+
+# --- the ⓘ fits a plain button's height; a gap after a button (future-work, UI overhaul #20) ---------------
+
+
+def test_help_mark_keeps_the_mac_size_when_it_fits(gui_io):
+    assert gui_io.help_mark_pixel_size(30, lambda px: px + 4) == 24
+
+
+def test_help_mark_shrinks_to_a_short_windows_button(gui_io):
+    # a 26 px button, a font whose line is 1.2 times its size: 21 px fits (25.2), 22 does not (26.4)
+    assert gui_io.help_mark_pixel_size(26, lambda px: round(px * 1.2, 1)) == 21
+
+
+def test_help_mark_never_below_the_smallest_size(gui_io):
+    assert gui_io.help_mark_pixel_size(5, lambda px: px) == 10
+
+
+def test_clear_x_leaves_the_gap(gui_io):
+    assert gui_io.clear_x(560, 95) == 560 + 95 + gui_io.BUTTON_GAP
+    assert gui_io.clear_x(560, 95, gap=0) == 655

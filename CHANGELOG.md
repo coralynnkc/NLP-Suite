@@ -4,6 +4,15 @@ The most recent release is at the top. Each release's bullets are shown as **"Wh
 on the corresponding GitHub Release page (the top section is added automatically by the
 release workflow). Keep the newest version's section at the very top and update it before tagging.
 
+## Unreleased: the look of every window
+- The "? HELP" button that started every row is an ⓘ: point at it to read the row's help, or click it to open the help in a window as before. Every window's content moves left into the room it frees, the tools on the old fixed layout too. The ⓘ is never taller than a button, so rows do not grow on Windows.
+- The release label says what it means, on one line under the logo: "1.6.57 (up to date)", or "1.6.57 (1.6.58 available)" in red when there is an update, in place of "Release 1.6.57/1.6.58"; "(checking…)" while GitHub is asked, "(offline)" without internet.
+- The welcome text is centred on the window.
+- **RUN and CLOSE sit in the bottom-right corner**, on a row of their own under Read Me, Watch videos, TIPS, reminders and Setup, which now line up at one height.
+- When RUN is disabled, a red line beside it says why ("RUN is disabled: set the Input files directory (Setup INPUT/OUTPUT configuration)."); click it, or RUN, for the full message.
+- The paste button at the INPUT/OUTPUT row reads "Paste text…", with room before the INPUT/OUTPUT box, in every tool (it read "Paste" in the tools on the old fixed layout, flush against the box).
+- The chart menus (Excel/Plotly, chart type, data transformation) are gone from the nine tools that make no chart, among them Wordclouds, the Text classifier and the file tools; "Data tools" stays.
+
 ## v1.6.56
 - **Menu: two tools no longer shown as "not available yet".** "Spelling checker cleaner" and WordNet (Semantic aggregation) were greyed out because their menu labels did not match the tools; they open again. "Hedge/uncertainty annotator", which has no tool behind it, is gone from the menu. A test now checks every menu label. Also fixed: typos in messages ("currently", "Setup INPUT/OUTPUT", "Square root", "subdirectory"), the menu's missing-input warnings titled "Warning" rather than "Fatal error", and tooltips that described a red/black colour code the buttons no longer use.
 - **Corpus Profiler: every choice in a group's drop-down list runs.** The Where, Syntax, Semantics and Topics lists offered choices whose names no longer matched the analyses they stood for, so picking one ran nothing for that group; only * worked. The lists now show the analyses by their own names, including two that * ran but the list never offered (symbolic space, and BERT word embeddings).

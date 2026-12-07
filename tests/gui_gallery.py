@@ -94,7 +94,9 @@ def walk(widget, ox, oy):
     for ch in widget.winfo_children():
         try:
             cx, cy = ox + ch.winfo_x(), oy + ch.winfo_y()
-            rects.append((cx, cy, cx + ch.winfo_width(), cy + ch.winfo_height()))
+            manager = ch.winfo_manager()  # in_= frames, as in gui_layout_gate.py
+            info = ch.grid_info() if manager == 'grid' else ch.place_info() if manager == 'place' else {}
+            rects.append((cx, cy, cx + ch.winfo_width(), cy + ch.winfo_height(), str(ch), str(info.get('in', ''))))
             if ch.winfo_class() != 'TNotebook':
                 walk(ch, cx, cy)
         except Exception:
@@ -112,6 +114,8 @@ for i in range(len(S)):
             break
         if abs(a[0] - b[0]) <= 6:
             continue
+        if b[4].startswith(a[4] + ".") or a[4].startswith(b[4] + ".") or a[5] == b[4] or b[5] == a[4]:
+            continue  # a frame and what it holds (children, or widgets managed in_ it) are one widget
         if a[1] < b[3] - 4 and b[1] < a[3] - 4 and min(a[2], b[2]) - max(a[0], b[0]) > 8:
             overlaps += 1
 opted = 0 if GUI_IO_util.grid_layout_enabled else 1

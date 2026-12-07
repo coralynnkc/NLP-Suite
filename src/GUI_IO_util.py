@@ -7,6 +7,7 @@ import sys
 import tkinter as tk
 from tkinter import ttk
 import tkinter.messagebox as mb
+import tkinter.font as tkfont
 
 import IO_libraries_util
 import tk9_fonts_util
@@ -134,9 +135,60 @@ remindersPath = os.path.join(NLPPath, "reminders")
 HELP_MARK = "\u24d8"  # ⓘ, in place of the "? HELP" button that started every row (docs/future-work.md 6.2 #2)
 
 
+BUTTON_GAP = 10  # px between a button and the widget right of it
+
+
+def clear_x(left_x, left_width, gap=BUTTON_GAP):
+    """The first x right of a widget at left_x, left_width wide, that leaves gap px free."""
+    return int(left_x) + int(left_width) + gap
+
+
+_HELP_MARK_MAX_PX = 24  # what 18 pt gave on a Mac, where it looked right
+
+
+def help_mark_pixel_size(row_height, linespace_for, largest=_HELP_MARK_MAX_PX, smallest=10):
+    """The largest ⓘ font size in pixels, at most `largest`, whose line fits in row_height (a plain button's height).
+
+    A fixed 18 pt was taller than a button on Windows, so every row grew and windows were up to 15% taller
+    (future-work, UI overhaul #20). linespace_for(px) is the line height Tk gives a font of px pixels."""
+    for px in range(largest, smallest - 1, -1):
+        if linespace_for(px) <= row_height:
+            return px
+    return smallest
+
+
+_help_mark_font = None
+
+
+def _help_mark_font_for(parent):
+    """The ⓘ's font, sized once per process against a plain button on this machine."""
+    global _help_mark_font
+    if _help_mark_font is None:
+        probe = tk.Button(parent, text="? HELP")
+        row_height = probe.winfo_reqheight()
+        probe.destroy()
+        family = tkfont.nametofont("TkDefaultFont").actual("family")
+        if isinstance(row_height, int):
+            px = help_mark_pixel_size(
+                row_height, lambda size: tkfont.Font(family=family, size=-size).metrics("linespace")
+            )
+        else:  # a Tk that measures nothing (the smoke test's fake Tk): the size that looks right on a Mac
+            px = _HELP_MARK_MAX_PX
+        _help_mark_font = (family, -px)
+    return _help_mark_font
+
+
 def help_mark(parent, text_title, text_info):
     """The ⓘ that opens a row's help in a window when clicked; the caller places it."""
-    mark = tk.Label(parent, text=HELP_MARK, foreground="gray40", cursor="hand2", font=("TkDefaultFont", 18))
+    mark = tk.Label(
+        parent,
+        text=HELP_MARK,
+        foreground="gray40",
+        cursor="hand2",
+        font=_help_mark_font_for(parent),
+        borderwidth=0,
+        pady=0,
+    )
     mark.bind("<Button-1>", lambda e: display_help_button_info(text_title, text_info))
     return mark
 
@@ -578,6 +630,7 @@ _GRID_PAD_Y = 3
 
 _grid_placements = {}  # row -> [(x, widget), ...] in placement order
 _grid_centered = []  # [(row, widget), ...] for centerX rows
+_grid_right = []  # [(row, widget), ...] pinned to the right edge (RUN and CLOSE, place_bottom_right)
 _grid_columns = {}  # x -> column, built by finalize_grid_layout
 
 
@@ -601,6 +654,7 @@ def _reset_grid_layout():
     """
     _grid_placements.clear()
     del _grid_centered[:]
+    del _grid_right[:]
     _grid_columns.clear()
 
 
@@ -700,6 +754,24 @@ def finalize_grid_layout(window):
             widget.grid_configure(row=row, column=0, columnspan=last_column + 1)
         except Exception:
             pass
+    for row, widget in _grid_right:
+        try:
+            widget.grid_configure(row=row, column=0, columnspan=last_column + 1, sticky="e")
+        except Exception:
+            pass
+
+
+def place_bottom_right(widget, y_multiplier_integer):
+    """Pin a widget (the RUN and CLOSE frame) to the window's right edge, on its own row under the bottom row in the
+    grid layout and in the bottom-right corner in the old fixed layout (Cora, 7 Dec)."""
+    if not grid_layout_enabled:
+        widget.place(relx=1.0, rely=1.0, anchor="se", x=-_GRID_LEFT_MARGIN, y=-10)
+        return
+    row = _GRID_HEADER_ROWS + int(round(float(y_multiplier_integer) * _GRID_ROW_SCALE))
+    _grid_right.append((row, widget))
+    widget.grid(
+        row=row, column=0, columnspan=_GRID_TOTAL_COLUMNS, padx=(0, _GRID_LEFT_MARGIN), pady=_GRID_PAD_Y, sticky="e"
+    )
 
 
 # when a widget has hover-over effects, the parameter no_hover_over_widget is set to False
