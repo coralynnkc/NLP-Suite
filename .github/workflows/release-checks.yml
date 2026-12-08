@@ -116,6 +116,12 @@ jobs:
           done
           python tests/bundle_gate.py compare results/bundle-base.json results/bundle-cand.json 2>&1 | tee results/bundle-compare.txt
 
+      - name: ctk_bundle_smoke on the candidate (GUI_theme_util's widgets under the zip's own Python)
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          "cand/NLP_Suite/${{ matrix.py }}" tests/ctk_bundle_smoke.py 2>&1 | tee results/ctk-smoke.txt
+
       - name: gui_layout_gate on both Pythons (same src/)
         continue-on-error: true
         timeout-minutes: 60
@@ -150,7 +156,7 @@ jobs:
       - name: Summary (probes, bundle_gate verdict, layout and gallery counts)
         if: always()
         run: |
-          for f in results/probe-base.txt results/probe-cand.txt results/bundle-compare.txt; do echo "===== $f"; cat "$f" 2>/dev/null || echo "(missing)"; done
+          for f in results/probe-base.txt results/probe-cand.txt results/bundle-compare.txt results/ctk-smoke.txt; do echo "===== $f"; cat "$f" 2>/dev/null || echo "(missing)"; done
           for d in base cand; do
             echo "===== layout-$d: $(grep -E '^[0-9]+ GUIs:' results/layout-$d.txt 2>/dev/null)"
             echo "===== gallery-$d: $(ls results/gallery-$d/gui_screenshots 2>/dev/null | wc -l) screenshots"
