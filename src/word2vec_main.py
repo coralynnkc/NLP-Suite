@@ -72,6 +72,10 @@ def run():
         )
         if not result:
             return
+    if "Do not" not in vis_menu_var:  # at RUN, when there will be a plot (it was shown when the GUI opened)
+        reminders_util.checkReminder(
+            scriptName, reminders_util.title_options_Word2Vec, reminders_util.message_Word2Vec, True
+        )
 
     # create a subdirectory of the output directory; should create a subdir with increasing number to avoid writing ver
     label = ""
@@ -704,7 +708,6 @@ GUI_util.GUI_bottom(
     scriptName,
 )
 
-reminders_util.checkReminder(scriptName, reminders_util.title_options_Word2Vec, reminders_util.message_Word2Vec, True)
 
 reminders_util.checkReminder(
     scriptName,

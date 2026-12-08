@@ -25,24 +25,24 @@ GIS,Google Maps API,"If the heatmap produced by Google Maps is displayed correct
 
 Please, check the API key, your billing information, and the API enabled and try again.
 
-PLEASE, read the TIPS_NLP_GIS_Google API Key.pdf for help.",ON
+PLEASE, read the TIPS_NLP_GIS_Google API Key.pdf for help.",OFF
 SVO,SVO with corpus data,"You have selected to work with a set of txt files in a directory (your corpus).
 
 Beware that SVO extraction with Stanford CoreNLP is computationally demanding. Furthermore, depending upon the options you choose (manual coreference editing, GIS maps), it may require manual input on each input file processed.
 
-Depending upon corpus size, manual coreference is also not possible, due to memory requirements.",ON
+Depending upon corpus size, manual coreference is also not possible, due to memory requirements.",OFF
 SVO,WordNet VERB aggregation,"CAVEAT!
 
 For VERBS, the aggregated 'stative' category includes the auxiliary 'be' probably making up the vast majority of stative verbs. Similarly, the category 'possession' include the auxiliary 'have' (and 'get'). You may wish to exclude these auxiliary verbs from frequencies.
 
-The WordNet_UP function will automatically compute VERB frequencies with/without auxiliaries and display both Excel charts.",ON
+The WordNet_UP function will automatically compute VERB frequencies with/without auxiliaries and display both Excel charts.",OFF
 SVO,No SVO records extracted,"The SVO algorithms have not extracted any SVOs. If you have selected to filter Subject and/or Verb, the filtering algorithms may have excluded available records.
 
 You may want to untick either/both checkboxes and try again.",ON
 SVO,GIS geocoder,"After the geocoding and mapping is done, please, check carefully the results. If you are geocoding locations such as Athens or Rome in Georgia, most likely they will be geocoded in Greece and Italy. If you specify the United States as the country bias, the geocoder may select Rome, New York, or Indiana, or Illinois, rather than Georgia. To make sure the geocoded Rome is in Georgia, you may need to edit the geocoded csv file, adding Georgia as the state, e.g., Rome, Georgia.",ON
-SVO,GIS timing,"Beware that geocoding some 30,000 locations via Nominatim and preparing the KML file for map visualization in Goodgle Earth Pro takes approximately 15 minutes on a standard laptop.",ON
-SVO,CoreNLP SVO timing,"Beware that the CoreNLP SVO algorithms on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 1 hour and 20 minutes on a standard laptop.",ON
-SVO,spaCy annotators,"Contrary to Stanford CoreNLP and Stanza, spaCy does not process specific annotators (e.g., POS, NER). Regardless of selected annotator, spaCy will also process the corpus with its full parser.",ON
+SVO,GIS timing,"Beware that geocoding some 30,000 locations via Nominatim and preparing the KML file for map visualization in Goodgle Earth Pro takes approximately 15 minutes on a standard laptop.",OFF
+SVO,CoreNLP SVO timing,"Beware that the CoreNLP SVO algorithms on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 1 hour and 20 minutes on a standard laptop.",OFF
+SVO,spaCy annotators,"Contrary to Stanford CoreNLP and Stanza, spaCy does not process specific annotators (e.g., POS, NER). Regardless of selected annotator, spaCy will also process the corpus with its full parser.",OFF
 style_analysis,NLP setup options,"Some of the algorithms behind this GUI rely on a specific NLP package to carry out basic NLP functions (e.g., sentence splitting, tokenizing, lemmatizing) for a specific language your corpus is written in.
 
 Your selected corpus language is English.
@@ -78,7 +78,7 @@ Please, enter the character used to separate the date field embedded in the file
 
 Please, using the dropdown menu, select the position of the date field in the filename (e.g., 2 in the filename The New York Times_12-23-1992; 4 in the filename The New York Times_1_3_12-23-1992 where perhaps fields 2 and 3 refer respectively to the page and column numbers) (default 2)",OFF
 CoNLL_table_analyzer,Clause tags with CoreNLP neural network parser,The CoreNLP neural network parser does not produce clause tags in output. The column 'Clause Tag' in the output csv CoNLL table would contain all blank values.,ON
-CoNLL_verb_analysis,CoNLL table - Verb modality,"The categories of Verb modality (Obligation, Will/would, Can/may) computed from the CoNLL table are NOT mutually exclusive. The same verb may appear in several categories.",ON
+CoNLL_verb_analysis,CoNLL table - Verb modality,"The categories of Verb modality (Obligation, Will/would, Can/may) computed from the CoNLL table are NOT mutually exclusive. The same verb may appear in several categories.",OFF
 coreference,Stanford CoreNLP coreference,"The coreference algorithms in this GUI are available for three NLP packages: Stanford CoreNLP (it requires the external software Stanford CoreNLP), Stanza, and BERT (fastcoref, English only).
 
 Select the package in this GUI.",OFF
@@ -89,8 +89,8 @@ file_spell_checker,Language detection,"Language detection algorithms are very sl
 
 Please, arm yourself with patience, depending upon the number and size of documents processed.
 
-Stanza, contrary to the other algorithms, does not compute the probability of language detection.",ON
-GIS_pipeline,GIS timing,"Beware that geocoding some 30,000 locations via Nominatim and preparing the KML file for map visualization in Goodgle Earth Pro takes approximately 15 minutes on a standard laptop.",ON
+Stanza, contrary to the other algorithms, does not compute the probability of language detection.",OFF
+GIS_pipeline,GIS timing,"Beware that geocoding some 30,000 locations via Nominatim and preparing the KML file for map visualization in Goodgle Earth Pro takes approximately 15 minutes on a standard laptop.",OFF
 GIS_Google_Maps,Google Maps API,"If the heatmap produced by Google Maps is displayed correctly for a split second and then displays ""Oops! Something went wrong"" you probably:
 
    1. pasted incorrectly into the API key popup widget the Google API key;
@@ -99,9 +99,9 @@ GIS_Google_Maps,Google Maps API,"If the heatmap produced by Google Maps is displ
 
 Please, check the API key, your billing information, and the API enabled and try again.
 
-PLEASE, read the TIPS_NLP_GIS_Google API Key.pdf for help.",ON
-NER,spaCy annotators,"Contrary to Stanford CoreNLP and Stanza, spaCy does not process specific annotators (e.g., POS, NER). Regardless of selected annotator, spaCy will also process the corpus with its full parser.",ON
-spaCy,spaCy annotators,"Contrary to Stanford CoreNLP and Stanza, spaCy does not process specific annotators (e.g., POS, NER). Regardless of selected annotator, spaCy will also process the corpus with its full parser.",ON
+PLEASE, read the TIPS_NLP_GIS_Google API Key.pdf for help.",OFF
+NER,spaCy annotators,"Contrary to Stanford CoreNLP and Stanza, spaCy does not process specific annotators (e.g., POS, NER). Regardless of selected annotator, spaCy will also process the corpus with its full parser.",OFF
+spaCy,spaCy annotators,"Contrary to Stanford CoreNLP and Stanza, spaCy does not process specific annotators (e.g., POS, NER). Regardless of selected annotator, spaCy will also process the corpus with its full parser.",OFF
 Stanford_CoreNLP,CoreNLP sentence length,"The length of the current sentence exceeds 100 words. The average sentence length in modern English is 20 words.
 
 More to the point, Stanford CoreNLP's performance deteriorates with sentences with more that 70/100 words.
@@ -120,23 +120,23 @@ The _main files, with their GUI options, lay out on the screen the widgets of a 
 The filename prefix clusters together scripts used for the same purpose. Thus GIS_ identifies all files dealing with maps and html_annotator_ all files dealing with html annotation.
 
 If you run the NLP Suite from source code, every _main script can also be started on its own, e.g., python src/knowledge_graphs_main.py.",OFF
-Stanford_CoreNLP,CoreNLP NER annotator timing,"Beware that the CoreNLP NER annotator on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 50 minutes on a standard laptop.",ON
+Stanford_CoreNLP,CoreNLP NER annotator timing,"Beware that the CoreNLP NER annotator on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 50 minutes on a standard laptop.",OFF
 Stanford_CoreNLP,CoreNLP POS/NER max sentence length,"The CoreNLP POS/NER annotators set a maximum sentence length for processing.
 
-Sentences longer than your selected max length will be cut and some POS/NER tags in those long sentences may be lost.",ON
+Sentences longer than your selected max length will be cut and some POS/NER tags in those long sentences may be lost.",OFF
 topic_modeling,English language & Gensim topic modeling,Gensim topic modeling is only available for texts in the English language.,OFF
 knowledge_graphs_WordNet,WordNet VERB aggregation,"CAVEAT!
 
 For VERBS, the aggregated 'stative' category includes the auxiliary 'be' probably making up the vast majority of stative verbs. Similarly, the category 'possession' include the auxiliary 'have' (and 'get'). You may wish to exclude these auxiliary verbs from frequencies.
 
-The WordNet_UP function will automatically compute VERB frequencies with/without auxiliaries and display both Excel charts.",ON
-Stanford_CoreNLP,CoreNLP neural network parser timing,"Beware that the CoreNLP neural network parser algortithm on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 1 hour and 40 minutes on a standard laptop.",ON
+The WordNet_UP function will automatically compute VERB frequencies with/without auxiliaries and display both Excel charts.",OFF
+Stanford_CoreNLP,CoreNLP neural network parser timing,"Beware that the CoreNLP neural network parser algortithm on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 1 hour and 40 minutes on a standard laptop.",OFF
 Stanford_CoreNLP,Clause tags with CoreNLP neural network parser,The CoreNLP neural network parser does not produce clause tags in output. The column 'Clause Tag' in the output csv CoNLL table would contain all blank values.,ON
 parsers_annotators,CoreNLP NER tags,"The CoNLL table produced by the CoreNLP parser has a record for each token in the document(s) processed.
 
 If you are planning to produce frequency distributions of NER tags directly from the CoNLL table, you need to remember that tags such as 'Date' or 'City' may be grossly overestimated. For instance, in the expression 'the day before Christmas' each word 'the,' 'day,' 'before,' 'Christmas' will be tagged as NER date. The same is true for NER CITY tags such as 'New York City.'
 
-A better way to obtain frequency distributions of NER values is to run the NER annotators from the 'NER_main.py.'",ON
+A better way to obtain frequency distributions of NER values is to run the NER annotators from the 'NER_main.py.'",OFF
 knowledge_graphs_WordNet_config.csv,English language & WordNet,WordNet is only available for texts in the English language.,OFF
 *,Excel Charts,"The Excel chart to be displayed has hover-over effects (i.e., when you hover the mouse over chart points some information will be displayed).
 
@@ -144,15 +144,15 @@ First, hover-over charts are based on Excel macros. You need to enable macros in
 
 Second, if the Excel chart has nothing in it or chart titles are not displayed, you need to hover the mouse over the chart area to display the chart properly. That is how hover-over charts work.
 
-Third, if the chart is displayed but the bars of a bar chart, for instance, have the same height, contrary to expectations, click on Data then on Chart to display the chart properly.",ON
+Third, if the chart is displayed but the bars of a bar chart, for instance, have the same height, contrary to expectations, click on Data then on Chart to display the chart properly.",OFF
 SVO,Stanford CoreNLP coref merged files,"The Stanford CoreNLP coref annotator with a corpus of files in a directory in input will create a merged corefed file (with filenames embedded in <@# #@>) in output.
 
 Manual coreference resolution will not be available; depending upon the number of files merged, bringing the files into memory for manual editing may exceed memory capacity. You can always
    1. manually edit the merged file anyway using the 'coreference_main' GUI;
-   2. split the merged file and then edit the individual coreferenced files, again, using the 'coreference_main' GUI.",ON
-Stanford_CoreNLP,CoreNLP SVO timing,"Beware that the CoreNLP SVO algorithms on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 1 hour and 20 minutes on a standard laptop.",ON
-Stanford_CoreNLP,CoreNLP SVO + gender + quote timing,"Beware that the CoreNLP SVO + gender + quote algorithms on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 4 hours on a standard laptop.",ON
-Stanford_CoreNLP,CoreNLP quote annotator,"The CoreNLP quote annotator works with double quotes as default "" rather than with single quotes '. If your document(s) use single quotes for dialogue, make sure to tick the checkbox 'Include single quotes'. The Stanford CoreNLP annotator will then process BOTH single AND double quotes, otherwise single quotes for dialogues would be missed (e.g., The user said: 'This NLP Suite sucks.').",ON
+   2. split the merged file and then edit the individual coreferenced files, again, using the 'coreference_main' GUI.",OFF
+Stanford_CoreNLP,CoreNLP SVO timing,"Beware that the CoreNLP SVO algorithms on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 1 hour and 20 minutes on a standard laptop.",OFF
+Stanford_CoreNLP,CoreNLP SVO + gender + quote timing,"Beware that the CoreNLP SVO + gender + quote algorithms on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 4 hours on a standard laptop.",OFF
+Stanford_CoreNLP,CoreNLP quote annotator,"The CoreNLP quote annotator works with double quotes as default "" rather than with single quotes '. If your document(s) use single quotes for dialogue, make sure to tick the checkbox 'Include single quotes'. The Stanford CoreNLP annotator will then process BOTH single AND double quotes, otherwise single quotes for dialogues would be missed (e.g., The user said: 'This NLP Suite sucks.').",OFF
 file_splitter_ByLength,CoreNLP split files,"Stanford CoreNLP has a limit of 100,000 characters maximum text size.
 
 The input file was automatically split into chunks smaller than 100K characters size, fed to Stanford CoreNLP and the output recomposed into a single file.
@@ -166,7 +166,7 @@ statistics_txt,Open TIPS file,"You will be asked next if you want to open a TIPS
 If you do not want to be asked again to open the TIPS file, just hit 'No' below.",OFF
 statistics_txt,Line length,"Line length only makes sense for poetry or song lyrics (or perhaps for newspaper articles to gauge the importance of the article by the column width).
 
-For your typical document line length depends on the vaguaries of typesetting and sentence length may provide a better measure of style.",ON
+For your typical document line length depends on the vaguaries of typesetting and sentence length may provide a better measure of style.",OFF
 file_search_byWord,NLP setup options,"Some of the algorithms behind this GUI rely on a specific NLP package to carry out basic NLP functions (e.g., sentence splitting, tokenizing, lemmatizing) for a specific language your corpus is written in.
 
 Your selected corpus language is English.
@@ -182,15 +182,15 @@ Depending upon the number of words displayed, it will be impossible to see anyth
 
 If that happens, with your mouse, draw an area you want to focus on in the Cartesian plane where the image is displayed. It will re-displayed with a much clearer focus. You can repeat that operation in the new display to further zoom in.
 
-YOU CAN GO BACK TO THE ORIGINAL DISPLAY BY CLICKING THE REFRESH BUTTON IN YOUR BROWSER.",ON
+YOU CAN GO BACK TO THE ORIGINAL DISPLAY BY CLICKING THE REFRESH BUTTON IN YOUR BROWSER.",OFF
 word2vec,Word2Vec Eucledian distance,The Word2Vec algorithms compute the Eucledian distance of every word with every other word for the 10 most frequent words. You can use this csv file to locate the most significant words in the Cartesian space.,OFF
 sentiment_analysis,VADER Sentiment Analysis system requirements,"VADER relies on the NLTK resource vader_lexicon, which the NLP Suite downloads automatically the first time you run VADER (you must be connected to the internet).
 
 If VADER fails to run, check your internet connection and run it again.",OFF
 sentiment_analysis,VADER Mean/Median,"VADER cannot compute sentence mean and median values because VADER computes a single compound value for the entire sentence.
 
-Use the hedonometer algorithm to compute separate values and word list of words found.",ON
-sentiment_analysis,SentiWordNet,SentiWordNet does not compute sentence mean and median values nor does it display a list of the individual words found.,ON
+Use the hedonometer algorithm to compute separate values and word list of words found.",OFF
+sentiment_analysis,SentiWordNet,SentiWordNet does not compute sentence mean and median values nor does it display a list of the individual words found.,OFF
 wordclouds,NLP setup options,"Some of the algorithms behind this GUI rely on a specific NLP package to carry out basic NLP functions (e.g., sentence splitting, tokenizing, lemmatizing) for a specific language your corpus is written in.
 
 Your selected corpus language is English.
@@ -205,28 +205,28 @@ In the 'CoNLL table analyzer' GUI you can:
   2. compute frequency distributions of various types of linguistic objects: clauses, nouns, verbs, function words ('junk/stop' words).",OFF
 wordclouds,Python wordclouds,"You have selected to visualize words only horizontally in the wordclouds image. Some of the lower-frequency words may need to be dropped from the wordclouds image since there may not be enough room for their display.
 
-Combining horizontal and vertical displays maximizes the number of words visualized in the wordclouds image.",ON
-Stanford_CoreNLP,CoreNLP gender timing,"Beware that the CoreNLP gender algortithm on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 3 hours on a standard laptop.",ON
+Combining horizontal and vertical displays maximizes the number of words visualized in the wordclouds image.",OFF
+Stanford_CoreNLP,CoreNLP gender timing,"Beware that the CoreNLP gender algortithm on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 3 hours on a standard laptop.",OFF
 GIS,GIS/Google Earth Pro with CoNLL input,"You are using a GIS visualization tool with a CoNLL table in input. The algorithm will geocode every instance of NER location tags (CITY, STATE_OR_PROVINCE, COUNTRY). But... The CoNLL table produced by the CoreNLP parser has a record for each token in the document(s) processed.
 
 Thus, each word in 'New York City' would have a separate NER CITY tag.
 
-As input, you should use the csv file of NER values produced by 'NER_main.py.'",ON
+As input, you should use the csv file of NER values produced by 'NER_main.py.'",OFF
 GIS,Input csv file,"You have a csv file in the 'Select INPUT CSV file' widget. The RUN command would process this file in input rather than the file stored in the I/O configuration.
 
-Press ESC if you want to clear the 'Select INPUT CSV file' widget.",ON
-Stanford_CoreNLP,CoreNLP normalized date timing,"Beware that the CoreNLP normalized date algortithm on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 50 minutes on a standard laptop.",ON
+Press ESC if you want to clear the 'Select INPUT CSV file' widget.",OFF
+Stanford_CoreNLP,CoreNLP normalized date timing,"Beware that the CoreNLP normalized date algortithm on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 50 minutes on a standard laptop.",OFF
 Stanford_CoreNLP_coreference,Stanford CoreNLP coref merged files,"The Stanford CoreNLP coref annotator with a corpus of files in a directory in input will create a merged corefed file (with filenames embedded in <@# #@>) in output.
 
 Manual coreference resolution will not be available; depending upon the number of files merged, bringing the files into memory for manual editing may exceed memory capacity. You can always
    1. manually edit the merged file anyway using the 'coreference_main' GUI;
-   2. split the merged file and then edit the individual coreferenced files, again, using the 'coreference_main' GUI.",ON
-Stanford_CoreNLP,CoreNLP coreference timing,"Beware that CoreNLP coreference resolution on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 3 hours on a standard laptop.",ON
+   2. split the merged file and then edit the individual coreferenced files, again, using the 'coreference_main' GUI.",OFF
+Stanford_CoreNLP,CoreNLP coreference timing,"Beware that CoreNLP coreference resolution on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 3 hours on a standard laptop.",OFF
 coreference,Stanford CoreNLP coref merged files,"The Stanford CoreNLP coref annotator with a corpus of files in a directory in input will create a merged corefed file (with filenames embedded in <@# #@>) in output.
 
 Manual coreference resolution will not be available; depending upon the number of files merged, bringing the files into memory for manual editing may exceed memory capacity. You can always
    1. manually edit the merged file anyway using the 'coreference_main' GUI;
-   2. split the merged file and then edit the individual coreferenced files, again, using the 'coreference_main' GUI.",ON
+   2. split the merged file and then edit the individual coreferenced files, again, using the 'coreference_main' GUI.",OFF
 GIS,Open Google Earth GUI,"You should tick the Open GUI checkbox ONLY if you wish to open the Google Earth Pro GUI.
 
 The Google Earth Pro GUI will provide a number of options to personalize a Google Earth Pro map. Press Run if you wish to open the Google Earth Pro GUI.",OFF
@@ -247,8 +247,8 @@ NGrams_CoOccurrences,subprocess.call(cmd) error,"subprocess.call(cmd) error
 
 If the VIEWER you are running exits with an error code about a file not found, most likely your selected INPUT & OUTPUT directory options are too long for Windows to handle.
 
-You may need to move your input and output folders so as to have a shorter path (e.g., desktop).",ON
-*,NLP Suite reminders,Several NLP Suite scripts will fire up reminders for the user. You can turn them off once you are familiar with a script. You can always turn any reminder back ON (or OFF for that matter) if you select the reminders dropdown menu at the bottom of each GUI and then select a specific reminder (if reminders are available for that GUI).,ON
+You may need to move your input and output folders so as to have a shorter path (e.g., desktop).",OFF
+*,NLP Suite reminders,Several NLP Suite scripts will fire up reminders for the user. You can turn them off once you are familiar with a script. You can always turn any reminder back ON (or OFF for that matter) if you select the reminders dropdown menu at the bottom of each GUI and then select a specific reminder (if reminders are available for that GUI).,OFF
 *,Input/Output configurations,"Most GUIs in the NLP Suite provide two types of Input/Output (I/O) configurations that specify your selection for your input file or directory (these are MUTUALLY EXCLUSIVE. YOU CAN ONLY HAVE ONE OR THE OTHER BUT NOT BOTH) and output directory:
 
   Default I/O configuration
@@ -263,7 +263,7 @@ Depending upon the number of words displayed, it will be impossible to see anyth
 
 If that happens, with your mouse, draw an area you want to focus on in the Cartesian plane where the image is displayed. It will re-displayed with a much clearer focus. You can repeat that operation in the new display to further zoom in.
 
-YOU CAN GO BACK TO THE ORIGINAL DISPLAY BY CLICKING THE REFRESH BUTTON IN YOUR BROWSER.",ON
+YOU CAN GO BACK TO THE ORIGINAL DISPLAY BY CLICKING THE REFRESH BUTTON IN YOUR BROWSER.",OFF
 *,Word2Vec Eucledian distance,The Word2Vec algorithms compute the Eucledian distance of every word with every other word for the 10 most frequent words. You can use this csv file to locate the most significant words in the Cartesian space.,OFF
 *,NLP setup options,"Some of the algorithms behind this GUI rely on a specific NLP package to carry out basic NLP functions (e.g., sentence splitting, tokenizing, lemmatizing) for a specific language your corpus is written in.
 
@@ -285,11 +285,11 @@ PLEASE, read the Gephi TIPS file before you run the SVO pipeline.",OFF
 
 Beware that SVO extraction with Stanford CoreNLP is computationally demanding. Furthermore, depending upon the options you choose (manual coreference editing, GIS maps), it may require manual input on each input file processed.
 
-Depending upon corpus size, manual coreference is also not possible, due to memory requirements.",ON
-*,CoreNLP SVO timing,"Beware that the CoreNLP SVO algorithms on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 1 hour and 20 minutes on a standard laptop.",ON
-*,SVO Inferred_Subject_Passive,"The SVO algorithms convert passive sentences into active ones. When no subject is present (e.g., ""A beautiful car was bought""), a subject is automatically added as Inferred_Subject_Passive (e.g., Subject (S): Inferred_Subject_Passive Verb (V): bought Object (O): car).",ON
+Depending upon corpus size, manual coreference is also not possible, due to memory requirements.",OFF
+*,CoreNLP SVO timing,"Beware that the CoreNLP SVO algorithms on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 1 hour and 20 minutes on a standard laptop.",OFF
+*,SVO Inferred_Subject_Passive,"The SVO algorithms convert passive sentences into active ones. When no subject is present (e.g., ""A beautiful car was bought""), a subject is automatically added as Inferred_Subject_Passive (e.g., Subject (S): Inferred_Subject_Passive Verb (V): bought Object (O): car).",OFF
 *,GIS geocoder,"After the geocoding and mapping is done, please, check carefully the results. If you are geocoding locations such as Athens or Rome in Georgia, most likely they will be geocoded in Greece and Italy. If you specify the United States as the country bias, the geocoder may select Rome, New York, or Indiana, or Illinois, rather than Georgia. To make sure the geocoded Rome is in Georgia, you may need to edit the geocoded csv file, adding Georgia as the state, e.g., Rome, Georgia.",ON
-*,GIS timing,"Beware that geocoding some 30,000 locations via Nominatim and preparing the KML file for map visualization in Goodgle Earth Pro takes approximately 15 minutes on a standard laptop.",ON
+*,GIS timing,"Beware that geocoding some 30,000 locations via Nominatim and preparing the KML file for map visualization in Goodgle Earth Pro takes approximately 15 minutes on a standard laptop.",OFF
 *,GIS Multi-name Locations,"Locations known under different names (e.g., 'United States', 'US', 'USA'), can be all geocoded under a single name (e.g., 'United States'). The multiple name locations are listed in the csv file multi_name_locations.csv.You can edit that file to your specific needs and improve geocoding.",OFF
 *,Google Maps API,"If the heatmap produced by Google Maps is displayed correctly for a split second and then displays ""Oops! Something went wrong"" you probably:
 
@@ -299,12 +299,12 @@ Depending upon corpus size, manual coreference is also not possible, due to memo
 
 Please, check the API key, your billing information, and the API enabled and try again.
 
-PLEASE, read the TIPS_NLP_GIS_Google API Key.pdf for help.",ON
+PLEASE, read the TIPS_NLP_GIS_Google API Key.pdf for help.",OFF
 *,WordNet VERB aggregation,"CAVEAT!
 
 For VERBS, the aggregated 'stative' category includes the auxiliary 'be' probably making up the vast majority of stative verbs. Similarly, the category 'possession' include the auxiliary 'have' (and 'get'). You may wish to exclude these auxiliary verbs from frequencies.
 
-The WordNet_UP function will automatically compute VERB frequencies with/without auxiliaries and display both Excel charts.",ON
+The WordNet_UP function will automatically compute VERB frequencies with/without auxiliaries and display both Excel charts.",OFF
 *,No SVO records extracted,"The SVO algorithms have not extracted any SVOs. If you have selected to filter Subject and/or Verb, the filtering algorithms may have excluded available records.
 
 You may want to untick either/both checkboxes and try again.",ON
@@ -323,7 +323,7 @@ Please, using the dropdown menu, select the position of the date field in the fi
 *,CoreNLP POS annotator timing,"Beware that the CoreNLP POS annotator on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 2 minutes on a standard laptop.",OFF
 *,CoreNLP POS/NER max sentence length,"The CoreNLP POS/NER annotators set a maximum sentence length for processing.
 
-Sentences longer than your selected max length will be cut and some POS/NER tags in those long sentences may be lost.",ON
+Sentences longer than your selected max length will be cut and some POS/NER tags in those long sentences may be lost.",OFF
 *,Date embedded in filename,"The function that extracts the date embedded in a filename always returns the date in the format yyyy-mm-dd or yyyy-mm or yyyy, regardless of the date format.
 
 This is done so that a date string returned by gthe function can be sorted properly in Excel, if necessary",OFF
@@ -337,8 +337,8 @@ On Stanford CoreNLP and memory and performance issues and what to do about them,
 
 If you are processing files in a directory, other files may similarly need to be split and the message display may become annoying.",ON
 *,Clause tags with CoreNLP neural network parser,The CoreNLP neural network parser does not produce clause tags in output. The column 'Clause Tag' in the output csv CoNLL table would contain all blank values.,ON
-*,CoreNLP SVO + gender + quote timing,"Beware that the CoreNLP SVO + gender + quote algorithms on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 4 hours on a standard laptop.",ON
-*,CoreNLP quote annotator,"The CoreNLP quote annotator works with double quotes as default "" rather than with single quotes '. If your document(s) use single quotes for dialogue, make sure to tick the checkbox 'Include single quotes'. The Stanford CoreNLP annotator will then process BOTH single AND double quotes, otherwise single quotes for dialogues would be missed (e.g., The user said: 'This NLP Suite sucks.').",ON
+*,CoreNLP SVO + gender + quote timing,"Beware that the CoreNLP SVO + gender + quote algorithms on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 4 hours on a standard laptop.",OFF
+*,CoreNLP quote annotator,"The CoreNLP quote annotator works with double quotes as default "" rather than with single quotes '. If your document(s) use single quotes for dialogue, make sure to tick the checkbox 'Include single quotes'. The Stanford CoreNLP annotator will then process BOTH single AND double quotes, otherwise single quotes for dialogues would be missed (e.g., The user said: 'This NLP Suite sucks.').",OFF
 *,CoreNLP split files,"Stanford CoreNLP has a limit of 100,000 characters maximum text size.
 
 The input file was automatically split into chunks smaller than 100K characters size, fed to Stanford CoreNLP and the output recomposed into a single file.
@@ -346,25 +346,25 @@ The input file was automatically split into chunks smaller than 100K characters 
 Split files are created in a sub-folder named ""split_files"" inside the directory where the input txt files are located, regardless of the choice of output directory.
 
 If you are processing files in a directory, other files may similarly need to be split and the message display may become annoying.",ON
-*,CoreNLP NER annotator timing,"Beware that the CoreNLP NER annotator on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 50 minutes on a standard laptop.",ON
-*,CoreNLP PCFG parser timing,"Beware that the CoreNLP PCFG parser on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 1 hour and 40 minutes on a standard laptop.",ON
+*,CoreNLP NER annotator timing,"Beware that the CoreNLP NER annotator on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 50 minutes on a standard laptop.",OFF
+*,CoreNLP PCFG parser timing,"Beware that the CoreNLP PCFG parser on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 1 hour and 40 minutes on a standard laptop.",OFF
 *,CoreNLP NER tags,"The CoNLL table produced by the CoreNLP parser has a record for each token in the document(s) processed.
 
 If you are planning to produce frequency distributions of NER tags directly from the CoNLL table, you need to remember that tags such as 'Date' or 'City' may be grossly overestimated. For instance, in the expression 'the day before Christmas' each word 'the,' 'day,' 'before,' 'Christmas' will be tagged as NER date. The same is true for NER CITY tags such as 'New York City.'
 
-A better way to obtain frequency distributions of NER values is to run the NER annotators from the 'NER_main.py.'",ON
+A better way to obtain frequency distributions of NER values is to run the NER annotators from the 'NER_main.py.'",OFF
 *,Stanford CoreNLP Sentiment Analysis system requirements,"The Stanford CoreNLP Sentiment Analysis tool requires two components.
 
 1. A copy of the FREEWARE Stanford CoreNLP suite installed on your machine. You can download the FREEWARE Stanford CoreNLP at https://stanfordnlp.github.io/CoreNLP/download.html.
 
 2. CoreNLP, in turn, requires Java 17 or later. The downloaded NLP Suite includes it; if you run the NLP Suite from its source code, install Java 17 or later from https://adoptium.net/temurin/releases/?version=17",OFF
-*,CoreNLP neural network parser timing,"Beware that the CoreNLP neural network parser algortithm on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 1 hour and 40 minutes on a standard laptop.",ON
-*,CoNLL table - Verb modality,"The categories of Verb modality (Obligation, Will/would, Can/may) computed from the CoNLL table are NOT mutually exclusive. The same verb may appear in several categories.",ON
+*,CoreNLP neural network parser timing,"Beware that the CoreNLP neural network parser algortithm on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 1 hour and 40 minutes on a standard laptop.",OFF
+*,CoNLL table - Verb modality,"The categories of Verb modality (Obligation, Will/would, Can/may) computed from the CoNLL table are NOT mutually exclusive. The same verb may appear in several categories.",OFF
 *,subprocess.call(cmd) error,"subprocess.call(cmd) error
 
 If the VIEWER you are running exits with an error code about a file not found, most likely your selected INPUT & OUTPUT directory options are too long for Windows to handle.
 
-You may need to move your input and output folders so as to have a shorter path (e.g., desktop).",ON
+You may need to move your input and output folders so as to have a shorter path (e.g., desktop).",OFF
 *,English language & Gensim topic modeling,Gensim topic modeling is only available for texts in the English language.,OFF
 *,GIS default visualization options,"The Google Earth Pro visualization options in the GIS GUI are set by default. If you want to customize Google Earth Pro, please, use the GIS Google Earth GUI with the list of locations or of geocoded locations produced by the GIS pipeline as csv files.",OFF
 *,GIS default GUI options,"The options available on the GUI have been automatically set for you depending upon the type of input file selected: txt or csv.
@@ -377,13 +377,13 @@ With a CSV file, the script checks whether the file is a CoNLL table, a geocoded
 If you do not want to be asked again to open the TIPS file, just hit 'No' below.",OFF
 *,Line length,"Line length only makes sense for poetry or song lyrics (or perhaps for newspaper articles to gauge the importance of the article by the column width).
 
-For your typical document line length depends on the vaguaries of typesetting and sentence length may provide a better measure of style.",ON
+For your typical document line length depends on the vaguaries of typesetting and sentence length may provide a better measure of style.",OFF
 *,Stanford CoreNLP coref merged files,"The Stanford CoreNLP coref annotator with a corpus of files in a directory in input will create a merged corefed file (with filenames embedded in <@# #@>) in output.
 
 Manual coreference resolution will not be available; depending upon the number of files merged, bringing the files into memory for manual editing may exceed memory capacity. You can always
    1. manually edit the merged file anyway using the 'coreference_main' GUI;
-   2. split the merged file and then edit the individual coreferenced files, again, using the 'coreference_main' GUI.",ON
-*,CoreNLP coreference timing,"Beware that CoreNLP coreference resolution on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 3 hours on a standard laptop.",ON
+   2. split the merged file and then edit the individual coreferenced files, again, using the 'coreference_main' GUI.",OFF
+*,CoreNLP coreference timing,"Beware that CoreNLP coreference resolution on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 3 hours on a standard laptop.",OFF
 *,NLP Suite architecture & filenames,"The Python scripts in the NLP Suite have filenames that clearly identify the Suite architecture.
 
 The filename suffix designates two different types of files: _main and _util.
@@ -400,13 +400,13 @@ YOU ARE STRONGLY ADVISED to run the algorithm repeatedly with different number o
 
 Please, arm yourself with patience, depending upon the number and size of documents processed.
 
-Stanza, contrary to the other algorithms, does not compute the probability of language detection.",ON
-*,BERT Word2Vec timing,"Beware that BERT Word2Vec on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, with the tokenizing, lemmatzing, and Eucledian distance options, takes approximately 2 hours on a standard laptop. Eucledian distance is the item taking the longest.",ON
-*,Gensim Word2Vec timing,"Beware that Gensim Word2Vec on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, with the tokenizing, lemmatzing, and Eucledian distance options, takes approximately 2 hours on a standard laptop. Eucledian distance is the item taking the longest.",ON
+Stanza, contrary to the other algorithms, does not compute the probability of language detection.",OFF
+*,BERT Word2Vec timing,"Beware that BERT Word2Vec on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, with the tokenizing, lemmatzing, and Eucledian distance options, takes approximately 2 hours on a standard laptop. Eucledian distance is the item taking the longest.",OFF
+*,Gensim Word2Vec timing,"Beware that Gensim Word2Vec on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, with the tokenizing, lemmatzing, and Eucledian distance options, takes approximately 2 hours on a standard laptop. Eucledian distance is the item taking the longest.",OFF
 *,Stanford CoreNLP coreference,"The coreference algorithms in this GUI are available for three NLP packages: Stanford CoreNLP (it requires the external software Stanford CoreNLP), Stanza, and BERT (fastcoref, English only).
 
 Select the package in this GUI.",OFF
-*,CoreNLP gender timing,"Beware that the CoreNLP gender algortithm on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 3 hours on a standard laptop.",ON
+*,CoreNLP gender timing,"Beware that the CoreNLP gender algortithm on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 3 hours on a standard laptop.",OFF
 *,English language & WordNet,WordNet is only available for texts in the English language.,OFF
 *,DBpedia/YAGO options,"You have several options available. You can
    1. select an ontology class, using the dropdown menu;
@@ -431,17 +431,17 @@ In the 'CoNLL table analyzer' GUI you can:
   2. compute frequency distributions of various types of linguistic objects: clauses, nouns, verbs, function words ('junk/stop' words).",OFF
 *,Python wordclouds,"You have selected to visualize words only horizontally in the wordclouds image. Some of the lower-frequency words may need to be dropped from the wordclouds image since there may not be enough room for their display.
 
-Combining horizontal and vertical displays maximizes the number of words visualized in the wordclouds image.",ON
-*,CoreNLP normalized date timing,"Beware that the CoreNLP normalized date algortithm on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 50 minutes on a standard laptop.",ON
-*,CoreNLP quote timing,"Beware that the CoreNLP quote annotator on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 3 hours on a standard laptop.",ON
+Combining horizontal and vertical displays maximizes the number of words visualized in the wordclouds image.",OFF
+*,CoreNLP normalized date timing,"Beware that the CoreNLP normalized date algortithm on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 50 minutes on a standard laptop.",OFF
+*,CoreNLP quote timing,"Beware that the CoreNLP quote annotator on the 296 files (2042312 words total) of the President of the United States Inaugural and State of the Union speeches, takes approximately 3 hours on a standard laptop.",OFF
 *,Open Google Earth GUI,"You should tick the Open GUI checkbox ONLY if you wish to open the Google Earth Pro GUI.
 
 The Google Earth Pro GUI will provide a number of options to personalize a Google Earth Pro map. Press Run if you wish to open the Google Earth Pro GUI.",OFF
 Stanford-CoreNLP_config.csv,CoreNLP version,"The CoreNLP version you are using is behind the latest Stanford CoreNLP version available on GitHub (https://stanfordnlp.github.io/CoreNLP/download.html).
 
-Your current version of Stanford CoreNLP will run anyway, but you should update to the latest release.",ON
-*,spaCy annotators,"Contrary to Stanford CoreNLP and Stanza, spaCy does not process specific annotators (e.g., POS, NER). Regardless of selected annotator, spaCy will also process the corpus with its full parser.",ON
+Your current version of Stanford CoreNLP will run anyway, but you should update to the latest release.",OFF
+*,spaCy annotators,"Contrary to Stanford CoreNLP and Stanza, spaCy does not process specific annotators (e.g., POS, NER). Regardless of selected annotator, spaCy will also process the corpus with its full parser.",OFF
 *,Narrative analysis: every option opens its own GUI,"Every checkbox in this Narrative analysis GUI is an ""Open GUI"" option: ticking one and clicking RUN opens a separate, dedicated GUI (NER, gender, sentiment arcs, coreference, GIS, SVO, shape of stories, ...) where you carry out that specific task with its own options.
 
-This GUI does not run the analyses itself; it is a launcher that takes you to the right tool.",ON
+This GUI does not run the analyses itself; it is a launcher that takes you to the right tool.",OFF
 *,Merge option,"Please, select next the field to be used as KEY for merging files.",ON

@@ -653,10 +653,7 @@ GUI_util.GUI_bottom(
     scriptName,
 )
 
-if input_main_dir_path.get() != "":
-    reminders_util.checkReminder(
-        scriptName, reminders_util.title_options_CoreNLP_coref, reminders_util.message_CoreNLP_coref, True
-    )
+# the merged-files reminder is checked by activateCoRefOptions() below; it was also checked here, so it showed twice
 reminders_util.checkReminder(
     scriptName, reminders_util.title_options_only_CoreNLP_coref, reminders_util.message_only_CoreNLP_coref, True
 )

@@ -406,7 +406,7 @@ Gephi_download = "https://gephi.org/users/download/"  # dmg Mac dmg file; Window
 Google_Earth_download = (
     "https://www.google.com/earth/download/gep/agree.html?hl=en-GB"  # Mac dmg file; Windows exe file
 )
-Java_download = "https://www.oracle.com/java/technologies/downloads/archive/"
+Java_download = "https://adoptium.net/temurin/releases/?version=17"  # Temurin 17, as the TIPS and reminders say
 # MALLET is not set up by the user since 1.6.57: the download brings it in <app>/mallet, and a source checkout
 # downloads the same release there on first use (topic_modeling_mallet_util.ensure_MALLET)
 
@@ -725,6 +725,16 @@ def open_url(
     return True
 
 
+def current_download_links(rows):
+    """The config's rows with each download link taken from this release, not from the file (1.6.58).
+
+    The links are the code's, not the user's, but they are saved in the user's config, which the updater keeps:
+    a link saved by an older release kept sending users to the old page (MALLET's pointed to mallet.cs.umass.edu
+    after MALLET moved to GitHub). The header and rows of software no longer listed are left as they are."""
+    links = {row[0]: row[2] for row in initialize_software_config_fields([])[1:]}
+    return [row[:2] + [links[row[0]]] + row[3:] if row and row[0] in links and len(row) > 2 else row for row in rows]
+
+
 def initialize_software_config_fields(existing_software_config: list) -> list:
     """
     @param existing_software_config: current csv file in list format, similar to sample_csv below
@@ -754,6 +764,7 @@ def get_existing_software_config(external_software_config_file=""):
         csv_file = open(software_config, newline="")
         # MALLET left Setup in 1.6.57 (it comes with the NLP Suite): a row saved by an older release is dropped
         existing_software_config = [row for row in csv.reader(csv_file, delimiter=",") if row[:1] != ["MALLET"]]
+        existing_software_config = current_download_links(existing_software_config)
     except Exception:
         existing_software_config = list()
         existing_software_config = initialize_software_config_fields(existing_software_config)

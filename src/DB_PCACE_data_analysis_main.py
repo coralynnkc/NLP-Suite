@@ -2051,13 +2051,16 @@ def changed_filename(*args):
             GUI_util.run_button.configure(state="disabled")
             table_menu_values = []
             error = True
-            mb.showwarning(
-                title="Warning",
-                message="The PC-ACE table analyzer scripts require in input a directory of Excel (xlsx) files. But the selected directory\n\n"
-                + inputDir.get()
-                + "\n\ndoes not contain the required PC-ACE Excel files.\n\nPlease, select a PC-ACE directory and try again",
+            # said in the red line beside RUN (GUI_util.show_run_status), not in a popup: the window opened with a
+            # warning whenever the default INPUT was an ordinary corpus (UI overhaul #9)
+            GUI_util.last_input_problem = (
+                "PC-ACE data analysis needs a directory of PC-ACE Excel (xlsx) tables in INPUT; "
+                + os.path.basename(inputDir.get())
+                + " has none"
             )
+            window.title(GUI_util.GUI_label)  # not "loading …", which it would keep saying
             return
+        GUI_util.last_input_problem = ""
         GUI_util.run_button.configure(state="normal")
         table_list = DB_PCACE_data_analysis_util.import_PCACE_tables(inputDir.get(), outputDir.get())
         # 25 files including all comments files

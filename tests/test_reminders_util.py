@@ -113,13 +113,13 @@ def test_a_reminder_off_by_default_stays_quiet_until_turned_on(reminders):
     assert module.checkReminder("SVO_config.csv", ["SVO output"]) == "ON"
 
 
-def test_the_code_s_message_wins_and_an_unknown_reminder_is_on(reminders):
+def test_the_code_s_message_wins_and_an_unknown_reminder_is_off(reminders):
     module, user, box = reminders
     module.checkReminder("SVO_config.csv", ["SVO timing"], "Your language is German")
     assert box.call_args.args[2] == "Your language is German"
-    assert module.checkReminder("*", ["Available memory"], "Only 4 GB") == "ON"  # no row in lib: ON, shown
-    assert box.call_args.args[2] == "Only 4 GB"
-    assert not (user.parent / "lib" / "reminders.csv").read_text(encoding="utf-8").count("Available memory")
+    box.reset_mock()
+    assert module.checkReminder("*", ["Available memory"], "Only 4 GB") == "OFF"  # no row in lib: not shown
+    box.assert_not_called()
 
 
 def test_routine_reminder_falls_back_to_all_routines(reminders):
@@ -164,11 +164,12 @@ def test_an_older_reminders_csv_gives_only_the_user_s_own_choices(reminders):
         "SVO,SVO output,x,ON\n"  # turned on by the user
         "SVO,Gephi,x,ON\n"
         "*,Gephi,x,No\n"  # one copy turned off, the old way: OFF
-        "*,Available memory,x,No\n"  # added when first shown, then turned off
+        "*,Available memory,x,Yes\n"  # added ON when first shown and left so: not a choice
+        "*,CoreNLP pronouns detected,x,No\n"  # added ON when first shown, then turned off
     )
     (user / "reminders.csv").write_text(old, encoding="utf-8")
     assert module.checkReminder("SVO_config.csv", ["SVO timing"], silent=True) == "ON"
-    assert choices(user) == {"Available memory": "OFF", "Gephi": "OFF", "SVO output": "ON"}
+    assert choices(user) == {"CoreNLP pronouns detected": "OFF", "Gephi": "OFF", "SVO output": "ON"}
     assert (user / "reminders.csv").read_text(encoding="utf-8") == old  # left alone
     (user / "reminders.csv").write_text(old.replace("SVO output,x,ON", "SVO output,x,OFF"), encoding="utf-8")
     assert module.checkReminder("SVO_config.csv", ["SVO output"], silent=True) == "ON"  # carried over once only

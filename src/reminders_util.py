@@ -435,7 +435,10 @@ def _set_choice(title, status):
 
 
 def reminder_status(title, rows=None, routine="*", choices=None):
-    """ON or OFF: the user's choice, else the reminder's default, else ON (a reminder with no text in lib)."""
+    """ON or OFF: the user's choice, else the reminder's default in lib/reminders.csv, else OFF.
+
+    A reminder the code shows with no row in lib/reminders.csv is OFF until its row says ON (1.6.58): a popup is an
+    interruption, so each one on by default is chosen there, not by adding a call."""
     if choices is None:
         choices = _read_choices()
     if title in choices:
@@ -445,7 +448,7 @@ def reminder_status(title, rows=None, routine="*", choices=None):
     i = _find_text(rows, routine, title)
     if i is not None and rows[i].get("Default") in ("ON", "OFF"):
         return rows[i]["Default"]
-    return "ON"
+    return "OFF"
 
 
 def _read_texts():

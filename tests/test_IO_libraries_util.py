@@ -184,3 +184,10 @@ def test_a_mallet_row_saved_by_an_older_release_is_dropped(iolib, tmp_path, monk
     )
     monkeypatch.setattr(iolib.GUI_IO_util, "configPath", str(tmp_path))
     assert [row[0] for row in iolib.get_existing_software_config()] == ["Software", "Stanford CoreNLP", "WordNet"]
+
+
+def test_download_links_come_from_the_release_not_the_saved_config(iolib):
+    rows = [["Software", "Installation_path", "Download_link"], ["Gephi", "/g", "http://old"], ["Other", "", "x"], []]
+    new = iolib.current_download_links(rows)
+    assert new[1] == ["Gephi", "/g", iolib.Gephi_download]  # the user's path kept, the link current
+    assert new[0] == rows[0] and new[2] == rows[2] and new[3] == []
