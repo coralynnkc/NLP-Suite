@@ -45,6 +45,7 @@ def run():
         chartPackage,
         dataTransformation,
         check_ending,
+        conll_file=csv_file_var.get(),
     )
 
     if outputFiles != None:
@@ -246,7 +247,7 @@ def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
             help_button_x_coordinate,
             y_multiplier_integer,
             "NLP Suite Help",
-            "Please, use the 'Select INPUT CSV file' button to choose the CoNLL table to analyze.\n\nThe button first LISTS all CoNLL tables found for your current corpus - searching the output directory, the input directory, and the default output directory - so you can pick one directly without hunting for the file (each is labelled by its parser/corpus subfolder, e.g. a Stanza dependency parse vs a CoreNLP parse). You can also choose 'Browse for another file' to select any other CoNLL csv. If no CoNLL table is found, a file dialog opens directly.\n\nA CoNLL table is a csv file produced by a parser (spaCy, Stanford CoreNLP, or Stanza) via the Parsers & annotators GUI, in which each token is labeled with a part-of-speech tag (POSTAG), a Dependency Relation tag (DEPREL), and other linguistic information.\n\nThe selected file is validated to ensure it is a properly formatted CoNLL table."
+            "Please, use the 'Select INPUT CSV file' button to choose the CoNLL table to analyze.\n\nThe button first LISTS all CoNLL tables found for your current corpus - searching the output directory, the input directory, and the default output directory - so you can pick one directly without hunting for the file (each is labelled by its parser/corpus subfolder, e.g. a Stanza dependency parse vs a CoreNLP parse). You can also choose 'Browse for another file' to select any other CoNLL csv. If no CoNLL table is found, a file dialog opens directly.\n\nA CoNLL table is a csv file produced by a parser (spaCy, Stanford CoreNLP, or Stanza) via the Parsers & annotators GUI, in which each token is labeled with a part-of-speech tag (POSTAG), a Dependency Relation tag (DEPREL), and other linguistic information.\n\nThe selected file is validated to ensure it is a properly formatted CoNLL table.\n\nWhen a CoNLL table is chosen, Nominalization reads its words and tags, from the parser that made it, in place of the INPUT files; the outputs are named after the table. Without one, it tags the INPUT files with the package set in Parser and language."
             + GUI_IO_util.msg_openFile,
         )
         y_multiplier_integer = GUI_IO_util.place_help_button(

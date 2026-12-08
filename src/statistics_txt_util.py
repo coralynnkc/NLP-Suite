@@ -1040,9 +1040,11 @@ def get_ngramlist(
                     else:
                         filesToOpen.extend(outputFiles)
 
-        corpus_ngramsList.insert(
-            0, [str(index + 1) + "-grams", "Frequency in Document", "Frequency in Corpus", "Document ID", "Document"]
-        )
+        header = [str(index + 1) + "-grams", "Frequency in Document", "Frequency in Corpus", "Document ID", "Document"]
+        if normalize:  # Normalize N-grams: each n-gram's share of its document
+            corpus_ngramsList = NGrams_util.with_relative_frequency(corpus_ngramsList)
+            header.append("Relative Frequency in Document")
+        corpus_ngramsList.insert(0, header)
         csv_outputFilename = IO_files_util.generate_output_file_name(
             inputFilename,
             inputDir,

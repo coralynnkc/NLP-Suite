@@ -31,19 +31,17 @@ def fake_nlp(monkeypatch):
     sentences = ["The destruction and the killing .", "Another destruction , a table ."]
     calls = []
 
-    def basic_nlp_many(texts):
-        calls.append(list(texts))
+    def basic_nlp_sentences(text):
+        calls.append(text)
         # each token is a noun (NN) except punctuation and 'the'/'and'/'a'/'another'
         return [
-            [(t, t, "DT" if t.lower() in {"the", "and", "a", "another"} else "NN") for t in s.split()] for s in texts
+            (s, [(t, t, "DT" if t.lower() in {"the", "and", "a", "another"} else "NN") for t in s.split()])
+            for s in sentences
         ]
 
     monkeypatch.setitem(
-        __import__("sys").modules,
-        "Stanza_functions_util",
-        SimpleNamespace(stanzaPipeLine=lambda text: text, sentence_split_stanza_text=lambda _doc: sentences),
+        __import__("sys").modules, "basic_NLP_util", SimpleNamespace(basic_nlp_sentences=basic_nlp_sentences)
     )
-    monkeypatch.setitem(__import__("sys").modules, "basic_NLP_util", SimpleNamespace(basic_nlp_many=basic_nlp_many))
     monkeypatch.setitem(
         __import__("sys").modules, "CoNLL_util", SimpleNamespace(is_noun_POS=lambda pos: pos.startswith("NN"))
     )
@@ -51,9 +49,10 @@ def fake_nlp(monkeypatch):
     return calls
 
 
-def test_detection_tags_all_sentences_in_one_call(fake_nlp):
-    nominalization_util.nominalized_verb_detection(1, "doc.txt", "", "ignored", False, set())
-    assert fake_nlp == [["The destruction and the killing .", "Another destruction , a table ."]]
+def test_detection_splits_and_tags_the_text_in_one_call(fake_nlp):
+    # with the package set in Parser and language: no Stanza split first
+    nominalization_util.nominalized_verb_detection(1, "doc.txt", "", "the text", False, set())
+    assert fake_nlp == ["the text"]
 
 
 def test_detection_counts(fake_nlp):
@@ -75,3 +74,48 @@ def test_detection_counts(fake_nlp):
 def test_detection_check_ending_uses_the_word_list(fake_nlp):
     nouns, _, _, _ = nominalization_util.nominalized_verb_detection(1, "doc.txt", "", "ignored", True, set())
     assert [row[0] for row in nouns] == ["destruction", "killing"]
+
+
+# A CoNLL table chosen with Select INPUT CSV file is read: its own tags, from the parser that made it (8 Dec)
+_HEADERS = ["ID", "Form", "Lemma", "POS", "NER", "Head", "DepRel", "Sentence ID", "Document ID", "Document"]
+
+
+def _row(form, pos, sentence, doc_id, doc, *, lemma=None):
+    return ["1", form, lemma or form, pos, "O", "0", "dep", str(sentence), str(doc_id), doc]
+
+
+def test_a_conll_table_is_read_by_document_and_sentence():
+    rows = [
+        _row("The", "DT", 1, 1, "a.txt"),
+        _row("destruction", "NN", 1, 1, "a.txt"),
+        _row("killings", "NNS", 2, 1, "a.txt", lemma="killing"),
+        _row("attack", "NN", 1, 2, "b.txt"),
+    ]
+    docs = nominalization_util.conll_documents(_HEADERS, rows)
+    assert docs == [
+        (
+            1,
+            "a.txt",
+            [
+                ("The destruction", [("The", "The", "DT"), ("destruction", "destruction", "NN")]),
+                ("killings", [("killings", "killing", "NNS")]),
+            ],
+        ),
+        (2, "b.txt", [("attack", [("attack", "attack", "NN")])]),
+    ]
+
+
+def test_tagged_sentences_from_a_table_are_counted_as_texts_are(fake_nlp):
+    sentences = [
+        (
+            "The destruction and the killing .",
+            [(t, t, "DT" if t in {"The", "and", "the"} else "NN") for t in "The destruction and the killing .".split()],
+        ),
+    ]
+    nouns, by_sentence, _, nominalized_cnt = nominalization_util.nominalized_verb_detection_tagged(
+        1, "doc.txt", "", sentences, check_ending=False, nominalized_verbs_set=set()
+    )
+    assert [row[:2] for row in nouns] == [["destruction", "destroy"], ["killing", "kill"]]
+    assert nominalized_cnt == {"destruction": 1, "killing": 1}
+    assert by_sentence[0][:5] == [5, "destruction; killing", 2, 40.0, 1]
+    assert fake_nlp == []  # the table's tags are used: nothing is tagged again

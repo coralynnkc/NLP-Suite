@@ -153,6 +153,8 @@ def run():
         bySentenceIndex_character_var = False
         if "Lemmatize" in str(ngrams_options_list):
             lemmatize = True
+        if "Normalize" in str(ngrams_options_list):  # each n-gram's share of its document (it was never read)
+            normalize = True
         frequency = None
         if "Hapax" in str(ngrams_options_list) and len(ngrams_options_list) == 1:
             frequency = 1
@@ -194,17 +196,16 @@ def run():
             or "NER" in str(ngrams_options_list)
         ):
             mb.showwarning("Warning", "The selected option is not available yet.\n\nSorry!")
-            if "Repetition" in str(ngrams_options_list):
-                mb.showwarning(
-                    "Warning", "Do check out the repetition finder algorithm in the CoNLL Table Analyzer GUI."
-                )
             return
 
         if ngrams_word_var or bySentenceIndex_word_var:
             import statistics_txt_util
 
             if ngrams_word_var or bySentenceIndex_word_var:
-                hapax_words = True  # set it temporarily to True since we default to compute it every time
+                import NGrams_util
+
+                # hapax are always computed: of words only, or of every unigram (numbers, symbols) when chosen
+                hapax_words = NGrams_util.hapax_words_only(ngrams_options_list)
                 wordgram = ngrams_word_var  # true r false depending upon whether n-grams are for word or character
                 bySentenceID = bySentenceIndex_word_var
                 outputFiles, outputDir = statistics_txt_util.compute_character_word_ngrams(
@@ -665,7 +666,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     False,
     90,
     GUI_IO_util.labels_x_indented_coordinate + 80,
-    "Select the number of N-grams to be computed. 1-grams and hapax legomena (once-occurring words) are always computed automatically.",
+    "Select the number of N-grams to be computed. 1-grams and hapax legomena (once-occurring words) are always computed automatically; pick Hapax legomena (once-occurring unigrams) to keep numbers and symbols among them too. Normalize N-grams adds each n-gram's share of its document. For words repeated across sentences, use the repetition finder of the CoNLL Table Analyzer.",
 )
 
 ngrams_options_menu_lb = tk.Label(window, text="Options")
@@ -688,9 +689,7 @@ ngrams_options_menu = theme.tick_menu(
         "Exclude ALL stopwords (word N-grams only)",
         "By sentence index",
         "Collocation statistics (PMI, log-likelihood, chi-squared, t-score)",
-        "Repetition of words (last K words of a sentence/first N words of next sentence)",
-        "Repetition of words across sentences (special ngrams)",
-    ],
+    ],  # repetition across sentences: the repetition finder of the CoNLL Table Analyzer (the two options here did nothing)
     ngrams_options_list,
     switches={"Case insensitive": "Case sensitive (default)"},
     defaults=["Case sensitive (default)", "Search within sentence (default)", "Exact match (default)"],

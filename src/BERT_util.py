@@ -75,6 +75,56 @@ def _bert_first_download_alert(model_id):
 
 
 # Provides NER tags per sentence for every doc and stores in a csv file
+# How the NER pipeline joins word pieces into entities. "first" gives each whole word the tag of its first piece, then
+# joins words into multi-word entities ("New York" one GPE). "simple" (until 1.6.57) let a word's pieces disagree and
+# so broke names: on LitBank's novels "Jarndyce" came back as "Jar", "Blowers" as "Bl" + "owers" (8 Dec: people's
+# exact F1 33.7 with "simple", 42.1 with "first"; all names 41.0 and 47.8).
+NER_AGGREGATION = "first"
+
+# "first" joins by whole word, and RoBERTa's tokenizer counts a stop or comma written without a space as part of the
+# word before it, so the entity comes back as "New York." or "Paris,". Trailing punctuation is trimmed from the entity,
+# except the stop of an abbreviation or an initial (Esq., Ltd., U.S., J.).
+_TRAILING = set(".,;:!?)]}\"'’”")
+_ABBREVIATIONS = {
+    "esq",
+    "ltd",
+    "inc",
+    "co",
+    "corp",
+    "bros",
+    "jr",
+    "sr",
+    "st",
+    "mt",
+    "ft",
+    "dr",
+    "mr",
+    "mrs",
+    "ms",
+    "rev",
+    "gen",
+    "col",
+    "capt",
+    "lt",
+    "sgt",
+    "hon",
+    "prof",
+    "messrs",
+}
+
+
+def trim_entity(word):
+    """The entity as BERT's pipeline returns it, without spaces round it or punctuation stuck to its end."""
+    word = word.strip()
+    while word and word[-1] in _TRAILING:
+        if word[-1] == ".":
+            last = word[:-1].split()[-1] if word[:-1].split() else ""
+            if last.lower() in _ABBREVIATIONS or (last[-1:].isupper() and len(last.replace(".", "")) <= 3):
+                break
+        word = word[:-1].rstrip()
+    return word
+
+
 def NER_tags_BERT(
     window, inputFilename, inputDir, outputDir, configFileName, mode, chartPackage, dataTransformation, NERs=""
 ):
@@ -104,8 +154,7 @@ def NER_tags_BERT(
     )
 
     # Create the NER pipeline ONCE (not per sentence — was a major performance bug)
-    # aggregation_strategy="simple" pre-joins multi-word entities (e.g., "New York" → single LOC)
-    nlp = pipeline("ner", model=model, tokenizer=tokenizer, aggregation_strategy="simple")
+    nlp = pipeline("ner", model=model, tokenizer=tokenizer, aggregation_strategy=NER_AGGREGATION)
 
     from Stanza_functions_util import sentence_split_stanza_text, stanzaPipeLine
 
@@ -129,9 +178,12 @@ def NER_tags_BERT(
             ner_result = nlp(s)
 
             for el in ner_result:
+                word = trim_entity(el["word"])
+                if not word:
+                    continue
                 result.append(
                     [
-                        el["word"],
+                        word,
                         el["entity_group"],
                         sentenceID,
                         s,

@@ -18,7 +18,7 @@ _(An earlier BERT model used a smaller, coarser tag set: geo, org, per, gpe, tim
 
 GLiNER (Zaratiana et al. 2024; model urchade/gliner_medium-v2.1, English) is a zero-shot model: it is not trained on a fixed list of entity types but told in plain words what to look for. The NLP Suite asks it for the same 18 OntoNotes types as BERT, spaCy and Stanza, each described in words (PERSON as “person name”, GPE as “name of a country, city or state”, FAC as “name of a building, airport, highway or bridge”, and so on), and writes the OntoNotes tag in the output, so its results can be compared with those of the other packages tag by tag. Left out: an entity GLiNER scores below 0.5, and, for the tags of proper names, an entity with no capitalised word (“his father”) or that is only a pronoun (“She”).
 
-Expect it to do well on people, organizations, dates and events and less well on the finer spatial distinctions (GPE, LOC, FAC). The first run downloads the model (about 0.75 GB); “*” (all packages) does not run GLiNER, so it does not start that download.
+Expect it to do well on people, organizations, dates and events and less well on the finer spatial distinctions (GPE, LOC, FAC). The first run downloads the model (about 0.75 GB), also when GLiNER runs as part of “*” (all packages).
 
 ## spaCy
 

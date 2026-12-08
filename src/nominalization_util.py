@@ -36,7 +36,6 @@ IO_libraries_util.import_nltk_resource(GUI_util.window, "corpora/wordnet", "word
 # IO_libraries_util.import_nltk_resource(GUI_util.window,'corpora/wordnet','omw-1.4')
 IO_libraries_util.import_nltk_resource(GUI_util.window, "corpora/omw-1.4", "omw-1.4")
 from collections import Counter
-import re
 
 # Nominalization detection uses WordNet derivational morphology + POS/lemma from the Suite's config-aware
 # basic NLP layer (basic_NLP_util). It no longer depends on pywsd (which broke against newer `wn`); this is
@@ -120,18 +119,27 @@ def _nominalization_base_verb(noun_lemma):
 
 
 def nominalized_verb_detection(docID, doc, dateStr, sent, check_ending, nominalized_verbs_set):
+    """The nominalizations in a document's text: split into sentences and tagged, in one pass, by the package set
+    in Parser and language (the sentences were split by Stanza whatever the setting)."""
+    import basic_NLP_util
 
-    first_section = re.compile(r"^(.+?)\.")
+    return nominalized_verb_detection_tagged(
+        docID,
+        doc,
+        dateStr,
+        basic_NLP_util.basic_nlp_sentences(sent),
+        check_ending=check_ending,
+        nominalized_verbs_set=nominalized_verbs_set,
+    )
+
+
+def nominalized_verb_detection_tagged(docID, doc, dateStr, sentences, *, check_ending, nominalized_verbs_set):
+    """The nominalizations in a document's sentences, each already tagged: a list of (sentence, [(word, lemma,
+    POS)]), from the configured tagger (nominalized_verb_detection) or from a CoNLL table (conll_documents)."""
+    import CoNLL_util
+
     noun_cnt = Counter()
     nominalized_cnt = Counter()
-
-    # sentences = tokenize.sent_tokenize(sent)
-    import basic_NLP_util
-    import CoNLL_util
-    from Stanza_functions_util import sentence_split_stanza_text, stanzaPipeLine
-
-    sentences = sentence_split_stanza_text(stanzaPipeLine(sent))
-
     result_true_false_each_noun = []
     result_specific_document = []
     verbs = []
@@ -149,10 +157,7 @@ def nominalized_verb_detection(docID, doc, dateStr, sent, check_ending, nominali
     nomi_sen = []
     nomi_sen_ = ""
 
-    # tag ALL sentences in one batched call rather than a separate basic_nlp() pass per sentence. Each sentence
-    #   is still its own document to the tagger, so tokens, lemmas and POS tags match the per-sentence calls.
-    tagged_sentences = basic_NLP_util.basic_nlp_many([str(each_sen) for each_sen in sentences])
-    for each_sen, tagged in zip(sentences, tagged_sentences):
+    for each_sen, tagged in sentences:
         sen_id += 1
         nomi_count.append(0)
         word_count.append(0)
@@ -258,6 +263,29 @@ def nominalized_verb_detection(docID, doc, dateStr, sent, check_ending, nominali
     return result_true_false_each_noun, result_specific_document, noun_cnt, nominalized_cnt
 
 
+def conll_documents(headers, rows):
+    """A CoNLL table's words, by document and sentence in the table's order: [(document ID, document, [(sentence
+    text, [(word, lemma, POS)])])]. POS tags are made Penn Treebank whichever parser made the table."""
+    import CoNLL_util
+
+    headers, rows = CoNLL_util.normalize_to_canonical(headers, rows)
+    at = {h: i for i, h in enumerate(headers)}
+    documents = {}
+    for row in rows:
+        doc_key = (row[at["Document ID"]], row[at["Document"]])
+        sentences = documents.setdefault(doc_key, {})
+        sentences.setdefault(row[at["Sentence ID"]], []).append((row[at["Form"]], row[at["Lemma"]], row[at["POS"]]))
+    result = []
+    for (doc_id, doc), sentences in documents.items():
+        try:
+            doc_id = int(doc_id)
+        except ValueError:
+            pass
+        tagged = [(" ".join(word for word, _, _ in words), words) for words in sentences.values()]
+        result.append((doc_id, doc, tagged))
+    return result
+
+
 def nominalization(
     inputFilename,
     inputDir,
@@ -268,9 +296,24 @@ def nominalization(
     chartPackage,
     dataTransformation,
     check_ending,
+    conll_file="",
 ):
-
+    """conll_file: a CoNLL table chosen with Select INPUT CSV file; its words and tags are used, in place of
+    tagging the INPUT texts again, and the outputs are named after it."""
     filesToOpen = []  # Store all files that are to be opened once finished
+
+    conll_docs = None
+    if conll_file:
+        import csv
+
+        import CoNLL_util
+
+        if not CoNLL_util.check_CoNLL(conll_file):
+            return filesToOpen
+        with open(conll_file, encoding="utf-8-sig", errors="ignore", newline="") as f:
+            table = list(csv.reader(f))
+        conll_docs = conll_documents(table[0], table[1:])
+        inputFilename, inputDir = conll_file, ""
 
     # create a subdirectory of the output directory
     if check_ending:
@@ -294,9 +337,12 @@ def nominalization(
 
     nltk.data.path.append("./nltk_data")
 
-    inputDocs = IO_files_util.getFileList(
-        inputFilename, inputDir, fileType=".txt", silent=False, configFileName=config_filename
-    )
+    if conll_docs is not None:
+        inputDocs = [IO_csv_util.undressFilenameForCSVHyperlink(doc) for _, doc, _ in conll_docs]
+    else:
+        inputDocs = IO_files_util.getFileList(
+            inputFilename, inputDir, fileType=".txt", silent=False, configFileName=config_filename
+        )
     nDocs = len(inputDocs)
     if nDocs == 0:
         return filesToOpen
@@ -383,7 +429,7 @@ def nominalization(
             os.path.join(GUI_IO_util.wordLists_libPath, "nominalized-verbs-list.csv")
         )
 
-    for doc in inputDocs:
+    for doc_index, doc in enumerate(inputDocs):
         dateStr = ""
         if filename_embeds_date_var:
             date, dateStr, month, day, year = IO_files_util.getDateFromFileName(
@@ -393,11 +439,21 @@ def nominalization(
         docID = docID + 1
         head, tail = os.path.split(doc)
         print("Processing file " + str(docID) + "/" + str(nDocs) + " " + tail)
-        with open(doc, encoding="utf-8", errors="ignore") as fin:
-            doc_text = fin.read()
-        result_true_false_each_noun, result_specific_document, noun_cnt, nominalized_cnt = nominalized_verb_detection(
-            docID, doc, dateStr, doc_text, check_ending, nominalized_verbs_set
-        )
+        if conll_docs is not None:  # the table's own words and tags, and its document IDs
+            docID = conll_docs[doc_index][0]
+            detected = nominalized_verb_detection_tagged(
+                docID,
+                doc,
+                dateStr,
+                conll_docs[doc_index][2],
+                check_ending=check_ending,
+                nominalized_verbs_set=nominalized_verbs_set,
+            )
+        else:
+            with open(doc, encoding="utf-8", errors="ignore") as fin:
+                doc_text = fin.read()
+            detected = nominalized_verb_detection(docID, doc, dateStr, doc_text, check_ending, nominalized_verbs_set)
+        result_true_false_each_noun, result_specific_document, noun_cnt, nominalized_cnt = detected
         result_all_documents.extend(result_specific_document)
         result_true_false_each_noun_all_documents.extend(result_true_false_each_noun)
 
