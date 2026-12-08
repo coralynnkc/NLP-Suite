@@ -20,6 +20,7 @@ import tkinter.messagebox as mb
 
 import config_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import GUI_util
 import IO_files_util
 
@@ -372,11 +373,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Open csv dictionary file",
 )
 
-annotator_dictionary_file = tk.Entry(
-    window,
-    width=GUI_IO_util.html_annotator_gender_annotator_dictionary_file_width,
-    textvariable=annotator_dictionary_file_var,
-)
+annotator_dictionary_file = theme.file_field(GUI_IO_util.tool_parent(window), annotator_dictionary_file_var)
 annotator_dictionary_file.config(state="disabled")
 # html_annotator_gender_select_dictionary_file_annotator
 y_multiplier_integer = GUI_IO_util.placeWidget(

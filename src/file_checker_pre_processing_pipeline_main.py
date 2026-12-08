@@ -337,31 +337,13 @@ extra_GUIs_menu_var.trace_add("write", open_GUI)
 
 
 extra_GUIs_var.set(0)
-extra_GUIs_checkbox = tk.Checkbutton(
-    window, text="GUIs available for more analyses ", variable=extra_GUIs_var, onvalue=1, offvalue=0
-)  # , command=lambda: activate_all_options())
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, extra_GUIs_checkbox, True
-)
-
-extra_GUIs_menu_var.set("")
-extra_GUIs_menu = tk.OptionMenu(
-    window, extra_GUIs_menu_var, "File checker/converter/cleaner", "Spell checker", "File splitter", "File word search"
-)
-# extra_GUIs_menu.configure(state='disabled')
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
+extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
-    GUI_IO_util.IO_configuration_menu,
     y_multiplier_integer,
-    extra_GUIs_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Select other related types of analysis you wish to perform",
+    ["File checker/converter/cleaner", "Spell checker", "File splitter", "File word search"],
+    extra_GUIs_menu_var,
+    extra_GUIs_var,
+    text_info="Select other related types of analysis you wish to perform",
 )
 
 utf8_var.set(1)

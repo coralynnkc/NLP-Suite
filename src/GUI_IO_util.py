@@ -299,6 +299,52 @@ def _help_mark_font_for(parent):
 _pinned_help = None  # the ⓘ tooltip a click keeps open; one at a time
 
 
+_HELP_BOILERPLATE = (
+    "please tick checkbox checkboxes click button buttons select selected selecting wish want widget option options "
+    "menu dropdown open opens opened display displayed the and for you your this that with will can are from into "
+    "use used using want available tool tools gui guis script run any all one see"
+).split()
+
+
+def _words(text):
+    import re
+
+    return [w for w in re.findall(r"[a-z]{3,}", text.lower()) if w not in _HELP_BOILERPLATE]
+
+
+def help_adds(help_text, row_text, enough=5):
+    """Whether a row's help says something its widgets' own text does not (1.6.58: an ⓘ only where it adds,
+    Cora, 8 Dec). The help's words, less the boilerplate ("Please, tick the checkbox if you wish to") and the
+    standard endings every row repeats (ESCape, the small open button), against the row's labels: at least
+    `enough` words the row does not show (compared on their first five letters, so compute/computes match)."""
+    for ending in (msg_Esc, msg_openFile, msg_openExplorer, msg_save_uponClose):
+        help_text = help_text.replace(ending, "")
+    shown = {w[:5] for w in _words(row_text)}
+    novel = {w[:5] for w in _words(help_text)} - shown
+    return len(novel) >= enough
+
+
+def prune_help_marks():
+    """Drop the ⓘ of each grid row whose help adds nothing to its widgets' text (help_adds), and of the "Open
+    another tool" row, whose help still describes the tick it replaced. The widgets keep their hover help."""
+    for items in list(_grid_placements.values()):
+        marks = [(x, w) for x, w in items if getattr(w, "help_text", None) is not None]
+        if not marks:
+            continue
+        others = [w for x, w in items if getattr(w, "help_text", None) is None]
+        texts = []
+        for w in others:
+            try:
+                texts.append(str(w.cget("text")))
+            except Exception:  # noqa: BLE001, S112 (a widget with no text option: a frame, an entry)
+                continue
+        more_tools_row = any(getattr(w, "more_tools", False) for w in others)
+        for x, mark in marks:
+            if more_tools_row or not help_adds(mark.help_text, " ".join(texts)):
+                items.remove((x, mark))
+                mark.destroy()
+
+
 def help_mark(parent, text_title, text_info):
     """The ⓘ after a row's label: its help shows on hover, and a click keeps it open until the ⓘ or the help is
     clicked again, or another ⓘ is (1.6.58: no popup, Cora, 7 Dec). The caller places it."""
@@ -314,6 +360,7 @@ def help_mark(parent, text_title, text_info):
         pady=0,
     )
     tip = GUI_theme_util.Tooltip(mark, text_info)
+    setattr(mark, "help_text", text_info)  # noqa: B010 (read by prune_help_marks)
 
     def toggle(_event=None):
         global _pinned_help
@@ -626,6 +673,42 @@ def _container(window):
     return grid_container if grid_container is not None else window
 
 
+def more_tools(window, y_multiplier_integer, values, menu_var, flag_var, *, text_info=""):
+    """The "Open another tool" menu (1.6.58), in place of a "GUIs available for more analyses" tick that only
+    enabled a menu beside it (Cora, 8 Dec: two clicks to open a tool, and the tick did nothing on Run).
+
+    values are the old menu's entries; their "(Open GUI)" is dropped from the labels. Picking one sets menu_var to
+    the entry with flag_var (the old tick's variable) on for that moment, so the window's own trace on menu_var opens
+    the tool as before. Returns the menu and the next row."""
+    import GUI_theme_util as theme
+
+    labels = {str(v).replace(" (Open GUI)", "").replace("(Open GUI)", "").strip(): v for v in values}
+
+    def pick(label):
+        flag_var.set(1)
+        try:
+            menu_var.set(labels[label])
+        finally:
+            flag_var.set(0)
+
+    menu = theme.menu_button(tool_parent(window), list(labels), title="Open another tool", command=pick)
+    setattr(menu, "more_tools", True)  # noqa: B010 (its row's ⓘ is dropped by prune_help_marks)
+    y_multiplier_integer = placeWidget(
+        window,
+        labels_x_coordinate,
+        y_multiplier_integer,
+        menu,
+        False,
+        False,
+        True,
+        False,
+        90,
+        labels_x_coordinate,
+        text_info or "Open another tool of the NLP Suite for related analyses. It opens at once, without Run.",
+    )
+    return menu, y_multiplier_integer
+
+
 def tool_parent(window):
     """The parent a tool makes its CTk widgets in: the options card, so their corners take its white; the window
     in a GUI still laid out by pixel. (A Tk widget can keep the window as parent: grid's in_ puts it in the card.)"""
@@ -699,6 +782,7 @@ def finalize_grid_layout(window):
     """
     if not _grid_placements:
         return
+    prune_help_marks()
     window = _container(window)  # the columns are the options card's
     x_values = sorted({x for row_items in _grid_placements.values() for x, _ in row_items})
     # Column 0 is a spacer holding the left margin -- the first x-coordinate is a distance from the

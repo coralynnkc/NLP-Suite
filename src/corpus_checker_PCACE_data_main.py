@@ -513,45 +513,14 @@ extra_GUIs_menu_var = tk.StringVar()
 # setup GUI widgets
 
 
-def activate_extra_GUIs():
-    # the dropdown is clickable only while the checkbox is ticked. Without this command the checkbox would be
-    # inert: the menu would stay enabled, a user could pick a GUI before ticking, open_GUI would grey the menu
-    # out and return, and nothing could switch it back on -- a disabled OptionMenu cannot be clicked.
-    extra_GUIs_menu.configure(state="normal" if extra_GUIs_var.get() else "disabled")
-
-
 extra_GUIs_var.set(0)
-extra_GUIs_checkbox = tk.Checkbutton(
+extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
-    text="GUIs available for more analyses ",
-    variable=extra_GUIs_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_extra_GUIs(),
-)
-# extra_GUIs_checkbox.configure(state='disabled')
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, extra_GUIs_checkbox, True
-)
-
-extra_GUIs_menu_var.set("")
-extra_GUIs_menu = tk.OptionMenu(
-    window, extra_GUIs_menu_var, "PC-ACE data analysis (Open GUI)", "PC-ACE data validation (Open GUI)"
-)
-extra_GUIs_menu.configure(state="disabled")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
     y_multiplier_integer,
-    extra_GUIs_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Select other related types of analysis you wish to perform"
+    ["PC-ACE data analysis (Open GUI)", "PC-ACE data validation (Open GUI)"],
+    extra_GUIs_menu_var,
+    extra_GUIs_var,
+    text_info="Select other related types of analysis you wish to perform"
     "\nThe selected GUI will open without having to press RUN",
 )
 
@@ -738,7 +707,6 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 def clear(e):
     extra_GUIs_var.set(0)
     extra_GUIs_menu_var.set("")
-    activate_extra_GUIs()  # untick must also grey the dropdown out, or checkbox and menu disagree
     similarityIndex_Intruder_var.set(0.2)
     similarityIndex_Plagiarist_var.set(0.8)
     GUI_util.clear("Escape")

@@ -307,20 +307,9 @@ window.bind("<Escape>", clear)
 
 
 extra_GUIs_var.set(0)
-extra_GUIs_checkbox = theme.checkbox(
-    GUI_IO_util.tool_parent(window),
-    "GUIs available for more analyses",
-    extra_GUIs_var,
-    command=lambda: activate_all_options(),
-)  # noqa: PLW0108 (activate_all_options is defined later)
-# extra_GUIs_checkbox.configure(state='disabled')
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, extra_GUIs_checkbox, True
-)
-
-extra_GUIs_menu_var.set("")
-extra_GUIs_menu = theme.menu_button(
-    GUI_IO_util.tool_parent(window),
+extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
+    window,
+    y_multiplier_integer,
     [
         "N-grams & Co-occurrences",
         "CoNLL Table Analyzer (Open GUI)",
@@ -328,30 +317,14 @@ extra_GUIs_menu = theme.menu_button(
         "Corpus Profiler (Open GUI)",
     ],
     extra_GUIs_menu_var,
-)
-extra_GUIs_menu.configure(state="disabled")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
-    y_multiplier_integer,
-    extra_GUIs_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Select other related types of analysis you wish to perform"
+    extra_GUIs_var,
+    text_info="Select other related types of analysis you wish to perform"
     "\nThe selected GUI will open without having to press RUN",
 )
 
 
 def open_GUI(*args):
-    extra_GUIs_menu.configure(state="disabled")
-    if extra_GUIs_var.get():
-        extra_GUIs_menu.configure(state="normal")
-    else:
+    if not (extra_GUIs_var.get()):
         return
     if extra_GUIs_var.get():
         if "CoNLL" in extra_GUIs_menu_var.get():
@@ -460,18 +433,14 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 
 
 def activate_all_options():
-    extra_GUIs_checkbox.configure(state="normal")
     corpus_statistics_checkbox.configure(state="normal")
     corpus_statistics_byPOS_checkbox.configure(state="normal")
     if extra_GUIs_var.get():
-        extra_GUIs_menu.configure(state="normal")
         corpus_statistics_checkbox.configure(state="disabled")
         corpus_statistics_byPOS_checkbox.configure(state="disabled")
     if corpus_statistics_var.get():
-        extra_GUIs_checkbox.configure(state="disabled")
         corpus_statistics_byPOS_checkbox.configure(state="disabled")
     if corpus_statistics_byPOS_var.get():
-        extra_GUIs_checkbox.configure(state="disabled")
         corpus_statistics_checkbox.configure(state="disabled")
 
 

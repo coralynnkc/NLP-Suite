@@ -26,6 +26,7 @@ import pandas as pd
 import csv_words_util
 import DB_PCACE_data_analysis_util as DB_PCACE_data_analyzer_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_csv_util
 import IO_files_util
 import IO_user_interface_util
@@ -1842,7 +1843,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Open INPUT csv file",
 )
 
-csv_file = tk.Entry(window, width=GUI_IO_util.csv_file_width - 8, textvariable=csv_file_var)
+csv_file = theme.file_field(GUI_IO_util.tool_parent(window), csv_file_var)
 csv_file.config(state="disabled")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, csv_file, True

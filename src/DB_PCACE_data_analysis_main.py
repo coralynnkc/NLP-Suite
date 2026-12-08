@@ -15,6 +15,7 @@ import csv_words_util
 import DB_PCACE_data_analysis_util
 import file_filename_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import GUI_util
 import IO_csv_util
 import IO_files_util
@@ -3137,7 +3138,7 @@ valid_y = GUI_IO_util.placeWidget(
 
 # CSV file path entry
 # GUI_IO_util.csv_file_width - 8
-csv_file_entry = tk.Entry(validation_tab, width=65, textvariable=csv_file_var)
+csv_file_entry = theme.file_field(GUI_IO_util.tool_parent(validation_tab), csv_file_var)
 csv_file_entry.config(state="disabled")
 valid_y = GUI_IO_util.placeWidget(validation_tab, GUI_IO_util.entry_box_x_coordinate, valid_y, csv_file_entry, True)
 

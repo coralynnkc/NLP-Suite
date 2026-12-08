@@ -19,6 +19,7 @@ from tkinter import ttk
 import tkinter.messagebox as mb
 
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_csv_util
 import IO_files_util
 import run_script_util
@@ -768,42 +769,20 @@ def open_GUI(*args):
 extra_GUIs_menu_var.trace_add("write", open_GUI)
 
 extra_GUIs_var.set(0)
-extra_GUIs_checkbox = tk.Checkbutton(
+extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
-    text="GUIs available for more analyses ",
-    variable=extra_GUIs_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, extra_GUIs_checkbox, True
-)
-
-extra_GUIs_menu_var.set("")
-extra_GUIs_menu = tk.OptionMenu(
-    window,
-    extra_GUIs_menu_var,
-    "Data manipulation",
-    "Texts to maps (Open GUI)",
-    "Google Earth Pro (Open GUI)",
-    "Proportional circle map (Open GUI)",
-    "HTML annotator (Open GUI)",
-    "Wordclouds (Open GUI)",
-)
-extra_GUIs_menu.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
     y_multiplier_integer,
-    extra_GUIs_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Select other related types of analysis you wish to perform\nThe selected GUI will open without having to press RUN",
+    [
+        "Data manipulation",
+        "Texts to maps (Open GUI)",
+        "Google Earth Pro (Open GUI)",
+        "Proportional circle map (Open GUI)",
+        "HTML annotator (Open GUI)",
+        "Wordclouds (Open GUI)",
+    ],
+    extra_GUIs_menu_var,
+    extra_GUIs_var,
+    text_info="Select other related types of analysis you wish to perform\nThe selected GUI will open without having to press RUN",
 )
 
 
@@ -858,7 +837,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Open INPUT csv file",
 )
 
-input_csv_file_entry = tk.Entry(window, width=GUI_IO_util.csv_file_width, textvariable=input_csv_file_var)
+input_csv_file_entry = theme.file_field(GUI_IO_util.tool_parent(window), input_csv_file_var)
 input_csv_file_entry.config(state="disabled")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, input_csv_file_entry
@@ -2198,11 +2177,6 @@ GUI_util.inputFilename.trace_add("write", lambda x, y, z: on_inputFilename_chang
 def activate_all_options(*args):
     if error:
         return
-
-    extra_GUIs_menu.configure(state="disabled")
-
-    if extra_GUIs_var.get():
-        extra_GUIs_menu.configure(state="normal")
 
     # Relational tab state based on relations_menu_var
     current_rel = relations_menu_var.get()

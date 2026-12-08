@@ -25,6 +25,7 @@ import file_splitter_merged_txt_util
 #   pip3 install stanfordnlp
 # import stanfordnlp
 import GUI_IO_util
+import GUI_theme_util as theme
 import GUI_util
 import IO_files_util
 import reminders_util
@@ -467,9 +468,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Open coreferenced txt file",
 )
 
-corefed_txt_file = tk.Entry(
-    window, width=GUI_IO_util.coreference_corefed_txt_file_width, textvariable=corefed_txt_file_var
-)
+corefed_txt_file = theme.file_field(GUI_IO_util.tool_parent(window), corefed_txt_file_var)
 corefed_txt_file.config(state="disabled")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, corefed_txt_file

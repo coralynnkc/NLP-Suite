@@ -16,6 +16,7 @@ import tkinter as tk
 import tkinter.messagebox as mb
 
 import GUI_IO_util
+import GUI_theme_util as theme
 import html_annotator_dictionary_util
 import IO_csv_util
 import IO_files_util
@@ -384,9 +385,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Open displayed csv dictionary file",
 )
 
-html_annotator_dictionary_file = tk.Entry(
-    window, width=GUI_IO_util.html_annotator_dictionary_width, textvariable=html_annotator_dictionary_file_var
-)
+html_annotator_dictionary_file = theme.file_field(GUI_IO_util.tool_parent(window), html_annotator_dictionary_file_var)
 html_annotator_dictionary_file.config(state="disabled")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.html_annotator_dictionary_file_button, y_multiplier_integer, html_annotator_dictionary_file

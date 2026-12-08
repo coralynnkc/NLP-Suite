@@ -316,6 +316,23 @@ def _track_run_click(event):
 run_button.bind("<ButtonRelease-1>", _track_run_click, add="+")
 
 
+# A tool's own condition for Run (1.6.58): a function returning why Run cannot start yet ("Tick an analysis"),
+# or "" when it can. Asked twice a second beside the I/O check, so Run is grey with the reason beside it instead
+# of starting and warning, or running nothing (Cora, 8 Dec: N-grams ran with nothing ticked).
+run_requirement = None
+_run_held = False  # Run disabled by run_requirement (not by the I/O)
+
+
+def tool_run_reason():
+    """run_requirement's answer, "" without one or when it fails (a window still being built)."""
+    if run_requirement is None:
+        return ""
+    try:
+        return str(run_requirement() or "")
+    except Exception:  # noqa: BLE001 (its widgets may not exist yet while the window opens)
+        return ""
+
+
 def show_run_status(beside=None):
     """Say why RUN is disabled in a line beside it, in place of the popups some GUIs showed at open (UI overhaul #9).
 
@@ -338,9 +355,21 @@ def show_run_status(beside=None):
     status.bind("<Button-1>", lambda e: _explain_disabled_run_message())
 
     def update():
+        global _run_held
         try:
+            why = tool_run_reason()
+            state = str(run_button.cget("state"))
+            if why and state != "disabled":
+                run_button.configure(state="disabled")
+                _run_held = True
+            elif not why and _run_held:
+                _run_held = False
+                run_button.configure(state="normal")
             disabled = str(run_button.cget("state")) == "disabled"
-            text = run_disabled_reason_util.short(last_missing_IO, last_input_problem) if disabled else ""
+            if _run_held:
+                text = why
+            else:
+                text = run_disabled_reason_util.short(last_missing_IO, last_input_problem) if disabled else ""
             if status.cget("text") != text:
                 status.configure(text=text)
             window.after(500, update)
@@ -1419,14 +1448,14 @@ def _IO_card(config_filename, scriptName):
     update_display_area(IO_setup_display_string, box)
 
     def place_paths(_event=None):
-        # all on one row; else the two lines stacked beside the buttons; else side by side under them. Only a
-        # width the window already has is used: the paths never widen it.
+        # all on one row; else the two lines stacked beside the buttons; else side by side under them; else stacked
+        # under them. Only a width the window already has is used: the paths never widen it.
         if not box.frame.winfo_exists():
             return
-        room = body.winfo_width() - buttons.winfo_x() - buttons.winfo_reqwidth() - IO_PATHS_GAP
-        for side_by_side, row in ((True, 0), (False, 0), (True, 1)):
-            if row == 1 or box.width(side_by_side) <= room:
-                break
+        beside = body.winfo_width() - buttons.winfo_x() - buttons.winfo_reqwidth() - IO_PATHS_GAP
+        under = body.winfo_width() - buttons.winfo_x()
+        choices = ((True, 0, beside), (False, 0, beside), (True, 1, under), (False, 1, under))
+        side_by_side, row = next(((sbs, r) for sbs, r, room in choices if box.width(sbs) <= room), (False, 1))
         if (box.side_by_side, box.frame.grid_info().get("row")) == (side_by_side, row):
             return
         box.arrange(side_by_side)

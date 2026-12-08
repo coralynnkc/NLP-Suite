@@ -16,6 +16,7 @@ import tkinter as tk
 import tkinter.messagebox as mb
 
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_files_util
 import reminders_util
 
@@ -487,7 +488,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 # word_distance_entry_var = tk.StringVar()
-word_distance_file = tk.Entry(window, textvariable=word_distance_file_var)
+word_distance_file = theme.file_field(GUI_IO_util.tool_parent(window), word_distance_file_var)
 word_distance_file.configure(state="disabled", width=GUI_IO_util.widget_width_extra_long)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(

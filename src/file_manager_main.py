@@ -15,6 +15,7 @@ import tkinter.messagebox as mb
 
 import file_filename_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_csv_util
 import IO_files_util
 import IO_user_interface_util
@@ -701,7 +702,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate + 70, y_multiplier_integer, openInputFile_button, True
 )
 
-selectedCsvFile = tk.Entry(window, width=110, state="disabled", textvariable=selectedCsvFile_var)
+selectedCsvFile = theme.file_field(GUI_IO_util.tool_parent(window), selectedCsvFile_var)
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate + 120, y_multiplier_integer, selectedCsvFile, True
 )

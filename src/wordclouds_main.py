@@ -307,45 +307,19 @@ extra_GUIs_var = tk.IntVar()
 extra_GUIs_menu_var = tk.StringVar()
 
 extra_GUIs_var.set(0)
-extra_GUIs_checkbox = tk.Checkbutton(
+extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
-    text="GUIs available for more analyses ",
-    variable=extra_GUIs_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_GUI_options(),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, extra_GUIs_checkbox, True
-)
-
-extra_GUIs_menu_var.set("")
-extra_GUIs_menu = tk.OptionMenu(
-    window, extra_GUIs_menu_var, "Statistics csv file", "Data visualization", "Parsers & annotators"
-)
-extra_GUIs_menu.configure(state="disabled")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
     y_multiplier_integer,
-    extra_GUIs_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Select other related types of analysis you wish to perform"
+    ["Statistics csv file", "Data visualization", "Parsers & annotators"],
+    extra_GUIs_menu_var,
+    extra_GUIs_var,
+    text_info="Select other related types of analysis you wish to perform"
     "\nThe selected GUI will open without having to press RUN",
 )
 
 
 def open_GUI(*args):
-    extra_GUIs_menu.configure(state="disabled")
-    if extra_GUIs_var.get():
-        extra_GUIs_menu.configure(state="normal")
-    else:
+    if not (extra_GUIs_var.get()):
         return
     if extra_GUIs_var.get():
         if "Statistics" in extra_GUIs_menu_var.get():
@@ -360,7 +334,7 @@ extra_GUIs_menu_var.trace_add("write", open_GUI)
 
 
 def activate_GUI_options():
-    extra_GUIs_menu.configure(state="normal")
+    pass
 
 
 wordclouds_var.set("Python WordCloud")

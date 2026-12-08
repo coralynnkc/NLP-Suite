@@ -12,6 +12,7 @@ import tkinter.filedialog
 import tkinter.messagebox as mb
 
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_csv_util
 import IO_files_util
 
@@ -483,7 +484,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Open INPUT csv file",
 )
 
-input_csv_file_entry = tk.Entry(window, width=GUI_IO_util.csv_file_width, textvariable=input_csv_file_var)
+input_csv_file_entry = theme.file_field(GUI_IO_util.tool_parent(window), input_csv_file_var)
 input_csv_file_entry.config(state="disabled")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, input_csv_file_entry

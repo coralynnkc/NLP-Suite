@@ -8,6 +8,7 @@ import tkinter as tk
 import tkinter.messagebox as mb
 
 import GUI_IO_util
+import GUI_theme_util as theme
 import GUI_util
 import IO_files_util
 
@@ -140,7 +141,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Open INPUT csv CoNLL table file",
 )
 
-csv_file = tk.Entry(window, width=GUI_IO_util.csv_file_width, textvariable=csv_file_var)
+csv_file = theme.file_field(GUI_IO_util.tool_parent(window), csv_file_var)
 csv_file.config(state="disabled")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, csv_file
@@ -148,45 +149,21 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 
 
 extra_GUIs_var.set(0)
-extra_GUIs_checkbox = tk.Checkbutton(
+extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
-    text="GUIs available for more analyses ",
-    variable=extra_GUIs_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: open_GUI(),
-)
-# extra_GUIs_checkbox.configure(state='disabled')
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, extra_GUIs_checkbox, True
-)
-
-extra_GUIs_menu_var.set("")
-extra_GUIs_menu = tk.OptionMenu(
-    window,
-    extra_GUIs_menu_var,
-    "Subject-Verb-Object (SVO)",
-    "Semantic analysis (Open GUI)",
-    "Parsers & annotators (Open GUI)",
-    "N-grams & Co-Occurrences (Open GUI)",
-    "CoNLL table analyzer (Open GUI)",
-    "WordNet (Open GUI)",
-    "What's in Your Corpus (Open GUI)",
-)
-extra_GUIs_menu.configure(state="disabled")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
     y_multiplier_integer,
-    extra_GUIs_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Select other related types of analysis you wish to perform"
+    [
+        "Subject-Verb-Object (SVO)",
+        "Semantic analysis (Open GUI)",
+        "Parsers & annotators (Open GUI)",
+        "N-grams & Co-Occurrences (Open GUI)",
+        "CoNLL table analyzer (Open GUI)",
+        "WordNet (Open GUI)",
+        "What's in Your Corpus (Open GUI)",
+    ],
+    extra_GUIs_menu_var,
+    extra_GUIs_var,
+    text_info="Select other related types of analysis you wish to perform"
     "\nThe selected GUI will open without having to press RUN",
 )
 
@@ -194,8 +171,6 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 def open_GUI(*args):
     import run_script_util
 
-    if extra_GUIs_var.get():
-        extra_GUIs_menu.configure(state="normal")
     if extra_GUIs_menu_var.get():
         if "Semantic" in extra_GUIs_menu_var.get():
             run_script_util.run_script("semantic_analysis_main.py")

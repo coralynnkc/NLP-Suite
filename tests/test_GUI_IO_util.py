@@ -98,3 +98,24 @@ def test_whole_steps_give_whole_numbers(gui_io):
 def test_tenth_steps(gui_io):
     assert gui_io.snap_to_step(0.5300001, 0.0, 0.1) == 0.5
     assert gui_io.snap_to_step(0.96, 0.0, 0.1) == 1.0
+
+
+# An ⓘ only where its help says more than the row's own labels (1.6.58, Cora, 8 Dec)
+
+
+def test_a_help_that_repeats_its_label_adds_nothing(gui_io):
+    assert not gui_io.help_adds(
+        "Please, tick the checkbox if you wish to open output files." + gui_io.msg_Esc, "Open output files"
+    )
+
+
+def test_a_help_that_explains_adds(gui_io):
+    help_text = (
+        "Please, tick the checkbox if you wish to compute N-grams.\n\nN-grams frequencies are exported by "
+        "document and by corpus in all case-sensitive variations."
+    )
+    assert gui_io.help_adds(help_text, "Compute N-grams")
+
+
+def test_word_forms_count_as_shown(gui_io):
+    assert not gui_io.help_adds("Please, tick to compute the computed counts.", "Computes counts")

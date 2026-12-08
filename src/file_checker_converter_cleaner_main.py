@@ -25,6 +25,7 @@ import tkinter.messagebox as mb
 import config_util
 import file_checker_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_files_util
 import reminders_util
 import run_script_util
@@ -394,9 +395,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Open selected string-replace csv file",
 )
 
-selectedCsvFile = tk.Entry(
-    window, width=GUI_IO_util.file_search_byWord_widget_width, state="disabled", textvariable=selectedCsvFile_var
-)
+selectedCsvFile = theme.file_field(GUI_IO_util.tool_parent(window), selectedCsvFile_var)
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.file_search_byWord_selectedCsvFile_pos, y_multiplier_integer, selectedCsvFile
 )

@@ -22,6 +22,7 @@ from tkinter import filedialog
 
 import csv_words_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_files_util
 
 # RUN section ______________________________________________________________________________________________________________________________________________________
@@ -500,7 +501,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Open the INPUT csv file",
 )
 
-csv_file = tk.Entry(window, width=GUI_IO_util.csv_file_width, textvariable=csv_file_var)
+csv_file = theme.file_field(GUI_IO_util.tool_parent(window), csv_file_var)
 csv_file.config(state="disabled")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, csv_file
@@ -511,8 +512,6 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 def open_GUI(*args):
     import run_script_util
 
-    if extra_GUIs_var.get():
-        extra_GUIs_menu.configure(state="normal")
     sel = extra_GUIs_menu_var.get()
     if not sel:
         return
@@ -534,41 +533,19 @@ def open_GUI(*args):
 
 
 extra_GUIs_var.set(0)
-extra_GUIs_checkbox = tk.Checkbutton(
+extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
-    text="GUIs available for more analyses ",
-    variable=extra_GUIs_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: open_GUI(),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, extra_GUIs_checkbox, True
-)
-
-extra_GUIs_menu_var.set("")
-extra_GUIs_menu = tk.OptionMenu(
-    window,
-    extra_GUIs_menu_var,
-    "GIS: map geocodable space (Open GUI)",
-    "SVO: who did what where (Open GUI)",
-    "NER: extract place mentions (Open GUI)",
-    "Semantic analysis (Open GUI)",
-    "Narrative analysis (Open GUI)",
-)
-extra_GUIs_menu.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
     y_multiplier_integer,
-    extra_GUIs_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Other analyses you may want to run, opened without leaving this GUI:\n\n"
+    [
+        "GIS: map geocodable space (Open GUI)",
+        "SVO: who did what where (Open GUI)",
+        "NER: extract place mentions (Open GUI)",
+        "Semantic analysis (Open GUI)",
+        "Narrative analysis (Open GUI)",
+    ],
+    extra_GUIs_menu_var,
+    extra_GUIs_var,
+    text_info="Other analyses you may want to run, opened without leaving this GUI:\n\n"
     "GIS, the geocodable sibling of this tool, maps real map-coordinate space.\n"
     "SVO (who-did-what-where) scaffolds the actor + place (+ order) rows; you "
     "still add the ATTRIBUTE column by hand (gender can be tagged by the gender "
@@ -974,7 +951,6 @@ def clear_selections():
     GUI_util.inputFilename.set("")
     extra_GUIs_menu_var.set("")
     extra_GUIs_var.set(0)
-    extra_GUIs_menu.configure(state="disabled")
     map_var.set(0)
     distribution_var.set(0)
     location_col_var.set("")

@@ -17,6 +17,7 @@ import tkinter.messagebox as mb
 
 import config_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_files_util
 import IO_user_interface_util
 import reminders_util
@@ -284,52 +285,25 @@ window.bind("<Escape>", clear)
 # setup GUI widgets
 
 extra_GUIs_var.set(0)
-extra_GUIs_checkbox = tk.Checkbutton(
+extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
-    text="GUIs available for more analyses ",
-    variable=extra_GUIs_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-# extra_GUIs_checkbox.configure(state='disabled')
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, extra_GUIs_checkbox, True
-)
-
-extra_GUIs_menu_var.set("")
-extra_GUIs_menu = tk.OptionMenu(
-    window,
-    extra_GUIs_menu_var,
-    "Spell checker",
-    "CoNLL table searches",
-    "N-grams_Co-Occurrences searches & VIEWER",
-    "Wordnet searches",
-    "Style analysis",
-)
-extra_GUIs_menu.configure(state="disabled")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
     y_multiplier_integer,
-    extra_GUIs_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Select other related types of analysis you wish to perform"
+    [
+        "Spell checker",
+        "CoNLL table searches",
+        "N-grams_Co-Occurrences searches & VIEWER",
+        "Wordnet searches",
+        "Style analysis",
+    ],
+    extra_GUIs_menu_var,
+    extra_GUIs_var,
+    text_info="Select other related types of analysis you wish to perform"
     "\nThe selected GUI will open without having to press RUN",
 )
 
 
 def open_GUI(*args):
-    extra_GUIs_menu.configure(state="disabled")
-    if extra_GUIs_var.get():
-        extra_GUIs_menu.configure(state="normal")
-    else:
+    if not (extra_GUIs_var.get()):
         return
     if extra_GUIs_var.get():
         if "Spell" in extra_GUIs_menu_var.get():
@@ -547,9 +521,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Open selected csv dictionary file",
 )
 
-selectedCsvFile = tk.Entry(
-    window, width=GUI_IO_util.file_search_byWord_widget_width, state="disabled", textvariable=selectedCsvFile_var
-)
+selectedCsvFile = theme.file_field(GUI_IO_util.tool_parent(window), selectedCsvFile_var)
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.file_search_byWord_selectedCsvFile_pos, y_multiplier_integer, selectedCsvFile
 )
@@ -724,7 +696,6 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 
 
 def activate_all_options(*args):
-    extra_GUIs_checkbox.configure(state="normal")
     search_by_dictionary_checkbox.configure(state="normal")
     selectedCsvFile.configure(state="disabled")
     search_by_keyword_checkbox.configure(state="normal")
@@ -733,7 +704,6 @@ def activate_all_options(*args):
 
     keyword_value.configure(state="disabled")
     # keyword_value_var.set('')
-    extra_GUIs_menu.configure(state="disabled")
     create_subcorpus_checkbox.configure(state="disabled")
     extract_sentences_checkbox.configure(state="disabled")
     coOccurring_keywords_checkbox.configure(state="disabled")
@@ -742,13 +712,11 @@ def activate_all_options(*args):
     plus_K_words_entry.configure(state="disabled")
 
     if extra_GUIs_var.get() == True:
-        extra_GUIs_menu.configure(state="normal")
         search_by_dictionary_checkbox.configure(state="disabled")
         search_by_keyword_checkbox.configure(state="disabled")
         extract_sentences_checkbox.configure(state="disabled")
     elif search_by_dictionary_var.get() == True:
         dictionary_button.config(state="normal")
-        extra_GUIs_checkbox.configure(state="disabled")
         search_by_keyword_checkbox.configure(state="disabled")
         keyword_value.configure(state="disabled")
         keyword_value_var.set("")
@@ -759,7 +727,6 @@ def activate_all_options(*args):
         extract_words_search_words_var.set("")
         create_subcorpus_checkbox.configure(state="disabled")
     elif search_by_keyword_var.get() == True:
-        extra_GUIs_checkbox.configure(state="disabled")
         search_by_dictionary_checkbox.configure(state="disabled")
         dictionary_button.config(state="disabled")
         selectedCsvFile_var.set("")

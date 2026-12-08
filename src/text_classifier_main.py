@@ -6,6 +6,7 @@ import tkinter.filedialog
 import tkinter.messagebox as mb
 
 import GUI_IO_util
+import GUI_theme_util as theme
 import GUI_util
 import IO_files_util
 import IO_libraries_util
@@ -122,7 +123,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "A csv file with a Document column (file paths, as the NLP Suite writes them) and a Label column.\n"
     "Rows with a label train the classifier; rows without one are labeled by it.",
 )
-labels_csv = tk.Entry(window, width=GUI_IO_util.csv_file_width, textvariable=labels_csv_var)
+labels_csv = theme.file_field(GUI_IO_util.tool_parent(window), labels_csv_var)
 labels_csv.config(state="disabled")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, labels_csv

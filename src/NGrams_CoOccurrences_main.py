@@ -500,6 +500,15 @@ def run():
 # the values of the GUI widgets MUST be entered in the command otherwise they will not be updated
 GUI_util.run_button.configure(command=run)
 
+
+def nothing_ticked():
+    """Run waits for one of the four analyses (1.6.58): it ran with none, then warned (Cora, 8 Dec)."""
+    ticks = ("Ngrams_compute_var", "Ngrams_search_var", "ngrams_viewer_var", "CoOcc_Viewer_var")
+    return "" if any(globals()[t].get() for t in ticks) else "Tick an analysis"
+
+
+GUI_util.run_requirement = nothing_ticked
+
 # GUI section ______________________________________________________________________________________________________________________________________________________
 
 IO_setup_display_brief = True
@@ -577,45 +586,19 @@ useLemma = tk.IntVar()
 fullInfo = tk.IntVar()
 
 extra_GUIs_var.set(0)
-extra_GUIs_checkbox = theme.checkbox(
-    GUI_IO_util.tool_parent(window),
-    "GUIs available for more analyses ",
-    extra_GUIs_var,
-    command=lambda: activate_all_options(),  # noqa: PLW0108 (activate_all_options is defined later)
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, extra_GUIs_checkbox, True
-)
-
-extra_GUIs_menu_var.set("")
-extra_GUIs_menu = theme.menu_button(
-    GUI_IO_util.tool_parent(window),
+extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
+    window,
+    y_multiplier_integer,
     ["Word searches", "Wordnet searches", "CoNLL table analyzer", "Corpus statistics", "Style analysis"],
     extra_GUIs_menu_var,
-)
-extra_GUIs_menu.configure(state="disabled")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
-    y_multiplier_integer,
-    extra_GUIs_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Select other related types of analysis you wish to perform"
+    extra_GUIs_var,
+    text_info="Select other related types of analysis you wish to perform"
     "\nThe selected GUI will open without having to press RUN",
 )
 
 
 def open_GUI(*args):
-    extra_GUIs_menu.configure(state="disabled")
-    if extra_GUIs_var.get():
-        extra_GUIs_menu.configure(state="normal")
-    else:
+    if not (extra_GUIs_var.get()):
         return
     if extra_GUIs_var.get():
         if "CoNLL" in extra_GUIs_menu_var.get():
@@ -1025,7 +1008,6 @@ def get_csv_file(window, title, fileType, annotate):
     else:
         minus_K_words_entry.configure(state="normal")
         plus_K_words_entry.configure(state="normal")
-    extra_GUIs_checkbox.configure(state="disabled")
     Ngrams_compute_checkbox.configure(state="disabled")
 
     Ngrams_viewer_checkbox.configure(state="disabled")
@@ -1073,7 +1055,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Open INPUT csv N-grams file",
 )
 
-csv_file = tk.Entry(window, width=GUI_IO_util.widget_width_long, textvariable=csv_file_var)
+csv_file = theme.file_field(GUI_IO_util.tool_parent(window), csv_file_var)
 csv_file.configure(state="disabled")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.open_TIPS_x_coordinate + 80, y_multiplier_integer, csv_file, True
@@ -1269,7 +1251,6 @@ date_options.trace_add("write", check_dateFields)
 
 
 def clear(e):
-    extra_GUIs_checkbox.configure(state="normal")
     extra_GUIs_var.set(0)
     extra_GUIs_menu_var.set("")
     ngrams_options_list.clear()
@@ -1296,8 +1277,6 @@ window.bind("<Escape>", clear)
 
 
 def activate_all_options():
-    extra_GUIs_checkbox.configure(state="normal")
-    extra_GUIs_menu.configure(state="disabled")
     Ngrams_compute_checkbox.configure(state="normal")
     ngrams_menu.configure(state="disabled")
     ngrams_number_menu.configure(state="disabled")
@@ -1327,7 +1306,6 @@ def activate_all_options():
         ngrams_viewer_var.set(0)
 
     if extra_GUIs_var.get():
-        extra_GUIs_menu.configure(state="normal")
         Ngrams_compute_checkbox.configure(state="disabled")
         Ngrams_search_checkbox.configure(state="disabled")
         Ngrams_viewer_checkbox.configure(state="disabled")
@@ -1340,8 +1318,6 @@ def activate_all_options():
         ngrams_menu.configure(state="normal")
         ngrams_number_menu.configure(state="normal")
         ngrams_options_menu.configure(state="normal")
-        extra_GUIs_checkbox.configure(state="disabled")
-        extra_GUIs_menu.configure(state="disabled")
         Ngrams_search_checkbox.configure(state="disabled")
         Ngrams_viewer_checkbox.configure(state="disabled")
         CoOcc_viewer_checkbox.configure(state="disabled")
@@ -1351,8 +1327,6 @@ def activate_all_options():
         plus_K_words_entry.configure(width=3, state="disabled")
 
     elif ngrams_viewer_var.get() or CoOcc_Viewer_var.get():
-        extra_GUIs_checkbox.configure(state="disabled")
-        extra_GUIs_menu.configure(state="disabled")
         Ngrams_viewer_checkbox.configure(state="normal")
         CoOcc_viewer_checkbox.configure(state="normal")
         add_viewer_button.configure(state="normal")
@@ -1366,8 +1340,6 @@ def activate_all_options():
         viewer_options_menu.configure(state="normal")
 
     elif Ngrams_search_var.get():
-        extra_GUIs_checkbox.configure(state="disabled")
-        extra_GUIs_menu.configure(state="disabled")
         Ngrams_compute_checkbox.configure(state="disabled")
         minus_K_words_entry.configure(width=3, state="normal")
         plus_K_words_entry.configure(width=3, state="normal")

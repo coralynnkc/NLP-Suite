@@ -17,6 +17,7 @@ import tkinter.messagebox as mb
 import CoNLL_util
 import csv_words_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_csv_util
 import IO_files_util
 import IO_user_interface_util
@@ -923,60 +924,33 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Open INPUT csv CoNLL table file",
 )
 
-csv_file = tk.Entry(window, width=GUI_IO_util.csv_file_width, textvariable=csv_file_var)
+csv_file = theme.file_field(GUI_IO_util.tool_parent(window), csv_file_var)
 csv_file.config(state="disabled")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, csv_file
 )
 
 extra_GUIs_var.set(0)
-extra_GUIs_checkbox = tk.Checkbutton(
+extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
-    text="GUIs available for more analyses ",
-    variable=extra_GUIs_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-# extra_GUIs_checkbox.configure(state='disabled')
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, extra_GUIs_checkbox, True
-)
-
-extra_GUIs_menu_var.set("")
-extra_GUIs_menu = tk.OptionMenu(
-    window,
-    extra_GUIs_menu_var,
-    "Ngrams searches & VIEWER",
-    "Word searches",
-    "Wordnet searches",
-    "Data manipulation GUI for more options on querying the CoNLL table",
-    "Corpus statistics",
-    "Style analysis",
-)
-extra_GUIs_menu.configure(state="disabled")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
     y_multiplier_integer,
-    extra_GUIs_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Select other related types of analysis you wish to perform"
+    [
+        "Ngrams searches & VIEWER",
+        "Word searches",
+        "Wordnet searches",
+        "Data manipulation GUI for more options on querying the CoNLL table",
+        "Corpus statistics",
+        "Style analysis",
+    ],
+    extra_GUIs_menu_var,
+    extra_GUIs_var,
+    text_info="Select other related types of analysis you wish to perform"
     "\nThe selected GUI will open without having to press RUN",
 )
 
 
 def open_GUI(*args):
-    extra_GUIs_menu.configure(state="disabled")
-    if extra_GUIs_var.get():
-        extra_GUIs_menu.configure(state="normal")
-    else:
+    if not (extra_GUIs_var.get()):
         return
     if extra_GUIs_var.get():
         if "Data manipulation" in extra_GUIs_menu_var.get():
@@ -1493,8 +1467,6 @@ searchToken_checkbox.configure(state="normal")
 
 
 def activate_all_options():
-    extra_GUIs_checkbox.configure(state="normal")
-    extra_GUIs_menu.configure(state="disabled")
     all_analyses_checkbox.configure(state="normal")
     all_analyses_menu.configure(state="disabled")
     advanced_analyses_checkbox.configure(state="normal")
@@ -1521,7 +1493,6 @@ def activate_all_options():
     # End_K_sent_entry.configure(state='disabled')
 
     if error:
-        extra_GUIs_checkbox.configure(state="disabled")
         all_analyses_checkbox.configure(state="disabled")
         all_analyses_menu.configure(state="disabled")
         advanced_analyses_checkbox.configure(state="disabled")
@@ -1530,14 +1501,12 @@ def activate_all_options():
         # k_sentences_checkbox.configure(state='disabled')
         return
     if extra_GUIs_var.get():
-        extra_GUIs_menu.configure(state="normal")
         all_analyses_checkbox.configure(state="disabled")
         advanced_analyses_checkbox.configure(state="disabled")
         searchToken_checkbox.configure(state="disabled")
         # k_words_checkbox.configure(state='disabled')
         # k_sentences_checkbox.configure(state='disabled')
     elif search_token_var.get() == True:
-        extra_GUIs_checkbox.configure(state="disabled")
         all_analyses_checkbox.configure(state="disabled")
         advanced_analyses_checkbox.configure(state="disabled")
         # k_words_checkbox.configure(state='disabled')
@@ -1555,7 +1524,6 @@ def activate_all_options():
         # runs both. When Basic is on, enable its dropdown AND Advanced's if that is also ticked;
         # neither disables the other checkbox. extra_GUIs / search stay exclusive with the analyses.
         all_analyses_menu.configure(state="normal")
-        extra_GUIs_checkbox.configure(state="disabled")
         searchToken_checkbox.configure(state="disabled")
         if advanced_analyses_var.get():
             advanced_analyses_menu.configure(state="normal")
@@ -1564,7 +1532,6 @@ def activate_all_options():
         )
     elif advanced_analyses_var.get():
         advanced_analyses_menu.configure(state="normal")
-        extra_GUIs_checkbox.configure(state="disabled")
         searchToken_checkbox.configure(state="disabled")
     # elif WordNet_var.get():
     #     WordNet_checkbox.configure(state='normal')
@@ -1601,7 +1568,6 @@ def activate_all_options():
     #     Begin_K_sent_entry.configure(state='disabled')
     #     End_K_sent_entry.configure(state='disabled')
     elif compute_sentence_var.get():
-        extra_GUIs_checkbox.configure(state="disabled")
         all_analyses_checkbox.configure(state="disabled")
         searchToken_checkbox.configure(state="disabled")
         entry_searchField_kw.configure(state="disabled")
@@ -1612,7 +1578,6 @@ def activate_all_options():
         co_deprel_menu_lb.configure(state="disabled")
         # k_sentences_checkbox.configure(state='disabled')
     elif k_sentences_var.get():
-        extra_GUIs_checkbox.configure(state="disabled")
         all_analyses_checkbox.configure(state="disabled")
         searchToken_checkbox.configure(state="disabled")
         entry_searchField_kw.configure(state="disabled")
@@ -1624,8 +1589,6 @@ def activate_all_options():
         # Begin_K_sent_entry.configure(state='normal')
         # End_K_sent_entry.configure(state='normal')
     else:
-        extra_GUIs_checkbox.configure(state="normal")
-        extra_GUIs_menu.configure(state="disabled")
         all_analyses_checkbox.configure(state="normal")
         all_analyses_menu.configure(state="disabled")
         advanced_analyses_checkbox.configure(state="normal")

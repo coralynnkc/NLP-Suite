@@ -25,6 +25,7 @@ import tkinter.messagebox as mb
 import config_util
 import csv_words_util
 import GUI_IO_util
+import GUI_theme_util as theme
 
 # import wordclouds_util
 import IO_csv_util
@@ -1683,9 +1684,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 
 # subjects_dict_path_var.set(os.path.join(GUI_IO_util.wordLists_libPath, 'social-actor-list.csv'))
 subjects_dict_path_var.set("social-actor-list.csv")
-subjects_dict_entry = tk.Entry(
-    window, width=GUI_IO_util.dictionary_S_width, state="disabled", textvariable=subjects_dict_path_var
-)
+subjects_dict_entry = theme.file_field(GUI_IO_util.tool_parent(window), subjects_dict_path_var)
 
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -1706,9 +1705,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 
 # verbs_dict_path_var.set(os.path.join(GUI_IO_util.wordLists_libPath, 'social-action-list.csv'))
 verbs_dict_path_var.set("social-action-list.csv")
-verbs_dict_entry = tk.Entry(
-    window, width=GUI_IO_util.dictionary_V_width, state="disabled", textvariable=verbs_dict_path_var
-)
+verbs_dict_entry = theme.file_field(GUI_IO_util.tool_parent(window), verbs_dict_path_var)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -1727,9 +1724,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 objects_dict_path_var.set("")
-objects_dict_entry = tk.Entry(
-    window, width=GUI_IO_util.dictionary_O_width, state="disabled", textvariable=objects_dict_path_var
-)
+objects_dict_entry = theme.file_field(GUI_IO_util.tool_parent(window), objects_dict_path_var)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,

@@ -485,7 +485,7 @@ class Tooltip:
         widget.bind("<Leave>", lambda e: None if self.pinned else self.hide(), add="+")
 
     def show(self, _event=None):
-        if self.tip is not None:
+        if self.tip is not None or not self.text:  # nothing to say (an empty file_field)
             return
         import tkinter as tk
 
@@ -530,6 +530,61 @@ class Tooltip:
     def unpin(self):
         self.pinned = False
         self.hide()
+
+
+def file_field(parent, variable, empty="No file chosen"):
+    """The file a tool's own Select… button chose (1.6.58), shown as the INPUT and OUTPUT paths are: its name in
+    bold and where it is, as wide as its text, "No file chosen" until there is one. In place of a read-only Tk Entry
+    of fixed character width (130 for most csv files), an empty grey bar that also set many windows' width
+    (Cora, 8 Dec). Takes configure(state=...)/config(...) and get() as that Entry did, so the tools' code is
+    unchanged; Tk-only options (width, colours) are ignored."""
+    import customtkinter as ctk
+
+    ignored = ("width", "fg", "bg", "foreground", "background", "font", "relief", "textvariable", "justify")
+    ignored += ("readonlybackground", "disabledforeground", "disabledbackground", "highlightthickness")
+
+    class FileField(ctk.CTkFrame):
+        def __init__(self):
+            super().__init__(parent, fg_color=FIELD, corner_radius=CORNER, height=28)
+            self.state = "normal"
+            self.name = label(self, "", bold=True)
+            self.name.pack(side="left", padx=(10, 0), pady=3)
+            self.where = label(self, "", muted=True, size=12)
+            self.where.pack(side="left", padx=(0, 10))
+            self.tip = Tooltip(self, "")
+
+        def configure(self, require_redraw=False, **kwargs):  # pyright: ignore[reportIncompatibleMethodOverride]
+            state = kwargs.pop("state", None)
+            for k in ignored:
+                kwargs.pop(k, None)
+            if state is not None:
+                self.state = str(state)
+                self.refresh()
+            if kwargs:
+                super().configure(require_redraw, **kwargs)
+
+        config = configure  # pyright: ignore[reportAssignmentType]
+
+        def get(self):
+            return variable.get()
+
+        def refresh(self, *_):
+            path = str(variable.get()).strip()
+            colour = DISABLED_TEXT if self.state == "disabled" and not path else TEXT
+            if path:
+                name, where = shorten_path(path)
+                self.name.configure(text=middle_ellipsis(name, 40), text_color=colour, font=font(13, "bold"))
+                self.where.configure(text=("  in " + middle_ellipsis(where)) if where else "")
+                self.tip.text = path
+            else:
+                self.name.configure(text=empty, text_color=MUTED, font=font(12))
+                self.where.configure(text="")
+                self.tip.text = ""
+
+    field = FileField()
+    variable.trace_add("write", field.refresh)
+    field.refresh()
+    return field
 
 
 class PathsBox:
