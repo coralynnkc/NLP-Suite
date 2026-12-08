@@ -115,3 +115,48 @@ def test_a_document_is_annotated_once(sfu):
     cached("x")  # one word: not kept (single words have their own lemma cache)
     cached("x")
     assert calls.count("x") == 2
+
+
+# The shared pipeline follows Parser and language (it was English Stanza whatever the setting): with spaCy set,
+# spaCy's sentences and lemmas come back in the shape the tools read from a Stanza document.
+def _spacy_doc(text):
+    class Span(list):
+        pass
+
+    def token(t):
+        return SimpleNamespace(text=t, lemma_=t.lower().rstrip("s"), pos_="NOUN", tag_="NNS", is_space=False)
+
+    sents = []
+    for part in text.split(". "):
+        span = Span(token(t) for t in part.split())
+        span.text = part
+        sents.append(span)
+    return SimpleNamespace(text=text, sents=sents)
+
+
+def test_a_spacy_document_reads_like_a_stanza_one(sfu):
+    doc = sfu.spacy_doc_as_stanza(_spacy_doc("Dogs bark. Cats sleep"))
+    assert [s.text for s in doc.sentences] == ["Dogs bark", "Cats sleep"]
+    assert sfu.tokenize_stanza_text(doc) == ["Dogs", "bark", "Cats", "sleep"]
+    assert sfu.sentence_split_stanza_text(doc) == ["Dogs bark", "Cats sleep"]
+    assert [w.lemma for w in doc.sentences[0].words] == ["dog", "bark"]
+    assert doc.sentences[0].tokens == doc.sentences[0].words  # a tokenize-only Stanza run is read by tokens
+    assert doc.num_words == 4 and doc.text == "Dogs bark. Cats sleep"
+
+
+def test_the_pipeline_is_rebuilt_when_the_setting_changes(sfu, monkeypatch):
+    setting = {"value": ("Stanza", "en")}
+    built = []
+
+    def build(package, lang, processors):
+        built.append((package, lang))
+        return lambda text: SimpleNamespace(num_words=len(text.split()), text=text, by=(package, lang))
+
+    monkeypatch.setattr(sfu, "_configured", lambda: setting["value"])
+    monkeypatch.setattr(sfu, "_build_pipeline", build)
+    sfu._pipelines.clear()
+    pipe = sfu.CachedPipeline(sfu.configured_pipeline, key=sfu._configured)
+    assert pipe("two words").by == ("Stanza", "en")
+    setting["value"] = ("spaCy", "it")
+    assert pipe("two words").by == ("spaCy", "it")  # not the document kept from the Stanza run
+    assert built == [("Stanza", "en"), ("spaCy", "it")]

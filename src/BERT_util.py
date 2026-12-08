@@ -328,10 +328,15 @@ def word_embeddings_BERT(
     #   this needs to be implemented similarly to Word2Vec_Gensim_util
     # DONE
     if lemmatize_var:
-        stanzaPipeLine = IO_internet_util.stanza_pipeline(lang="en", processors="tokenize, lemma")
+        from Stanza_functions_util import configured_pipeline
+
+        # the package and language set in Parser and language (it was English Stanza)
+        stanzaPipeLine = configured_pipeline("tokenize, lemma")
         print("Tokenizing and Lemmatizing...")
     else:
-        stanzaPipeLine = IO_internet_util.stanza_pipeline(lang="en", processors="tokenize")
+        from Stanza_functions_util import configured_pipeline
+
+        stanzaPipeLine = configured_pipeline("tokenize")
         print("Tokenizing...")
 
     # per document: (document path, [(sentence, words), ...]). Kept so the csv below is built from EACH

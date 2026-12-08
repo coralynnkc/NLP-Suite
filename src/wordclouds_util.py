@@ -29,7 +29,6 @@ from wordcloud import STOPWORDS, WordCloud
 
 import csv_words_util
 import IO_files_util
-import IO_internet_util
 import IO_user_interface_util
 from wordclouds_fonts_util import get_font_installed, get_font_list, get_os_type  # noqa: E402, F401
 
@@ -710,16 +709,16 @@ def python_wordCloud(
     if fileType == ".txt":
         # always tokenize to convert each token to lowercase
         #   to avoid the same improper word to appear with lower and upper case at the beginning of a sentence
-        if not IO_internet_util.ensure_stanza_model("wordclouds_util.py", lang="en", window=GUI_util.window):
-            return filesToOpen
-        stannlp = IO_internet_util.stanza_pipeline(lang="en", processors="tokenize, mwt")
+        from Stanza_functions_util import configured_pipeline
+
         runStanza = True
         processors = "tokenize, mwt"
         if lemmatize:
             processors = processors + ", lemma"
         if exclude_punctuation or differentPOS_differentColors:
             processors = processors + ", pos"  # , ner'
-        stannlp = IO_internet_util.stanza_pipeline(lang="en", processors=processors)
+        # the package and language set in Parser and language (it was English Stanza)
+        stannlp = configured_pipeline(processors)
 
     if runStanza:
         startTime = IO_user_interface_util.timed_alert(

@@ -579,15 +579,13 @@ def compute_sentence_length(inputFilename, inputDir, outputDir, configFileName, 
         # singleton (which carries 'tokenize, lemma' -- the lemma pass roughly doubles the work for a word
         # count). Falls back to that shared pipeline if a tokenize-only one can't be built. On a large corpus
         # this is minutes, not the derive-from-CoNLL ~seconds -- inherent to a fresh neural parse.
-        if not IO_internet_util.ensure_stanza_model("statistics_txt_util.py", lang="en", window=GUI_util.window):
-            return
-        try:
-            _sent_pipe = IO_internet_util.stanza_pipeline(lang="en", processors="tokenize", verbose=False)
-            _count_units = lambda sent: sent.tokens  # tokenize-only: count tokens
-        except Exception:
-            from Stanza_functions_util import stanzaPipeLine as _sent_pipe
+        # of the package and language set in Parser and language (it was English Stanza)
+        from Stanza_functions_util import configured_pipeline
 
-            _count_units = lambda sent: sent.words
+        _sent_pipe = configured_pipeline("tokenize")
+
+        def _count_units(sent):  # tokenize-only: count tokens
+            return sent.tokens
 
         with open(outputFilename, "w", newline="", encoding="utf-8", errors="ignore") as csvOut:
             writer = csv.writer(csvOut)
