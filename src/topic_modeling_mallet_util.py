@@ -113,13 +113,56 @@ def mallet_commands(java_cmd, inputDir, formatted_file, num_topics, optimize, st
     return import_cmd, train_cmd
 
 
-def choose_MALLET_dir(configured, bundled):
-    """The MALLET folder to run: the one chosen in Setup external software when it is a MALLET folder, else the
-    one in the download (since 1.6.57), else None."""
-    for d in (configured, bundled):
-        if d and os.path.isdir(d) and IO_libraries_util.MALLET_version_of_folder(os.listdir(d)):
-            return d
-    return None
+MALLET_RELEASE = "2.1.1"
+MALLET_URL = "https://github.com/mimno/Mallet/releases/download/v2.1.1/mallet-2.1.1-bin.zip"
+MALLET_SHA256 = "f8a8c6be364d2cceda91534fef0045442fec920741c6fb256d68bb15f983910a"  # as in build-installers.yml
+
+
+def install_MALLET(root, url=MALLET_URL, sha256=MALLET_SHA256):
+    """Download MALLET into <root>/mallet and return that folder; raises OSError or ValueError on failure.
+
+    The downloaded NLP Suite brings MALLET (build-installers.yml); a source checkout gets the same release here
+    on its first MALLET run, so MALLET is never set up by hand (it left Setup external software in 1.6.57)."""
+    import hashlib
+    import shutil
+    import tempfile
+    import urllib.request
+    import zipfile
+
+    target = os.path.join(root, "mallet")
+    with tempfile.TemporaryDirectory(dir=root) as tmp:
+        archive = os.path.join(tmp, "mallet.zip")
+        with urllib.request.urlopen(url, timeout=60) as r, open(archive, "wb") as f:
+            shutil.copyfileobj(r, f)
+        with open(archive, "rb") as f:
+            got = hashlib.sha256(f.read()).hexdigest()
+        if got != sha256:
+            raise ValueError(f"the MALLET download has SHA-256 {got}, expected {sha256}")
+        with zipfile.ZipFile(archive) as z:
+            z.extractall(tmp)
+        unpacked = os.path.join(tmp, "mallet-" + MALLET_RELEASE)
+        shutil.rmtree(os.path.join(unpacked, "sample-data"), ignore_errors=True)
+        shutil.rmtree(target, ignore_errors=True)
+        shutil.move(unpacked, target)
+    return target
+
+
+def ensure_MALLET():
+    """The MALLET folder to run (the one in the download, else one downloaded now), or None after an error."""
+    MALLETDir = IO_libraries_util.bundled_MALLET_dir()
+    if MALLETDir:
+        return MALLETDir
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    print(f"Downloading MALLET {MALLET_RELEASE} (3 MB) into {root}{os.sep}mallet, once")  # noqa: T201
+    try:
+        return install_MALLET(root)
+    except (OSError, ValueError) as e:
+        mb.showerror(
+            title="MALLET could not be downloaded",
+            message=f"The NLP Suite downloads MALLET {MALLET_RELEASE} the first time you run it from source code, "
+            f"and the download failed:\n\n{e}\n\nCheck your internet connection and try again.",
+        )
+        return None
 
 
 def java_has_jshell(list_modules_output):
@@ -150,16 +193,8 @@ def mallet_outputs_missing(keys_file, composition_file):
 
 
 def run_MALLET(inputDir, outputDir, openOutputFiles, chartPackage, dataTransformation, OptimizeInterval, numTopics):
-    # the MALLET chosen in Setup external software, else the one in the download (1.6.57); asked for only if neither
-    configured = IO_libraries_util.get_external_software_dir(
-        "topic_modeling_mallet_util", "MALLET", silent=True, only_check_missing=True, install_download="install"
-    )[0]
-    MALLETDir = choose_MALLET_dir(configured, IO_libraries_util.bundled_MALLET_dir())
+    MALLETDir = ensure_MALLET()
     if MALLETDir is None:
-        MALLETDir, _existing_software_config, _errorFound = IO_libraries_util.external_software_install(
-            "topic_modeling_mallet_util", "MALLET", "", silent=False, errorFound=False
-        )
-    if MALLETDir is None or MALLETDir == "":
         return
     print("MALLET: " + MALLETDir)  # noqa: T201
 
@@ -169,8 +204,7 @@ def run_MALLET(inputDir, outputDir, openOutputFiles, chartPackage, dataTransform
             title="MALLET 2.1 needs a full Java",
             message="MALLET 2.1 needs Java's jdk.jshell module, which the Java this NLP Suite runs on does not have"
             " (a Java runtime, JRE, rather than a Java Development Kit, JDK).\n\nThe downloaded NLP Suite comes with"
-            " a Java that has it. If you run the NLP Suite from source, install a JDK (for example Temurin 17), or"
-            " use MALLET 2.0.8 instead.",
+            " a Java that has it. If you run the NLP Suite from source, install a JDK (for example Temurin 17).",
         )
         return
     java_cmd = java_command(
@@ -296,9 +330,7 @@ def run_MALLET(inputDir, outputDir, openOutputFiles, chartPackage, dataTransform
             message="MALLET has not produced the expected Keys and Composition files (the "
             + failed_step
             + " step failed; see the command line for MALLET's own message). It looks like MALLET "
-            "did NOT run.\n\nPlease, make sure that you have edited properly the environment "
-            "variables by reading the TIPS file for MALLET installation and setting MALLET "
-            "environment variables.",
+            "did NOT run.",
         )
         return
     header = ["Topic #", "Weight", "Keywords"]

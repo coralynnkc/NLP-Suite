@@ -72,3 +72,6 @@ test_data/
 
 # Each user's own settings and counters (first-run defaults are in lib/config_defaults/)
 /config/
+
+# MALLET, downloaded on first use in a source checkout (topic_modeling_mallet_util.ensure_MALLET)
+/mallet/

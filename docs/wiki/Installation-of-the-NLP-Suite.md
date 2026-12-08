@@ -31,7 +31,6 @@ No GitHub account needed.
 | spaCy English model | ~50 MB | First time you run a spaCy analysis |
 | NLTK data (WordNet, punkt, etc.) | A few MB | Downloaded automatically the first time a tool needs it |
 | BERT models (NER, similarity, topic modeling, WSI) | Up to ~3 GB | Only if you use BERT features, downloaded on first use of each |
-| MALLET (topic modeling) | ~50 MB | Only if you use MALLET; external download (see below) |
 | Stanford CoreNLP | ~550 MB | Only if you use CoreNLP instead of Stanza; the Java runtime it needs is included |
 | Google Earth Pro | ~50 MB | Only if you use KML/Google Earth visualizations; Folium (included) is an alternative |
 
@@ -91,7 +90,8 @@ The NLP Suite can only update a folder it can write to: not Program Files, and p
 The standalone distribution bundles everything the NLP Suite needs:
 
 - **Python runtime** and all Python packages (Stanza, spaCy, NLTK, the BERT libraries, Plotly, matplotlib, etc.). The BERT and Stanza language models themselves download on first use
-- **A Java runtime** (for the optional Stanford CoreNLP tools)
+- **A Java runtime** (for MALLET and the optional Stanford CoreNLP tools)
+- **MALLET 2.1.1**, for topic modeling via MALLET (nothing to set up)
 - **WordNet** lexical database (via NLTK; its data downloads automatically on first use)
 - **Word lists and lexicons:** NRC Emotion Lexicon, concreteness and iconicity ratings, the names/gender database, sentiment lexicons
 - **Sample data** for testing (`lib/sampleData/`)
@@ -102,7 +102,6 @@ The standalone distribution bundles everything the NLP Suite needs:
 | Tool | When needed | What to do |
 |------|------------|------------|
 | Stanford CoreNLP | Only if you select CoreNLP as your NLP package, or use a CoreNLP-only annotator (gender, quote, normalized dates, OpenIE) | Download [from Stanford](https://stanfordnlp.github.io/CoreNLP/). Java is already included. **Stanza** (included) covers parsing, NER and sentiment without it |
-| MALLET | Only for MALLET topic modeling | Download from the Setup external software window, or use **Gensim** (included) |
 | Google Earth Pro | Only for KML/Google Earth map visualizations | [Download](https://www.google.com/earth/about/versions/#earth-pro), or use **Folium** (included) as an alternative |
 | Google Maps API key | Only for Google Maps visualizations | [Get an API key](https://developers.google.com/maps/documentation/javascript/get-api-key), or use **Folium** (included) |
 | Gephi | Only for network graph visualization | [Download](https://gephi.org/users/download/) |
@@ -119,7 +118,7 @@ The `config` folder, created on first run, stores your settings. Updates keep it
 - `NLP_default_package_language_config.csv`: your NLP package and language (change them in Setup)
 - One file per analysis you run (named after its input, e.g. `newspaperArticles.csv`), so you can re-run it with the same settings
 - `Google-geocode-API_config.csv`, `Google-Maps-API_config.csv`: your Google API keys, if you use the GIS tools or Google Maps
-- `NLP_setup_external_software_config.csv`: where the optional external tools (Stanford CoreNLP, MALLET, etc.) are installed
+- `NLP_setup_external_software_config.csv`: where the optional external tools (Stanford CoreNLP, Gephi, etc.) are installed
 
 ---
 

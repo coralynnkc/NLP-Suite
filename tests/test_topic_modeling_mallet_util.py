@@ -9,6 +9,8 @@ import os
 import sys
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 with patch.dict(sys.modules, {m: MagicMock() for m in ("file_converter_util",) if m not in sys.modules}):
     import topic_modeling_mallet_util as mallet
 
@@ -88,30 +90,24 @@ def test_train_command_runs_the_topic_trainer():
     assert train_cmd[:5] == ["java", "-cp", "x", "cc.mallet.topics.tui.TopicTrainer", "--input"]
 
 
-def test_setup_mallet_comes_before_the_bundled_one(tmp_path, monkeypatch):
-    def folder(name, sub):
-        d = tmp_path / name
-        (d / "bin").mkdir(parents=True)
-        (d / sub).mkdir()
-        return str(d)
+def test_a_source_checkout_downloads_mallet_once_and_checks_it(tmp_path):
+    # MALLET left Setup external software (1.6.57): the zip brings it, a source checkout downloads the same release
+    import hashlib
+    import zipfile
 
-    import types
-
-    monkeypatch.setattr(mallet, "IO_libraries_util", types.SimpleNamespace(MALLET_version_of_folder=_version_of_folder))
-    mine, bundled, wrong = folder("mine", "class"), folder("bundled", "lib"), folder("wrong", "docs")
-    assert mallet.choose_MALLET_dir(mine, bundled) == mine
-    assert mallet.choose_MALLET_dir("", bundled) == bundled
-    assert mallet.choose_MALLET_dir(wrong, bundled) == bundled  # a folder that is not MALLET is passed over
-    assert mallet.choose_MALLET_dir(str(tmp_path / "gone"), None) is None
-
-
-def _version_of_folder(names):  # IO_libraries_util is stubbed here; its own test covers the real one
-    names = set(names)
-    if "bin" in names and "lib" in names:
-        return "2.1"
-    if "bin" in names and "class" in names:
-        return "2.0.8"
-    return None
+    archive = tmp_path / "release.zip"
+    with zipfile.ZipFile(archive, "w") as z:
+        for name in ("bin/mallet", "lib/mallet-2.1.1.jar", "sample-data/web/en/a.txt", "LICENSE"):
+            z.writestr("mallet-2.1.1/" + name, "x")
+    sha = hashlib.sha256(archive.read_bytes()).hexdigest()
+    root = tmp_path / "NLP Suite"
+    root.mkdir()
+    with pytest.raises(ValueError):
+        mallet.install_MALLET(str(root), archive.as_uri(), "0" * 64)
+    assert not (root / "mallet").exists()
+    assert mallet.install_MALLET(str(root), archive.as_uri(), sha) == str(root / "mallet")
+    assert sorted(os.listdir(root)) == ["mallet"]  # nothing left behind
+    assert sorted(os.listdir(root / "mallet")) == ["LICENSE", "bin", "lib"]  # MALLET's tutorial corpus left out
 
 
 # MALLET 2.1 needs jdk.jshell; on a Java without it every command stopped with NoClassDefFoundError, and the user

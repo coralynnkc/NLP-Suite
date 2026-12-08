@@ -62,7 +62,7 @@ For an easy tutorial on MALLET, see the online document by Shawn Graham, Scott W
 
 ### MALLET Installation
 
-The downloaded NLP Suite comes with MALLET 2.1.1 and the Java it needs, so there is nothing to install. For another MALLET, or the NLP Suite from source code, see [Installing MALLET](<TIPS_NLP_Topic modeling MALLET installation.pdf>).
+The NLP Suite comes with MALLET 2.1.1 and the Java it needs, so there is nothing to install or set up (see [Topic modeling with MALLET](<TIPS_NLP_Topic modeling MALLET.pdf>)).
 
 You do not need to set the MALLET_HOME environment variable or use the command line: the NLP Suite runs MALLET itself.
 

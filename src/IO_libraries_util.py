@@ -101,7 +101,7 @@ def external_software_choices(downloaded=None):
     Java is left out in the downloaded NLP Suite, which brings its own (the 'jre' folder) and uses it whatever
     is installed on the machine.
     """
-    choices = ["Stanford CoreNLP", "Gephi", "Google Earth Pro", "Java (JDK)", "MALLET", "WordNet"]
+    choices = ["Stanford CoreNLP", "Gephi", "Google Earth Pro", "Java (JDK)", "WordNet"]
     if downloaded is None:
         downloaded = downloaded_build()
     if downloaded:
@@ -407,9 +407,8 @@ Google_Earth_download = (
     "https://www.google.com/earth/download/gep/agree.html?hl=en-GB"  # Mac dmg file; Windows exe file
 )
 Java_download = "https://www.oracle.com/java/technologies/downloads/archive/"
-# MALLET 2.1 is released on GitHub (mimno/Mallet), one zip for every system; it needs jdk.jshell, which the Java
-# runtime in the download has since 1.6.57 (build-installers.yml jlinks it)
-MALLET_download = "https://github.com/mimno/Mallet/releases"
+# MALLET is not set up by the user since 1.6.57: the download brings it in <app>/mallet, and a source checkout
+# downloads the same release there on first use (topic_modeling_mallet_util.ensure_MALLET)
 
 
 def _app_roots():
@@ -661,22 +660,6 @@ def check_inputExternalProgramFile(calling_script, software_dir, programName, re
             )
             return True
 
-    # MALLET
-    if programName == "MALLET":
-        # check that MALLET has no spaces in path
-        # a path with spaces is fine since 1.6.57: MALLET is run through Java, not its bin/mallet script
-        if MALLET_version_of_folder(fileList):
-            return True
-
-        directory_content = (
-            wrong_dir_msg
-            + "\n\nThe "
-            + programName.upper()
-            + " directory should contain, among other things, the subdirectories 'bin' and 'lib' (MALLET 2.1) or"
-            " 'bin' and 'class' (MALLET 2.0.8). Download MALLET from " + MALLET_download
-        )
-        message = directory_content + unarchive_msg + select_directory_msg
-
     # WordNet
     if programName == "WordNet":
         if "dict" in fileList and "src" in fileList:
@@ -753,7 +736,6 @@ def initialize_software_config_fields(existing_software_config: list) -> list:
         ["Gephi", "", Gephi_download],
         ["Google Earth Pro", "", Google_Earth_download],
         ["Java (JDK)", "", Java_download],
-        ["MALLET", "", MALLET_download],
         ["WordNet", "", WordNet_download],
     ]
     fields = [x[0].lower() for x in existing_software_config]
@@ -770,7 +752,8 @@ def get_existing_software_config(external_software_config_file=""):
     # FIXED: must insert the new software_name into software-config.csv when the software_name is missing in the user csv file
     try:
         csv_file = open(software_config, newline="")
-        existing_software_config = list(csv.reader(csv_file, delimiter=","))
+        # MALLET left Setup in 1.6.57 (it comes with the NLP Suite): a row saved by an older release is dropped
+        existing_software_config = [row for row in csv.reader(csv_file, delimiter=",") if row[:1] != ["MALLET"]]
     except Exception:
         existing_software_config = list()
         existing_software_config = initialize_software_config_fields(existing_software_config)
@@ -989,7 +972,6 @@ def display_download_installation_messages(
     # Stanford CoreNLP zip file for both Mac and Windows
     # Gephi Mac dmg file; Windows exe file
     # Google Earth Pro Mac dmg file; Windows exe file
-    # MALLET one zip file for Mac and Windows (since 2.1)
     # WordNet Mac tar-gz file; Windows exe file
 
     # setup general variables -----------------------------------------------------------------------------
@@ -1010,9 +992,6 @@ def display_download_installation_messages(
         elif "Java" in software_name:
             software_extension = ".dmg"
             file_name = "Arm 64 DMG Installer"
-        elif software_name == "MALLET":
-            software_extension = ".zip"  # one zip for every system since 2.1
-            file_name = "mallet-2.1.1-bin.zip"
         elif software_name == "Stanford CoreNLP":
             software_extension = ".zip"  # both Mac & Windows
             file_name = "the latest available CoreNLP zip file"
@@ -1031,9 +1010,6 @@ def display_download_installation_messages(
         elif "Java" in software_name:
             software_extension = ".exe"
             file_name = "Windows x64 Installer"
-        elif software_name == "MALLET":
-            software_extension = ".zip"
-            file_name = "mallet-2.1.1-bin.zip"
         elif software_name == "Stanford CoreNLP":
             software_extension = ".zip"  # both Mac & Windows
             file_name = "the latest available CoreNLP zip file"
@@ -1064,11 +1040,6 @@ def display_download_installation_messages(
     else:
         WordNet_Chrome_message = ""
 
-    if software_name == "MALLET" and bundled_MALLET_dir():
-        MALLET_message = "\n\nThe NLP Suite already comes with MALLET (its mallet folder); you need your own only for another version."
-    else:
-        MALLET_message = ""
-
     if (platform == "win32") or (
         platform == "darwin" and software_name != "Gephi" and software_name != "Google Earth Pro"
     ):
@@ -1076,7 +1047,6 @@ def display_download_installation_messages(
             "DO NOT "
             + software_location_label
             + " THE SOFTWARE DIRECTORY INSIDE THE NLP SUITE DIRECTORY OR IT MAY BE OVERWRITTEN IN CASE YOU NEED TO RE-INSTALL THE SUITE."
-            + MALLET_message
             + WordNet_Chrome_message
         )
     else:
@@ -1091,7 +1061,7 @@ def display_download_installation_messages(
             "LIST OF PROGRAMS TO BE DOWNLOADED/INSTALLED:\n\n"
             + missing_software
             + '\n\nPlease, use the "Software DOWNLOAD" dropdown menu to download and install the software in the list or some functionality will be lost for some of the scripts '
-            "(all of these programs are optional: the NLP Suite parses texts with Stanza and draws maps with Python folium without any of them; Stanford CoreNLP, Gephi, Google Earth Pro and MALLET are needed only by the tools that use them). "
+            "(all of these programs are optional: the NLP Suite parses texts with Stanza and draws maps with Python folium without any of them; Stanford CoreNLP, Gephi and Google Earth Pro are needed only by the tools that use them). "
             "The algorithms that use any of these programs will remind you that you need to install them if you want to run the algorithm. "
             '\n\nIf you have already downloaded the software, but not installed it, click on the "Software install" button to select the directory where you saved it on your machine in order to install it; '
             "you will only have to do this once (the selected installation directory will be saved in NLP_setup_external_software_config.csv)."
@@ -1192,7 +1162,7 @@ def display_download_installation_messages(
                 #   setting up messages
 
                 if "Java" in software_name:
-                    # since Stanford CoreNLP, Gephi, and MALLET need Java, check for Java installation
+                    # since Stanford CoreNLP and Gephi need Java, check for Java installation
                     Java_errorFound, error_code, system_output, java_version = check_java_installation(software_name)
                     if not Java_errorFound:
                         software_dir = "Java version " + str(java_version) + " installed"
@@ -1222,7 +1192,7 @@ def display_download_installation_messages(
             # Java download
             if software_name != "":
                 if "Java" in software_name:
-                    # since Stanford CoreNLP, Gephi, and MALLET need Java, check for Java installation
+                    # since Stanford CoreNLP and Gephi need Java, check for Java installation
                     Java_errorFound, error_code, system_output, java_version = check_java_installation(software_name)
                     if not Java_errorFound:
                         software_dir = "Java version " + str(java_version) + " installed"
@@ -1280,7 +1250,7 @@ def display_download_installation_messages(
 
             # Java
             if "Java" in software_name:
-                # since Stanford CoreNLP, Gephi, and MALLET need Java, check for Java installation
+                # since Stanford CoreNLP and Gephi need Java, check for Java installation
                 Java_errorFound, error_code, system_output, java_version = check_java_installation(software_name)
                 # Java answered "java -version": it is installed (the test was inverted, "RF 8/30")
                 if not Java_errorFound:
@@ -1338,7 +1308,7 @@ def display_download_installation_messages(
             # Java
 
             if "Java" in software_name:
-                # since Stanford CoreNLP, Gephi, and MALLET need Java, check for Java installation
+                # since Stanford CoreNLP and Gephi need Java, check for Java installation
                 Java_errorFound, error_code, system_output, java_version = check_java_installation(software_name)
                 if not Java_errorFound:
                     software_dir = "Java version " + str(java_version) + " installed"
@@ -1411,8 +1381,6 @@ def display_download_installation_messages(
 #     software_website_url="https://gephi.org/users/download/"
 # if 'Java' in software_download_var.get():
 #     software_website_url="https://www.oracle.com/java/technologies/downloads/archive/"
-# if 'MALLET' in software_download_var.get():
-#     software_website_url="http://mallet.cs.umass.edu/download.php"
 # if 'WordNet' in software_download_var.get():
 #     software_website_url="https://wordnet.princeton.edu/download/current-version"
 def external_software_download(calling_script, software_name, existing_software_config, silent=False):
@@ -1439,11 +1407,11 @@ def external_software_download(calling_script, software_name, existing_software_
 
     open_url(software_name, software_url)
 
-    # DOWNLOAD JAVA for CoreNLP, Gephi, MALLET
+    # DOWNLOAD JAVA for CoreNLP, Gephi
 
     ### should go in def display...
-    if software_name == "Stanford CoreNLP" or software_name == "MALLET":
-        # Stanford CoreNLP and MALLET need Java (Gephi ships its own), check for Java installation
+    if software_name == "Stanford CoreNLP":
+        # Stanford CoreNLP needs Java (Gephi ships its own), check for Java installation
         Java_errorFound, error_code, system_output, java_version = check_java_installation(software_name)
         # url = 'https://www.oracle.com/java/technologies/downloads/archive/'
         # Java_errorFound=True # for testing
@@ -1497,8 +1465,6 @@ def external_software_install(calling_script, software_name, existing_software_c
             software_name = "Google Earth Pro"
         elif "java" in software_name.lower():
             software_name = "Java (JDK)"
-        elif "mallet" in software_name.lower():
-            software_name = "MALLET"
         elif "wordnet" in software_name.lower():
             software_name = "WordNet"
         if "Java" not in software_name:

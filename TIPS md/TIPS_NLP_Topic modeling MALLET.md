@@ -10,7 +10,7 @@ MALLET is a Java-based topic-modeling LDA (Latent Dirichlet Allocation) algorith
 
 ## Installing Mallet
 
-The downloaded NLP Suite comes with MALLET and the Java it needs, so there is nothing to install; read the MALLET installation TIPS file to use another MALLET, or when running the NLP Suite from source code. Folders with blanks (spaces) in their paths are fine since 1.6.57, for MALLET, your corpus and your output.
+The NLP Suite comes with MALLET 2.1.1 and the Java it needs, so there is nothing to install or set up. The downloaded NLP Suite has them in its `mallet` and `jre` folders; running from source code, the NLP Suite downloads MALLET into its `mallet` folder the first time you run it (3 MB), and you need Java 17 or later with its `jdk.jshell` module, that is a Java Development Kit (JDK) such as [Temurin 17](https://adoptium.net/), not a runtime (JRE). Folders with blanks (spaces) in their paths are fine since 1.6.57, for your corpus and your output.
 
 ## Topic modeling and LDA
 
@@ -76,4 +76,4 @@ The Python package Gensim has an LDA topic modeling implementation available in 
 
 - Sievert, Carson and Kenneth Shirley. 2014. “LDAvis: A Method for Visualizing and Interpreting Topics.” Pp. 63–70 in Proceedings of the Workshop on Interactive Language Learning, Visualization, and Interfaces. Baltimore, Maryland, USA: Association for Computational Linguistics.
 
-See also [Installing MALLET](<TIPS_NLP_Topic modeling MALLET installation.pdf>) and [Topic modeling with Gensim](<TIPS_NLP_Topic modeling Gensim.pdf>).
+See also [Topic modeling with Gensim](<TIPS_NLP_Topic modeling Gensim.pdf>).
