@@ -36,7 +36,9 @@ Work is on `ctk/1.6.58` (fork). The toolkit stays CustomTkinter (CTk): every `ru
 - **The look** is the familiar pilot (`pilot/ctk_shell_v2.py` on fork `ctk/pilot`): the Tk window's rows, labels and buttons in the same order, no welcome text, more room between rows.
 - **Red on Run only.** Ticks near-black, everything else neutral. Run, then Close, at the bottom right, with the reason Run is disabled written beside it.
 - **Only the chosen method's options show** (as in the pilot's Topic modeling); parser and language at the top of the window; no "Change…" beside each path.
-- **The hubs stay** (the six "ALL options" windows); they are converted like any other window.
+- **The hubs stay** (the six "ALL options" windows); they are converted like any other window. A hub that only opens other windows has no INPUT/OUTPUT and no Run (Cora, 8 Dec); the narrative and syntactic analysis hubs run analyses of their own on the input, so they keep them.
+- **INPUT and OUTPUT side by side** (Cora, 8 Dec), on the button row when the window is already wide enough, else stacked beside the buttons, else under them (`GUI_util._IO_card`).
+- **Each tool's rows go in homework order** (Cora, 8 Dec): HW 1 corpus profiler, N-grams, style; HW 2 topic modeling, word embeddings, semantic similarity and WSI; HW 3 parsers, CoNLL table analyzer, NER, coreference, GIS; HW 4 SVO, narrative and networks; HW 5 sentiment, shape of stories, the classifier; then the rest.
 - **Popups:** none when a window opens; reminders off unless they catch a problem after Run (9 of 69 on). New reminders are off unless `lib/reminders.csv` says ON.
 - **Text one step smaller than the pilot's** (`GUI_theme_util.TEXT_STEP`); each window as wide as its own rows, shown only once it is laid out (Cora, 7 Dec: the pilot read large and wide, and windows shifted as they opened).
 - **Setup windows save with Save, not a question on Close** (Cora, 8 Dec): Save, red while there are changes, where the tools have Run (`GUI_util.setup_save`).

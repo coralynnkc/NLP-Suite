@@ -121,3 +121,19 @@ def test_every_widget_builds_and_run_says_why_it_is_disabled():
         root.update_idletasks()
     finally:
         root.destroy()
+
+
+def test_the_paths_lay_out_side_by_side_or_stacked():
+    root = _real_tk()
+    try:
+        box = theme.PathsBox(root, side_by_side=True)
+        box.frame.pack()
+        home = os.path.expanduser("~")
+        box.set_lines([("INPUT DIR", os.path.join(home, "corpus"), None, ""), ("OUTPUT DIR", home, None, "")])
+        root.update_idletasks()
+        assert {int(line.grid_info()["row"]) for line in box.lines} == {0}
+        assert box.width(True) > box.width(False) > 0  # side by side needs both widths, stacked the longer
+        box.arrange(False)
+        assert [int(line.grid_info()["row"]) for line in box.lines] == [0, 1] and not box.side_by_side
+    finally:
+        root.destroy()

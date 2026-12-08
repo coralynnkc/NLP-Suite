@@ -562,8 +562,21 @@ class PathsBox:
                 label(line, "not set: use Setup INPUT/OUTPUT configuration", muted=True, size=12).pack(
                     side="left", padx=(0, 10)
                 )
-            if self.side_by_side:
-                line.grid(row=0, column=i, sticky="w", padx=(0 if i == 0 else 8, 0))
-            else:
-                line.grid(row=i, column=0, sticky="ew", pady=(0 if i == 0 else 3, 0))
             self.lines.append(line)
+        self.arrange(self.side_by_side)
+
+    def arrange(self, side_by_side):
+        """Lay the lines out side by side or stacked (each stacked line as wide as the longer)."""
+        self.side_by_side = side_by_side
+        for i, line in enumerate(self.lines):
+            if side_by_side:
+                line.grid(row=0, column=i, sticky="w", padx=(0 if i == 0 else 8, 0), pady=0)
+            else:
+                line.grid(row=i, column=0, sticky="ew", padx=0, pady=(0 if i == 0 else 3, 0))
+
+    def width(self, side_by_side):
+        """The width the lines need laid out that way, without laying them out."""
+        widths = [line.winfo_reqwidth() for line in self.lines]
+        if not widths:
+            return 0
+        return sum(widths) + 8 * (len(widths) - 1) if side_by_side else max(widths)

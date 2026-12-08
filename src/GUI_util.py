@@ -1368,14 +1368,19 @@ _IO_HELP = (
 )
 
 
+IO_PATHS_GAP = 16  # between Paste text… and the INPUT line when they share a row
+
+
 def _IO_card(config_filename, scriptName):
     """The I/O row of the grid layout, in its own card (the familiar pilot): the ⓘ, Setup INPUT/OUTPUT
-    configuration, the configuration menu and its ↗, Paste text…, and under them the INPUT and OUTPUT lines."""
+    configuration, the configuration menu and its ↗, Paste text…, and the INPUT and OUTPUT lines side by side: on
+    the same row when the window is already wide enough for them, else under the buttons (Cora, 8 Dec: stacked, they
+    left the card of a wide window mostly empty)."""
     global IO_setup_brief_display_area
     import customtkinter as ctk
 
     body = getattr(io_card, "body")  # noqa: B009 (CTkFrame declares no body)
-    body.grid_columnconfigure(1, weight=1)
+    body.grid_columnconfigure(3, weight=1)  # the room left, at the right
     mark = GUI_IO_util.help_mark(body, "INPUT/OUTPUT", _IO_HELP)
     mark.configure(background=theme.CARD)
     mark.grid(row=0, column=0, sticky="w", padx=(0, 10))
@@ -1408,12 +1413,30 @@ def _IO_card(config_filename, scriptName):
     if not isinstance(box, theme.PathsBox) or box.frame.master is not body:
         if box is not None and box.winfo_exists():
             box.frame.destroy()  # one made by set_IO_brief_values before the card's existed
-        box = IO_setup_brief_display_area = theme.PathsBox(body)
-    # as wide as its longer line, not the card: in a wide window a shaded line across it all is mostly empty
-    # (Cora, 7 Dec); the two lines share that width so they still line up
-    box.frame.grid(row=1, column=1, sticky="w", pady=(8, 0))
-    box.frame.grid_columnconfigure(0, weight=0)
+        box = IO_setup_brief_display_area = theme.PathsBox(body, side_by_side=True)
+    # each line as wide as its text, not the card: a shaded line across a wide window is mostly empty (Cora, 7 Dec)
+    box.frame.grid(row=1, column=1, columnspan=2, sticky="w", pady=(8, 0))
     update_display_area(IO_setup_display_string, box)
+
+    def place_paths(_event=None):
+        # all on one row; else the two lines stacked beside the buttons; else side by side under them. Only a
+        # width the window already has is used: the paths never widen it.
+        if not box.frame.winfo_exists():
+            return
+        room = body.winfo_width() - buttons.winfo_x() - buttons.winfo_reqwidth() - IO_PATHS_GAP
+        for side_by_side, row in ((True, 0), (False, 0), (True, 1)):
+            if row == 1 or box.width(side_by_side) <= room:
+                break
+        if (box.side_by_side, box.frame.grid_info().get("row")) == (side_by_side, row):
+            return
+        box.arrange(side_by_side)
+        if row == 0:
+            box.frame.grid(row=0, column=2, columnspan=1, sticky="w", padx=(IO_PATHS_GAP, 0), pady=0)
+        else:
+            box.frame.grid(row=1, column=1, columnspan=2, sticky="w", padx=0, pady=(8, 0))
+
+    body.bind("<Configure>", place_paths, add="+")
+    box.frame.bind("<Configure>", place_paths, add="+")
 
 
 def _make_paths_box():
@@ -1422,7 +1445,7 @@ def _make_paths_box():
     parent = window
     if io_card is not None and io_card.winfo_exists():
         parent = getattr(io_card, "body")  # noqa: B009 (CTkFrame declares no body)
-    return theme.PathsBox(parent, side_by_side=not GUI_IO_util.grid_layout_enabled)
+    return theme.PathsBox(parent, side_by_side=True)
 
 
 def _io_path_lines(display_string):

@@ -76,7 +76,12 @@ head, scriptName = os.path.split(os.path.basename(__file__))
 #   input dir
 #   input secondary dir
 #   output dir
-config_input_output_numeric_options = [6, 1, 0, 1]
+config_input_output_numeric_options = [
+    0,
+    0,
+    0,
+    0,
+]  # a hub: it only opens other windows, which have their own I/O (Cora, 8 Dec)
 
 GUI_util.set_window(GUI_size, GUI_label, config_filename, config_input_output_numeric_options)
 
