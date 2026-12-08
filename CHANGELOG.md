@@ -4,6 +4,9 @@ The most recent release is at the top. Each release's bullets are shown as **"Wh
 on the corresponding GitHub Release page (the top section is added automatically by the
 release workflow). Keep the newest version's section at the very top and update it before tagging.
 
+## v1.6.57
+- **Word sense induction (WSI) uses the Embedding model you choose** in Setup ▸ NLP package and language, as BERTopic, semantic similarity, BERT word embeddings and the text classifier already did. Any Hugging Face model works, including the multilingual ones for texts in other languages. Left unset, WSI keeps bert-base-uncased and its senses are the same as before.
+
 ## v1.6.56
 - **Menu: two tools no longer shown as "not available yet".** "Spelling checker cleaner" and WordNet (Semantic aggregation) were greyed out because their menu labels did not match the tools; they open again. "Hedge/uncertainty annotator", which has no tool behind it, is gone from the menu. A test now checks every menu label. Also fixed: typos in messages ("currently", "Setup INPUT/OUTPUT", "Square root", "subdirectory"), the menu's missing-input warnings titled "Warning" rather than "Fatal error", and tooltips that described a red/black colour code the buttons no longer use.
 - **Corpus Profiler: every choice in a group's drop-down list runs.** The Where, Syntax, Semantics and Topics lists offered choices whose names no longer matched the analyses they stood for, so picking one ran nothing for that group; only * worked. The lists now show the analyses by their own names, including two that * ran but the list never offered (symbolic space, and BERT word embeddings).

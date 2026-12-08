@@ -1,41 +1,104 @@
+"""Word sense induction's model step: each occurrence of a keyword as a vector, k-means over a keyword's vectors
+(its senses), and each occurrence matched to its nearest sense.
+
+An occurrence's vector is the last four hidden layers of the model, concatenated, averaged over the word's pieces
+(sub-word tokens). Pieces are matched to words by the tokenizer's character offsets
+(bert_context_embeddings_util.piece_words), so any Hugging Face model with a fast tokenizer works: BERT's ##
+pieces, RoBERTa's and Qwen's byte pairs. Until 1.6.57 the pieces were glued back by their "##" marks, which only
+BERT WordPiece models have, so WSI was fixed to bert-base-uncased. With bert-base-uncased (still the default) the
+vectors and senses are the same as before.
+
+Tested in tests/test_WSI_classes.py (grouping, k, matching; the model run is checked by the tool sweep).
+"""
+
 from collections import defaultdict
-import os
 import random
 
 import numpy as np
 from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
 from sklearn.metrics.pairwise import cosine_similarity
-import torch
-from tqdm import tqdm
 
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+import bert_context_embeddings_util
 
 SEED = 0
-batch_size = 32
-dropout_rate = 0.25
-bert_dim = 768
+BATCH_SIZE = 32
+CHUNK_WORDS = 200  # a longer sentence is cut into pieces of this many words; 200 words stay under 512 pieces
+MAX_PIECES = 512
 
 
-def with_special_tokens(tokenizer, ids):
-    """BERT's model input for one sequence: [CLS] ids [SEP].
+def sentence_chunks(sentences, chunk_words=CHUNK_WORDS):
+    """[(user, words)]: each sentence (index, text, document) as its words, cut into chunks of chunk_words.
+    user is "index<sep>document", the ID the senses file carries for an occurrence."""
+    out = []
+    for sentence in sentences:
+        words = sentence[1].split()
+        user = "<sep>".join([str(sentence[0]), sentence[-1]])
+        for i in range(0, len(words), chunk_words):
+            out.append((user, words[i : i + chunk_words]))
+    return out
 
-    This is what tokenizer.build_inputs_with_special_tokens(ids) returned; transformers 5 removed that
-    method from BertTokenizer, and WSI with BERT stopped with an AttributeError (1.6.47).
-    """
-    return [tokenizer.cls_token_id] + list(ids) + [tokenizer.sep_token_id]
+
+def length_order(lengths):
+    """The chunks shortest first, the order (np.argsort) the model has always seen them in. k-means starts from
+    the vectors in this order, so keeping it keeps bert-base-uncased's senses as they were."""
+    return [int(i) for i in np.argsort(np.array(lengths))]
 
 
-def last_four_layers(encoded_layers, sent_i, token_i):
-    """Hidden states of the last four layers for wordpiece token_i of sentence sent_i.
+def word_vectors(words, piece_word, piece_vectors, keep):
+    """[(word, vector)] for each word in keep: the mean of its pieces' vectors, in word order."""
+    rows = defaultdict(list)
+    for i, w in enumerate(piece_word):
+        if w is not None and words[w] in keep:
+            rows[w].append(i)
+    return [(words[w], np.asarray(piece_vectors)[rows[w]].mean(axis=0)) for w in sorted(rows)]
 
-    get_batches feeds the model with_special_tokens(...), which puts [CLS] at position 0,
-    but keeps the wordpiece list WITHOUT it. So wordpiece token_i sits at model position token_i + 1.
-    Reading position token_i took the vector of the PREVIOUS wordpiece (or [CLS] for the first), and
-    senses were induced from the word before the keyword rather than from the keyword.
-    """
-    pos = token_i + 1
-    return [encoded_layers[-layer_i][sent_i][pos] for layer_i in range(1, 5)]
+
+def occurrence_vectors(tokenizer, model, sentences, keep, batch_size=BATCH_SIZE):
+    """[(user, word, vector)] for every occurrence of a word in keep, in the chunks' length order."""
+    import torch
+
+    chunks = [(u, ws) for u, ws in sentence_chunks(sentences) if keep.intersection(ws)]
+    joined = [bert_context_embeddings_util.join_words(ws) for _u, ws in chunks]
+    lengths = [len(tokenizer(text, truncation=True, max_length=MAX_PIECES)["input_ids"]) for text, _ in joined]
+    order = length_order(lengths)
+    device = next(model.parameters()).device
+    out = []
+    for b in range(0, len(order), batch_size):
+        idx = order[b : b + batch_size]
+        enc = tokenizer(
+            [joined[i][0] for i in idx],
+            return_offsets_mapping=True,
+            return_special_tokens_mask=True,
+            truncation=True,
+            max_length=MAX_PIECES,
+            padding=True,
+            return_tensors="pt",
+        )
+        offsets = enc.pop("offset_mapping").tolist()
+        special = enc.pop("special_tokens_mask").tolist()
+        with torch.no_grad():
+            layers = model(**enc.to(device), output_hidden_states=True).hidden_states
+        # the last four layers side by side: last, second to last, third, fourth to last
+        stacked = torch.cat([layers[-1], layers[-2], layers[-3], layers[-4]], dim=-1).cpu().numpy()
+        for k, i in enumerate(idx):
+            user, words = chunks[i]
+            spans = joined[i][1]
+            pieces = bert_context_embeddings_util.piece_words(offsets[k], spans, [bool(s) for s in special[k]])
+            out.extend((user, w, v) for w, v in word_vectors(words, pieces, stacked[k], keep))
+    return out
+
+
+def load_model(model_id):
+    """(tokenizer, model) on the GPU when there is one."""
+    import torch
+    from transformers import AutoModel, AutoTokenizer
+
+    tokenizer = AutoTokenizer.from_pretrained(model_id)
+    model = AutoModel.from_pretrained(model_id)
+    model.eval()
+    model.to(torch.device("cuda" if torch.cuda.is_available() else "cpu"))
+    return tokenizer, model
 
 
 def seeded_shuffle(data, seed=SEED):
@@ -67,342 +130,30 @@ class TooFewOccurrences(ValueError):
         self.word, self.occurrences, self.needed = word, occurrences, needed
 
 
-class Clusterer:
-    def __init__(self, tokenizer, model_name):
-
-        self.tokenizer = tokenizer
-        self.model = model_name
-        self.model.eval()
-        self.model.to(device)
-
-    def get_batches(self, sentences, max_batch):
-
-        # each item in these lists is a sentence
-        all_data = []  # indexed tokens, or word IDs
-        all_words = []  # tokenized_text, or original words
-        all_masks = []
-        all_users = []
-        for sentence in sentences:
-            marked_text = sentence[1]
-            tokenized_text_all = self.tokenizer.tokenize(marked_text)
-            for i in range(0, len(tokenized_text_all), 510):
-                tokenized_text = tokenized_text_all[i : i + 510]
-                indexed_tokens = self.tokenizer.convert_tokens_to_ids(tokenized_text)
-                indexed_tokens = with_special_tokens(self.tokenizer, indexed_tokens)
-                all_data.append(indexed_tokens)
-                all_words.append(tokenized_text)
-                all_masks.append(list(np.ones(len(indexed_tokens))))
-                all_users.append("<sep>".join([str(sentence[0]), sentence[-1]]))
-
-        lengths = np.array([len(l) for l in all_data])
-        ordering = np.argsort(lengths)
-        # each item in these lists is a sentence
-        ordered_data = [None for i in range(len(all_data))]
-        ordered_words = [None for i in range(len(all_data))]
-        ordered_masks = [None for i in range(len(all_data))]
-        ordered_users = [None for i in range(len(all_data))]
-        for i, ind in enumerate(ordering):
-            ordered_data[i] = all_data[ind]
-            ordered_words[i] = all_words[ind]
-            ordered_masks[i] = all_masks[ind]
-            ordered_users[i] = all_users[ind]
-        # each item in these lists is a batch of sentences
-        batched_data = []
-        batched_words = []
-        batched_masks = []
-        batched_users = []
-        i = 0
-        current_batch = max_batch
-        while i < len(ordered_data):
-            batch_data = ordered_data[i : i + current_batch]
-            batch_words = ordered_words[i : i + current_batch]
-            batch_mask = ordered_masks[i : i + current_batch]
-            batch_users = ordered_users[i : i + current_batch]
-
-            max_len = max([len(sent) for sent in batch_data])
-            for j in range(len(batch_data)):
-                blen = len(batch_data[j])
-                for k in range(blen, max_len):
-                    batch_data[j].append(0)
-                    batch_mask[j].append(0)
-            batched_data.append(torch.LongTensor(batch_data))
-            batched_words.append(batch_words)
-            batched_masks.append(torch.FloatTensor(batch_mask))
-            batched_users.append(batch_users)
-            i += current_batch
-            if max_len > 100:
-                current_batch = 12
-            if max_len > 200:
-                current_batch = 6
-
-        return batched_data, batched_words, batched_masks, batched_users
-
-    def get_embeddings(self, batched_data, batched_words, batched_masks, batched_users, word):
-
-        word = word.lower()
-        ret = []
-        do_wordpiece = True
-        for b in range(len(batched_data)):
-            # each item in these lists/tensors is a sentence
-            tokens_tensor = batched_data[b].to(device)
-            atten_tensor = batched_masks[b].to(device)
-            words = batched_words[b]
-            users = batched_users[b]
-            with torch.no_grad():
-                #                _, _, encoded_layers = self.model(tokens_tensor, attention_mask=atten_tensor, token_type_ids=None)
-                o = self.model(tokens_tensor, attention_mask=atten_tensor, token_type_ids=None)
-                encoded_layers = o["hidden_states"]
-            for sent_i in range(len(words)):
-                for token_i in range(len(words[sent_i])):
-                    w = words[sent_i][token_i]
-                    next_w = ""
-                    if (token_i + 1) < len(words[sent_i]):
-                        next_w = words[sent_i][token_i + 1]
-                    if w != word and "##" not in w and "##" not in next_w:
-                        continue
-                    if w == word:
-                        do_wordpiece = False
-                    hidden_layers = last_four_layers(encoded_layers, sent_i, token_i)
-                    # concatenate last four layers
-                    rep = torch.cat((hidden_layers[0], hidden_layers[1], hidden_layers[2], hidden_layers[3]), 0)
-                    ret.append((w, rep.cpu().numpy().reshape(1, -1)[0]))
-
-        return (ret, do_wordpiece)
-
-    def group_wordpiece(self, embeddings, word, do_wordpiece):
-        """
-        - puts together wordpiece vectors
-        - only piece them together if embeddings does not
-        contain the vocab word of interest
-        - filters vectors so we only have vectors for the word of interest
-        """
-        word = word.lower()
-        data = []
-        prev_w = (None, None)
-        ongoing_word = []
-        ongoing_rep = []
-        for i, tup in enumerate(embeddings):
-            if not do_wordpiece:
-                if tup[0] == word:
-                    data.append(tup[1])
-            elif tup[0].startswith("##"):
-                if not prev_w[0].startswith("##"):
-                    ongoing_word.append(prev_w[0])
-                    ongoing_rep.append(prev_w[1])
-                ongoing_word.append(tup[0][2:])
-                ongoing_rep.append(tup[1])
-            else:
-                if "".join(ongoing_word) == word:
-                    data.append(np.mean(ongoing_rep, axis=0).flatten())
-                ongoing_word = []
-                ongoing_rep = []
-            prev_w = tup
-        if "".join(ongoing_word) == word:
-            data.append(np.mean(ongoing_rep, axis=0).flatten())
-        data = seeded_shuffle(data)
-
-        #        return np.array(data)[:500]
-        return np.array(data)
-
-    def cluster_embeddings(
-        self, data, k_range, w, ID=None, dim_reduct=None, rs=SEED, lamb=10000, finetuned=False, a_s=None
-    ):
-
-        ks = candidate_ks(k_range if a_s is None else a_s, len(data))
-        if not ks:
-            raise TooFewOccurrences(w, len(data), max(2, (k_range if a_s is None else a_s)[0]))
-        centroids = {}
-        scores = {}
-        for k in ks:
-            km = KMeans(k, random_state=rs)
-            scores[k] = silhouette_score(data, km.fit_predict(data))
-            centroids[k] = km.cluster_centers_
-
-        return centroids[best_k(scores)]
+def cluster_embeddings(data, k_range, w, rs=SEED):
+    """The centroids of the k (in k_range) with the best silhouette score."""
+    ks = candidate_ks(k_range, len(data))
+    if not ks:
+        raise TooFewOccurrences(w, len(data), max(2, k_range[0]))
+    centroids = {}
+    scores = {}
+    for k in ks:
+        km = KMeans(k, random_state=rs)
+        scores[k] = silhouette_score(data, km.fit_predict(data))
+        centroids[k] = km.cluster_centers_
+    return centroids[best_k(scores)]
 
 
-####
-
-
-class Matcher:
-    def __init__(self, tokenizer, model_name):
-
-        self.tokenizer = tokenizer
-        self.model = model_name
-        self.model.eval()
-        self.model.to(device)
-
-    def get_batches(self, sentences, max_batch, test=False):
-
-        # each item in these lists is a sentence
-        all_data = []  # indexed tokens, or word IDs
-        all_words = []  # tokenized_text, or original words
-        all_masks = []
-        all_users = []
-        for sentence in sentences:
-            marked_text = sentence[1]
-            tokenized_text_all = self.tokenizer.tokenize(marked_text)
-            for i in range(0, len(tokenized_text_all), 510):
-                tokenized_text = tokenized_text_all[i : i + 510]
-                indexed_tokens = self.tokenizer.convert_tokens_to_ids(tokenized_text)
-                indexed_tokens = with_special_tokens(self.tokenizer, indexed_tokens)
-                all_data.append(indexed_tokens)
-                all_words.append(tokenized_text)
-                all_masks.append(list(np.ones(len(indexed_tokens))))
-                all_users.append("<sep>".join([str(sentence[0]), sentence[-1]]))
-
-        lengths = np.array([len(l) for l in all_data])
-        ordering = np.argsort(lengths)
-        # each item in these lists is a sentence
-        ordered_data = [None for i in range(len(all_data))]
-        ordered_words = [None for i in range(len(all_data))]
-        ordered_masks = [None for i in range(len(all_data))]
-        ordered_users = [None for i in range(len(all_data))]
-        for i, ind in enumerate(ordering):
-            ordered_data[i] = all_data[ind]
-            ordered_words[i] = all_words[ind]
-            ordered_masks[i] = all_masks[ind]
-            ordered_users[i] = all_users[ind]
-        # each item in these lists is a batch of sentences
-        batched_data = []
-        batched_words = []
-        batched_masks = []
-        batched_users = []
-        i = 0
-        current_batch = max_batch
-        while i < len(ordered_data):
-            batch_data = ordered_data[i : i + current_batch]
-            batch_words = ordered_words[i : i + current_batch]
-            batch_mask = ordered_masks[i : i + current_batch]
-            batch_users = ordered_users[i : i + current_batch]
-
-            max_len = max([len(sent) for sent in batch_data])
-            for j in range(len(batch_data)):
-                blen = len(batch_data[j])
-                for k in range(blen, max_len):
-                    batch_data[j].append(0)
-                    batch_mask[j].append(0)
-            batched_data.append(torch.LongTensor(batch_data))
-            batched_words.append(batch_words)
-            batched_masks.append(torch.FloatTensor(batch_mask))
-            batched_users.append(batch_users)
-            i += current_batch
-            if max_len > 100:
-                current_batch = 12
-            if max_len > 200:
-                current_batch = 6
-
-        return batched_data, batched_words, batched_masks, batched_users
-
-    def load_centroids(self, vocab, path, added_centroids=None, rs=SEED):
-
-        if added_centroids is None:
-            centroids_folder = f"{path}/centroids"
-        else:
-            centroids_folder = f"{path}/added_centroids_{added_centroids[0]}_{added_centroids[1]}"
-        centroids_d = {}
-        for w in sorted(vocab):
-            if f"{w}.npy" not in os.listdir(centroids_folder):
-                continue
-            centroids = np.load(f"{centroids_folder}/{w}.npy", allow_pickle=True)
-            centroids_d[w] = centroids
-
-        return centroids_d
-
-    def batch_match(self, outfile, centroids_d, data_dict):
-
-        for tok in data_dict:
-            rep_list = data_dict[tok]
-            IDs = []
-            reps = []
-            for tup in rep_list:
-                IDs.append(tup[0])
-                reps.append(tup[1])
-            reps = np.array(reps)
-            centroids = centroids_d[tok]
-            assert reps.shape[1] == centroids.shape[1]
-            sims = cosine_similarity(reps, centroids)  # IDs x n_centroids
-            labels = np.argmax(sims, axis=1)
-            for i, _ in enumerate(IDs):
-                outfile.write(str(IDs[i]) + "\t" + tok + "\t" + str(labels[i]) + "\n")
-
-    def get_embeddings_and_match(
-        self, batched_data, batched_words, batched_masks, batched_users, centroids_d, o_path, added_centroids=None
-    ):
-
-        if added_centroids is None:
-            outfile = open(f"{o_path}/senses", "w")
-        else:
-            outfile = open(f"{o_path}/added_senses_{added_centroids[0]}_{added_centroids[1]}", "w")
-        vocab = set(centroids_d.keys())
-        ret = []
-        # variables for grouping wordpiece vectors
-        prev_w = (None, None, None)
-        ongoing_word = []
-        ongoing_rep = []
-        data_dict = defaultdict(list)  # { word : [(user, rep)] }
-        for b, _ in enumerate(tqdm(batched_data, desc="Matching...")):
-            # each item in these lists/tensors is a sentence
-            tokens_tensor = batched_data[b].to(device)
-            atten_tensor = batched_masks[b].to(device)
-            words = batched_words[b]
-            users = batched_users[b]
-            with torch.no_grad():
-                #                _, _, encoded_layers = self.model(tokens_tensor, attention_mask=atten_tensor, token_type_ids=None)
-                o = self.model(tokens_tensor, attention_mask=atten_tensor, token_type_ids=None)
-                encoded_layers = o["hidden_states"]
-            for sent_i in range(len(words)):
-                for token_i in range(len(words[sent_i])):
-                    w = words[sent_i][token_i]
-                    next_w = ""
-                    if (token_i + 1) < len(words[sent_i]):
-                        next_w = words[sent_i][token_i + 1]
-                    if w not in vocab and "##" not in w and "##" not in next_w:
-                        continue
-                    # get vector
-                    hidden_layers = last_four_layers(encoded_layers, sent_i, token_i)
-                    # concatenate last four layers
-                    vector = torch.cat((hidden_layers[0], hidden_layers[1], hidden_layers[2], hidden_layers[3]), 0)
-                    vector = vector.cpu().numpy().reshape(1, -1)[0]
-                    # piece together wordpiece vectors if necessary
-                    if not w.startswith("##"):
-                        if len(ongoing_word) == 0 and prev_w[0] is not None:
-                            data_dict[prev_w[0]].append((prev_w[1], prev_w[2]))
-                        elif prev_w[0] is not None:
-                            rep = np.array(ongoing_rep)
-                            rep = np.mean(rep, axis=0).flatten()
-                            tok = ""
-                            for t in ongoing_word:
-                                if t.startswith("##"):
-                                    t = t[2:]
-                                tok += t
-                            if tok in vocab:
-                                data_dict[tok].append((prev_w[1], rep))
-                        ongoing_word = []
-                        ongoing_rep = []
-                    else:
-                        if len(ongoing_word) == 0 and prev_w[0] is not None:
-                            ongoing_word.append(prev_w[0])
-                            ongoing_rep.append(prev_w[2])
-                        ongoing_word.append(w)
-                        ongoing_rep.append(vector)
-                    prev_w = (w, users[sent_i], vector)
-            if b % 10 == 0:
-                # do centroid matching in batches
-                self.batch_match(outfile, centroids_d, data_dict)
-                data_dict = defaultdict(list)
-        # fencepost
-        if len(ongoing_word) == 0 and prev_w[0] is not None:
-            data_dict[prev_w[0]].append((prev_w[1], prev_w[2]))
-        elif prev_w[0] is not None:
-            rep = np.array(ongoing_rep)
-            rep = np.mean(rep, axis=0).flatten()
-            tok = ""
-            for t in ongoing_word:
-                if t.startswith("##"):
-                    t = t[2:]
-                tok += t
-            if tok in vocab:
-                data_dict[tok].append((prev_w[1], rep))
-        self.batch_match(outfile, centroids_d, data_dict)
-        outfile.close()
+def match(occurrences, centroids_d):
+    """[(user, word, sense)] for each occurrence: the nearest centroid of its word (cosine)."""
+    by_word = defaultdict(list)
+    for n, (user, word, vector) in enumerate(occurrences):
+        if word in centroids_d:
+            by_word[word].append((n, user, vector))
+    out = []
+    for word, rows in by_word.items():
+        sims = cosine_similarity(np.array([v for _n, _u, v in rows]), centroids_d[word])
+        out.extend(
+            (n, user, word, int(label)) for (n, user, _v), label in zip(rows, np.argmax(sims, axis=1), strict=True)
+        )
+    return [(user, word, label) for _n, user, word, label in sorted(out)]

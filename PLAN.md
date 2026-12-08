@@ -11,7 +11,6 @@ Decided by Cora on 7 Dec: two releases and the documentation site are the goal; 
 1. **Windows by hand, on 1.6.56, before classes** (Cora or a volunteer). Nobody has used the app on Windows since 1.6.42; the checklist is below. In the same session, check MALLET 2.1 on a Java runtime with `jdk.jshell`: `mallet.bat`, and one CoreNLP tool on that runtime [MALLET 2.1].
 2. **Release: tools and new models** [Outdated NLP tools and models]:
    - MALLET 2.1 [MALLET 2.1]: the jlink build on the Windows runner, and a tool-sweep recipe that downloads MALLET so the release check runs topic modeling
-   - the in-context embeddings read the embedding-model setting (group word pieces with `word_ids()`); then WSI
    - newer embedding models in that setting (Qwen3-Embedding-0.6B, bge-small-en-v1.5; EmbeddingGemma if its terms allow), checked on the MTEB leaderboard [Embeddings and topics]
    - Maverick as a coreference option, vendored like fastcoref; ship it only if it beats fastcoref and Stanza on our fiction [NER and coreference]
    - the classifier on the configurable embeddings; characters from coreference, not only names (the character tools were checked by hand on 7 Dec and are fine)

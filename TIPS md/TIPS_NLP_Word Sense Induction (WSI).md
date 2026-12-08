@@ -16,6 +16,8 @@ Word sense induction (WSI) is the problem of automatically identifying the diffe
 
 The WSI procedure used in NLP Suite is based on the procedure developed by Li Lucy and David Bamman (2021), which makes use of BERT embeddings and k-means clustering. It has three steps. Suppose we want to perform WSI to extract the different senses of ‘wooden’ expressed by one document. First, we input the document into BERT to retrieve embeddings for every occurrence (token) of ‘wooden’ contained in the document. Then, we cluster a sample of the retrieved embeddings using k-means and extract the centroids of each cluster. Each centroid is taken to represent a sense. Finally, we match each token of ‘wooden’ to the centroid closest to its embedding by cosine similarity. Each token matched to a particular centroid is taken to express the sense represented by the centroid.
 
+The model is bert-base-uncased (English) unless you choose another as the Embedding model in Setup ▸ NLP package and language; that choice also applies to BERTopic, semantic similarity, BERT word embeddings and the text classifier. Any Hugging Face model works, including the multilingual ones for texts in other languages. Each occurrence's embedding is the model's last four layers, averaged over the word's pieces when the model splits it (BERT splits McLendon into mc, len, don). Different models can find different senses, so report the model with your results.
+
 ## How do I use Word Sense Induction in NLP Suite?
 
 1. Open the Semantic analysis GUI (in the main menu, search for “WSI” or open Semantic analysis (ALL)).

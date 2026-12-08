@@ -28,10 +28,10 @@ import run_script_util
 
 def run():
     # widget values read here at RUN time (was: run_script_command lambda + run() params)
-    import style_analysis_abstract_concreteness_analysis_util
     import file_spell_checker_util
-    import statistics_txt_util
     import Stanza_util
+    import statistics_txt_util
+    import style_analysis_abstract_concreteness_analysis_util
 
     inputFilename = GUI_util.inputFilename.get()
     inputDir = GUI_util.input_main_dir_path.get()
@@ -884,7 +884,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     False,
     90,
     GUI_IO_util.labels_x_coordinate,
-    "Tick the checkbox to run the word sense induction (WSI) algorithm to automatically identify the different senses expressed by a word used in your corpus based on Lucy & Bamman, 2021, BERT model.\nAdjust the various options in the next line of widgets to control the model parameters.",
+    "Tick the checkbox to run the word sense induction (WSI) algorithm to automatically identify the different senses expressed by a word used in your corpus based on Lucy & Bamman, 2021, BERT model.\n\nThe model is bert-base-uncased, unless you choose another Embedding model in Setup > NLP package and language (any Hugging Face model, multilingual ones included).\n\nAdjust the various options in the next line of widgets to control the model parameters.",
 )
 
 k_means_min_var = tk.Scale(window, from_=2, to=9, orient=tk.HORIZONTAL)

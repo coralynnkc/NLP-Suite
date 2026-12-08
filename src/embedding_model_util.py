@@ -1,13 +1,13 @@
-"""The sentence-embedding model setting, shared by BERTopic, semantic similarity, BERT word embeddings and the text
-classifier's Meaning (sentence embeddings) features.
+"""The embedding model setting, shared by BERTopic, semantic similarity, BERT word embeddings, the text classifier's
+Meaning (sentence embeddings) features and word sense induction (WSI).
 
 Unset (the default), each tool uses the model it always used, so its output does not change. Set in the Parser &
-language setup ("Embedding model"), all four use the chosen model: one of CHOICES, or any Hugging Face
+language setup ("Embedding model"), all five use the chosen model: one of CHOICES, or any Hugging Face
 sentence-transformers model ID typed in. Stored in config/NLP_embedding_model_config.csv (one header line, one
 value line); a missing or blank file means unset.
 
-Word sense induction (WSI) is not covered: it rebuilds words from BERT's "##" word pieces, so it needs a BERT
-WordPiece model and keeps bert-base-uncased.
+WSI covers it since 1.6.57: it matches word pieces to words by character offsets (WSI_classes), not BERT's "##"
+marks, so it no longer needs a BERT WordPiece model.
 
 No third-party imports, so a GUI can read the setting at open. Tested in tests/test_embedding_model_util.py.
 """
@@ -24,6 +24,7 @@ TOOL_DEFAULTS = {
     "semantic similarity": "sentence-transformers/all-MiniLM-L6-v2",
     "word embeddings": "sentence-transformers/all-distilroberta-v1",
     "text classifier": "sentence-transformers/all-MiniLM-L6-v2",
+    "WSI": "bert-base-uncased",
 }
 
 DEFAULT_LABEL = "Each tool's own model (as before)"

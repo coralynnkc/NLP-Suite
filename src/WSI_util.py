@@ -4,7 +4,7 @@ from tkinter import messagebox as mb
 import GUI_util
 import IO_libraries_util
 
-if (
+if not (
     IO_libraries_util.install_all_Python_packages(
         GUI_util.window,
         "BERT_util2",
@@ -22,7 +22,6 @@ if (
             "tqdm",
         ],
     )
-    == False
 ):
     sys.exit(0)
 
@@ -39,16 +38,14 @@ import shutil
 import numpy as np
 import spacy
 from tqdm import tqdm
-from transformers import BertModel, BertTokenizer
 
+import embedding_model_util
 import IO_files_util
-from WSI_classes import Clusterer, Matcher, TooFewOccurrences
+import WSI_classes
+from WSI_classes import TooFewOccurrences
 import WSI_senses_util
 
 SEED = 0
-batch_size = 32
-dropout_rate = 0.25
-bert_dim = 768
 
 alphabets = "([A-Za-z])"
 prefixes = "(Mr|St|Mrs|Ms|Dr)[.]"
@@ -80,12 +77,12 @@ def parse_keywords(u_vocab):
     return keywords
 
 
-def get_vocab(sentences, u_vocab="", top_n=0.01, min_count=50, add_stopwords=["said"]):
+def get_vocab(sentences, u_vocab="", top_n=0.01, min_count=50, add_stopwords=("said",)):
 
     if u_vocab == "":
         text = " ".join([tpl[1] for tpl in sentences]).split()
         en = spacy.load("en_core_web_sm")
-        stopwords = list(en.Defaults.stop_words) + add_stopwords
+        stopwords = list(en.Defaults.stop_words) + list(add_stopwords)
         text = [w.strip() for w in text if w.strip() not in stopwords]
         u_vocab = Counter(text)
         u_vocab = [w for w, i in u_vocab.most_common(round(top_n * len(u_vocab))) if u_vocab[w] >= min_count]
@@ -149,10 +146,9 @@ def get_sent(doc, o_path):
     return sentences, fullText
 
 
-def get_data(inputFilename, inputDir, Word2Vec_Dir, u_vocab=[], fileType=".txt", configFileName=""):
+def get_data(inputFilename, inputDir, Word2Vec_Dir, u_vocab="", *, fileType=".txt", configFileName=""):
 
     docs = {}
-    vocabs = {}
     o_paths = {}
     inputDocs = IO_files_util.getFileList(
         inputFilename, inputDir, fileType=fileType, silent=False, configFileName=configFileName
@@ -175,8 +171,15 @@ def get_data(inputFilename, inputDir, Word2Vec_Dir, u_vocab=[], fileType=".txt",
     return all_sent, all_vocab, Word2Vec_Dir, docs, o_paths
 
 
-def _bert_first_download_alert_wsi():
-    cache_dir = os.path.join(os.path.expanduser("~"), ".cache", "huggingface", "hub", "models--bert-base-uncased")
+def _model_id():
+    """The embedding model of the Parser & language setup, else bert-base-uncased (WSI's own)."""
+    return embedding_model_util.model_for("WSI")
+
+
+def _first_download_alert(model_id):
+    cache_dir = os.path.join(
+        os.path.expanduser("~"), ".cache", "huggingface", "hub", embedding_model_util.cache_folder_name(model_id)
+    )
     if not os.path.isdir(cache_dir):
         import GUI_util
         import IO_user_interface_util
@@ -184,8 +187,8 @@ def _bert_first_download_alert_wsi():
         IO_user_interface_util.timed_alert(
             GUI_util.window,
             6000,
-            "BERT model download",
-            'Downloading the BERT model "bert-base-uncased" for the first time (~440 MB).\n\nThis is a one-time download. Please be patient.',
+            "Model download",
+            f'Downloading the model "{model_id}" for the first time.\n\nThis is a one-time download. Please be patient.',
             False,
         )
 
@@ -216,11 +219,11 @@ def get_centroids(all_sent, all_vocab, Word2Vec_Dir, k_range, sample=None):
     all_vocab = found
 
     # load model
-    print("\nStarted word sense induction...\n")
-    _bert_first_download_alert_wsi()
-    tokenizer = BertTokenizer.from_pretrained("bert-base-uncased", do_lower_case=True)
-    model_name = BertModel.from_pretrained("bert-base-uncased", output_hidden_states=True)
-    model = Clusterer(tokenizer, model_name)
+    print("\nStarted word sense induction...\n")  # noqa: T201
+    model_id = _model_id()
+    print(f"Model: {model_id}")  # noqa: T201
+    _first_download_alert(model_id)
+    tokenizer, model = WSI_classes.load_model(model_id)
     c_path = f"{Word2Vec_Dir}/output/centroids"
     if not os.path.exists(c_path):
         os.makedirs(c_path)
@@ -231,11 +234,10 @@ def get_centroids(all_sent, all_vocab, Word2Vec_Dir, k_range, sample=None):
             seq = [tpl for tpl in all_sent if w in tpl[1].split()]
         else:
             seq = random.Random(SEED).sample([tpl for tpl in all_sent if w in tpl[1].split()], sample)
-        batched_data, batched_words, batched_masks, batched_users = model.get_batches(seq, batch_size)
-        embeddings, do_wordpiece = model.get_embeddings(batched_data, batched_words, batched_masks, batched_users, w)
-        data = model.group_wordpiece(embeddings, w, do_wordpiece)
+        occurrences = WSI_classes.occurrence_vectors(tokenizer, model, seq, {w})
+        data = np.array(WSI_classes.seeded_shuffle([v for _u, _w, v in occurrences]))
         try:
-            centroids = model.cluster_embeddings(data, k_range, w, lamb=10000)
+            centroids = WSI_classes.cluster_embeddings(data, k_range, w)
         except TooFewOccurrences as e:
             too_few.append(e)
             continue
@@ -253,22 +255,24 @@ def get_centroids(all_sent, all_vocab, Word2Vec_Dir, k_range, sample=None):
 
 
 def match_embeddings(all_sent, all_vocab, Word2Vec_Dir):
-
-    # load model
-    _bert_first_download_alert_wsi()
-    tokenizer = BertTokenizer.from_pretrained("bert-base-uncased", do_lower_case=True)
-    model_name = BertModel.from_pretrained("bert-base-uncased", output_hidden_states=True)
-    model = Matcher(tokenizer, model_name)
+    """Each occurrence of a clustered keyword with its nearest sense, in output/senses: user, keyword, sense."""
+    model_id = _model_id()
+    _first_download_alert(model_id)
+    tokenizer, model = WSI_classes.load_model(model_id)
     c_path = f"{Word2Vec_Dir}/output/centroids"
-    # load centroids
-    centroids_d = model.load_centroids(all_vocab, f"{Word2Vec_Dir}/output")
-    seq = [tpl for tpl in all_sent if any(w in tpl[1].split() for w in all_vocab)]
+    centroids_d = {
+        w: np.load(f"{c_path}/{w}.npy", allow_pickle=True)
+        for w in sorted(all_vocab)
+        if os.path.isfile(f"{c_path}/{w}.npy")
+    }
+    seq = [tpl for tpl in all_sent if any(w in tpl[1].split() for w in centroids_d)]
+    occurrences = WSI_classes.occurrence_vectors(tokenizer, model, seq, set(centroids_d))
     o_path = f"{Word2Vec_Dir}/output"
-    if not os.path.exists(o_path):
-        os.makedirs(o_path)
-    batched_data, batched_words, batched_masks, batched_users = model.get_batches(seq, batch_size)
-    model.get_embeddings_and_match(batched_data, batched_words, batched_masks, batched_users, centroids_d, o_path)
-    print("\nWord sense induction finished. Producing output files...\n")
+    os.makedirs(o_path, exist_ok=True)
+    with open(f"{o_path}/senses", "w", encoding="utf-8") as f:
+        for user, word, sense in WSI_classes.match(occurrences, centroids_d):
+            f.write(f"{user}\t{word}\t{sense}\n")
+    print("\nWord sense induction finished. Producing output files...\n")  # noqa: T201
 
 
 def get_cluster_sentences(Word2Vec_Dir, doc_paths=()):
@@ -294,7 +298,7 @@ def get_cluster_sentences(Word2Vec_Dir, doc_paths=()):
             results.write(f"\n\nSENSE {s}:\n")
             s_occs = [tok for tok in occs if tok[-1] == s]
             sents = []
-            for i, tok in enumerate(s_occs):
+            for tok in s_occs:
                 idx = int(tok[0].split("<sep>")[0])
                 f_name = tok[0].split("<sep>")[1]
                 head, tail = os.path.split(f_name)
@@ -304,7 +308,7 @@ def get_cluster_sentences(Word2Vec_Dir, doc_paths=()):
                 # should use the dressFilenameForCSVHyperlink in the filename IO_csv_util.dressFilenameForCSVHyperlink(tail)
                 # fileN = f'{Word2Vec_Dir}/output/{tail.split(".txt")[0]}/sentences.pickle'
                 if not os.path.isfile(fileN):
-                    print("   Skipping input txt file which seems to have filename problems:", f_name)
+                    print("   Skipping input txt file which seems to have filename problems:", f_name)  # noqa: T201
                     continue  # to avoid that the code will break with the open statement in the next line
                 # with open(f'{Word2Vec_Dir}/output/{tail.split(".txt")[0]}/sentences.pickle', 'rb') as f:
                 with open(fileN, "rb") as f:
@@ -336,15 +340,3 @@ def remove_working_files(Word2Vec_Dir):
     working = os.path.join(Word2Vec_Dir, "output")
     if os.path.isdir(working):
         shutil.rmtree(working)
-
-
-def main():
-
-    with open("/home/gog/work/NLP-Suite/lib/sampleData/Bunin - Gentle breath.txt") as f:
-        text = f.read().lower()
-    vocab = get_vocab(text, vocab=["olia"])
-    print(vocab)
-
-
-if __name__ == "__main__":
-    main()

@@ -262,7 +262,7 @@ Each piece lands on `roberto` as its own squash-merged PR. `release/vX` is `robe
 
 ### Settled decisions and checks
 
-- **WSI keeps `bert-base-uncased`** (decided 3 Dec), not the configurable embedding model that BERTopic, semantic similarity and word embeddings read since 1.6.56 (`embedding_model_util`; unset keeps each tool's model). Its method (Lucy & Bamman) clusters the last four layers of that model's word pieces; the setting's models are sentence encoders tuned for similarity, which would change what WSI measures.
+- **WSI reads the embedding model setting** (since 1.6.57): word pieces are matched to words by character offsets (`WSI_classes`, through `bert_context_embeddings_util`), not BERT's "##" marks, so any Hugging Face model works; unset keeps `bert-base-uncased`, and its output is byte-identical to 1.6.56 on three sample stories with four multi-piece keywords (7 Dec). The in-context word embeddings already grouped pieces this way and read the setting.
 - **coreferee** is gone from `requirements.txt` (it pins `spacy<3.6` and broke the PyInstaller build). `fastcoref` replaces it. Don't re-add it. spaCy is unpinned.
 - **pygit2** is no longer a requirement (1.6.41): the source-checkout updater uses the `git` program. Don't re-add it.
 - **`lib/release_manifest.tsv`** is written by the build's last step before zipping (1.6.41). The self-updater relies on it to tell the user's files from the release's: any step that adds files to `dist/` must come before it.

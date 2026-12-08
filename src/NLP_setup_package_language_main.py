@@ -1004,11 +1004,10 @@ def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
         help_button_x_coordinate,
         y_multiplier_integer,
         "NLP Suite Help",
-        "Please, using the dropdown menu, select the sentence-embedding model used by four tools: BERTopic topic modeling, semantic similarity, BERT word embeddings and the text classifier (its Meaning features).\n\n"
-        "Each tool's own model (the default) keeps the model each tool has always used (all-MiniLM-L6-v2 for BERTopic, semantic similarity and the text classifier, all-distilroberta-v1 for word embeddings), so your results do not change.\n\n"
-        "Any other choice is used by all four tools. The multilingual models handle 50+ languages; the BGE models (2023) are newer and usually better on English. "
+        "Please, using the dropdown menu, select the embedding model used by five tools: BERTopic topic modeling, semantic similarity, BERT word embeddings, the text classifier (its Meaning features) and word sense induction (WSI).\n\n"
+        "Each tool's own model (the default) keeps the model each tool has always used (all-MiniLM-L6-v2 for BERTopic, semantic similarity and the text classifier, all-distilroberta-v1 for word embeddings, bert-base-uncased for WSI), so your results do not change.\n\n"
+        "Any other choice is used by all five tools. The multilingual models handle 50+ languages; the BGE models (2023) are newer and usually better on English. "
         "You can also type the ID of any Hugging Face sentence-transformers model. A model is downloaded the first time a tool uses it.\n\n"
-        "Word sense induction (WSI) is not affected: it needs a BERT model and keeps bert-base-uncased.\n\n"
         "The choice is saved as soon as you make it, in config/NLP_embedding_model_config.csv." + GUI_IO_util.msg_Esc,
     )
     y_multiplier_integer = GUI_IO_util.place_help_button(

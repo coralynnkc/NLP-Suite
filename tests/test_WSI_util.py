@@ -56,27 +56,22 @@ def test_a_rare_keyword_is_skipped_not_fatal(monkeypatch, tmp_path):
     skipped, the others are clustered, and one warning names the skipped words."""
     import WSI_classes
 
-    class FakeClusterer:
-        def __init__(self, *a):
-            pass
-
-        def get_batches(self, seq, batch_size):
-            return seq, None, None, None
-
-        def get_embeddings(self, data, *a):
-            return data, False
-
-        def group_wordpiece(self, embeddings, w, do_wordpiece):
-            return embeddings
-
-        def cluster_embeddings(self, data, k_range, w, lamb=10000):
-            if w == "book":
-                raise WSI_classes.TooFewOccurrences(w, len(data), 2)
-            return {"k": 2}
-
     warned = []
-    monkeypatch.setattr(WSI_util, "Clusterer", FakeClusterer)
-    monkeypatch.setattr(WSI_util, "_bert_first_download_alert_wsi", lambda: None)
+
+    def fake_cluster(data, k_range, w):
+        if w == "book":
+            raise WSI_classes.TooFewOccurrences(w, len(data), 2)
+        return {"k": 2}
+
+    monkeypatch.setattr(WSI_classes, "load_model", lambda model_id: (None, None))
+    monkeypatch.setattr(
+        WSI_classes,
+        "occurrence_vectors",
+        lambda tok, model, seq, keep: [(str(s[0]), w, [0.0]) for s in seq for w in s[1].split() if w in keep],
+    )
+    monkeypatch.setattr(WSI_classes, "cluster_embeddings", fake_cluster)
+    monkeypatch.setattr(WSI_util, "_model_id", lambda: "bert-base-uncased")
+    monkeypatch.setattr(WSI_util, "_first_download_alert", lambda model_id: None)
     monkeypatch.setattr(WSI_util.mb, "showwarning", lambda **k: warned.append(k["message"]))
     monkeypatch.setattr(WSI_util.np, "save", lambda *a: None)
     monkeypatch.setattr(WSI_util, "tqdm", lambda items, **k: items)  # stubbed in this file
