@@ -79,3 +79,37 @@ def test_a_name_tag_needs_a_capitalised_word():
 def test_a_pronoun_is_not_a_name_even_capitalised():
     preds = [{"text": w, "label": g.PROMPTS["PERSON"]} for w in ("She", "His", "They", "Junior")]
     assert [r[0] for r in g.rows(preds, "s", 1, 1, "d")] == ["Junior"]
+
+
+# ---- the user's own entity types (1.6.57): any type named in plain words, beside or in place of the OntoNotes tags
+
+
+def test_own_types_are_read_from_a_comma_separated_line():
+    assert g.own_types(" ship name, disease ;political party,, Disease ") == ["ship name", "disease", "political party"]
+    assert g.own_types("") == []
+
+
+def test_an_own_type_becomes_a_tag_in_the_tags_style():
+    assert g.tag_for_own_type("ship name") == "SHIP_NAME"
+    assert g.tag_for_own_type("  political-party ") == "POLITICAL-PARTY"
+
+
+def test_own_types_are_asked_for_beside_the_selected_tags():
+    labels = g.labels_for("PERSON, GPE", "ship name, disease")
+    assert labels == {
+        "person name": "PERSON",
+        "name of a country, city or state": "GPE",
+        "ship name": "SHIP_NAME",
+        "disease": "DISEASE",
+    }
+
+
+def test_own_types_alone_when_no_tag_is_listed():
+    assert g.labels_for("", "ship name") == {"ship name": "SHIP_NAME"}
+    assert g.labels_for("", "") == {prompt: tag for tag, prompt in g.PROMPTS.items()}  # nothing: every tag, as before
+
+
+def test_an_own_type_is_kept_lowercase_and_not_filtered_as_a_name():
+    labels = g.labels_for("", "disease")
+    out = g.rows([{"text": "the plague", "label": "disease"}], "S", 1, 1, "d", labels=labels)
+    assert out == [["the plague", "DISEASE", 1, "S", 1, "d"]]

@@ -82,6 +82,8 @@ def run():
     NER_package = NER_packages_var.get()
     NER_list = globals()["NER_list"]
     NER_entity_timeline = NER_entity_timeline_var.get()
+    # GLiNER chosen on its own: the user's own entity types ("*" asks for the tags only)
+    own_types = NER_own_types_var.get().strip() if "GLiNER" in NER_package else ""
 
     config_filename = GUI_util.config_filename_selected_config.get()
 
@@ -117,7 +119,7 @@ def run():
         )
         return
 
-    if NER_entry_var.get().strip() == "" and not NER_entity_timeline:
+    if NER_entry_var.get().strip() == "" and not NER_entity_timeline and not own_types:
         mb.showwarning(
             title="No options selected",
             message="No options have been selected.\n\nPlease, select an option and try again.",
@@ -205,6 +207,7 @@ def run():
             dataTransformation,
             # '*' (run all) asks for every tag, as for BERT; GLiNER on its own, for the user's selection
             NERs=", ".join(GLiNER_util.PROMPTS) if "*" in NER_package else NER_entry_var.get(),
+            own=own_types,
         )
         if outputFiles:
             filesToOpen.extend(outputFiles)
@@ -730,6 +733,31 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 # y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.NER_NER_entry_pos,y_multiplier_integer,NER_entry)
 
+# GLiNER finds any type of entity named in plain words (1.6.57): the user's own types, beside the tags listed above
+NER_own_types_lb = tk.Label(window, text="Own entity types")
+y_multiplier_integer = GUI_IO_util.placeWidget(
+    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, NER_own_types_lb, True
+)
+NER_own_types_var = tk.StringVar()
+NER_own_types_entry = tk.Entry(window, width=GUI_IO_util.widget_width_medium, textvariable=NER_own_types_var)
+NER_own_types_entry.configure(state="disabled")
+y_multiplier_integer = GUI_IO_util.placeWidget(
+    window,
+    GUI_IO_util.NER_NER_entry_pos,
+    y_multiplier_integer,
+    NER_own_types_entry,
+    False,
+    False,
+    True,
+    False,
+    90,
+    GUI_IO_util.open_reminders_x_coordinate,
+    "GLiNER only. Type the kinds of entity you want found, in plain words, separated by commas: for example "
+    "ship name, disease, political party, weapon. Each is written in the output as a tag (SHIP_NAME, DISEASE).\n"
+    "They are searched beside the tags in the NER list; to search only your own types, click Reset to empty "
+    "the list. Plain, specific words work best.",
+)
+
 NER_entity_timeline_var = tk.IntVar()
 NER_entity_timeline_checkbox = tk.Checkbutton(
     window,
@@ -745,6 +773,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 
 def clear(e):
     NER_entity_timeline_var.set(0)
+    NER_own_types_var.set("")
     clear_NER_list(coming_from_add=False, coming_from_reset=True)
     GUI_util.clear("Escape")
 
@@ -921,6 +950,7 @@ def activate_NER_Options(coming_from_add, coming_from_reset):
     add_NER_button.configure(state="disabled")
     reset_NER_button.configure(state="disabled")
     NER_menu.configure(state="disabled")
+    NER_own_types_entry.configure(state="normal" if "GLiNER" in NER_packages_var.get() else "disabled")
     if "BERT" in NER_packages_var.get() or "GLiNER" in NER_packages_var.get():
         set_NER_menu_options(NER_tags_BERT)
         NER_menu.configure(state="normal")
@@ -1043,6 +1073,20 @@ def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
         "NLP Suite Help",
         "All NER annotators handle multi-word expressions (MWE), such as 'Harry Potter' as a single PERSON or 'United States of America' as a single COUNTRY/GPE.\n\nThe NER tags dropdown adapts to the package selected above, each using its own tag scheme:\n   - Stanford CoreNLP: its own fine-grained scheme (CITY, STATE_OR_PROVINCE, COUNTRY, LOCATION, CAUSE_OF_DEATH, CRIMINAL_CHARGE, ...);\n   - spaCy, Stanza and BERT: the OntoNotes scheme (PERSON, NORP, ORG, GPE, LOC, FAC, DATE, TIME, MONEY, QUANTITY, ...).\n\nSelect 'All NER tags' to extract every tag, or pick a category (e.g. 'All spatial expressions') or an individual tag to extract only those. Your selection filters the output for all packages.\n\nPress the ESCape button to clear any previously selected options and start fresh."
         + GUI_IO_util.msg_Esc,
+    )
+    y_multiplier_integer = GUI_IO_util.place_help_button(
+        window,
+        help_button_x_coordinate,
+        y_multiplier_integer,
+        "NLP Suite Help",
+        "GLiNER only (select GLiNER in the NER packages menu): type the kinds of entity you want found, in plain words, "
+        "separated by commas, for example: ship name, disease, political party, weapon.\n\n"
+        "GLiNER is a zero-shot model: it was not trained on a fixed list of entity types, so it can look for types no "
+        "other package knows. Each of your types is written in the output csv as a tag in capitals (SHIP_NAME, "
+        "DISEASE), beside the OntoNotes tags.\n\nYour types are searched together with the tags in the NER list. To "
+        "search only your own types, click Reset to empty the list first.\n\nSpecific, concrete words work best "
+        "('ship name' rather than 'vessel'). Try your types on a few documents and read the results before running "
+        "them on a whole corpus. See the TIPS 'NER with GLiNER'." + GUI_IO_util.msg_Esc,
     )
     y_multiplier_integer = GUI_IO_util.place_help_button(
         window,

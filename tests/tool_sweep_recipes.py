@@ -130,6 +130,20 @@ for key, label in (
         )
     )
 
+# GLiNER with the user's own entity types only (the NER list emptied, as Reset leaves it)
+add(
+    R(
+        "NER_GLiNER_own_types",
+        "NER_main",
+        set=dict(
+            NER_packages_var="GLiNER (zero-shot, English)",
+            NER_entry_var="",
+            NER_own_types_var="book title, newspaper",
+            NER_entity_timeline_var=0,
+        ),
+    )
+)
+
 # ------------------------------------------------------------------ coreference
 for key, label in (("BERT_fastcoref", "BERT"), ("Stanza", "Stanza"), ("CoreNLP", "Stanford CoreNLP")):
     add(
