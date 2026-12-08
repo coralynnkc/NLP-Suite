@@ -21,6 +21,7 @@ import config_util
 import csv_words_util
 import GUI_IO_util
 import IO_files_util
+import NER_packages_util
 import run_script_util
 
 # location NER tags across all schemes (CoreNLP, OntoNotes, CoNLL); BIOES prefixes are stripped before testing
@@ -132,9 +133,22 @@ def run():
 
     skip_NER_extraction = NER_entity_timeline and NER_entry_var.get().strip() == ""
 
+    # "*" runs every package, GLiNER included; for another language it skips the English-only ones (1.6.57)
+    run_packages, skipped_packages = NER_packages_util.packages_to_run(NER_package, language)
+    if not skip_NER_extraction and skipped_packages:
+        mb.showinfo(
+            title="English-only packages skipped",
+            message=" and ".join(skipped_packages)
+            + " work on English texts only, and your corpus language is "
+            + language
+            + ": running all packages, the NLP Suite runs the others ("
+            + ", ".join(run_packages)
+            + ").",
+        )
+
     # BERT -------------------------------------------------------------------------
 
-    if not skip_NER_extraction and ("*" in NER_package or "BERT" in NER_package):
+    if not skip_NER_extraction and "BERT" in run_packages:
         if language != "English":
             mb.showwarning(
                 title="Warning",
@@ -168,9 +182,9 @@ def run():
             else:
                 filesToOpen.extend(outputFiles)
 
-    # GLiNER (zero-shot; not part of '*', so running all packages does not download its 0.75 GB model) ----------
+    # GLiNER (zero-shot) -------------------------------------------------------------------------
 
-    if not skip_NER_extraction and "GLiNER" in NER_package:
+    if not skip_NER_extraction and "GLiNER" in run_packages:
         if language != "English":
             mb.showwarning(
                 title="Warning",
@@ -189,14 +203,15 @@ def run():
             config_filename,
             chartPackage,
             dataTransformation,
-            NERs=NER_entry_var.get(),
+            # '*' (run all) asks for every tag, as for BERT; GLiNER on its own, for the user's selection
+            NERs=", ".join(GLiNER_util.PROMPTS) if "*" in NER_package else NER_entry_var.get(),
         )
         if outputFiles:
             filesToOpen.extend(outputFiles)
 
     # spaCy -------------------------------------------------------------------------
 
-    if not skip_NER_extraction and ("*" in NER_package or "spaCy" in NER_package):
+    if not skip_NER_extraction and "spaCy" in run_packages:
         document_length_var = 1
         limit_sentence_length_var = 1000
         # '*' (run all) extracts every tag; an explicit spaCy run honors the user's tag selection
@@ -233,7 +248,7 @@ def run():
 
     # Stanford CoreNLP -------------------------------------------------------------------------
 
-    if not skip_NER_extraction and ("*" in NER_package or "CoreNLP" in NER_package):
+    if not skip_NER_extraction and "CoreNLP" in run_packages:
         NER_list = NER_entry_var.get()  # Stanford_CoreNLP_util.NER_list
         outputFiles = Stanford_CoreNLP_util.CoreNLP_annotate(
             config_filename,
@@ -266,7 +281,7 @@ def run():
 
     # Stanza -------------------------------------------------------------------------
 
-    if not skip_NER_extraction and ("*" in NER_package or "Stanza" in NER_package):
+    if not skip_NER_extraction and "Stanza" in run_packages:
         document_length_var = 1
         limit_sentence_length_var = 1000
 

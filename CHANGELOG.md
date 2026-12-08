@@ -5,6 +5,7 @@ on the corresponding GitHub Release page (the top section is added automatically
 release workflow). Keep the newest version's section at the very top and update it before tagging.
 
 ## v1.6.57
+- **NER: "*" (all packages) runs GLiNER too**, with every tag, so all five packages can be compared tag by tag (the first run downloads GLiNER's model, about 0.75 GB). For a corpus that is not in English, "*" now runs spaCy, Stanford CoreNLP and Stanza and says it skipped BERT and GLiNER, which work on English only; until now BERT's warning stopped the whole run.
 - **MALLET comes with the NLP Suite, and is gone from Setup external software.** The download now includes MALLET 2.1.1 and the Java it needs, so topic modeling via MALLET works with nothing to set up; run from source code, the NLP Suite downloads MALLET into its `mallet` folder the first time (3 MB). Folders with spaces in their paths now work for the corpus and the output: the NLP Suite runs MALLET through Java directly instead of through MALLET's scripts, which broke on spaces. A MALLET folder chosen in an older release is no longer used.
 
 ## v1.6.56

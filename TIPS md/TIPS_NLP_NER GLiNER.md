@@ -48,9 +48,9 @@ So GLiNER's csv file has the same columns and the same tags as BERT's, and every
 
 In the NER GUI, select **GLiNER (zero-shot, English)** in the package menu.
 
-- **English only.** With another corpus language the GUI says so and stops.
+- **English only.** With another corpus language the GUI says so and stops; “\*” (all packages) then runs the other packages without GLiNER and BERT.
 - **The first run downloads the model** (about 0.75 GB); later runs use the downloaded copy.
-- **“\*” (all packages) does not run GLiNER**, so running all packages does not start that download. Run GLiNER on its own.
+- **“\*” (all packages) runs GLiNER too**, with every tag, beside BERT, spaCy, Stanford CoreNLP and Stanza, so all five can be compared tag by tag.
 
 ## When to use it, and how to check it
 
