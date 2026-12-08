@@ -31,6 +31,13 @@ It has two parts. **Open work** is the to-do pool: delete an item, or the fixed 
 
 **Decision so far:** stay with CustomTkinter (CTk). A TypeScript front end would mean rewriting 55 GUIs and the way they start each other; CTk keeps every `run()` as it is.
 
+**The look, decided by Cora on 7 Dec** from the pilots (`pilot/` on fork `ctk/pilot`; review page "NLP Suite CTk pilots"):
+- The **familiar pilot** is the base: every row, label and button name of the Tk window in the same order, the welcome text gone, more room between rows.
+- **Red on Run only**; ticks near-black, links black and underlined, every other control neutral.
+- **Run, then Close**, as now.
+- Sentiment's "GUIs available for more analyses" row stays.
+- From the redesign, two ideas come in: only the chosen method's options show (as in its Topic modeling), and the parser and language show at the top of the window. Not "Change…" beside each path.
+
 The findings below come from building every `*_main.py` under real Tk on a Mac (1470×956 screen), screenshotting it with `tests/gui_gallery.py` and walking its widgets; Windows was not looked at. Counts are from `grep` over `src/`.
 
 ### Where the migration stands
