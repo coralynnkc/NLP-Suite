@@ -243,6 +243,15 @@ def run():
 # the values of the GUI widgets MUST be entered in the command otherwise they will not be updated
 GUI_util.run_button.configure(command=run)
 
+
+def nothing_ticked():
+    """Run waits for an analysis to be ticked (1.6.58): it started with none, then warned (Cora, 8 Dec)."""
+    ticks = ("corpus_statistics_var", "corpus_statistics_byPOS_var")
+    return "" if any(globals()[t].get() for t in ticks) else "Tick an analysis"
+
+
+GUI_util.run_requirement = nothing_ticked
+
 # GUI section ______________________________________________________________________________________________________________________________________________________
 
 # the GUIs are all setup to run with a brief I/O display or full display (with filename, inputDir, outputDir)
