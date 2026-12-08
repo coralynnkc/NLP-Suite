@@ -31,19 +31,17 @@ def fake_nlp(monkeypatch):
     sentences = ["The destruction and the killing .", "Another destruction , a table ."]
     calls = []
 
-    def basic_nlp_many(texts):
-        calls.append(list(texts))
+    def basic_nlp_sentences(text):
+        calls.append(text)
         # each token is a noun (NN) except punctuation and 'the'/'and'/'a'/'another'
         return [
-            [(t, t, "DT" if t.lower() in {"the", "and", "a", "another"} else "NN") for t in s.split()] for s in texts
+            (s, [(t, t, "DT" if t.lower() in {"the", "and", "a", "another"} else "NN") for t in s.split()])
+            for s in sentences
         ]
 
     monkeypatch.setitem(
-        __import__("sys").modules,
-        "Stanza_functions_util",
-        SimpleNamespace(stanzaPipeLine=lambda text: text, sentence_split_stanza_text=lambda _doc: sentences),
+        __import__("sys").modules, "basic_NLP_util", SimpleNamespace(basic_nlp_sentences=basic_nlp_sentences)
     )
-    monkeypatch.setitem(__import__("sys").modules, "basic_NLP_util", SimpleNamespace(basic_nlp_many=basic_nlp_many))
     monkeypatch.setitem(
         __import__("sys").modules, "CoNLL_util", SimpleNamespace(is_noun_POS=lambda pos: pos.startswith("NN"))
     )
@@ -51,9 +49,10 @@ def fake_nlp(monkeypatch):
     return calls
 
 
-def test_detection_tags_all_sentences_in_one_call(fake_nlp):
-    nominalization_util.nominalized_verb_detection(1, "doc.txt", "", "ignored", False, set())
-    assert fake_nlp == [["The destruction and the killing .", "Another destruction , a table ."]]
+def test_detection_splits_and_tags_the_text_in_one_call(fake_nlp):
+    # with the package set in Parser and language: no Stanza split first
+    nominalization_util.nominalized_verb_detection(1, "doc.txt", "", "the text", False, set())
+    assert fake_nlp == ["the text"]
 
 
 def test_detection_counts(fake_nlp):

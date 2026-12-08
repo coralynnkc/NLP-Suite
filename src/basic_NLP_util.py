@@ -17,6 +17,7 @@
 # Lazy imports (stanza/spaCy loaded only when actually used) keep this module importable for tests.
 
 import tkinter.messagebox as mb
+from types import SimpleNamespace
 
 import IO_internet_util
 
@@ -167,6 +168,23 @@ def basic_nlp_many(texts, package=None, language=None):
     for i, tuples in zip(todo, tagged, strict=True):
         results[i] = tuples
     return results
+
+
+def basic_nlp_sentences(text, package=None, language=None):
+    """Split `text` into sentences and tag them, in one pass, with the configured Basic-functions package (spaCy
+    or Stanza). Returns [(sentence text, [(surface, lemma, POS), ...]), ...]. Returns [] (and warns) if the package
+    can't run."""
+    package, lang = _resolve_package_lang(package, language)
+    try:
+        if "spacy" in str(package).lower():
+            return [(sent.text, _spacy_doc_tuples(sent)) for sent in _spacy_model(lang)(text).sents]
+        return [
+            (sentence.text, _stanza_doc_tuples(SimpleNamespace(sentences=[sentence])))
+            for sentence in _stanza_pipeline(lang)(text).sentences
+        ]
+    except Exception as e:
+        _warn_basic_nlp_failure(package, lang, e)
+        return []
 
 
 def basic_nlp_lemmas(text, package=None, language=None):

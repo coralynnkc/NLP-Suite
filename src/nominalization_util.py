@@ -119,19 +119,15 @@ def _nominalization_base_verb(noun_lemma):
 
 
 def nominalized_verb_detection(docID, doc, dateStr, sent, check_ending, nominalized_verbs_set):
-    """The nominalizations in a document's text: split into sentences and tagged by the configured package."""
+    """The nominalizations in a document's text: split into sentences and tagged, in one pass, by the package set
+    in Parser and language (the sentences were split by Stanza whatever the setting)."""
     import basic_NLP_util
-    from Stanza_functions_util import sentence_split_stanza_text, stanzaPipeLine
 
-    sentences = sentence_split_stanza_text(stanzaPipeLine(sent))
-    # tag ALL sentences in one batched call rather than a separate basic_nlp() pass per sentence. Each sentence
-    #   is still its own document to the tagger, so tokens, lemmas and POS tags match the per-sentence calls.
-    tagged_sentences = basic_NLP_util.basic_nlp_many([str(each_sen) for each_sen in sentences])
     return nominalized_verb_detection_tagged(
         docID,
         doc,
         dateStr,
-        list(zip(sentences, tagged_sentences, strict=True)),
+        basic_NLP_util.basic_nlp_sentences(sent),
         check_ending=check_ending,
         nominalized_verbs_set=nominalized_verbs_set,
     )

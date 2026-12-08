@@ -122,7 +122,9 @@ def readandsplit(
         # been applied to `out`, so this just extracts the remaining word tokens.
         import re
 
-        return re.findall(r"[A-Za-z']+", out)
+        # letters of any language and digits, with inner apostrophes ("it's"); [A-Za-z']+ dropped numbers, so
+        # the hapax of unigrams equalled that of words, and cut accented words ("café" became "caf")
+        return re.findall(r"[^\W_]+(?:'[^\W_]+)*", out)
     else:
         if not called:
             nlp = IO_internet_util.stanza_pipeline(lang="en", processors="tokenize,lemma")
@@ -179,6 +181,21 @@ def operateongram(documents, files, ngramsNumber, case_sensitive=False):
     ngram_freq = find_frequencies(documents_ngram, ngrams, files)
     print(ngramsNumber, "gram of your corpus is complete.")
     return ngram_freq
+
+
+def with_relative_frequency(rows):
+    """Normalize N-grams: each row ([n-gram, frequency in document, frequency in corpus, document ID, document])
+    gets the n-gram's share of its document's n-grams, its frequency in the document over their total."""
+    totals = {}
+    for row in rows:
+        totals[row[3]] = totals.get(row[3], 0) + row[1]
+    return [list(row) + [row[1] / totals[row[3]] if totals[row[3]] else 0.0] for row in rows]
+
+
+def hapax_words_only(options):
+    """The hapax list keeps only words (with a letter) unless "once-occurring unigrams" is chosen, which keeps
+    numbers and symbols too."""
+    return "unigrams" not in str(options)
 
 
 def hapax(data, hapax_words):

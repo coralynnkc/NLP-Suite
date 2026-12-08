@@ -89,3 +89,36 @@ def test_failure_warns_once_and_returns_empty_lists(monkeypatch):
     monkeypatch.setattr(basic_NLP_util.mb, "showwarning", lambda **kw: warnings.append(kw))
     assert basic_NLP_util.basic_nlp_many(["a", "b"], package="Stanza", language="English") == [[], []]
     assert len(warnings) == 1
+
+
+# sentences split and tagged by the configured package in one pass (Nominalization split with Stanza whatever the
+# setting, then tagged again with the configured package)
+def test_sentences_with_stanza(monkeypatch):
+    words1 = [SimpleNamespace(text=t, lemma=t.lower(), xpos="NN", upos="NOUN") for t in ["The", "lynching"]]
+    words2 = [SimpleNamespace(text="It", lemma="it", xpos="PRP", upos="PRON")]
+    doc = SimpleNamespace(
+        sentences=[SimpleNamespace(text="The lynching", words=words1), SimpleNamespace(text="It", words=words2)]
+    )
+    monkeypatch.setitem(basic_NLP_util._stanza_pipe, "en", lambda text: doc)
+    assert basic_NLP_util.basic_nlp_sentences("The lynching. It", package="Stanza", language="English") == [
+        ("The lynching", [("The", "the", "NN"), ("lynching", "lynching", "NN")]),
+        ("It", [("It", "it", "PRP")]),
+    ]
+
+
+def test_sentences_with_spacy(monkeypatch):
+    def token(t, tag):
+        return SimpleNamespace(text=t, lemma_=t.lower(), tag_=tag, pos_="X")
+
+    class Span(list):  # a spaCy sentence: its tokens, and its text
+        text = ""
+
+    first = Span([token("The", "DT"), token("lynching", "NN")])
+    first.text = "The lynching"
+    second = Span([token("It", "PRP")])
+    second.text = "It"
+    monkeypatch.setitem(basic_NLP_util._spacy_nlp, "en", lambda text: SimpleNamespace(sents=[first, second]))
+    assert basic_NLP_util.basic_nlp_sentences("The lynching. It", package="spaCy", language="English") == [
+        ("The lynching", [("The", "the", "DT"), ("lynching", "lynching", "NN")]),
+        ("It", [("It", "it", "PRP")]),
+    ]
