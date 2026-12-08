@@ -54,7 +54,7 @@ def _tip(widget_top):
 
 
 def test_menu_text_and_tooltip_placement():
-    assert theme.menu_text("Excel") == "Excel  ▾"
+    assert theme.menu_text("Excel") == "Excel"  # the chevron is drawn after it, not written
     # room below: where asked; off the right edge: pulled back; no room below: above the widget
     assert theme.clamp_tooltip(100, 200, **_tip(170)) == (100, 200)
     assert theme.clamp_tooltip(1300, 200, **_tip(170)) == (1132, 200)
@@ -101,7 +101,7 @@ def test_every_widget_builds_and_run_says_why_it_is_disabled():
         var = tk.StringVar(value="Excel")
         menu = theme.menu_button(c.body, ["Excel", "Plotly", None, "No charts"], var)
         var.set("Plotly")  # set by a tool's own code: the button follows
-        assert menu.cget("text") == "Plotly  ▾"
+        assert menu.cget("text") == "Plotly"
         menu.menu.invoke(1)
         assert var.get() == "Plotly"
         box = theme.checkbox(c.body, "Open output files")

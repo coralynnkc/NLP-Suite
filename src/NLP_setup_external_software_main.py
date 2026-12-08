@@ -21,6 +21,7 @@ import tkinter.messagebox as mb
 import webbrowser
 
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_files_util
 
 # RUN section ______________________________________________________________________________________________________________________________________________________
@@ -49,6 +50,8 @@ config_input_output_numeric_options = [0, 0, 0, 0]
 GUI_util.set_window(GUI_size, GUI_label, config_filename, config_input_output_numeric_options)
 GUI_util.GUI_top(config_input_output_numeric_options, config_filename, IO_setup_display_brief, scriptName)
 window = GUI_util.window
+# the rows go in the options card (1.6.58): built in it, so their light surfaces sit on the card's white
+parent = GUI_IO_util.grid_container if GUI_IO_util.grid_container is not None else window
 
 
 def clear(e):
@@ -67,7 +70,7 @@ software_download_var = tk.StringVar()
 software_install_var = tk.StringVar()
 y_multiplier_integer = 0
 
-missing_software_lb = tk.Label(window, text="Missing external software")
+missing_software_lb = theme.label(parent, "Missing external software")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, missing_software_lb, True
 )
@@ -76,9 +79,7 @@ y_multiplier_integer_SV = y_multiplier_integer
 
 missing_software_var = tk.StringVar()
 
-missing_software_display_area = tk.Entry(
-    width=GUI_IO_util.missing_software_display_area_width, state="disabled", textvariable=missing_software_var
-)
+missing_software_display_area = theme.value_field(parent, missing_software_var)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -99,12 +100,7 @@ def openConfigFile():
     IO_files_util.openFile(window, GUI_IO_util.configPath + os.sep + config_filename)
 
 
-openInputConfigFile_button = tk.Button(
-    window,
-    width=GUI_IO_util.open_file_directory_button_width,
-    text=GUI_IO_util.OPEN_MARK,
-    command=lambda: openConfigFile(),
-)
+openInputConfigFile_button = theme.open_button(parent, command=openConfigFile)
 # place widget with hover-over info
 x_coordinate_hover_over = 1150
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -121,13 +117,15 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Open csv config file 'NLP_setup_external_software_config.csv'\nYou can manually enter any external software installation path (in case of errors with the setup algorithm)",
 )
 
-software_download_lb = tk.Label(window, text="Software DOWNLOAD from web")
+software_download_lb = theme.label(parent, "Software DOWNLOAD from web")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, software_download_lb, True
 )
 software_download_var.set("")
 # temporarily excluded '*'
-software_download_menu = tk.OptionMenu(window, software_download_var, *IO_libraries_util.external_software_choices())
+software_download_menu = theme.menu_button(
+    parent, list(IO_libraries_util.external_software_choices()), software_download_var, placeholder="Choose software"
+)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -144,15 +142,13 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "\nYOU MUST BE CONNECTED TO THE INTERNET FOR DOWNLOADING SOFTWARE.\nThe software installation directory will be automatically displayed after selection so that it can be saved in the config file NLP_setup_external_software_config.csv when you CLOSE.",
 )
 
-software_website = tk.Label(height=1, anchor="w", text="Website url")
+software_website = theme.label(parent, "Website url", muted=True)
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.website_url_placement, y_multiplier_integer, software_website, True
 )
 
 software_website_url_var = tk.StringVar()
-software_website_display_area = tk.Entry(
-    width=GUI_IO_util.missing_software_display_area_width, state="disabled", textvariable=software_website_url_var
-)
+software_website_display_area = theme.value_field(parent, software_website_url_var)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -181,12 +177,7 @@ def openWebsite(software_website_url):
         )
 
 
-openWebsite_button = tk.Button(
-    window,
-    width=GUI_IO_util.open_file_directory_button_width,
-    text=GUI_IO_util.OPEN_MARK,
-    command=lambda: openWebsite(software_website_url_var.get()),
-)
+openWebsite_button = theme.open_button(parent, command=lambda: openWebsite(software_website_url_var.get()))
 # place widget with hover-over info
 x_coordinate_hover_over = 1150
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -214,13 +205,15 @@ def openSoftwareDir(software_dir):
         )
 
 
-software_install_lb = tk.Label(window, text="Software INSTALL on your machine")
+software_install_lb = theme.label(parent, "Software INSTALL on your machine")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, software_install_lb, True
 )
 software_install_var.set("")
 # temporarily excluded '*'
-software_install_menu = tk.OptionMenu(window, software_install_var, *IO_libraries_util.external_software_choices())
+software_install_menu = theme.menu_button(
+    parent, list(IO_libraries_util.external_software_choices()), software_install_var, placeholder="Choose software"
+)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -239,9 +232,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 
 
 software_install_dir_var = tk.StringVar()
-software_install_area = tk.Entry(
-    width=GUI_IO_util.missing_software_display_area_width, state="disabled", textvariable=software_install_dir_var
-)
+software_install_area = theme.value_field(parent, software_install_dir_var)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -257,12 +248,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "The widget, always disabled, displays the installation directory of the external software selected in the 'Software installation on your machine' dropdown menu.",
 )
 
-opensoftware_dir_button = tk.Button(
-    window,
-    width=GUI_IO_util.open_file_directory_button_width,
-    text=GUI_IO_util.OPEN_MARK,
-    command=lambda: openSoftwareDir(software_install_dir_var.get()),
-)
+opensoftware_dir_button = theme.open_button(parent, command=lambda: openSoftwareDir(software_install_dir_var.get()))
 # place widget with hover-over info
 x_coordinate_hover_over = 1150
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -417,41 +403,27 @@ def save_external_software_config():
     IO_libraries_util.save_software_config(existing_software_config, missing_software_var.get())
 
 
+def software_config_changed():
+    current_software_config = [row[1] for row in existing_software_config[1:]]  # skip header line
+    return existing_software_config_upon_entry != current_software_config
+
+
+def save_and_mark_saved():
+    global existing_software_config_upon_entry
+    save_external_software_config()
+    existing_software_config_upon_entry = [row[1] for row in existing_software_config[1:]]
+
+
 def close_GUI():
     import NLP_setup_update_util
 
-    current_software_config = []
-    for row in existing_software_config[1:]:  # skip header line
-        current_software_config.append(row[1])
-    # if missing_external_software_upon_entry!=missing_software_var.get():
-    if existing_software_config_upon_entry != current_software_config:
-        answer = tk.messagebox.askyesno(
-            "Warning",
-            "You have made changes to the installed software.\n\nYou will lose your changes if you CLOSE without saving.\n\nWOULD YOU LIKE TO SAVE THE CHANGES MADE?",
-        )
-        if answer:
-            # existing_software_config is a global variable
-            save_external_software_config()
     NLP_setup_update_util.exit_window()
 
 
-close_button = tk.Button(window, text="CLOSE", width=10, height=2, command=lambda: close_GUI())
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.close_button_x_coordinate,
-    y_multiplier_integer,
-    close_button,
-    True,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.read_button_x_coordinate,
-    "When clicking the CLOSE button, the script will give you the option to save the currently selected configuration IF different from the previously saved configuration."
-    "\nWhen a new release of the NLP Suite is out, pressing the CLOSE button offers to download and install it. The new release is used the next time you open the NLP Suite."
-    "\nYou must be connected to the internet for the auto update to work.",
-)
+# Save and Close are the footer's (1.6.58): Save is red while there are changes; Close no longer asks
+GUI_util.setup_save = (save_and_mark_saved, software_config_changed)
+GUI_util.setup_close_command = close_GUI
+
 
 videos_lookup = {"Setup external software": "https://www.youtube.com/watch?v=K8jUe_pKPPQ"}
 videos_options = "Setup external software"

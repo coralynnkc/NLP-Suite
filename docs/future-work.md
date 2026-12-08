@@ -39,14 +39,16 @@ Work is on `ctk/1.6.58` (fork). The toolkit stays CustomTkinter (CTk): every `ru
 - **The hubs stay** (the six "ALL options" windows); they are converted like any other window.
 - **Popups:** none when a window opens; reminders off unless they catch a problem after Run (9 of 69 on). New reminders are off unless `lib/reminders.csv` says ON.
 - **Text one step smaller than the pilot's** (`GUI_theme_util.TEXT_STEP`); each window as wide as its own rows, shown only once it is laid out (Cora, 7 Dec: the pilot read large and wide, and windows shifted as they opened).
+- **Setup windows save with Save, not a question on Close** (Cora, 8 Dec): Save, red while there are changes, where the tools have Run (`GUI_util.setup_save`).
+- **Column gaps at 70 %** of the hand-tuned ones in the cards layout (`GUI_IO_util.CARD_GAP_SCALE`). It changed few widths: most wide windows are wide because of a native field of fixed character width (SRL's csv field is 130 characters, `csv_file_width`), which step 1 below replaces.
 - The building blocks are in `src/GUI_theme_util.py`; `tests/ctk_bundle_smoke.py` builds them with a zip's own Python (release checks run it).
 
 ### Left, in order
 
-The shared chrome (header, I/O card, options card, footer) and the menu are done.
+The shared chrome (header, I/O card, options card, footer), the menu and the three setup windows are done.
 
 1. **Each tool's own rows**, in batches, by the recipe of the July branch `ctk/phase1-grid` (redo it on today's files; don't rebase it). Relabel the remaining `*` menu entries on the way (Data visualization, GIS distance, PC-ACE comments, Semantic aggregation, Statistics, CoNLL table analyzer, File matcher, Spell checker).
-2. **The windows on the old fixed layout** (`GUI_IO_util.GRID_OPT_OUT`: DB SQL, PC-ACE data analysis and validation, Corpus profiler, parsers & annotators, Parser & language setup, and Excel charts and File manager on the Mac) have the new header, colours and footer row but no cards, and their INPUT/OUTPUT paths sit side by side on the I/O row. Move them onto the grid, or give `.place` its own cards.
+2. **The windows on the old fixed layout** (`GUI_IO_util.GRID_OPT_OUT`: DB SQL, PC-ACE data analysis and validation, Corpus profiler, parsers & annotators, and Excel charts and File manager on the Mac) have the new header, colours and footer row but no cards, and their INPUT/OUTPUT paths sit side by side on the I/O row. Move them onto the grid, or give `.place` its own cards.
 3. **Check on Windows** at 1920×1080 and at 150 %: CTk scales its widgets by the screen's DPI, and the Tk rows placed by pixel do not.
 
 Each PR carries before/after screenshots (`tests/gui_gallery.py`; on a Mac run it by hand, the CI Mac cannot take screenshots).

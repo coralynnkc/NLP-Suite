@@ -37,7 +37,6 @@ TIP_TEXT = "#f2f3f5"
 PAD = 20  # around the window's cards
 ROW_PAD = 5  # above and below each option row
 CORNER = 6
-MENU_MARK = "▾"  # ▾
 OPEN_MARK = "↗"  # ↗
 INFO_MARK = "ⓘ"  # ⓘ
 
@@ -63,9 +62,34 @@ def contrast_ratio(a, b):
     return (la + 0.05) / (lb + 0.05)
 
 
+CHEVRON_DROP = 1  # points the chevron sits below the button's middle, where CTk draws a label's lowercase letters
+
+
+def add_chevron(button, colour=None, hover=None):
+    """The ▾ of a menu, drawn as a vector on a small canvas at the button's right edge.
+
+    A glyph at the label's size read as a dot, and an image is blurry on a Mac: Tk shows images at 1x and macOS
+    scales them up for Retina, while lines on a canvas are drawn at the screen's resolution, as CTk draws its own
+    borders (Cora, 8 Dec). The canvas takes the button's colour, and its hover colour while the pointer is on
+    the button; a click on it is a click on the button."""
+    import tkinter as tk
+
+    face, over = button.cget("fg_color"), hover or button.cget("hover_color")
+    if face == "transparent":
+        face = button.cget("bg_color")
+    mark = tk.Canvas(button, width=10, height=7, highlightthickness=0, borderwidth=0, background=face, cursor="")
+    mark.create_line(1, 1.5, 5, 5.5, 9, 1.5, fill=colour or TEXT, width=1.5, capstyle="round", joinstyle="round")
+    mark.place(relx=1.0, x=-11, rely=0.5, y=CHEVRON_DROP, anchor="e")
+    mark.bind("<Button-1>", lambda e: button.invoke())
+    for widget in (button, mark):
+        widget.bind("<Enter>", lambda e: mark.configure(background=over), add="+")
+        widget.bind("<Leave>", lambda e: mark.configure(background=face), add="+")
+    return mark
+
+
 def menu_text(label):
     """What a menu button shows: its label and the ▾ that says it opens a menu."""
-    return label + "  " + MENU_MARK
+    return str(label)  # str: an IntVar's menu gives a number
 
 
 def clamp_tooltip(x, y, *, tip_w, tip_h, screen_w, screen_h, widget_top, margin=8):
@@ -223,12 +247,12 @@ def checkbox(parent, text, variable=None, command=None, enabled=True):
     return box
 
 
-def menu_button(parent, values, variable=None, title=None, command=None):
+def menu_button(parent, values, variable=None, title=None, command=None, *, placeholder="Choose"):
     """A menu as an outlined button with a ▾ after its label.
 
     Without title it shows the chosen value, kept in variable (a tk.StringVar, as the Tk OptionMenus used, so the
     tools' traces keep working); with title it keeps that label and each entry is an action (Open TIPS files,
-    Setup). None in values is a separator."""
+    Setup). None in values is a separator. placeholder shows while the variable is empty."""
     import tkinter as tk
 
     import customtkinter as ctk
@@ -237,7 +261,8 @@ def menu_button(parent, values, variable=None, title=None, command=None):
         variable = tk.StringVar(value=next((v for v in values if v is not None), ""))
     b = ctk.CTkButton(
         parent,
-        text=menu_text(title or variable.get()),
+        anchor="w",
+        text=menu_text(title or variable.get() or placeholder),
         width=0,
         height=30,
         font=font(13),
@@ -263,11 +288,110 @@ def menu_button(parent, values, variable=None, title=None, command=None):
         else:
             menu.add_command(label=v, command=lambda v=v: pick(v))
     if title is None:  # follow the variable, set by a pick or by the tool's own code
-        variable.trace_add("write", lambda *_: b.configure(text=menu_text(variable.get())))
+        variable.trace_add("write", lambda *_: b.configure(text=menu_text(variable.get() or placeholder)))
     b.configure(command=lambda: menu.tk_popup(b.winfo_rootx(), b.winfo_rooty() + b.winfo_height()))
     setattr(b, "var", variable)  # noqa: B010
     setattr(b, "menu", menu)  # noqa: B010
+    add_chevron(b)
+
+    def fit(*_):  # the label, then room for the chevron: CTk sizes a button to its text and drops trailing spaces
+        b.configure(width=b.cget("font").measure(b.cget("text")) + 40)
+
+    fit()
+    if title is None:
+        variable.trace_add("write", fit)
     return b
+
+
+def value_field(parent, variable, width=420):
+    """A read-only value on a light field (a path, a url, a list), in place of a disabled tk.Entry: it follows variable."""
+    import customtkinter as ctk
+
+    return ctk.CTkLabel(
+        parent,
+        textvariable=variable,
+        width=width,
+        height=28,
+        font=font(13),
+        text_color=TEXT,
+        fg_color=FIELD,
+        corner_radius=CORNER,
+        anchor="w",
+        padx=10,
+    )
+
+
+def combo(parent, values, variable, command=None, *, width=420):
+    """A dropdown whose value can also be typed (Language, Embedding model), in place of a ttk.Combobox: a field and
+    the same ▾ as every menu button, which lists values. A frame given get, set, bind and configure(values=, state=)
+    as a ttk.Combobox had them, so the setup's code keeps working."""
+    import tkinter as tk
+
+    import customtkinter as ctk
+
+    frame = ctk.CTkFrame(parent, fg_color=CARD, border_color=BUTTON_BORDER, border_width=1, corner_radius=CORNER)
+    entry = ctk.CTkEntry(
+        frame,
+        textvariable=variable,
+        width=width - 40,
+        height=26,
+        font=font(13),
+        fg_color=CARD,
+        border_width=0,
+        text_color=TEXT,
+        corner_radius=CORNER,
+    )
+    entry.pack(side="left", padx=(5, 0), pady=2)  # inside the frame's rounded border, not over it
+    arrow = ctk.CTkButton(
+        frame,
+        text="",
+        width=28,
+        height=26,
+        font=font(13),
+        fg_color="transparent",
+        text_color=TEXT,
+        hover_color=FIELD,
+        corner_radius=CORNER,
+    )
+    arrow.pack(side="right", padx=(0, 3), pady=1)
+    add_chevron(arrow, hover=FIELD)
+    menu = tk.Menu(frame, tearoff=0)
+
+    def pick(v):
+        variable.set(v)
+        if command:
+            command(v)
+
+    def fill(new_values):
+        menu.delete(0, "end")
+        for v in new_values:
+            menu.add_command(label=v, command=lambda v=v: pick(v))
+
+    fill(values)
+    arrow.configure(command=lambda: menu.tk_popup(frame.winfo_rootx(), frame.winfo_rooty() + frame.winfo_height()))
+    frame_configure = frame.configure
+
+    def configure(require_redraw=False, **kwargs):
+        if "values" in kwargs:
+            fill(kwargs.pop("values"))
+        if "state" in kwargs:
+            state = kwargs.pop("state")
+            entry.configure(state=state)
+            arrow.configure(state=state)
+        if kwargs:
+            frame_configure(require_redraw, **kwargs)
+
+    def set_value(v):
+        variable.set(v)
+
+    for name, method in (
+        ("configure", configure),
+        ("get", variable.get),
+        ("set", set_value),
+        ("bind", entry.bind),
+    ):
+        setattr(frame, name, method)
+    return frame
 
 
 def info(parent, text):

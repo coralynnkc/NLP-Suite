@@ -160,13 +160,27 @@ def snap_to_step(value, lower, step):
 
 
 def Slider(parent, from_, to, step=1, length=120):
-    """A ttk.Scale with its value shown beside it, in place of tk.Scale (future-work, UI overhaul #15): a frame whose
+    """A slider with its value shown beside it, in place of tk.Scale (future-work, UI overhaul #15): a frame whose
     get() gives the value on the step (a whole number for whole steps), as tk.Scale did, and whose
     configure(state=) greys it out. A plain frame given these methods, not a subclass, so the smoke test's stand-in
-    tkinter (whose Frame is a function) builds it too."""
+    tkinter (whose Frame is a function) builds it too. The slider is CustomTkinter's (1.6.58), in the pilot's colours."""
+    import customtkinter as ctk
+
+    import GUI_theme_util as theme
+
     frame = tk.Frame(parent)
     value_lb = tk.Label(frame, width=len(str(to)) + 1, anchor="e")
-    scale = ttk.Scale(frame, from_=from_, to=to, orient=tk.HORIZONTAL, length=length)
+    scale = ctk.CTkSlider(
+        frame,
+        from_=from_,
+        to=to,
+        width=length,
+        height=16,
+        button_color=theme.ACCENT,
+        button_hover_color=theme.ACCENT_HOVER,
+        progress_color=theme.ACCENT,
+        fg_color=theme.FIELD_HOVER,
+    )
     frame_configure, frame_cget = frame.configure, frame.cget
     label_options = ("foreground", "fg", "text", "state")  # options a frame lacks: the hover code reads and sets them
 
@@ -186,7 +200,7 @@ def Slider(parent, from_, to, step=1, length=120):
     def configure(cnf=None, **kw):
         state = kw.pop("state", None)
         if state is not None:
-            scale.state(["disabled"] if state == "disabled" else ["!disabled"])
+            scale.configure(state="disabled" if state == "disabled" else "normal")
             value_lb.configure(state=state)
         label_kw = {k: kw.pop(k) for k in list(kw) if k in label_options}
         if label_kw:
@@ -558,7 +572,6 @@ GRID_OPT_OUT = {
     "DB_PCACE_data_analysis_main.py": "all",
     "DB_PCACE_data_validation_main.py": "all",
     "NLP_menu_main.py": "all",
-    "NLP_setup_package_language_main.py": "all",
     "DB_SQL_main.py": "all",
     "parsers_annotators_main.py": "all",
     # Under grid this GUI came out 1539px wide in a 1260px window, putting RUN and CLOSE off the
@@ -593,6 +606,13 @@ _HELP_COLUMN_WIDTH = 26  # the ⓘ column (place_help_button), with a small gap 
 # on both sides of every column -- ~220px across a GUI with 28 of them -- and push the last widgets on
 # each row off the right edge.
 _GRID_PAD_X = 0
+_CARD_CELL_GAP = 10  # cards layout: the least space after a widget, now that the column gaps are cut (CARD_GAP_SCALE)
+
+
+def _cell_padx():
+    return (0, _CARD_CELL_GAP) if grid_container is not None else _GRID_PAD_X
+
+
 _GRID_PAD_Y = 3
 
 _grid_placements = {}  # row -> [(x, widget), ...] in placement order
@@ -606,6 +626,7 @@ _grid_columns = {}  # x -> column, built by finalize_grid_layout
 # window. A widget can be managed by any descendant of its parent (grid's in_), so the tools keep making their
 # widgets with the window as parent. None: the window itself.
 grid_container = None
+CARD_GAP_SCALE = 0.7  # the share of each hand-tuned column gap the cards layout keeps (finalize_grid_layout)
 
 
 def _container(window):
@@ -699,6 +720,10 @@ def finalize_grid_layout(window):
         window.grid_columnconfigure(0, minsize=left_margin)
         for i in range(len(x_values) - 1):
             gap = int(x_values[i + 1] - x_values[i])
+            if grid_container is not None:
+                # the cards layout (1.6.58): 70 % of the hand-tuned gap, which held whole windows at the width of
+                # their rightmost hand-placed widget however little their rows need (Cora, 7 Dec)
+                gap = int(gap * CARD_GAP_SCALE)
             if x_values[i] == help_button_x_coordinate:
                 # the ⓘ column: its gap was sized for the old "? HELP" button, about 70 px wide
                 gap = min(gap, _HELP_COLUMN_WIDTH)
@@ -875,7 +900,7 @@ def placeWidget(
         # it now anyway so the widget is managed from the outset and anything that measures the window
         # mid-build sees a plausible layout.
         widget_name.grid(
-            in_=_container(window), row=row, column=_column_for_x(x), padx=_GRID_PAD_X, pady=_GRID_PAD_Y, sticky="w"
+            in_=_container(window), row=row, column=_column_for_x(x), padx=_cell_padx(), pady=_GRID_PAD_Y, sticky="w"
         )
     # above the card it is laid out in: a widget made before the card would be drawn under it
     widget_name.lift()

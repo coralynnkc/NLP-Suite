@@ -18,8 +18,11 @@ import os
 import tkinter as tk
 import tkinter.messagebox as mb
 
+import customtkinter as ctk
+
 import config_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_files_util
 import reminders_util
 
@@ -141,6 +144,8 @@ GUI_util.set_window(GUI_size, GUI_label, config_filename, config_input_output_nu
 window = GUI_util.window
 
 GUI_util.GUI_top(config_input_output_numeric_options, config_filename, False, "")
+# the rows go in the options card (1.6.58): built in it, so their light surfaces sit on the card's white
+parent = GUI_IO_util.grid_container if GUI_IO_util.grid_container is not None else window
 
 # check the GUI specific IO options against the default options in NLP_default_IO_config.csv
 # warning the user for any discrepancy
@@ -187,7 +192,7 @@ if config_input_output_numeric_options[0] != 0:
 
     GUI_util.inputFilename.set(config_input_output_alphabetic_options[0][1] + label)
 
-    inputFile_lb = tk.Label(window, textvariable=GUI_util.inputFilename)
+    inputFile_lb = theme.value_field(parent, GUI_util.inputFilename, width=0)
 
     date_hover_over_label = ""
     date_hover_over_label = ""
@@ -256,7 +261,7 @@ if config_input_output_numeric_options[1] != 0:  # input dir
     else:
         GUI_util.input_main_dir_path.set(config_input_output_alphabetic_options[1][1])
 
-    inputMainDir_lb = tk.Label(window, textvariable=GUI_util.input_main_dir_path)
+    inputMainDir_lb = theme.value_field(parent, GUI_util.input_main_dir_path, width=0)
     date_hover_over_label = ""
     if "  (Date: " in label:
         filename_embeds_multiple_items_var.set(1)
@@ -304,14 +309,14 @@ if config_input_output_numeric_options[3] != 0:  # output dir
 def activate_fields(*args):
     # print("filename_embeds_multiple_items_var.get()",filename_embeds_multiple_items_var.get())
     if filename_embeds_multiple_items_var.get():
-        item_separator.config(state="normal")
-        sort_order_menu.config(state="normal")
-        date_checkbox.config(state="normal")
+        item_separator.configure(state="normal")
+        sort_order_menu.configure(state="normal")
+        date_checkbox.configure(state="normal")
     else:
-        # date_checkbox.config(state='disabled')
-        item_separator.config(state="disabled")
+        # date_checkbox.configure(state='disabled')
+        item_separator.configure(state="disabled")
         items_separator_var.set("_")
-        sort_order_menu.config(state="disabled")
+        sort_order_menu.configure(state="disabled")
         sort_order_var.set("0")
         # filename_embeds_date_var.set(0)
 
@@ -321,23 +326,18 @@ def activate_fields(*args):
                 title="Warning",
                 message='You have selected the option of a date embedded in filename(s) but you have not ticked the checkbox "Filename embeds multiple itmes" and the "Separator" character(s).\n\nUnless your filenames are in the format 1981.txt, 1982.txt,... or 12-21-1995.txt, 12-22-1995.txt, ... with the date field as the only item in the filenames, you should tick the checkbox "Filename embeds multiple itmes" and the select the "Separator" character(s), otherwse the default "_" character separator will be used.',
             )
-        date_format_menu.config(state="normal")
-        date_position_menu.config(state="normal")
+        date_format_menu.configure(state="normal")
+        date_position_menu.configure(state="normal")
     else:
         date_format_var.set("")
         date_position_var.set(0)
-        date_format_menu.config(state="disabled")
-        date_position_menu.config(state="disabled")
+        date_format_menu.configure(state="disabled")
+        date_position_menu.configure(state="disabled")
 
 
 filename_embeds_multiple_items_var.set(0)
-filename_embeds_multiple_items_checkbox = tk.Checkbutton(
-    window,
-    text="Filename embeds multiple items",
-    variable=filename_embeds_multiple_items_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_fields(),
+filename_embeds_multiple_items_checkbox = theme.checkbox(
+    parent, "Filename embeds multiple items", filename_embeds_multiple_items_var, command=activate_fields
 )
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -356,7 +356,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "\nPoint at or click the ⓘ for more information.",
 )
 
-items_separator_lb = tk.Label(window, text="Separator ")
+items_separator_lb = theme.label(parent, "Separator")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, items_separator_lb, True
 )
@@ -419,7 +419,18 @@ def set_default_options():
 
 set_default_options()
 
-item_separator = tk.Entry(window, textvariable=items_separator_var, width=3)
+item_separator = ctk.CTkEntry(
+    parent,
+    textvariable=items_separator_var,
+    width=40,
+    height=28,
+    font=theme.font(13),
+    fg_color=theme.CARD,
+    border_color=theme.BUTTON_BORDER,
+    border_width=1,
+    corner_radius=theme.CORNER,
+    text_color=theme.TEXT,
+)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -437,7 +448,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "\nPoint at or click the ⓘ for more information.",
 )
 
-sort_order_lb = tk.Label(window, text="Sort order ")
+sort_order_lb = theme.label(parent, "Sort order")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
     GUI_IO_util.open_setup_x_coordinate,  # date_position_lb_coordinate
@@ -446,7 +457,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     True,
 )
 
-sort_order_menu = tk.OptionMenu(window, sort_order_var, 1, 2, 3, 4, 5, 6, 7, 8, 9)
+sort_order_menu = theme.menu_button(parent, [str(i) for i in range(1, 10)], sort_order_var)
 
 # sort_order = tk.Entry(window, textvariable=sort_order_var, width=10)
 # place widget with hover-over info
@@ -469,14 +480,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 set_default_options()
 
 # date_checkbox = tk.Checkbutton(window, text='Filename embeds date', state='disabled', variable=filename_embeds_date_var, onvalue=1, offvalue=0)
-date_checkbox = tk.Checkbutton(
-    window,
-    text="Filename embeds date",
-    variable=filename_embeds_date_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_fields(),
-)
+date_checkbox = theme.checkbox(parent, "Filename embeds date", filename_embeds_date_var, command=activate_fields)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -495,14 +499,14 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 
-date_format_lb = tk.Label(window, text="Date format ")
+date_format_lb = theme.label(parent, "Date format")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, date_format_lb, True
 )
 
 
-date_format_menu = tk.OptionMenu(
-    window, date_format_var, "mm-dd-yyyy", "dd-mm-yyyy", "yyyy-mm-dd", "yyyy-dd-mm", "yyyy-mm", "yyyy"
+date_format_menu = theme.menu_button(
+    parent, ["mm-dd-yyyy", "dd-mm-yyyy", "yyyy-mm-dd", "yyyy-dd-mm", "yyyy-mm", "yyyy"], date_format_var
 )
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -521,7 +525,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 
 # set_default_options()
 
-date_position_menu_lb = tk.Label(window, text="Date item position ")
+date_position_menu_lb = theme.label(parent, "Date item position")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
     GUI_IO_util.open_setup_x_coordinate,  # date_position_lb_coordinate
@@ -547,7 +551,7 @@ except Exception:
 # else:
 #     date_position_var.set(2) # default value
 
-date_position_menu = tk.OptionMenu(window, date_position_var, 1, 2, 3, 4, 5, 6, 7, 8, 9)
+date_position_menu = theme.menu_button(parent, [str(i) for i in range(1, 10)], date_position_var)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -1057,7 +1061,6 @@ def close_GUI(IO_configuration_upon_entry):
     missing_output = False
     global Error
     msg = ""
-    current_IO_configuration_str = get_IO_options_str()
 
     if GUI_util.inputFilename.get() == "" and GUI_util.input_main_dir_path.get() == "":
         missing_input = True
@@ -1089,39 +1092,26 @@ def close_GUI(IO_configuration_upon_entry):
 
     import NLP_setup_update_util
 
-    # @@@
-    answer = False
     if Error:  # old config file without sort order; save automatically
         save_config(config_input_output_alphabetic_options)
-    elif IO_configuration_upon_entry != current_IO_configuration_str:
-        answer = tk.messagebox.askyesno(
-            "Warning",
-            "You have made changes to the default IO setup.\n\nYou will lose your changes if you CLOSE without saving.\n\nWOULD YOU LIKE TO SAVE THE CHANGES MADE?",
-        )
-        if answer:
-            save_config(config_input_output_alphabetic_options)
+    # a change is saved with the footer's Save (1.6.58), not by a question here
     NLP_setup_update_util.exit_window()
 
 
-close_button = tk.Button(
-    window, text="CLOSE", width=10, height=2, command=lambda: close_GUI(IO_configuration_upon_entry)
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.close_button_x_coordinate,
-    y_multiplier_integer,
-    close_button,
-    True,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.read_button_x_coordinate,
-    "When clicking the CLOSE button, the script will give the option to save the currently selected configuration IF different from the previously saved configuration.",
-)
+def IO_options_changed():
+    return IO_configuration_upon_entry != get_IO_options_str()
 
-# change the value of the readMe_message
+
+def save_and_mark_saved():
+    global IO_configuration_upon_entry
+    save_config(config_input_output_alphabetic_options)
+    IO_configuration_upon_entry = get_IO_options_str()
+
+
+# Save and Close are the footer's (1.6.58): Save is red while there are changes
+GUI_util.setup_save = (save_and_mark_saved, IO_options_changed)
+GUI_util.setup_close_command = lambda: close_GUI(IO_configuration_upon_entry)
+
 readMe_message = "This Python 3 script provides a front-end GUI (Graphical User Interface) for setting up the Input/Output information necessary to run the NLP-Suite scripts, namely the INPUT files to be used - a single file or a set of files in a directory - and the OUTPUT directory where the files produced by the NLP Suite scripts will be saved - txt, csv, html, kml, jpg.\n\nThe selected I/O configuration will be saved in config files in the config subdirectory. The NLP_default_IO_config.csv file will be used for all NLP Suite scripts unless a different configuraton is selected for a specific script by selecting the 'Alternative I/O configuation'. When opening the GUI with the option 'Alternative I/O configuation' a configuration file will be saved under the config subdirectory with the specific name of the calling script (e.g., Stanford-CoreNLP_config.csv).\n\nIf the filenames in your corpus embed a date (e.g., The New York Times_12-19-1899), some NLP Suite algorithms (e.g., Gephi network models, GIS models, n-grams viewer) can use that metadata information to build dynamic models.\n\nWhen clicking the CLOSE button, the script will give the option to save the currently selected configuration IF different from the previously saved configuration."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 GUI_util.GUI_bottom(

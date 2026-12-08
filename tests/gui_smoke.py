@@ -110,6 +110,9 @@ sys.modules['tkinter.ttk'] = _ttk
 _tk.ttk = _ttk
 for _sub in ('filedialog','messagebox','font','colorchooser','simpledialog','scrolledtext','dnd'):
     _m = MagicMock(); sys.modules['tkinter.'+_sub] = _m; setattr(_tk, _sub, _m)
+# CustomTkinter builds on the real tkinter, so it cannot load over this stand-in: a tool's own CTk widgets
+# (the setup windows', the Slider's, 1.6.58) are mocks here, as GUI_util's are
+sys.modules['customtkinter'] = MagicMock()
 
 # ---------- neutralize import-time guards / heavy infra ----------
 _iolib = MagicMock()

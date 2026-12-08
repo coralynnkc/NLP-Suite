@@ -508,6 +508,10 @@ def display_header(scriptName=""):
 header_frame = None  # the header display_header made (the menu lays its panel under it)
 
 
+setup_close_command = None  # a setup tool's own close step, for the footer's Close
+# a setup tool's (save, changed): the footer shows Save where the tools have Run, red while changed() is true and
+# grey once saved, in place of the question on closing (Cora, 7 Dec)
+setup_save = None
 io_card = None  # the white card of the I/O row (grid layout)
 options_card = None  # the white card the tool's rows go in (grid layout)
 footer = None  # Read Me .. Setup on the left, Run and Close on the right, under the cards
@@ -1405,8 +1409,10 @@ def _IO_card(config_filename, scriptName):
         if box is not None and box.winfo_exists():
             box.frame.destroy()  # one made by set_IO_brief_values before the card's existed
         box = IO_setup_brief_display_area = theme.PathsBox(body)
-    box.frame.grid(row=1, column=1, sticky="ew", pady=(8, 0))
-    box.frame.grid_columnconfigure(0, weight=1)
+    # as wide as its longer line, not the card: in a wide window a shaded line across it all is mostly empty
+    # (Cora, 7 Dec); the two lines share that width so they still line up
+    box.frame.grid(row=1, column=1, sticky="w", pady=(8, 0))
+    box.frame.grid_columnconfigure(0, weight=0)
     update_display_area(IO_setup_display_string, box)
 
 
@@ -1467,13 +1473,15 @@ def IO_config_setup_full(window, y_multiplier_integer):
         select_input_main_dir_button, \
         select_input_secondary_dir_button, \
         select_output_dir_button
+    # built in the options card (1.6.58), so their light surfaces sit on its white
+    parent = GUI_IO_util.grid_container if GUI_IO_util.grid_container is not None else window
     if config_input_output_numeric_options[0] > 0:
         # buttons are set to normal or disabled in selectFile_set_options
         if config_input_output_numeric_options[0] == 1:  # single CoNLL file
             # buttons are set to normal or disabled in selectFile_set_options
-            select_inputFilename_button = tk.Button(
-                window,
-                width=GUI_IO_util.select_file_directory_button_width,
+            select_inputFilename_button = theme.button(
+                parent,
+                width=230,
                 text="Select INPUT CoNLL table",
                 command=lambda: selectFile_set_options(
                     window,
@@ -1488,9 +1496,9 @@ def IO_config_setup_full(window, y_multiplier_integer):
             )
         elif config_input_output_numeric_options[0] == 2:  # single txt file:
             # buttons are set to normal or disabled in selectFile_set_options
-            select_inputFilename_button = tk.Button(
-                window,
-                width=GUI_IO_util.select_file_directory_button_width,
+            select_inputFilename_button = theme.button(
+                parent,
+                width=230,
                 text="Select INPUT TXT file",
                 command=lambda: selectFile_set_options(
                     window,
@@ -1505,9 +1513,9 @@ def IO_config_setup_full(window, y_multiplier_integer):
             )
         elif config_input_output_numeric_options[0] == 3:  # single csv file:
             # buttons are set to normal or disabled in selectFile_set_options
-            select_inputFilename_button = tk.Button(
-                window,
-                width=GUI_IO_util.select_file_directory_button_width,
+            select_inputFilename_button = theme.button(
+                parent,
+                width=230,
                 text="Select INPUT csv file",
                 command=lambda: selectFile_set_options(
                     window,
@@ -1522,9 +1530,9 @@ def IO_config_setup_full(window, y_multiplier_integer):
             )
         if config_input_output_numeric_options[0] == 4:  # any type file (used in NLP.py)
             # buttons are set to normal or disabled in selectFile_set_options
-            select_inputFilename_button = tk.Button(
-                window,
-                width=GUI_IO_util.select_file_directory_button_width,
+            select_inputFilename_button = theme.button(
+                parent,
+                width=230,
                 text="Select INPUT file (any type)",
                 command=lambda: selectFile_set_options(
                     window,
@@ -1547,9 +1555,9 @@ def IO_config_setup_full(window, y_multiplier_integer):
             )
         if config_input_output_numeric_options[0] == 5:  # txt/html
             # buttons are set to normal or disabled in selectFile_set_options
-            select_inputFilename_button = tk.Button(
-                window,
-                width=GUI_IO_util.select_file_directory_button_width,
+            select_inputFilename_button = theme.button(
+                parent,
+                width=230,
                 text="Select INPUT file (txt, html)",
                 command=lambda: selectFile_set_options(
                     window,
@@ -1564,9 +1572,9 @@ def IO_config_setup_full(window, y_multiplier_integer):
             )
         if config_input_output_numeric_options[0] == 6:  # txt/csv
             # buttons are set to normal or disabled in selectFile_set_options
-            select_inputFilename_button = tk.Button(
-                window,
-                width=GUI_IO_util.select_file_directory_button_width,
+            select_inputFilename_button = theme.button(
+                parent,
+                width=230,
                 text="Select INPUT file (txt, csv)",
                 command=lambda: selectFile_set_options(
                     window,
@@ -1586,10 +1594,8 @@ def IO_config_setup_full(window, y_multiplier_integer):
         )
 
         # setup a button to open Windows Explorer on the selected input file
-        openInputFile_button = tk.Button(
-            window,
-            width=GUI_IO_util.open_file_directory_button_width,
-            text=GUI_IO_util.OPEN_MARK,
+        openInputFile_button = theme.open_button(
+            parent,
             command=lambda: IO_files_util.open_file_removing_date_from_filename(window, inputFilename.get(), True),
         )
         y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -1606,7 +1612,7 @@ def IO_config_setup_full(window, y_multiplier_integer):
             "Open INPUT file",
         )
 
-        inputFile_lb = tk.Label(window, textvariable=inputFilename)
+        inputFile_lb = theme.value_field(parent, inputFilename, width=0)
         date_label = ""
         if "(Date: " in str(inputFilename.get()):
             date_label = "The input file has a date embedded in the filename"
@@ -1628,9 +1634,9 @@ def IO_config_setup_full(window, y_multiplier_integer):
     # primary INPUT directory ______________________________________________
     if config_input_output_numeric_options[1] == 1:  # main directory input
         # buttons are set to normal or disabled in selectFile_set_options
-        select_input_main_dir_button = tk.Button(
-            window,
-            width=GUI_IO_util.select_file_directory_button_width,
+        select_input_main_dir_button = theme.button(
+            parent,
+            width=230,
             text="Select INPUT files directory",
             command=lambda: selectDirectory_set_options(
                 window, input_main_dir_path, output_dir_path, "Select INPUT files directory", True
@@ -1642,10 +1648,8 @@ def IO_config_setup_full(window, y_multiplier_integer):
         )
 
         # setup a button to open Windows Explorer on the selected main input directory
-        openDirectory_button = tk.Button(
-            window,
-            width=GUI_IO_util.open_file_directory_button_width,
-            text=GUI_IO_util.OPEN_MARK,
+        openDirectory_button = theme.open_button(
+            parent,
             command=lambda: IO_files_util.open_directory_removing_date_from_directory(
                 window, input_main_dir_path.get(), True
             ),
@@ -1664,7 +1668,7 @@ def IO_config_setup_full(window, y_multiplier_integer):
             "Open INPUT files directory",
         )
 
-        inputMainDir_lb = tk.Label(window, textvariable=input_main_dir_path)
+        inputMainDir_lb = theme.value_field(parent, input_main_dir_path, width=0)
         date_label = ""
         if "(Date: " in str(input_main_dir_path.get()):
             date_label = "The input directory contains txt files with a date embedded in the filename"
@@ -1686,9 +1690,9 @@ def IO_config_setup_full(window, y_multiplier_integer):
     # secondary INPUT directory ______________________________________________
     if config_input_output_numeric_options[2] == 1:  # secondary directory input
         # buttons are set to normal or disabled in selectFile_set_options
-        select_input_secondary_dir_button = tk.Button(
-            window,
-            width=GUI_IO_util.select_file_directory_button_width,
+        select_input_secondary_dir_button = theme.button(
+            parent,
+            width=230,
             text="Select INPUT secondary directory",
             command=lambda: selectDirectory_set_options(
                 window, input_main_dir_path, input_secondary_dir_path, "Select INPUT secondary TXT directory"
@@ -1699,10 +1703,8 @@ def IO_config_setup_full(window, y_multiplier_integer):
         )
 
         # setup a button to open Windows Explorer on the selected secondary input directory
-        openDirectory_button = tk.Button(
-            window,
-            width=GUI_IO_util.open_file_directory_button_width,
-            text=GUI_IO_util.OPEN_MARK,
+        openDirectory_button = theme.open_button(
+            parent,
             command=lambda: IO_files_util.openExplorer(window, input_secondary_dir_path.get()),
         )
         y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -1719,7 +1721,7 @@ def IO_config_setup_full(window, y_multiplier_integer):
             "Open INPUT files SECONDARY directory",
         )
 
-        inputSecondaryDir_lb = tk.Label(window, textvariable=input_secondary_dir_path)
+        inputSecondaryDir_lb = theme.value_field(parent, input_secondary_dir_path, width=0)
         y_multiplier_integer = GUI_IO_util.placeWidget(
             window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, inputSecondaryDir_lb
         )
@@ -1727,9 +1729,9 @@ def IO_config_setup_full(window, y_multiplier_integer):
     # OUTPUT directory ______________________________________________
     if config_input_output_numeric_options[3] == 1:  # output directory
         # buttons are set to normal or disabled in selectFile_set_options
-        select_output_dir_button = tk.Button(
-            window,
-            width=GUI_IO_util.select_file_directory_button_width,
+        select_output_dir_button = theme.button(
+            parent,
+            width=230,
             text="Select OUTPUT files directory",
             command=lambda: selectDirectory_set_options(
                 window, input_main_dir_path, output_dir_path, "Select OUTPUT files directory"
@@ -1741,10 +1743,8 @@ def IO_config_setup_full(window, y_multiplier_integer):
 
         # setup a button to open Windows Explorer on the selected input directory
         # current_y_multiplier_integer4=y_multiplier_integer-1
-        openDirectory_button = tk.Button(
-            window,
-            width=GUI_IO_util.open_file_directory_button_width,
-            text=GUI_IO_util.OPEN_MARK,
+        openDirectory_button = theme.open_button(
+            parent,
             command=lambda: IO_files_util.openExplorer(window, output_dir_path.get()),
         )
         y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -1761,10 +1761,42 @@ def IO_config_setup_full(window, y_multiplier_integer):
             "Open OUTPUT files directory",
         )
 
-        outputDir_lb = tk.Label(window, textvariable=output_dir_path)
+        outputDir_lb = theme.value_field(parent, output_dir_path, width=0)
         y_multiplier_integer = GUI_IO_util.placeWidget(
             window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, outputDir_lb
         )
+
+
+def _setup_save_button(frame, save, changed):
+    """Save in a setup window's footer, beside Close: red while there are changes to save, grey with "Saved" beside
+    it once there are none. changed() is asked twice a second, as the setups' choices are spread over many
+    widgets and variables."""
+    reason = theme.label(frame, "", muted=True, size=12)
+    reason.grid(row=0, column=0, padx=(0, 10))
+    button = theme.run_button(frame, command=lambda: (save(), refresh()))
+    button.configure(text="Save")
+    button.grid(row=0, column=1, padx=(0, GUI_IO_util.BUTTON_GAP))
+
+    def refresh():
+        if not button.winfo_exists():
+            return
+        try:
+            is_changed = bool(changed())
+        except Exception:  # noqa: BLE001 (a setup still opening: its state is not built yet, so nothing to save)
+            theme.set_run_state(button, reason, " ")  # grey, and nothing written beside it
+            return
+        why = "" if is_changed else "Saved"
+        theme.set_run_state(button, reason, why)
+
+    def poll():
+        refresh()
+        if button.winfo_exists():
+            button.after(500, poll)
+
+    poll()
+    GUI_IO_util.hover_over_widget(
+        window, None, None, button, False, False, None, "Save the choices made here, for every NLP Suite tool."
+    )
 
 
 def config_after_setup(config_dir, current, window_s=30):
@@ -2581,10 +2613,12 @@ def GUI_bottom(
         NLP_setup_update_util.exit_window()
 
     # do not display CLOSE button for the 3 NLP_setup GUIs; the CLOSE is handled in those GUIs
-    if "NLP_setup_" not in scriptName:
-        close_button = theme.button(window, "Close", command=lambda: _close_window(), width=92)
+    # a setup tool closes by its own step, which asks to save its changes: it hands it over in setup_close_command
+    if "NLP_setup_" not in scriptName or setup_close_command is not None:
+        close_command = setup_close_command if setup_close_command is not None else _close_window
+        close_button = theme.button(window, "Close", command=close_command, width=92)
         close_button.configure(height=34, font=theme.font(14))
-        close_button.grid(in_=run_close_frame, row=0, column=1)
+        close_button.grid(in_=run_close_frame, row=0, column=2)
         close_button.lift(run_close_frame)
         GUI_IO_util.hover_over_widget(
             window,
@@ -2597,6 +2631,9 @@ def GUI_bottom(
             "When a new release of the NLP Suite is out, pressing the CLOSE button offers to download and install it. The new release is used the next time you open the NLP Suite."
             "\nYou must be connected to the internet for the auto update to work.",
         )
+
+    if setup_save is not None:
+        _setup_save_button(run_close_frame, *setup_save)
 
     if run_close_frame.grid_slaves():
         if in_footer:  # Run and Close at the right of the bottom bar's row (the familiar pilot)

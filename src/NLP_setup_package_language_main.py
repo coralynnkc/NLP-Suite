@@ -1,11 +1,13 @@
 import os
 import tkinter as tk
-from tkinter import ttk
 import tkinter.messagebox as mb
+
+import customtkinter as ctk
 
 import config_util
 import embedding_model_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import GUI_util
 import reminders_util
 import stopwords_util
@@ -38,6 +40,8 @@ config_input_output_numeric_options = [0, 0, 0, 0]
 GUI_util.set_window(GUI_size, GUI_label, config_filename, config_input_output_numeric_options)
 GUI_util.GUI_top(config_input_output_numeric_options, config_filename, IO_setup_display_brief, scriptName)
 window = GUI_util.window
+# the rows go in the options card (1.6.58): built in it, so their light surfaces sit on the card's white
+parent = GUI_IO_util.grid_container if GUI_IO_util.grid_container is not None else window
 
 package_var = tk.StringVar()
 package_basics_var = tk.StringVar()
@@ -52,7 +56,7 @@ encoding_var = tk.StringVar()
 export_json_var = tk.IntVar()
 y_multiplier_integer = 0
 
-current_package_lb = tk.Label(window, text="Currently available default NLP package and language")
+current_package_lb = theme.label(parent, "Currently available default NLP package and language")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, current_package_lb, True
 )
@@ -60,6 +64,21 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 error = False
 
 y_multiplier_integer_SV1 = y_multiplier_integer
+package_display_var = tk.StringVar()
+package_display_area = theme.value_field(parent, package_display_var, width=0)
+GUI_IO_util.placeWidget(
+    window,
+    GUI_IO_util.all_widget_pos,
+    y_multiplier_integer_SV1,
+    package_display_area,
+    True,
+    False,
+    False,
+    False,
+    90,
+    GUI_IO_util.open_TIPS_x_coordinate,
+    "The text area displays the currently selected options. To change this selection, use the NLP package and/or language dropdown menu,",
+)
 
 
 def clear(e):
@@ -174,31 +193,16 @@ def display_available_options():
             "NLP_setup_package_language_main.py", lang=code_of[language], window=window, language_name=language
         ):
             return  # the download failure has been shown
-    memory_var.set(int(memory))
-    document_length_var.set(int(document_length))
-    limit_sentence_length_var.set(int(limit_sentence_length))
+    # 0 in the config: not set (the CoreNLP options are saved only with CoreNLP), so the defaults stay
+    for slider, value in (
+        (memory_var, memory),
+        (document_length_var, document_length),
+        (limit_sentence_length_var, limit_sentence_length),
+    ):
+        if int(value or 0):
+            slider.set(int(value))
     # print("display",parsers_display_area)
-    package_display_area = tk.Label(
-        width=GUI_IO_util.package_display_area_width,
-        height=1,
-        anchor="w",
-        text=str(package_display_area_value),
-        state="disabled",
-    )
-    # place widget with hover-over info
-    y_multiplier_integer = GUI_IO_util.placeWidget(
-        window,
-        GUI_IO_util.all_widget_pos,
-        y_multiplier_integer_SV1,
-        package_display_area,
-        True,
-        False,
-        False,
-        False,
-        90,
-        GUI_IO_util.open_TIPS_x_coordinate,
-        "The text area displays the currently selected options. To change this selection, use the NLP package and/or language dropdown menu,",
-    )
+    package_display_var.set(str(package_display_area_value))
 
 
 def get_str_package_display_area_value():
@@ -236,12 +240,7 @@ def openConfigFile():
     #                  config_input_output_numeric_options, scriptName, silent)
 
 
-openInputConfigFile_button = tk.Button(
-    window,
-    width=GUI_IO_util.open_file_directory_button_width,
-    text=GUI_IO_util.OPEN_MARK,
-    command=lambda: openConfigFile(),
-)
+openInputConfigFile_button = theme.open_button(parent, command=openConfigFile)
 # place widget with hover-over info
 x_coordinate_hover_over = 1100  # Mac 1150
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -258,12 +257,12 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Open csv config file",
 )
 
-package_lb = tk.Label(window, text="NLP package (parser & annotators)")
+package_lb = theme.label(parent, "NLP package (parser & annotators)")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, package_lb, True
 )
 package_var.set("")  # Stanza
-package_menu = tk.OptionMenu(window, package_var, "spaCy", "spaCy (transformer)", "Stanford CoreNLP", "Stanza")
+package_menu = theme.menu_button(parent, ["spaCy", "spaCy (transformer)", "Stanford CoreNLP", "Stanza"], package_var)
 y_multiplier_integer = GUI_IO_util.placeWidget(window, GUI_IO_util.all_widget_pos, y_multiplier_integer, package_menu)
 
 y_multiplier_integer_SV2 = y_multiplier_integer
@@ -271,12 +270,19 @@ y_multiplier_integer_SV2 = y_multiplier_integer
 # display_available_options()
 
 available_parsers = []
-parsers_display_area = ""
+parsers_label_var = tk.StringVar()
+parsers_display_var = tk.StringVar()
+parsers_lb = ctk.CTkLabel(
+    parent, textvariable=parsers_label_var, font=theme.font(13), text_color=theme.TEXT, anchor="w"
+)
+GUI_IO_util.placeWidget(window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer_SV2, parsers_lb, True)
+parsers_display_area = theme.value_field(parent, parsers_display_var, width=0)
+GUI_IO_util.placeWidget(window, GUI_IO_util.all_widget_pos, y_multiplier_integer_SV2, parsers_display_area)
 
 
 def changed_NLP_package_set_parsers(*args):
     global y_multiplier_integer_SV2
-    global parsers_display_area, available_parsers
+    global available_parsers
     if package_var.get() == "spaCy":
         available_parsers = ["Dependency parser"]
     elif package_var.get() == "spaCy (transformer)":
@@ -288,22 +294,16 @@ def changed_NLP_package_set_parsers(*args):
     else:
         available_parsers = []
 
-    parsers_lb = tk.Label(window, text="Available parsers for " + package_var.get() + "                      ")
-    y_multiplier_integer = GUI_IO_util.placeWidget(
-        window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer_SV2, parsers_lb, True
-    )
+    parsers_label_var.set("Available parsers for " + package_var.get())
 
     # mac 70
-    parsers_display_area = tk.Label(width=80, height=1, anchor="w", text=", ".join(available_parsers), state="disabled")
-    y_multiplier_integer = GUI_IO_util.placeWidget(
-        window, GUI_IO_util.all_widget_pos, y_multiplier_integer_SV2, parsers_display_area
-    )
-    return y_multiplier_integer
+    parsers_display_var.set(", ".join(available_parsers))
+    return y_multiplier_integer_SV2 + 1
 
 
 y_multiplier_integer = changed_NLP_package_set_parsers()
 
-package_basics_lb = tk.Label(window, text="NLP package for basic functions")
+package_basics_lb = theme.label(parent, "NLP package for basic functions")
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -322,7 +322,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 #                                                y_multiplier_integer, package_basics_lb, True)
 package_basics_var.set("Stanza")
 # TODO 'spaCy' will be added as an option for basic tokenizer and lemmatizer
-package_basics_menu = tk.OptionMenu(window, package_basics_var, "Stanza", "spaCy")
+package_basics_menu = theme.menu_button(parent, ["Stanza", "spaCy"], package_basics_var)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -338,7 +338,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Use the dropdown menu to select the package (spaCy, Stanza) to be used for basic NLP operations: sentence splitting, tokenizing, lemmatizing, POS tagging.\nOption saved in /config/NLP_default_package_language_config.csv",
 )
 
-language_lb = tk.Label(window, text="Language")
+language_lb = theme.label(parent, "Language")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, language_lb, True
 )
@@ -365,8 +365,7 @@ def get_available_languages():
 
 
 language_var.set("")
-language_menu = ttk.Combobox(window, width=GUI_IO_util.language_widget_width, textvariable=language_var)
-language_menu["values"] = get_available_languages()
+language_menu = theme.combo(parent, get_available_languages(), language_var)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -382,14 +381,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Use the dropdown menu to select the language your corpus is written in.\nDifferent packages (CoreNLP, spaCy, Stanza) can handle different sets of languages. Only Stanza allows multi-language selection.",
 )
 
-add_language_button = tk.Button(
-    window,
-    text="+",
-    width=GUI_IO_util.add_button_width,
-    height=1,
-    state="normal",
-    command=lambda: activate_language_var(),
-)
+add_language_button = theme.button(parent, "+", command=lambda: activate_language_var(), width=36)  # noqa: PLW0108 (defined further down)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -405,14 +397,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Click on the + button to activate the language dropdown menu where you can select another language to add to the list.\nOnly Stanza allows multi-language selection.",
 )
 
-reset_language_button = tk.Button(
-    window,
-    text="Reset ",
-    width=GUI_IO_util.reset_button_width,
-    height=1,
-    state="normal",
-    command=lambda: reset_language_list(),
-)
+reset_language_button = theme.button(parent, "Reset", command=lambda: reset_language_list(), width=70)  # noqa: PLW0108 (defined further down)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -428,14 +413,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Click on the Reset button to clear the list of any previously selected language(s).",
 )
 
-show_language_button = tk.Button(
-    window,
-    text="Show",
-    width=GUI_IO_util.show_button_width,
-    height=1,
-    state="normal",
-    command=lambda: show_language_list(),
-)
+show_language_button = theme.button(parent, "Show", command=lambda: show_language_list(), width=70)  # noqa: PLW0108 (defined further down)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -451,23 +429,22 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Click on the Show button to display the list of selected language(s).",
 )
 
-encoding_lb = tk.Label(window, text="Select encoding type (utf-8 default)")
+encoding_lb = theme.label(parent, "Select encoding type (utf-8 default)")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, encoding_lb, True
 )
 
 encoding_var.set("utf-8")
-encodingValue = tk.OptionMenu(window, encoding_var, "utf-8", "utf-16-le", "utf-32-le", "latin-1", "ISO-8859-1")
+encodingValue = theme.menu_button(parent, ["utf-8", "utf-16-le", "utf-32-le", "latin-1", "ISO-8859-1"], encoding_var)
 y_multiplier_integer = GUI_IO_util.placeWidget(window, GUI_IO_util.all_widget_pos, y_multiplier_integer, encodingValue)
 
 export_json_var.set(0)
-export_json_label = tk.Checkbutton(
-    window,
-    variable=export_json_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: GUI_util.trace_checkbox(
-        export_json_label, export_json_var, "Export Json file(s)", "Do NOT export Json file(s)"
+export_json_label = theme.checkbox(
+    parent,
+    "Do NOT export Json file(s)",
+    export_json_var,
+    command=lambda: export_json_label.configure(
+        text="Export Json file(s)" if export_json_var.get() else "Do NOT export Json file(s)"
     ),
 )
 export_json_label.configure(text="Do NOT export Json file(s)")
@@ -486,12 +463,12 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Tick the checkbox to export json files for every input file processed\nDepending upon the number of input files processed, the option may considerably affect disk space and processing speed",
 )
 # memory options
-memory_var_lb = tk.Label(window, text="Memory ")
+memory_var_lb = theme.label(parent, "Memory")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, memory_var_lb, True
 )
 
-memory_var = GUI_IO_util.Slider(window, 1, 16)
+memory_var = GUI_IO_util.Slider(parent, 1, 16)
 memory_var.set(4)
 # place widget with hover-over info # memory_pos
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -508,12 +485,12 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Use the slider widget to adjust the memory (NOT DISK SPACE!) you make available to Stanford CoreNLP\n4 OK for most CoreNLP annotators; coreference may need more memory\nThe memory widget is only available for the Stanford CoreNLP package for parser & annotators",
 )
 
-document_length_var_lb = tk.Label(window, text="Document length")
+document_length_var_lb = theme.label(parent, "Document length")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.open_TIPS_x_coordinate, y_multiplier_integer, document_length_var_lb, True
 )
 
-document_length_var = GUI_IO_util.Slider(window, 40000, 90000, step=1000)
+document_length_var = GUI_IO_util.Slider(parent, 40000, 90000, step=1000)
 document_length_var.set(90000)
 # place widget with hover-over info # document_length_pos
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -530,12 +507,12 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Stanford CoreNLP has a limit of 99999 characters for processing input files; the NLP Suite CoreNLP algorithms automatically split and merge larger input files (see TIPS file)\nLowering the document size does not seem to significantly improve the performance of CoreNLP annotators\nThe document length widget is only available for the Stanford CoreNLP package for parser & annotators",
 )
 
-limit_sentence_length_var_lb = tk.Label(window, text="Sentence length")
+limit_sentence_length_var_lb = theme.label(parent, "Sentence length")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.sentence_length_lb, y_multiplier_integer, limit_sentence_length_var_lb, True
 )
 
-limit_sentence_length_var = GUI_IO_util.Slider(window, 70, 400)
+limit_sentence_length_var = GUI_IO_util.Slider(parent, 70, 400)
 limit_sentence_length_var.set(100)
 # place widget with hover-over info # sentence_length_pos
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -553,18 +530,15 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 
-embedding_model_lb = tk.Label(window, text="Embedding model")
+embedding_model_lb = theme.label(parent, "Embedding model")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, embedding_model_lb, True
 )
 
 embedding_model_var = tk.StringVar()
 embedding_model_var.set(embedding_model_util.label_for(embedding_model_util.read_choice(GUI_IO_util.configPath)))
-embedding_model_menu = ttk.Combobox(
-    window,
-    width=GUI_IO_util.language_widget_width,
-    textvariable=embedding_model_var,
-    values=embedding_model_util.labels(),
+embedding_model_menu = theme.combo(
+    parent, embedding_model_util.labels(), embedding_model_var, command=lambda _v: save_embedding_model()
 )
 
 
@@ -573,7 +547,6 @@ def save_embedding_model(*args):
     embedding_model_util.save_choice(GUI_IO_util.configPath, embedding_model_var.get())
 
 
-embedding_model_menu.bind("<<ComboboxSelected>>", save_embedding_model)
 embedding_model_menu.bind("<Return>", save_embedding_model)
 embedding_model_menu.bind("<FocusOut>", save_embedding_model)
 # place widget with hover-over info
@@ -593,19 +566,15 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "A model is downloaded the first time a tool uses it",
 )
 
-wordnet_lb = tk.Label(window, text="WordNet")
+wordnet_lb = theme.label(parent, "WordNet")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, wordnet_lb, True
 )
 
 wordnet_var = tk.StringVar()
 wordnet_var.set(wordnet_version_util.label_for(wordnet_version_util.read_choice(GUI_IO_util.configPath)))
-wordnet_menu = ttk.Combobox(
-    window,
-    width=GUI_IO_util.language_widget_width,
-    textvariable=wordnet_var,
-    values=wordnet_version_util.labels(),
-    state="readonly",
+wordnet_menu = theme.menu_button(
+    parent, list(wordnet_version_util.labels()), wordnet_var, command=lambda _v: save_wordnet_version()
 )
 
 
@@ -614,7 +583,6 @@ def save_wordnet_version(*args):
     wordnet_version_util.save_choice(GUI_IO_util.configPath, wordnet_var.get())
 
 
-wordnet_menu.bind("<<ComboboxSelected>>", save_wordnet_version)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -631,19 +599,18 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Open English WordNet continues WordNet 3.0 (2006) with newer words and revised hierarchies (see HELP); SentiWordNet always uses 3.0",
 )
 
-stopwords_lb = tk.Label(window, text="Stopwords")
+stopwords_lb = theme.label(parent, "Stopwords")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, stopwords_lb, True
 )
 
 stopwords_var = tk.StringVar()
 stopwords_var.set(stopwords_util.label_for(stopwords_util.read_choice(GUI_IO_util.configPath)))
-stopwords_menu = ttk.Combobox(
-    window,
-    width=GUI_IO_util.language_widget_width,
-    textvariable=stopwords_var,
-    values=[stopwords_util.DEFAULT_LABEL, stopwords_util.OWN_FILE_LABEL],
-    state="readonly",
+stopwords_menu = theme.menu_button(
+    parent,
+    [stopwords_util.DEFAULT_LABEL, stopwords_util.OWN_FILE_LABEL],
+    stopwords_var,
+    command=lambda _v: save_stopwords_choice(),
 )
 
 
@@ -665,7 +632,6 @@ def save_stopwords_choice(*args):
     stopwords_var.set(stopwords_util.label_for(path))
 
 
-stopwords_menu.bind("<<ComboboxSelected>>", save_stopwords_choice)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -708,7 +674,7 @@ def save_NLP_config(parsers):
         package_var.get(),
         package_basics_var.get(),
         language_var.get(),
-        parsers_display_area["text"],
+        parsers_display_var.get(),
         encoding,
         export_json,
         memory,
@@ -799,7 +765,6 @@ def _corenlp_and_java_installed():
 def changed_NLP_package(*args):
     global y_multiplier_integer
     global y_multiplier_integer_SV2
-    global parsers_display_area
     # GATE THE CHOICE AT THE POINT OF SELECTION: Stanford CoreNLP is an EXTERNAL engine the Suite does
     # NOT bundle (like Google Earth / Gephi). Don't allow selecting it unless Java + CoreNLP are actually
     # installed -- otherwise every downstream tool would have to cope with a "CoreNLP configured but
@@ -827,7 +792,7 @@ def changed_NLP_package(*args):
         document_length_var.configure(state="disabled")
         limit_sentence_length_var.configure(state="disabled")
     language_list.clear()
-    language_menu["values"] = get_available_languages()
+    language_menu.configure(values=get_available_languages())
     language_var.set("")
     check_language()
     changed_NLP_package_set_parsers()
@@ -860,57 +825,34 @@ def show_language_list():
 # y_multiplier_integer = y_multiplier_integer +.5
 
 
-def close_GUI():
+def save_and_mark_saved():
+    global package_display_area_value_upon_entry
     if language_var.get() == "":
-        mb.showwarning(
-            title="Warning", message="You must select the language your corpus is written in before closing."
-        )
-        return
-    if package_basics_var.get() == "":
-        mb.showwarning(
-            title="Warning",
-            message="You must select the package for the basic functions of tokenizing, lemmatizing, sentence splitting, and POS tagging before closing.",
-        )
+        mb.showwarning(title="Warning", message="You must select the language your corpus is written in before saving.")
         return
     if package_basics_var.get() != "Stanza":
         mb.showwarning(
             title="Warning",
-            message="Stanza is the only option currently available as the package for the basic functions of tokenizing, lemmatizing, sentence splitting, and POS tagging before closing.\n\nPlease, use the dropdown menu to select Stanza for basic functions.",
+            message="Stanza is the only option currently available as the package for the basic functions of tokenizing, lemmatizing, sentence splitting, and POS tagging.\n\nPlease, use the dropdown menu to select Stanza for basic functions.",
         )
         return
+    save_NLP_config(parsers)
+    package_display_area_value_upon_entry = get_str_package_display_area_value()
+
+
+def NLP_options_changed():
+    return package_display_area_value_upon_entry != get_str_package_display_area_value()
+
+
+def close_GUI():
     import NLP_setup_update_util
 
-    currently_selected_package_language = get_str_package_display_area_value()
-    global package_display_area_value_upon_entry
-    print(package_display_area_value_upon_entry)
-    print(currently_selected_package_language)
-    if package_display_area_value_upon_entry != currently_selected_package_language:
-        answer = tk.messagebox.askyesno(
-            "Warning",
-            "You have made changes to the default NLP packages and language.\n\nYou will lose your changes if you CLOSE without saving.\n\nWOULD YOU LIKE TO SAVE THE CHANGES MADE?",
-        )
-        if answer:
-            save_NLP_config(parsers)
     NLP_setup_update_util.exit_window()
 
 
-close_button = tk.Button(window, text="CLOSE", width=10, height=2, command=lambda: close_GUI())
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.close_button_x_coordinate,
-    y_multiplier_integer,
-    close_button,
-    True,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.read_button_x_coordinate,
-    "When clicking the CLOSE button, the script will give you the option to save in /config/NLP_default_package_language_config.csv the currently selected configuration IF different from the previously saved configuration."
-    "\nWhen a new release of the NLP Suite is out, pressing the CLOSE button offers to download and install it. The new release is used the next time you open the NLP Suite."
-    "\nYou must be connected to the internet for the auto update to work.",
-)
+# Save and Close are the footer's (1.6.58): Save is red while there are changes; Close no longer asks
+GUI_util.setup_save = (save_and_mark_saved, NLP_options_changed)
+GUI_util.setup_close_command = close_GUI
 
 videos_lookup = {
     "Setup NLP package & language options 1": "https://www.youtube.com/watch?v=-F8C22F_T_E&list=PL95lLs07jOtqArcIYzO-FX14T7lkauuab&index=1",
