@@ -114,3 +114,9 @@ def test_a_heading_naming_a_tool_does_not_run_it():
 def test_indented_options_are_not_headings(value, algorithm):
     assert not u.is_heading(value)
     assert u.selected_algorithms(value) == {algorithm}
+
+
+def test_all_algorithms_runs_what_star_ran():
+    import sentiment_analysis_util as sa
+
+    assert sa.selected_algorithms(sa.ALL_LABEL) == sa.selected_algorithms("*") == set(sa.ALL_ALGORITHMS)

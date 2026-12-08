@@ -39,9 +39,13 @@ def is_heading(menu_value):
     return menu_value.strip() == "" or menu_value.rstrip().endswith(":")
 
 
+# the menu's first entry; it read "*" until 1.6.58, and "*" (a sweep recipe, a saved value) still means the same
+ALL_LABEL = "All algorithms"
+
+
 def selected_algorithms(menu_value):
     """The set of algorithms that a value of the algorithm menu runs; an empty set for a heading or blank line."""
-    if menu_value == "*":
+    if menu_value in ("*", ALL_LABEL):
         return set(ALL_ALGORITHMS)
     if is_heading(menu_value):
         return set()

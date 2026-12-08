@@ -49,6 +49,8 @@ def run():
     mean_var = _w["mean_var"].get()
     median_var = _w["median_var"].get()
     SA_algorithm_var = _w["SA_algorithm_var"].get()
+    if SA_algorithm_var == sentiment_analysis_util.ALL_LABEL:
+        SA_algorithm_var = "*"  # the code below tests for "*"
     shape_of_stories_var = _w["shape_of_stories_var"].get()
     character_arcs_checkbox_var = _w["character_arcs_checkbox_var"].get()
 
@@ -719,7 +721,7 @@ median_var.set(1)
 def clear(e):
     extra_GUIs_var.set(0)
     extra_GUIs_menu_var.set("")
-    SA_algorithm_var.set("*")
+    SA_algorithm_var.set(sentiment_analysis_util.ALL_LABEL)
     # activate_all_options()
     activate_SOS()
     GUI_util.clear("Escape")
@@ -838,7 +840,7 @@ def display_reminder(*args):
 SA_algorithm_var.trace_add("write", display_reminder)
 
 SA_algorithms = [
-    "*",
+    sentiment_analysis_util.ALL_LABEL,
     "Large Language Models (LLM):",
     "   BERT (English model)",
     "   BERT (Multilingual model)",
@@ -852,7 +854,7 @@ SA_algorithms = [
     "Character-level:",
     "   Character Emotion Arcs (NER + NRC)",
     "",
-    # older models, kept so earlier results can be reproduced and compared (* still runs them all)
+    # older models, kept so earlier results can be reproduced and compared ("All algorithms" still runs them all)
     "Legacy (older models, kept for comparison):",
     "   Stanford CoreNLP",
     "   Stanza",
@@ -860,7 +862,7 @@ SA_algorithms = [
     "   SentiWordNet",
 ]
 
-SA_algorithm_var.set("*")
+SA_algorithm_var.set(sentiment_analysis_util.ALL_LABEL)
 SA_algorithm_lb = tk.Label(window, text="Select sentiment analysis algorithm")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, SA_algorithm_lb, True
@@ -1034,7 +1036,7 @@ def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
         help_button_x_coordinate,
         y_multiplier_integer,
         "NLP Suite Help",
-        "Please, using the dropdown menu, select the algorithm to be used for computing sentiment analysis.\n\nSelect * to run ALL algorithms.\n\nThe neural network approaches (BERT, Stanford CoreNLP, Stanza) typically achieve better results than the dictionary-based ones (ANEW, hedonometer, NRC, SentiWordNet, spaCy with TextBlob, VADER).\n\nBERT, spaCy, Stanford CoreNLP, and Stanza compute mean values only for each sentence on a scale 0-4 (minimum-maximum).\n\nANEW (Affective Norms for English Words) computes sentiment/arousal/dominance mean/median values for each sentence using ratings of SENTIMENT (VALENCE), AROUSAL, and DOMINANCE (CONTROL) for 13,915 English lemmas: the norms that extended Bradley & Lang's ANEW (about 1,000 words) on the same 1-9 scales, by Warriner, A.B., Kuperman, V. & Brysbaert, M. (2013). Norms of valence, arousal, and dominance for 13,915 English lemmas. Behavior Research Methods 45(4): 1191-1207.\n\nContrary to all other approaches, the ANEW script computes three different measures, for SENTIMENT, AROUSAL, and DOMINANCE:\nSENTIMENT or VALENCE measures how pleasant/unpleasant a word makes us feel;\nAROUSAL measures how calm/excited a word makes us feel;\nDOMINANCE or CONTROL measures how dominated/in control a word makes us feel.\n\nTHE SCRIPT EXPECTS TO FIND THE FILE EnglishShortenedANEW.csv IN A "
+        "Please, using the dropdown menu, select the algorithm to be used for computing sentiment analysis.\n\nSelect “All algorithms” to run every algorithm (all but Character Emotion Arcs).\n\nThe neural network approaches (BERT, Stanford CoreNLP, Stanza) typically achieve better results than the dictionary-based ones (ANEW, hedonometer, NRC, SentiWordNet, spaCy with TextBlob, VADER).\n\nBERT, spaCy, Stanford CoreNLP, and Stanza compute mean values only for each sentence on a scale 0-4 (minimum-maximum).\n\nANEW (Affective Norms for English Words) computes sentiment/arousal/dominance mean/median values for each sentence using ratings of SENTIMENT (VALENCE), AROUSAL, and DOMINANCE (CONTROL) for 13,915 English lemmas: the norms that extended Bradley & Lang's ANEW (about 1,000 words) on the same 1-9 scales, by Warriner, A.B., Kuperman, V. & Brysbaert, M. (2013). Norms of valence, arousal, and dominance for 13,915 English lemmas. Behavior Research Methods 45(4): 1191-1207.\n\nContrary to all other approaches, the ANEW script computes three different measures, for SENTIMENT, AROUSAL, and DOMINANCE:\nSENTIMENT or VALENCE measures how pleasant/unpleasant a word makes us feel;\nAROUSAL measures how calm/excited a word makes us feel;\nDOMINANCE or CONTROL measures how dominated/in control a word makes us feel.\n\nTHE SCRIPT EXPECTS TO FIND THE FILE EnglishShortenedANEW.csv IN A "
         "lib"
         "/sentimentLib SUBFOLDER OF THE NLP Suite FOLDER.\n\nIn OUTPUT, the script creates a csv file containing the calculated mean/median sentiment values for each sentence, where each rating can have a total of maximum 9 points.\n\nValues for sentiment, arousal, and dominance are classified on a scale 0-9, grouped in 5 categories: <3, >=3 and < 5, 5 (neutral), >5 and <8, >=8 and <=9.\n\nThe hedonometer algorithm uses the hedonometer.org rated dictionary to compute sentiment mean/median values for each sentence.\n\nThe script has been shown to work best with social media texts (e.g., Twitter), New York Times editorials, movie reviews, and product reviews.\n\nTHE SCRIPT EXPECTS TO FIND THE FILE hedonometer.json IN A "
         "lib"

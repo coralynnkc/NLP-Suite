@@ -8,7 +8,7 @@ Sentiment analysis (also known as opinion mining or emotion AI) refers to the us
 
 ## The Sentiment Analysis GUI
 
-The NLP Suite Sentiment Analysis GUI groups its algorithms in four families: large language models (BERT, with an English and a multilingual model), dictionary approaches (ANEW, hedonometer, NRC emotion wheel, VADER), a character-level approach (Character Emotion Arcs, NER + NRC), and legacy models kept for comparison (Stanford CoreNLP, Stanza, spaCy (TextBlob), SentiWordNet). “*” runs them all except Character Emotion Arcs. For BERT, see the TIPS “BERT Sentiment Analysis”.
+The NLP Suite Sentiment Analysis GUI groups its algorithms in four families: large language models (BERT, with an English and a multilingual model), dictionary approaches (ANEW, hedonometer, NRC emotion wheel, VADER), a character-level approach (Character Emotion Arcs, NER + NRC), and legacy models kept for comparison (Stanford CoreNLP, Stanza, spaCy (TextBlob), SentiWordNet). “All algorithms” runs them all except Character Emotion Arcs. For BERT, see the TIPS “BERT Sentiment Analysis”.
 
 # A Neural-Network Approach to Sentiment Analysis: Stanford CoreNLP (Legacy)
 
