@@ -51,7 +51,7 @@ Most of these are about content and chrome, not the widget toolkit; CTk alone fi
 | 7 | The grid spreads columns across the full 1350 px, so a value can sit far from its label (GIS "Country bias", N-grams "Options", Sample corpus "Date type"); columns do not line up across rows | grid layout |
 | 8 | Disabled controls are faint on the Mac: Tk draws disabled checkboxes and labels in the system grey there and ignores `disabledForeground`, which now darkens them on Windows and Linux (7 Dec). CTk sets its own colours | all |
 | 9 | Two windows still open with a popup: Setup external software (2, one asks to watch a video) and PC-ACE data analysis (when it switches the I/O to its own config). The eleven tools that warned of a missing language config now copy it from `lib/config_defaults` | those GUIs |
-| 11 | The five "ALL" hubs (File handler, File search, Semantic analysis, Sentiments & emotions, Syntactic analysis) are lists of "(Open GUI)" buttons, each with a HELP button. The menu's searchable tool list already does this | the `_ALL_main` GUIs |
+| 11 | The six "ALL" hubs (File handler, File search, Narrative analysis, Semantic analysis, Sentiments & emotions, Syntactic analysis) are lists of "(Open GUI)" buttons, each with a HELP button. The menu's searchable tool list already does this | the `_ALL_main` GUIs |
 | 13 | Every window is 1350 px wide (Wordclouds 1450, File search by word 1418) on a 1470 px screen, though most use the left half. None is taller than this screen | `get_GUI_width` |
 | 14 | The menu mixes the CTk tool browser with the Tk header and footer (its RUN is gone, 7 Dec) | `NLP_menu_main` |
 | 19 | The I/O paths are long plain strings (`/Users/…/Documents/…/corpus`). Proposal: one read-only path widget for both I/O layouts, the folder name in bold and the rest dimmed, middle ellipsis, the full path on hover, click to open the folder | `GUI_util.IO_config_setup_full`, `_brief` |
@@ -69,8 +69,8 @@ On Tk 9 (aqua) a disabled ttk combobox draws like an enabled one (white field, s
    - **Not yet:** the welcome block (#1): without it the window looked wrong when it was tried, so it goes with a larger redesign. The four I/O buttons (#3): labels made every window too wide, so they wait for CTk icons, or for a way to make the first row fit (Wordclouds already overflows by 83 px). Almost all of it lives in `GUI_util` and `GUI_IO_util`, so all 55 GUIs change at once.
 2. **Bring the CTk groundwork over as new files** (no conflicts): `GUI_theme_util.py`, `ctk_bundle_util.py`, the theme JSON, `tests/ctk_bundle_smoke.py`. Run the bundle smoke test inside a built zip on Windows and on a Mac before anything uses it.
 3. **CTk chrome:** `GUI_top`, `GUI_bottom`, the help/tooltip and popup widgets through the factories. Every GUI gets the new look outside its own rows.
-4. **Per-GUI conversion in tranches**, re-running the branch's mechanical recipe on today's files instead of rebasing its 49 commits; use the branch commits as the reference for each GUI's quirks.
-5. **Fold the hubs into the menu** (finding #11).
+4. **Fold the hubs into the menu** (finding #11), before the conversion, so six windows are not converted only to be deleted. Ask Roberto first: the hubs are his design, and the TIPS send people to them. Keep what they add, a grouping by subject, as a menu category or a preset search (for example "Sentiments & emotions" listing its six tools); what opens a hub opens the menu at that group instead: the menu's "(ALL options GUI)" entries, Sentiment analysis's button, and for Narrative analysis also `GIS_symbolic_main`, `GUI_util`, `GUI_IO_util` and `NLP_setup_update_util`.
+5. **Per-GUI conversion in tranches**, re-running the branch's mechanical recipe on today's files instead of rebasing its 49 commits; use the branch commits as the reference for each GUI's quirks.
 
 Each PR carries before/after screenshots from `tests/gui_gallery.py` (in `roberto` since 1.6.43; unattended since 1.6.49, and run by the release-check workflow on Windows; the Mac runner cannot take screenshots, so on a Mac run it by hand).
 
@@ -115,7 +115,7 @@ Scanned 28 Nov 2026 from `requirements.txt`, the model IDs in `src/` and the GUI
 
 ### MALLET 2.1
 
-Stay on 2.0.8 (mallet.cs.umass.edu) until the bundled Java has `jdk.jshell`. 2.1.1 (GitHub `mimno/Mallet`, 4 Aug 2026) needs that module, which Temurin's JRE lacks: on the bundled JRE every command stops with `NoClassDefFoundError: jdk/jshell/JShellException` (3 Dec). The setup TIPS and the folder check say to use 2.0.8. Its own release after 1.6.56, with its own release check.
+Stay on 2.0.8 (mallet.cs.umass.edu) until the bundled Java has `jdk.jshell`. 2.1.1 (GitHub `mimno/Mallet`, 4 Aug 2026) needs that module, which Temurin's JRE lacks: on the bundled JRE every command stops with `NoClassDefFoundError: jdk/jshell/JShellException` (3 Dec). The setup TIPS and the folder check say to use 2.0.8. Its own release, with its own release check: second in PLAN since 7 Dec, after the Windows check by hand, which also covers its Windows half.
 
 **Plan:** in `build-installers.yml` download the pinned Temurin 17 JDK (checksum as now) and `jlink` the JRE's 50 modules plus `jdk.jshell` into `dist/NLP_Suite/jre` (`--strip-debug --no-man-pages --no-header-files --compress=2`; shipping the full JDK is the larger alternative); `IO_libraries_util`'s MALLET folder check accepts `bin` + `lib` (2.1) as well as `bin` + `class` (2.0.8), with a test; the download link, the MALLET reminder and the MALLET installation TIPS go back to GitHub's releases (mimno/Mallet).
 
