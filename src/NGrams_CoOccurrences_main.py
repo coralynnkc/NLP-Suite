@@ -1117,9 +1117,8 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 plus_K_words_var.set(0)
-plus_K_words_entry = tk.Entry(
-    window, textvariable=(GUI_IO_util.style_show_ngrams_button_pos) + 115
-)  # extract_sentences_search_words_var)
+# its variable, which run() reads: it was given a position constant plus 115, so +K was never read
+plus_K_words_entry = tk.Entry(window, textvariable=plus_K_words_var)
 plus_K_words_entry.configure(width=3, state="disabled")
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
