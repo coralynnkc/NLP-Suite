@@ -1,8 +1,8 @@
 # Future work — NLP Suite
 
-The findings behind [PLAN.md](../PLAN.md): evidence, line numbers, proposed fixes. PLAN.md says what is next and in which order; this file says why and how. What has shipped is in [CHANGELOG.md](../CHANGELOG.md). Decisions are Cora's since 1 Dec 2026.
+Why and how for each item in [PLAN.md](../PLAN.md), which gives the order. What has shipped is in [CHANGELOG.md](../CHANGELOG.md). Decisions are Cora's since 1 Dec 2026.
 
-It has two parts. **Open work** is the to-do pool: delete an item, or the fixed part of it, in the PR that fixes it. **Reference** is what stays true: how a release goes, settled decisions, and background that explains the open items. Cite sections by name, not number (code comments and PLAN.md do), so the file can be rearranged without breaking them; the numbered findings in the UI overhaul table keep their numbers.
+**Open work** is the to-do pool: when something is fixed, delete it here in the same PR (don't mark it done). **Reference** is what stays true. Cite sections by name, not number.
 
 ## Contents
 
@@ -12,7 +12,7 @@ It has two parts. **Open work** is the to-do pool: delete an item, or the fixed 
 - [Documentation site](#documentation-site)
 - [Performance](#performance)
 - [Python 3.14 and gensim](#python-314-and-gensim)
-- [Outdated flows and copy](#outdated-flows-and-copy) (Google Earth Pro, TIPS)
+- [Outdated flows and copy](#outdated-flows-and-copy)
 - [Open issues](#open-issues)
 - [Tech debt](#tech-debt)
 - [Bundle size](#bundle-size)
@@ -29,57 +29,37 @@ It has two parts. **Open work** is the to-do pool: delete an item, or the fixed 
 
 ## UI overhaul
 
-**Decision so far:** stay with CustomTkinter (CTk). A TypeScript front end would mean rewriting 55 GUIs and the way they start each other; CTk keeps every `run()` as it is.
+Work is on `ctk/1.6.58` (fork). The toolkit stays CustomTkinter (CTk): every `run()` keeps working, unlike a web front end.
 
-**The look, decided by Cora on 7 Dec** from the pilots (`pilot/` on fork `ctk/pilot`; review page "NLP Suite CTk pilots"):
-- The **familiar pilot** is the base: every row, label and button name of the Tk window in the same order, the welcome text gone, more room between rows.
-- **Red on Run only**; ticks near-black, links black and underlined, every other control neutral.
-- **Run, then Close**, as now.
-- Sentiment's "GUIs available for more analyses" row stays.
-- From the redesign, two ideas come in: only the chosen method's options show (as in its Topic modeling), and the parser and language show at the top of the window. Not "Change…" beside each path.
+### Decided (Cora, 7 Dec)
 
-The findings below come from building every `*_main.py` under real Tk on a Mac (1470×956 screen), screenshotting it with `tests/gui_gallery.py` and walking its widgets; Windows was not looked at. Counts are from `grep` over `src/`.
+- **The look** is the familiar pilot (`pilot/ctk_shell_v2.py` on fork `ctk/pilot`): the Tk window's rows, labels and buttons in the same order, no welcome text, more room between rows.
+- **Red on Run only.** Ticks near-black, everything else neutral. Run, then Close, at the bottom right, with the reason Run is disabled written beside it.
+- **Only the chosen method's options show** (as in the pilot's Topic modeling); parser and language at the top of the window; no "Change…" beside each path.
+- **The hubs stay** (the six "ALL options" windows); they are converted like any other window.
+- **Popups:** none when a window opens; reminders off unless they catch a problem after Run (9 of 69 on). New reminders are off unless `lib/reminders.csv` says ON.
+- The building blocks are in `src/GUI_theme_util.py`; `tests/ctk_bundle_smoke.py` builds them with a zip's own Python (release checks run it).
 
-### Where the migration stands
+### Left, in order
 
-- **A CTk migration was mostly built in July and never merged.** Branch `ctk/phase1-grid` on the coralynnkc fork (last commit 23 Jul): `GUI_theme_util.py` (theme, widget factories, tooltips; 880 lines), `ctk_bundle_util.py` (the `CTkImage` fix for the bundled Python), `nlp_suite_theme.json`, `tests/ctk_bundle_smoke.py`, `tests/gui_gallery.py`, and Phases 2–3 (all GUIs converted, PRs #7–#20 on the fork). It is 49 commits ahead and 196 behind `roberto`, and 64 files conflict, mostly because v1.6.40 reformatted `src/`. Only the grid half of Phase 1 (`placeWidget` → grid) reached `roberto`.
-- **On `roberto` only the menu's tool browser is CTk.** Everything else is plain Tk: 326 `tk.Label`, 321 `tk.Checkbutton`, 273 `tk.Button`, 214 `tk.OptionMenu`, 136 `tk.Entry`, 58 `ttk.Combobox`, 9 `tk.Scale`. 171 raw `.place()` calls bypass the layout helper.
-- 9 GUIs opt out of the grid layout (`GUI_IO_util.GRID_OPT_OUT`): 7 on all platforms, `charts_Excel` and `file_manager` on Mac only.
-- The branch's plan is `docs/CustomTkinter-Migration-Plan.md` on `ctk/phase1-grid` (deleted from `roberto`). Its Windows bundle smoke test (its §12.1) was never run.
+1. **The shared chrome in CTk** (in progress): the top (logo, version, I/O setup and paths) and the bottom bar (Read Me, videos, TIPS, Setup, output options, Run and Close) in `GUI_util`, for all 55 windows at once. The tools' own rows stay Tk until step 3.
+2. **The menu fully in CTk** (`NLP_menu_main`): today its tool browser is CTk and its header and footer are Tk.
+3. **Each tool's own rows**, in batches, by the recipe of the July branch `ctk/phase1-grid` (redo it on today's files; don't rebase it). Relabel the remaining `*` menu entries on the way (Data visualization, GIS distance, PC-ACE comments, Semantic aggregation, Statistics, CoNLL table analyzer, File matcher, Spell checker).
+4. **Check on Windows** at 1920×1080 and at 150 %: CTk scales its widgets by the screen's DPI, and the Tk rows placed by pixel do not.
 
-### What the screenshots show
+Each PR carries before/after screenshots (`tests/gui_gallery.py`; on a Mac run it by hand, the CI Mac cannot take screenshots).
 
-Most of these are about content and chrome, not the widget toolkit; CTk alone fixes only the last few.
+### Still open from the screenshots
 
-| # | Finding | Where |
+| # | Problem | Where |
 |---|---|---|
-| 1 | The same five-line "Welcome to this Python 3 script…" block tops every GUI (about 110 px): it explains the HELP buttons, TIPS and RUN, and calls the tool a script | `GUI_util.GUI_top`, all 55 |
-| 3 | Four blank buttons right of the I/O row (`text=""`, 9 such buttons in `GUI_util`); what they do shows only on hover. The right-most is cut off at the window edge: Wordclouds draws 83 px past its window on a 1470 px screen (fits at 1920) | `GUI_util` I/O row |
-| 7 | The grid spreads columns across the full 1350 px, so a value can sit far from its label (GIS "Country bias", N-grams "Options", Sample corpus "Date type"); columns do not line up across rows | grid layout |
-| 8 | Disabled controls are faint on the Mac: Tk draws disabled checkboxes and labels in the system grey there and ignores `disabledForeground`, which now darkens them on Windows and Linux (7 Dec). CTk sets its own colours | all |
-| 9 | Two windows still open with a popup: Setup external software (2, one asks to watch a video) and PC-ACE data analysis (when it switches the I/O to its own config). The eleven tools that warned of a missing language config now copy it from `lib/config_defaults` | those GUIs |
-| 11 | The six "ALL" hubs (File handler, File search, Narrative analysis, Semantic analysis, Sentiments & emotions, Syntactic analysis) are lists of "(Open GUI)" buttons, each with a HELP button. The menu's searchable tool list already does this | the `_ALL_main` GUIs |
-| 13 | Every window is 1350 px wide (Wordclouds 1450, File search by word 1418) on a 1470 px screen, though most use the left half. None is taller than this screen | `get_GUI_width` |
-| 14 | The menu mixes the CTk tool browser with the Tk header and footer (its RUN is gone, 7 Dec) | `NLP_menu_main` |
-| 19 | The I/O paths are long plain strings (`/Users/…/Documents/…/corpus`). Proposal: one read-only path widget for both I/O layouts, the folder name in bold and the rest dimmed, middle ellipsis, the full path on hover, click to open the folder | `GUI_util.IO_config_setup_full`, `_brief` |
-| 20 | **The ⓘ, the one-line version label, "Paste text…", the chart row only where a GUI charts, and RUN and CLOSE in the bottom-right corner** are on `ui/chrome-fixes` (7 Dec; checked in a Tk 9 Mac gallery at 1470 px). Left to check by hand before it ships: Windows at 1920×1080 and at 150% (the ⓘ is now sized to a button's height, which should keep windows at their old height; Narrative analysis was 640 → 711 px with the 18 pt ⓘ), and the CI Mac runner's 1024 px gallery | `GUI_IO_util.help_mark`, `GUI_util.GUI_bottom` |
+| 7 | The grid spreads columns over the full width, so a value can sit far from its label (GIS "Country bias", N-grams "Options") | grid layout |
+| 13 | Every window is 1350 px wide (Wordclouds 1450) on a 1470 px screen, though most use the left half | `get_GUI_width` |
+| 19 | I/O paths are long plain strings; show the folder name, where it is, and a ↗ (the path line in `GUI_theme_util`) | `GUI_util` I/O rows |
 
-### Tk 9 on the Mac: disabled comboboxes
+**For Roberto:** `NLP_welcome_main` and `DB_PCACE_data_analysis_tabbed_main` still have the 1.6.31 look, and nothing opens or names them (checked 7 Dec). Remove them?
 
-On Tk 9 (aqua) a disabled ttk combobox draws like an enabled one (white field, separate arrow box) where 8.6 greyed it, and it is 7 px wider. In DB SQL the fourth Cross-complex query box now touches the + button; the same look shows in DB PC-ACE data validation, CoNLL table analyzer, Knowledge graphs, GIS and Semantic aggregation. It is Tk's own drawing: aqua's `Combobox.button` reads no style options and has no disabled case (`macosx/ttkMacOSXTheme.c`, unchanged on Tk's `main` on 28 Nov), so no style map fixes it. Options: accept it until Tk draws a disabled state; or, for DB SQL only, move the + button a few px right or give the four boxes width 19 on macOS + Tk 9 (measure on a Mac first).
-
-### Proposed order (its own releases)
-
-0. **Settings files (decided 2 Dec).** Reminders done on `ctk/1.6.58` (7 Dec): the texts are in `lib/reminders.csv` (Routine, Title, Message, Default), replaced by every release; the user's choices in `reminders/reminders_choices.json` ({title: ON/OFF}, only what the user chose; `/reminders/` is ignored by git). The first read after updating carries over the choices a user made in an old `reminders/reminders.csv`, telling them from what 1.6.56 shipped by `lib/reminders_shipped_1.6.56.json`, and leaves the old file alone. Defaults (Cora, 7 Dec: "popups are super annoying", minimize them): 9 of 69 on, only those that catch a problem after RUN that would otherwise go unnoticed (the default 20 topics, geocoder results, sentences over 100 words, % signs and split files for CoreNLP, blank clause tags, split files' folder, no SVOs found) plus the merge steps of Data manipulation, which work as its instructions; a reminder the code shows with no row in lib is off. Checked with every GUI built under real Tk with silent mode off: no popup at open (`tests`-style census, 7 Dec); the at-open PC-ACE warning went to the RUN line, Coreference's double merged-files reminder to one, Word2Vec's plot reminder to RUN. 1.6.56 shipped 143 of 147 rows off, its developers' own choices. Timing warnings (CoreNLP, Word2Vec, geocoding) are off: they fired on every run whatever the corpus size; worth bringing back only when they can be told the corpus size (#883, #547). Seven titles no code shows were dropped. A reminder found only under its GUI is now found from that GUI's `_main.py` too (it was treated as new, so on). The `config/` CSVs stay as they are (decided 7 Dec): they hold only the user's values except the download links of Setup external software, which now come from the code each time they are read, so a saved old link no longer lingers.
-
-1. **Content and chrome first, no new toolkit** (decided by Cora, 7 Dec). Done on `ui/chrome-fixes`: the ⓘ, the version label, the chart row, the RUN line (#20); Watch videos in one colour and only where there are videos (#17); chart types only in the chart menu, other GUIs from the Data tools menu (#18); the language-config popups (#9, part); one heading font (#10); SVO's column headers (#12); `ttk.Scale` sliders (#15). Also done (7 Dec review): one bottom bar with no gaps and reminders under Setup (#5), a smaller ⓘ, ↗ on the open buttons, darker disabled text off the Mac (#8), no RUN in the menu (#14), labels and defaults in a few tools. Left: one path widget for the I/O paths (#19); windows only as wide as their content (#13), with more room between rows (both better done in CTk). Popups at open (#9) done on `ctk/1.6.58` (see step 0). `NLP_welcome_main` and `DB_PCACE_data_analysis_tabbed_main` still have the old look (Release 1.6.31, red Courier, "?HELP"); nothing in `src/`, the tests, the wiki, the TIPS, the spec or the workflows opens or names either (7 Dec): ask Roberto before removing them. Sentiment analysis's `*` reads "All algorithms" (`*` still accepted); the other `*` entries (Data visualization, GIS distance, PC-ACE comments, Semantic aggregation, Statistics, CoNLL table analyzer, File matcher, Spell checker) mean "all" in their own way and are relabelled during the CTk conversion of each window.
-   - **Not yet:** the welcome block (#1): without it the window looked wrong when it was tried, so it goes with a larger redesign. The four I/O buttons (#3): labels made every window too wide, so they wait for CTk icons, or for a way to make the first row fit (Wordclouds already overflows by 83 px). Almost all of it lives in `GUI_util` and `GUI_IO_util`, so all 55 GUIs change at once.
-2. **Bring the CTk groundwork over as new files.** `src/GUI_theme_util.py` rewritten on `ctk/1.6.58` (7 Dec) from the familiar pilot (`ctk/pilot`, `pilot/ctk_shell_v2.py`) and Cora's choices: colours with WCAG contrast checked in its tests, red on Run only, the card, outlined and menu buttons, checkbox, ⓘ with a hover tooltip that a click pins (no popup), the INPUT/OUTPUT path line with ↗, Run then Close with the reason Run is disabled; customtkinter is imported only where a widget is built. July's 880 lines were not carried over: they were built for a red accent and a dark mode, and translated Tk keyword arguments for a widget-by-widget swap. Not needed any more: `ctk_bundle_util.py` (July's patch for `CTkImage`, written when the bundle's `PIL.ImageTk` failed; under the release's Python 3.13.18 with Tk 9, `ImageTk` and `CTkImage` both work, checked 7 Dec) and the theme JSON (the colours are in the module). `tests/ctk_bundle_smoke.py` builds every one of these widgets, and the logo as a `CTkImage`, with a given Python under the real Tk; release-checks runs it on the candidate zip on Windows and the Mac (`results/ctk-smoke.txt`, in the summary). Passes on the dev env (3.13.18, Tk 9, 7 Dec). Left: see it pass in a release-checks run, on Windows above all, before step 3 uses these widgets.
-3. **CTk chrome:** `GUI_top`, `GUI_bottom`, the help/tooltip and popup widgets through the factories. Every GUI gets the new look outside its own rows.
-4. **Fold the hubs into the menu** (finding #11), before the conversion, so six windows are not converted only to be deleted. Ask Roberto first: the hubs are his design, and the TIPS send people to them. Keep what they add, a grouping by subject, as a menu category or a preset search (for example "Sentiments & emotions" listing its six tools); what opens a hub opens the menu at that group instead: the menu's "(ALL options GUI)" entries, Sentiment analysis's button, and for Narrative analysis also `GIS_symbolic_main`, `GUI_util`, `GUI_IO_util` and `NLP_setup_update_util`.
-5. **Per-GUI conversion in tranches**, re-running the branch's mechanical recipe on today's files instead of rebasing its 49 commits; use the branch commits as the reference for each GUI's quirks.
-
-Each PR carries before/after screenshots from `tests/gui_gallery.py` (in `roberto` since 1.6.43; unattended since 1.6.49, and run by the release-check workflow on Windows; the Mac runner cannot take screenshots, so on a Mac run it by hand).
+**Tk 9 on the Mac, disabled comboboxes:** a disabled ttk combobox draws like an enabled one and is 7 px wider (Tk's own drawing; no style fixes it). In DB SQL the fourth Cross-complex box touches the + button. Goes away when those rows become CTk.
 
 ## Outdated NLP tools and models
 
@@ -102,7 +82,7 @@ Scanned 28 Nov 2026 from `requirements.txt`, the model IDs in `src/` and the GUI
 ### NER and coreference
 
 - **NER, `djagatiya/ner-roberta-base-ontonotesv5-englishv4`:** adequate RoBERTa-base fine-tune (*judgment*). GLiNER sits beside it since 1.6.56, asked for the same 18 OntoNotes tags; letting users name their own entity types is what GLiNER could still add.
-- **Coreference:** CoreNLP (about 2016, pronouns only) and Stanza are the menu's first options; fastcoref ("BERT") also clusters nominal mentions. [Maverick](https://aclanthology.org/2024.acl-long.722) (ACL 2024, `pip install maverick-coref`) reports state of the art on CoNLL-2012 at much lower memory and time, but its official README licenses it CC BY-NC-SA 4.0 (checked 4 Dec 2026): non-commercial. Roberto's call whether an optional download under that licence is acceptable; if so, a second backend in `coreference_neural_util.py`. **Decided by Cora on 7 Dec:** the licence is acceptable (non-commercial use). Its PyPI package (1.0.7, June 2025) pins `protobuf==3.20`, `nltk==3.8.1`, `sentencepiece==0.2.0` and pulls hydra and pytorch-lightning, so vendor the model code (about 3,400 lines, mostly torch and transformers) as fastcoref is, rather than install it. Its README gives 83.6 CoNLL F1 on OntoNotes for `sapienzanlp/maverick-mes-ontonotes`, against 78.5 for F-coref (fastcoref's paper) and about 81 for the word-level models Stanza's is built on (Stanza publishes no score). Measure all three on a hand-coded fiction chapter before shipping it: OntoNotes is news and conversation.
+- **Coreference:** CoreNLP (pronouns only) and Stanza are the menu's first options; fastcoref also clusters nominal mentions. [Maverick](https://aclanthology.org/2024.acl-long.722) reports 83.6 CoNLL F1 on OntoNotes against 78.5 for fastcoref. Its licence (CC BY-NC-SA 4.0, non-commercial) is acceptable (Cora, 7 Dec). Vendor its model code as fastcoref is: its PyPI package pins old protobuf, nltk and sentencepiece. **Being measured** (7 Dec) on 100 LitBank fiction texts: fastcoref, LingMess, Stanza and the three Maverick models (OntoNotes, PreCo, LitBank); ship Maverick only if it beats fastcoref and Stanza there.
 
 ### Sentiment and emotion
 
@@ -122,13 +102,7 @@ Scanned 28 Nov 2026 from `requirements.txt`, the model IDs in `src/` and the GUI
 
 ### MALLET 2.1
 
-Built on `release/1.6.57` (7 Dec): `build-installers.yml` jlinks the pinned Temurin 17.0.21 JDK into `dist/NLP_Suite/jre` with the JRE's own 50 modules plus `jdk.jshell` (`--strip-debug --no-man-pages --no-header-files --compress=2`), and fails the build if any of those 51 is missing (jlink adds the seven modules `jdk.jshell` needs, 58 in all, 75 MB). `IO_libraries_util.MALLET_version_of_folder` accepts `bin` + `lib` (2.1) as well as `bin` + `class` (2.0.8); the download link, the file name (`mallet-2.1.1-bin.zip`, one zip for both systems) and the two MALLET TIPS point to GitHub (mimno/Mallet). Before a run, `topic_modeling_mallet_util.jshell_missing` stops a MALLET 2.1 run on a Java without `jdk.jshell` (a source checkout with a JRE) with a message, instead of MALLET's `NoClassDefFoundError: jdk/jshell/JShellException`. The release check's sweep gives the candidate MALLET 2.1.1 (checksum checked) and the baseline the 2021 build, so the compare lists any change in the topics.
-
-**Measured on the Mac** (5 Dec, Temurin 17.0.21): the runtime is 63 MB on disk without jshell, 75 MB with (43 and 52 MB compressed; the full JDK would be 177 MB compressed). The jshell runtime gives byte-identical output to Temurin's JRE for seven CoreNLP 4.6.0 pipelines (pcfg and nn parsers, coref + quote, gender, sentiment, OpenIE, NER/dates) on three sample texts, and for MALLET 2.0.8; MALLET 2.1.1 runs on it and matches 2.0.8's topics and document proportions (seed 1, one thread).
-
-**Still to check:** the jlink step on the Windows runner (the release check's build), and `mallet.bat` on Windows by hand (PLAN, Windows check).
-
-**Bundled, and out of Setup** (Cora, 7 Dec): MALLET 2.1.1 (Apache 2.0, 2.9 MB without its sample data) ships at `<app>/mallet`, checksum checked in the build; a source checkout downloads the same release there on its first MALLET run (`topic_modeling_mallet_util.ensure_MALLET`, `/mallet/` ignored by git). MALLET is no longer in Setup external software, and a MALLET row in an older `NLP_setup_external_software_config.csv` is dropped when read; the MALLET installation TIPS is gone. MALLET runs through Java directly (`java_command`: bin/mallet's options, the jars on the class path), which drops MALLET_HOME, the PATH juggling and the no-spaces rule. Checked on the Mac (7 Dec): the workflow's jlink and MALLET steps run as written; topic modeling on 10 sample texts through the bundled MALLET and the jlinked Java, with spaces in all three paths, 3 s; the first-use download from GitHub matches the checksum. The sweep uses the zip's own MALLET.
+Done on `release/1.6.57` (7 Dec): MALLET 2.1.1 ships with the app at `<app>/mallet` and runs on the bundled Java, which jlink now builds with `jdk.jshell` (75 MB); a source checkout downloads it on first use. It is out of Setup external software. Checked on the Mac with spaces in every path. **Left:** the release check's build on the Windows runner, and one MALLET run on Windows by hand.
 
 ### Knowledge graphs, lexicons, utilities
 
@@ -229,7 +203,6 @@ Measured 18 Nov 2026 over `src/` (223 files).
 
 - **Silent failures:** no bare `except:` is left, and since 1.6.56 the user-facing handlers of `IO_files_util`, `charts_util` (the all-charts function) and `file_filename_util` report in a window (`IO_user_interface_util.report_not_produced`). Left: `pass`/`print` handlers in the other modules; most are per-row or per-sentence and rightly go on. Next by size: `DB_PCACE_data_analysis_util`, `corpus_profiler_util`, `statistics_txt_util`.
 - **Statistics "Count" column:** `statistics_csv_util.ungrouped_stats_row` writes the column's sum under the header "Count" (as 1.6.49 did; seen in the 1.6.56 checks: VADER's Sentence ID "Count" 7782). Rename the header "Sum", or add a real count; either changes output, so a CHANGELOG line.
-- **PDF to Word on the Mac:** `test_file_converter_util_pdf.py::TestPdfToDocx::test_the_docx_holds_both_the_text_and_every_image` fails in `~/envs/NLP313` (2 of 3 images placed, 7 Dec), on `roberto` too; CI (Ubuntu) passes. Find which package version differs from CI's and whether the zip's `python-env` has it.
 - **Hygiene:** 496 unused variables (F841); about 900 `print()` calls (move to `logging` over time). Large modules (lines): `DB_PCACE_data_analysis_util` 7,731 · `charts_util` 5,620 · `corpus_profiler_util` 4,191 · `Stanford_CoreNLP_util` 3,563 · `statistics_txt_util` 3,033. When you open one for a feature, pull testable helpers out instead of adding in place.
 
 ## Bundle size
@@ -263,6 +236,7 @@ Each piece lands on `roberto` as its own squash-merged PR. `release/vX` is `robe
 ### Settled decisions and checks
 
 - **WSI keeps bert-base-uncased** (Cora, 7 Dec, back to the 3 Dec decision after trying the other way): the Embedding model setting is one choice shared by four sentence-level tools, and its sentence encoders are not trained to separate the senses of one word, so WSI does not read it (`WSI_util.WSI_MODEL`). Since 1.6.57 `WSI_classes` matches word pieces to words by character offsets (through `bert_context_embeddings_util`), not BERT's "##" marks, so any Hugging Face model would run; its output is byte-identical to 1.6.56 on three sample stories with four multi-piece keywords (7 Dec). A WSI-only model option could come later, after measuring sense quality with other models.
+- **Reminders** (1.6.58): the texts are in `lib/reminders.csv`, replaced by every release; the user's on/off choices in `reminders/reminders_choices.json`, kept by the updater. Choices made in an older `reminders/reminders.csv` are carried over once (`lib/reminders_shipped_1.6.56.json` tells them from what 1.6.56 shipped). The `config/` CSVs stay as they are: only the download links in them came from the release, and those are now read from the code.
 - **coreferee** is gone from `requirements.txt` (it pins `spacy<3.6` and broke the PyInstaller build). `fastcoref` replaces it. Don't re-add it. spaCy is unpinned.
 - **pygit2** is no longer a requirement (1.6.41): the source-checkout updater uses the `git` program. Don't re-add it.
 - **`lib/release_manifest.tsv`** is written by the build's last step before zipping (1.6.41). The self-updater relies on it to tell the user's files from the release's: any step that adds files to `dist/` must come before it.

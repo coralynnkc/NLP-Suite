@@ -2,7 +2,7 @@
 
 What comes next, in order, one line each. The evidence and the how for every item are in [docs/future-work.md](docs/future-work.md), under the section named in brackets. How to fix an issue is in [CLAUDE.md](CLAUDE.md#fixing-an-issue); how a release goes and is checked is in future-work's [Release checks](docs/future-work.md#release-checks). What has shipped is in [CHANGELOG.md](CHANGELOG.md).
 
-**Last updated:** 7 Dec 2026, after v1.6.56 (released 7 Dec). Releases and the decisions below are Cora's (handed over by Roberto).
+**Last updated:** 7 Dec 2026 (late), after v1.6.56 (released 7 Dec). Releases and the decisions below are Cora's (handed over by Roberto).
 
 ## Next, in order
 
@@ -15,7 +15,7 @@ Decided by Cora on 7 Dec: two releases and the documentation site are the goal; 
    - Maverick as a coreference option, vendored like fastcoref; ship it only if it beats fastcoref and Stanza on our fiction [NER and coreference]
    - the classifier on the configurable embeddings; characters from coreference, not only names (the character tools were checked by hand on 7 Dec and are fine)
    - re-time a fresh unzip's first BERTopic run on Windows [Performance]; GLiNER in the course (a TIPS session)
-3. **Release: UI** [UI overhaul], on `ctk/1.6.58` (from `release/1.6.57` with `ui/chrome-fixes` merged; reminders split done, the `config/` CSVs left). First `ui/chrome-fixes` (the ⓘ, version label, "Paste text…", RUN and CLOSE in the corner): check it on Windows (finding #20), then the rest of "Content and chrome first". Then the first-run experience (#580) and running-time estimates in the reminders (#883, #547).
+3. **Release: UI** [UI overhaul], on `ctk/1.6.58`. Done there: fewer popups, the reminders split, `GUI_theme_util` and its bundle check. Next: the shared chrome in CTk, the menu fully in CTk, then each tool's rows in batches (hubs kept), and a Windows check at 150 %. Then the first-run experience (#580) and running-time estimates in the reminders (#883, #547).
 4. **The documentation site in place of the wiki** (Docusaurus) [Documentation site]. Tell Roberto before switching.
 
 ## Later, or not at all
@@ -34,7 +34,7 @@ Decided by Cora on 7 Dec: two releases and the documentation site are the goal; 
 
 - His notes, triaged 3 Dec: send him the "his call" list (wishlist or close) and the 1.6.56 analysis features to confirm [Open issues, Roberto's notes].
 - #1566's "Normalize" label.
-- Folding the six hub windows into the menu, before the CTk conversion [UI overhaul, finding #11 and Proposed order].
+- Removing `NLP_welcome_main` and `DB_PCACE_data_analysis_tabbed_main`, which nothing opens [UI overhaul].
 
 ## Only if needed
 
