@@ -141,3 +141,43 @@ def test_the_paths_lay_out_side_by_side_or_stacked():
         assert [int(line.grid_info()["row"]) for line in box.lines] == [0, 1] and not box.side_by_side
     finally:
         root.destroy()
+
+
+# the menu of ticks (1.6.58): one menu in place of a menu, +, Reset and Show; run() reads the same list as before
+SWITCH = {"Case insensitive": "Case sensitive (default)"}
+
+
+def test_ticked_options_make_the_list_run_reads():
+    chosen = theme.tick_list(
+        ["Case insensitive", "Lemmatize", "Hapax"], {"Lemmatize"}, SWITCH, kept=["Exact match (default)"]
+    )
+    # a switch left off stands for its default; entries no tick shows are kept, first
+    assert chosen == ["Exact match (default)", "Case sensitive (default)", "Lemmatize"]
+    chosen = theme.tick_list(["Case insensitive", "Lemmatize"], {"Case insensitive"}, SWITCH, kept=[])
+    assert chosen == ["Case insensitive"]
+
+
+def test_ticks_read_back_from_the_list():
+    ticked = theme.ticked_in(["Case insensitive", "Lemmatize"], ["Case sensitive (default)", "Lemmatize", "Other"])
+    assert ticked == {"Lemmatize"}
+
+
+def test_the_label_names_what_is_ticked():
+    assert theme.tick_summary([]) == "None ticked"
+    assert theme.tick_summary(["Lemmatize"]) == "Lemmatize"
+    # parentheses dropped; past two names, a count
+    assert (
+        theme.tick_summary(["Exclude punctuation (word N-grams only)", "Lemmatize"]) == "Exclude punctuation, Lemmatize"
+    )
+    assert theme.tick_summary(["A", "B", "C", "D"]) == "A, B +2 more"
+
+
+def test_the_label_with_nothing_ticked_can_say_defaults():
+    assert theme.tick_summary([], empty="Defaults") == "Defaults"
+
+
+def test_a_stepper_steps_within_its_bounds():
+    assert theme.step_value("2", 1) == 3
+    assert theme.step_value("0", -1) == 0  # never below low
+    assert theme.step_value("5", 1, high=5) == 5
+    assert theme.step_value("abc", 1) == 1  # not a number counts as low

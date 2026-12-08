@@ -28,7 +28,17 @@ def test_each_entry_is_tied_to_a_variable():
         assert isinstance(variable, ast.Name), name
 
 
-def test_plus_K_is_read_from_its_variable():
-    entries = dict(_entries())
-    assert isinstance(entries["plus_K_words_entry"], ast.Name)
-    assert entries["plus_K_words_entry"].id == "plus_K_words_var"
+def test_minus_K_and_plus_K_are_read_from_their_variables():
+    # since 1.6.58 they are steppers, theme.stepper(parent, variable)
+    with open(MAIN, encoding="utf-8") as f:
+        tree = ast.parse(f.read())
+    tied = {}
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Assign)
+            and isinstance(node.value, ast.Call)
+            and getattr(node.value.func, "attr", "") == "stepper"
+            and isinstance(node.targets[0], ast.Name)
+        ):
+            tied[node.targets[0].id] = getattr(node.value.args[1], "id", None)
+    assert tied == {"minus_K_words_entry": "minus_K_words_var", "plus_K_words_entry": "plus_K_words_var"}

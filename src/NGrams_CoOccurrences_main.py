@@ -673,10 +673,10 @@ ngrams_options_menu_var.set("Case sensitive (default)")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.open_TIPS_x_coordinate, y_multiplier_integer, ngrams_options_menu_lb, True
 )
-ngrams_options_menu = theme.menu_button(
+# a menu of ticks in place of a menu, +, Reset and Show (1.6.58): what is ticked is what run() reads
+ngrams_options_menu = theme.tick_menu(
     GUI_IO_util.tool_parent(window),
     [
-        "Case sensitive (default)",
         "Case insensitive",
         "Hapax legomena (once-occurring words)",
         "Hapax legomena (once-occurring unigrams)",
@@ -691,7 +691,10 @@ ngrams_options_menu = theme.menu_button(
         "Repetition of words (last K words of a sentence/first N words of next sentence)",
         "Repetition of words across sentences (special ngrams)",
     ],
-    ngrams_options_menu_var,
+    ngrams_options_list,
+    switches={"Case insensitive": "Case sensitive (default)"},
+    defaults=["Case sensitive (default)", "Search within sentence (default)", "Exact match (default)"],
+    empty="Defaults",
 )
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -699,91 +702,14 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.open_TIPS_x_coordinate + 70,
     y_multiplier_integer,
     ngrams_options_menu,
-    True,
+    False,
     False,
     True,
     False,
     90,
     GUI_IO_util.open_TIPS_x_coordinate,
-    "Select the N-grams option; hit + button to add multiple options; Reset to start fresh; Show to display current selection.\nThe case-sensitive option will display the sum of all different cases and the individual cases (e.g., It is, it Is, It Is).",
+    "Tick the N-grams options; Reset in the menu goes back to the defaults.\nWithout Case insensitive, the routine will display the sum of all different cases and the individual cases (e.g., It is, it Is, It Is).",
 )
-
-
-add_ngrams_button = theme.button(GUI_IO_util.tool_parent(window), "+", command=lambda: activate_Ngrams_compute_var())  # noqa: PLW0108 (activate_Ngrams_compute_var is defined later)
-add_ngrams_button.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.style_add_ngrams_button_pos, y_multiplier_integer, add_ngrams_button, True
-)
-
-reset_ngrams_button = theme.button(
-    GUI_IO_util.tool_parent(window),
-    "Reset ",
-    command=lambda: reset_ngrams_options_list(),  # noqa: PLW0108 (reset_ngrams_options_list is defined later)
-)
-reset_ngrams_button.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.style_reset_ngrams_button_pos, y_multiplier_integer, reset_ngrams_button, True
-)
-
-show_ngrams_button = theme.button(GUI_IO_util.tool_parent(window), "Show", command=lambda: show_ngrams_options_list())  # noqa: PLW0108 (show_ngrams_options_list is defined later)
-show_ngrams_button.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.style_show_ngrams_button_pos, y_multiplier_integer, show_ngrams_button
-)
-
-
-def reset_ngrams_options_list():
-    Ngrams_compute_var.set(0)
-    ngrams_options_menu_var.set("")
-    ngrams_options_list.clear()
-    ngrams_options_menu_var.set("")
-    ngrams_options_menu_var.set("Case sensitive (default)")
-    ngrams_options_menu.configure(state="normal")
-
-
-def show_ngrams_options_list():
-    if len(ngrams_options_list) == 0:
-        mb.showwarning(title="Warning", message="There are no currently selected N-grams options.")
-    else:
-        mb.showwarning(
-            title="Warning",
-            message="The currently selected N-grams options are:\n\n"
-            + ",\n".join(ngrams_options_list)
-            + "\n\nPlease, press the RESET button (or ESCape) to start fresh.",
-        )
-
-
-def activate_Ngrams_compute_var():
-    # Disable the + after clicking on it and enable the class menu
-    add_ngrams_button.configure(state="disabled")
-    ngrams_options_menu.configure(state="normal")
-
-
-def activate_ngrams_options(*args):
-    if ngrams_options_menu_var.get() != "":
-        if (ngrams_options_menu_var.get() == "Case insensitive") and (
-            "Case sensitive (default)" in str(ngrams_options_list)
-        ):
-            ngrams_options_list.remove("Case sensitive (default)")
-        elif (ngrams_options_menu_var.get() == "Case sensitive (default)") and (
-            "Case insensitive" in str(ngrams_options_list)
-        ):
-            ngrams_options_list.remove("Case insensitive")
-        ngrams_options_list.append(ngrams_options_menu_var.get())
-        ngrams_options_menu.configure(state="disabled")
-        add_ngrams_button.configure(state="normal")
-        reset_ngrams_button.configure(state="normal")
-        show_ngrams_button.configure(state="normal")
-    else:
-        add_ngrams_button.configure(state="disabled")
-        reset_ngrams_button.configure(state="disabled")
-        show_ngrams_button.configure(state="disabled")
-        ngrams_options_menu.configure(state="normal")
-
-
-ngrams_options_menu_var.trace_add("write", activate_ngrams_options)
-
-activate_ngrams_options()
 
 
 def activate_default_ngrams_options(*args):
@@ -795,6 +721,7 @@ def activate_default_ngrams_options(*args):
 
 
 activate_default_ngrams_options()
+theme.tick_refresh(ngrams_options_menu)
 
 
 search_words_var.set("")
@@ -824,115 +751,25 @@ viewer_options_menu_var.set("Case sensitive (default)")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, viewer_menu_lb, True
 )
-viewer_options_menu = theme.menu_button(
+# a menu of ticks in place of a menu, +, Reset and Show (1.6.58); Normalize and Scale, never available, left out
+viewer_options_menu = theme.tick_menu(
     GUI_IO_util.tool_parent(window),
-    [
-        "Case sensitive (default)",
-        "Case insensitive",
-        "Lemmatize",
-        "Exact match (default)",
-        "Partial match",
-        "Search within sentence (default)",
-        "Search within document",
-        "Normalize results",
-        "Scale results",
-    ],
-    viewer_options_menu_var,
+    ["Case insensitive", "Lemmatize", "Partial match", "Search within document"],
+    viewer_options_list,
+    switches={
+        "Case insensitive": "Case sensitive (default)",
+        "Partial match": "Exact match (default)",
+        "Search within document": "Search within sentence (default)",
+    },
+    defaults=["Case sensitive (default)", "Search within sentence (default)", "Exact match (default)"],
+    empty="Defaults",
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
     GUI_IO_util.NGrams_Co_occurrences_Viewer_viewer_options_menu_pos,
     y_multiplier_integer,
     viewer_options_menu,
-    True,
 )
-
-add_viewer_button = theme.button(GUI_IO_util.tool_parent(window), "+", command=lambda: activate_viewer_var())  # noqa: PLW0108 (activate_viewer_var is defined later)
-add_viewer_button.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.style_add_ngrams_button_pos, y_multiplier_integer, add_viewer_button, True
-)
-
-reset_viewer_button = theme.button(
-    GUI_IO_util.tool_parent(window),
-    "Reset ",
-    command=lambda: reset_viewer_options_list(),  # noqa: PLW0108 (reset_viewer_options_list is defined later)
-)
-reset_viewer_button.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.style_reset_ngrams_button_pos, y_multiplier_integer, reset_viewer_button, True
-)
-
-show_viewer_button = theme.button(GUI_IO_util.tool_parent(window), "Show", command=lambda: show_viewer_options_list())  # noqa: PLW0108 (show_viewer_options_list is defined later)
-show_viewer_button.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.style_show_ngrams_button_pos, y_multiplier_integer, show_viewer_button, False
-)
-
-
-def reset_viewer_options_list():
-    viewer_options_list.clear()
-    activate_default_viewer_options()
-    viewer_options_menu.configure(state="normal")
-
-
-def show_viewer_options_list():
-    if len(viewer_options_list) == 0:
-        mb.showwarning(title="Warning", message="There are no currently selected VIEWER options.")
-    else:
-        mb.showwarning(
-            title="Warning",
-            message="The currently selected VIEWER options are:\n\n  "
-            + "\n  ".join(viewer_options_list)
-            + "\n\nPlease, press the RESET button (or ESCape) to start fresh.",
-        )
-
-
-def activate_viewer_var():
-    # Disable the + after clicking on it and enable the menu
-    add_viewer_button.configure(state="disabled")
-    viewer_options_menu.configure(state="normal")
-    # activate_viewer_options()
-
-
-def activate_viewer_options(*args):
-    if viewer_options_menu_var.get() != "":
-        if "Normalize" in viewer_options_menu_var.get() or "Scale" in viewer_options_menu_var.get():
-            mb.showwarning(title="Warning", message="The option is not available yet.\n\nSorry!")
-            return
-        # remove the case option, when a different one is selected
-        if "Search within document" in viewer_options_menu_var.get() and "Search within sentence (default)" in str(
-            viewer_options_list
-        ):
-            viewer_options_list.remove("Search within sentence (default)")
-        if "Search within sentence (default)" in viewer_options_menu_var.get() and "Search within document" in str(
-            viewer_options_list
-        ):
-            viewer_options_list.remove("Search within document")
-        if "insensitive" in viewer_options_menu_var.get() and "sensitive" in str(viewer_options_list):
-            viewer_options_list.remove("Case sensitive (default)")
-        if "sensitive" in viewer_options_menu_var.get() and "insensitive" in str(viewer_options_list):
-            viewer_options_list.remove("Case insensitive")
-        if "Partial match" in viewer_options_menu_var.get() and "Exact match" in str(viewer_options_list):
-            viewer_options_list.remove("Exact match (default)")
-        if "Exact match (default)" in viewer_options_menu_var.get() and "Partial match" in str(viewer_options_list):
-            viewer_options_list.remove("Partial match")
-        if viewer_options_menu_var.get() not in viewer_options_list:
-            viewer_options_list.append(viewer_options_menu_var.get())
-        viewer_options_menu.configure(state="disabled")
-        add_viewer_button.configure(state="normal")
-        reset_viewer_button.configure(state="normal")
-        show_viewer_button.configure(state="normal")
-    else:
-        add_viewer_button.configure(state="disabled")
-        reset_viewer_button.configure(state="disabled")
-        show_viewer_button.configure(state="disabled")
-        viewer_options_menu.configure(state="normal")
-
-
-viewer_options_menu_var.trace_add("write", activate_viewer_options)
-
-activate_viewer_options()
 
 
 def activate_default_viewer_options(*args):
@@ -945,6 +782,7 @@ def activate_default_viewer_options(*args):
 
 
 activate_default_viewer_options()
+theme.tick_refresh(viewer_options_menu)
 
 Ngrams_search_var.set(0)
 Ngrams_search_checkbox = theme.checkbox(
@@ -1040,7 +878,8 @@ minus_K_words_var = tk.IntVar()
 plus_K_words_var = tk.IntVar()
 
 minus_K_words_var.set(0)
-minus_K_words_entry = tk.Entry(window, textvariable=minus_K_words_var)  # extract_sentences_search_words_var)
+# a whole number with ▲ ▼ (1.6.58), in place of a 3-character entry
+minus_K_words_entry = theme.stepper(GUI_IO_util.tool_parent(window), minus_K_words_var)
 minus_K_words_entry.configure(width=3, state="disabled")
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -1065,7 +904,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 
 plus_K_words_var.set(0)
 # its variable, which run() reads: it was given a position constant plus 115, so +K was never read (1.6.58)
-plus_K_words_entry = tk.Entry(window, textvariable=plus_K_words_var)
+plus_K_words_entry = theme.stepper(GUI_IO_util.tool_parent(window), plus_K_words_var)
 plus_K_words_entry.configure(width=3, state="disabled")
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -1238,6 +1077,10 @@ def clear(e):
     # within_sentence_co_occurrence_search_var.set(0)
     viewer_options_menu_var.set("Case sensitive (default)")
     temporal_aggregation_var.set("year")
+    activate_default_ngrams_options()
+    activate_default_viewer_options()
+    theme.tick_refresh(ngrams_options_menu)
+    theme.tick_refresh(viewer_options_menu)
     activate_all_options()
     GUI_util.clear("Escape")
 
@@ -1255,9 +1098,6 @@ def activate_all_options():
     CoOcc_viewer_checkbox.configure(state="normal")
     minus_K_words_entry.configure(state="disabled")
     plus_K_words_entry.configure(state="disabled")
-    add_viewer_button.configure(state="disabled")
-    reset_viewer_button.configure(state="disabled")
-    show_viewer_button.configure(state="disabled")
     # within_sentence_co_occurrence_search_checkbox.configure(state='disabled')
     search_words_entry.configure(state="normal")
     date_options_checkbox.configure(state="normal")
@@ -1298,9 +1138,6 @@ def activate_all_options():
     elif ngrams_viewer_var.get() or CoOcc_Viewer_var.get():
         Ngrams_viewer_checkbox.configure(state="normal")
         CoOcc_viewer_checkbox.configure(state="normal")
-        add_viewer_button.configure(state="normal")
-        reset_viewer_button.configure(state="normal")
-        show_viewer_button.configure(state="normal")
         # within_sentence_co_occurrence_search_checkbox.configure(state='normal')
         Ngrams_compute_checkbox.configure(state="disabled")
         Ngrams_search_checkbox.configure(state="disabled")
@@ -1310,6 +1147,7 @@ def activate_all_options():
 
     elif Ngrams_search_var.get():
         Ngrams_compute_checkbox.configure(state="disabled")
+        viewer_options_menu.configure(state="normal")  # the csv search reads them too (run)
         minus_K_words_entry.configure(width=3, state="normal")
         plus_K_words_entry.configure(width=3, state="normal")
         Ngrams_compute_checkbox.configure(state="disabled")
@@ -1394,7 +1232,7 @@ def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
         help_button_x_coordinate,
         y_multiplier_integer,
         "NLP Suite Help",
-        "Please, use the dropdown menu to select different options for N-grams. Clisk the + button to select more options; the Reset button to start fresh; the Show button to visualize the options already selected.\n\nIn INPUT the script expects a single txt file or a directory containing a set of txt files.\n\nIn OUTPUT, the script generates the following three files:\n  1. csv file of frequencies of the twenty most frequent words;\n  2. csv file of the following statistics for each column in the previous csv file and for each document in the corpus: Count, Mean, Mode, Median, Standard deviation, Minimum, Maximum, Skewness, Kurtosis, 25% quantile, 50% quantile; 75% quantile;\n  3. Excel line chart of the number of sentences and words for each document.",
+        "Please, tick the N-grams options you want in the menu; the menu shows what is ticked, and its Reset goes back to the defaults.\n\nIn INPUT the script expects a single txt file or a directory containing a set of txt files.\n\nIn OUTPUT, the script generates the following three files:\n  1. csv file of frequencies of the twenty most frequent words;\n  2. csv file of the following statistics for each column in the previous csv file and for each document in the corpus: Count, Mean, Mode, Median, Standard deviation, Minimum, Maximum, Skewness, Kurtosis, 25% quantile, 50% quantile; 75% quantile;\n  3. Excel line chart of the number of sentences and words for each document.",
     )
     y_multiplier_integer = GUI_IO_util.place_help_button(
         window,
@@ -1408,7 +1246,7 @@ def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
         help_button_x_coordinate,
         y_multiplier_integer,
         "NLP Suite Help",
-        'Please, use the dropdown menu to select various options that can be applied to the VIEWER. Multiple criteria can be seleced by clicking on the + button. Currently selected criteria can be displayed by clicking on the Show button.\n\nYou can make your searches CASE SENSITIVE.\n\nYou can NORMALIZE results. Only works for N-Grams. Formula: search word frequency / total number of all words e.g: word "nurse" occurs once in year 1892, and year 1892 has a total of 1000 words. Then the normalized frequency will be 1/1000.\n\nYou can SCALE results. Only works for N-Grams. It applies the min-max normalization to frequency of search words. After the min-max normalization is done, each column of data (i.e., each search word) will fall in the same range.\n\nYou can LEMMATIZE words for your searches (e.g., be instead of being, is, was). The routine relies on Stanza for lemmatizing words. WHEN LEMMATIZING THE INPUT TEXT, SEARCH WORDS WILL ALSO BE LEMMATIZED.\n\nFinally, you can select to display minimal information or full information.',
+        "Please, tick the options that apply to the search and the VIEWERs in the menu; the menu shows what is ticked, and its Reset goes back to the defaults.\n\nYou can make your searches CASE SENSITIVE.\n\nYou can LEMMATIZE words for your searches (e.g., be instead of being, is, was). The routine relies on Stanza for lemmatizing words. WHEN LEMMATIZING THE INPUT TEXT, SEARCH WORDS WILL ALSO BE LEMMATIZED.\n\nFinally, you can select to display minimal information or full information.",
     )
     y_multiplier_integer = GUI_IO_util.place_help_button(
         window,
@@ -1466,10 +1304,7 @@ The NGrams_CoOccurrences script allows searches for Ngrams or word co-occurrence
 
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 # +, Reset and Show right after their menu, not in columns spread to line up with other rows (1.6.58)
-GUI_IO_util.keep_together(
-    ngrams_options_menu_lb, ngrams_options_menu, add_ngrams_button, reset_ngrams_button, show_ngrams_button
-)
-GUI_IO_util.keep_together(viewer_options_menu, add_viewer_button, reset_viewer_button, show_viewer_button)
+GUI_IO_util.keep_together(ngrams_options_menu_lb, ngrams_options_menu)
 GUI_IO_util.keep_together(
     csv_file, minus_K_lb, minus_K_words_entry, plus_K_lb, plus_K_words_entry, gap=12, column_of=ngrams_menu
 )
@@ -1484,9 +1319,6 @@ GUI_IO_util.show_when(
     ngrams_number_menu,
     ngrams_options_menu_lb,
     ngrams_options_menu,
-    add_ngrams_button,
-    reset_ngrams_button,
-    show_ngrams_button,
 )
 # the search words and their options serve the csv search and both VIEWERs
 GUI_IO_util.show_when(
@@ -1496,9 +1328,6 @@ GUI_IO_util.show_when(
     search_words_entry,
     viewer_menu_lb,
     viewer_options_menu,
-    add_viewer_button,
-    reset_viewer_button,
-    show_viewer_button,
 )
 GUI_IO_util.show_when(
     Ngrams_search_var.get,

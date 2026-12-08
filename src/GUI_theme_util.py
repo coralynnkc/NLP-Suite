@@ -309,6 +309,239 @@ def menu_button(parent, values, variable=None, title=None, command=None, *, plac
     return b
 
 
+def tick_list(options, ticked, switches=None, *, kept=()):
+    """The list a tool's run() reads, from the ticks: the entries no tick shows (kept), then each ticked option in
+    menu order; a switch left unticked stands for its default (switches: {tick label: default entry})."""
+    switches = switches or {}
+    chosen = list(kept)
+    for option in options:
+        if option in ticked:
+            chosen.append(option)
+        elif option in switches:
+            chosen.append(switches[option])
+    return chosen
+
+
+def ticked_in(options, chosen):
+    """The options ticked, read back from a list (after a tool's own code cleared or set it)."""
+    return {option for option in options if option in chosen}
+
+
+def tick_summary(labels, *, shown=2, empty="None ticked"):
+    """A menu of ticks' label: what is ticked, without the parentheses; past two names, a count."""
+    import re
+
+    names = [re.sub(r"\s*\(.*?\)", "", label).strip() for label in labels]
+    if not names:
+        return empty
+    if len(names) <= shown:
+        return ", ".join(names)
+    return f"{', '.join(names[:shown])} +{len(names) - shown} more"
+
+
+def tick_menu(parent, options, chosen, *, switches=None, defaults=None, command=None, empty="None ticked"):
+    """A menu of ticks, in place of a menu whose picks were added with +, cleared with Reset and listed with Show.
+
+    chosen is the list the tool's run() reads; it is changed in place, so run() and the tool's Escape handler keep
+    working. switches: {tick label: entry when unticked}, for an option whose opposite is the default ("Case
+    insensitive" stands for "Case sensitive (default)"). defaults: chosen after Reset (by default, as it is now).
+    empty: the label with nothing ticked ("Defaults" where the defaults still apply).
+    The menu stays open while you tick; Reset, Done, Escape or a click outside closes it. refresh() reads the ticks
+    back from chosen after the tool's own code changed it."""
+    import tkinter as tk
+
+    import customtkinter as ctk
+
+    switches = switches or {}
+    managed = set(options) | set(switches.values())
+    defaults = list(chosen) if defaults is None else list(defaults)
+    variables = {option: tk.IntVar(value=0) for option in options}
+    b = ctk.CTkButton(
+        parent,
+        anchor="w",
+        text="",
+        width=0,
+        height=30,
+        font=font(13),
+        fg_color=CARD,
+        border_width=1,
+        border_color=BUTTON_BORDER,
+        text_color=TEXT,
+        text_color_disabled=DISABLED_TEXT,
+        hover_color=FIELD,
+        corner_radius=CORNER,
+    )
+    add_chevron(b)
+    tip = Tooltip(b, "")
+    state: dict = {"popup": None}
+
+    def label():
+        ticked = [option for option in options if variables[option].get()]
+        b.configure(text=menu_text(tick_summary(ticked, empty=empty)))
+        b.configure(width=b.cget("font").measure(b.cget("text")) + 40)
+        tip.text = "\n".join(ticked)
+
+    def refresh():
+        on = ticked_in(options, chosen)
+        for option in options:
+            variables[option].set(1 if option in on else 0)
+        label()
+
+    def write():
+        kept = [entry for entry in chosen if entry not in managed]
+        ticked = {option for option in options if variables[option].get()}
+        chosen[:] = tick_list(options, ticked, switches, kept=kept)
+        label()
+        if command:
+            command(list(chosen))
+
+    def reset():
+        chosen[:] = defaults
+        refresh()
+        if command:
+            command(list(chosen))
+        close()
+
+    def close(_event=None):
+        popup = state["popup"]
+        if popup is not None:
+            state["popup"] = None
+            popup.grab_release()
+            popup.destroy()
+
+    def outside(event):
+        popup = state["popup"]
+        if popup is None:
+            return
+        x, y = event.x_root - popup.winfo_rootx(), event.y_root - popup.winfo_rooty()
+        if not (0 <= x < popup.winfo_width() and 0 <= y < popup.winfo_height()):
+            close()
+
+    def open_popup():
+        if state["popup"] is not None:
+            close()
+            return
+        tip.hide()
+        popup = tk.Toplevel(b)
+        popup.wm_overrideredirect(True)
+        popup.configure(background=BUTTON_BORDER)
+        box = ctk.CTkFrame(popup, fg_color=CARD, corner_radius=0)
+        box.pack(padx=1, pady=1)
+        for option in options:
+            checkbox(box, option, variable=variables[option], command=write).pack(anchor="w", padx=14, pady=(6, 0))
+        foot = ctk.CTkFrame(box, fg_color="transparent")
+        foot.pack(fill="x", padx=14, pady=12)
+        button(foot, "Done", command=close).pack(side="right")
+        button(foot, "Reset", command=reset).pack(side="right", padx=(0, 8))
+        popup.update_idletasks()
+        x, y = clamp_tooltip(
+            b.winfo_rootx(),
+            b.winfo_rooty() + b.winfo_height() + 2,
+            tip_w=popup.winfo_reqwidth(),
+            tip_h=popup.winfo_reqheight(),
+            screen_w=b.winfo_screenwidth(),
+            screen_h=b.winfo_screenheight(),
+            widget_top=b.winfo_rooty(),
+        )
+        popup.wm_geometry(f"+{x}+{y}")
+        popup.bind("<ButtonPress-1>", outside, add="+")
+        popup.bind("<Escape>", close)
+        state["popup"] = popup
+        popup.lift()
+        popup.focus_force()
+        popup.grab_set()
+
+    b.configure(command=open_popup)
+    setattr(b, "refresh", refresh)  # noqa: B010
+    setattr(b, "close", close)  # noqa: B010
+    setattr(b, "variables", variables)  # noqa: B010
+    refresh()
+    return b
+
+
+def tick_refresh(menu):
+    """Read a menu of ticks' ticks back from its list, after the tool's own code changed the list."""
+    menu.refresh()
+
+
+def step_value(text, delta, low=0, high=None):
+    """A stepper's next value: what is typed, plus delta, kept within low and high; anything not a whole number
+    counts as low."""
+    try:
+        value = int(str(text).strip())
+    except ValueError:
+        value = low
+    value += delta
+    if high is not None:
+        value = min(value, high)
+    return max(value, low)
+
+
+def stepper(parent, variable, *, low=0, high=None):
+    """A whole number with ▲ and ▼ beside it, and the arrow keys (1.6.58): in place of a 3-character Tk Entry
+    (N-grams' -K and +K). Takes configure(state=...) as that Entry did; its width is ignored."""
+    import tkinter as tk
+
+    import customtkinter as ctk
+
+    class Stepper(ctk.CTkFrame):
+        def __init__(self):
+            super().__init__(parent, fg_color=CARD, border_width=1, border_color=BUTTON_BORDER, corner_radius=CORNER)
+            self.entry = ctk.CTkEntry(
+                self,
+                textvariable=variable,
+                width=26,
+                height=18,
+                border_width=0,
+                fg_color=CARD,
+                text_color=TEXT,
+                font=font(13),
+                justify="center",
+            )
+            self.entry.pack(side="left", padx=(6, 0), pady=1)
+            # plain labels, not buttons: a CTk button keeps inner padding that set its two arrows apart (Cora)
+            arrows = tk.Frame(self, background=CARD)
+            arrows.pack(side="left", padx=(0, 4), pady=1)
+            self.arrows = []
+            # flat triangles drawn on a canvas, wider than tall (Cora: "like obtuse isosceles"); text glyphs are
+            # as tall as they are wide
+            for points, delta in (((4, 8, 12, 8, 8, 4), 1), ((4, 2, 12, 2, 8, 6), -1)):
+                arrow = tk.Canvas(arrows, width=16, height=10, background=CARD, highlightthickness=0, borderwidth=0)
+                arrow.create_polygon(*points, fill=TEXT, outline="", tags="mark")
+                arrow.bind("<Button-1>", lambda e, d=delta: self.step(d))
+                arrow.bind("<Enter>", lambda e, w=arrow: self._hover(w, FIELD_HOVER))
+                arrow.bind("<Leave>", lambda e, w=arrow: self._hover(w, CARD))
+                arrow.pack()
+                self.arrows.append(arrow)
+            self.entry.bind("<Up>", lambda e: self.step(1))
+            self.entry.bind("<Down>", lambda e: self.step(-1))
+
+        def _hover(self, arrow, colour):
+            if str(self.entry.cget("state")) != "disabled":
+                arrow.configure(background=colour)
+
+        def step(self, delta):
+            if str(self.entry.cget("state")) != "disabled":
+                variable.set(step_value(self.entry.get(), delta, low, high))
+
+        def get(self):
+            return self.entry.get()
+
+        def configure(self, require_redraw=False, **kwargs):  # pyright: ignore[reportIncompatibleMethodOverride]
+            kwargs.pop("width", None)
+            state = kwargs.pop("state", None)
+            if state is not None:
+                self.entry.configure(state=state, text_color=TEXT if state == "normal" else DISABLED_TEXT)
+                for arrow in self.arrows:
+                    arrow.itemconfigure("mark", fill=TEXT if state == "normal" else DISABLED_TEXT)
+            if kwargs:
+                super().configure(require_redraw=require_redraw, **kwargs)
+
+        config = configure  # pyright: ignore[reportAssignmentType]
+
+    return Stepper()
+
+
 def value_field(parent, variable, width=420):
     """A read-only value on a light field (a path, a url, a list), in place of a disabled tk.Entry: it follows variable."""
     import customtkinter as ctk

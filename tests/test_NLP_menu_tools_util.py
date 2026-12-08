@@ -334,3 +334,13 @@ def test_the_parser_shows_in_tools_that_read_it(tmp_path):
     assert not tools.uses_parser(str(tmp_path), "wordclouds_main.py")
     assert not tools.uses_parser(str(tmp_path), "NLP_setup_IO_main.py")
     assert not tools.uses_parser(str(tmp_path), "missing_main.py")
+
+
+def test_a_tool_whose_util_reads_the_parser_uses_it(tmp_path):
+    # Nominalization tags words through basic_NLP_util, which reads the setting; its window file never does
+    (tmp_path / "nominalization_main.py").write_text("import nominalization_util\n")
+    (tmp_path / "nominalization_util.py").write_text("tagged = basic_NLP_util.basic_nlp_many(texts)\n")
+    (tmp_path / "wordclouds_main.py").write_text("x = 1\n")
+    (tmp_path / "wordclouds_util.py").write_text("y = 2\n")
+    assert tools.uses_parser(str(tmp_path), "nominalization_main.py")
+    assert not tools.uses_parser(str(tmp_path), "wordclouds_main.py")

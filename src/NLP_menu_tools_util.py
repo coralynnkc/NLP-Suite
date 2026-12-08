@@ -428,8 +428,15 @@ def uses_parser(src_dir: str, script_name: str) -> bool:
     parser and language at the top of the window). The setup windows and the menu show them elsewhere."""
     if not script_name or script_name.startswith("NLP_setup") or "NLP_menu_main" in script_name:
         return False
-    try:
-        with open(os.path.join(src_dir, script_name), encoding="utf-8") as f:
-            return "read_NLP_package_language_config(" in f.read()
-    except OSError:
-        return False
+    # the window file, then its _util, where a tool's logic reads the setting or tags words through basic_NLP_util
+    # (which reads it): Nominalization's window never reads it, yet its words are tagged by the chosen package
+    marks = ("read_NLP_package_language_config(", "basic_NLP_util.")
+    found = False
+    for name in (script_name, script_name.replace("_main.py", "_util.py")):
+        try:
+            with open(os.path.join(src_dir, name), encoding="utf-8") as f:
+                text = f.read()
+        except OSError:
+            continue
+        found = found or any(mark in text for mark in marks)
+    return found
