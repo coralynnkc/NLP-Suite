@@ -509,6 +509,7 @@ def _parser_menu(parent):
         setup_menu.set(SETUP_PARSER)
 
     menu = theme.menu_button(parent, ["Change parser & language…"], title=parser_summary(), command=pick)
+    menu.configure(fg_color=theme.FIELD_HOVER, border_width=0, hover_color="#dcdce0", font=theme.font(12), height=26)
 
     def refresh(_event=None):
         if menu.winfo_exists():
@@ -579,23 +580,26 @@ def display_header(scriptName=""):
     if "NLP_menu_main" in scriptName:  # the familiar pilot's menu: what to do here, not the suite's full name
         title, text = "Pick a tool", "Set up once on the left, then search or browse the tools on the right."
     title_row = ctk.CTkFrame(header, fg_color="transparent")
-    title_row.grid(row=0, column=1, sticky="sw")
+    title_row.grid(row=0, column=1, sticky="sew")
+    header.grid_columnconfigure(1, weight=1)  # the title's row reaches the right edge, for the parser chip
     title_label = theme.label(title_row, title, bold=True, size=20)
     title_label.pack(side="left", anchor="s")
     line_row = ctk.CTkFrame(header, fg_color="transparent")
-    line_row.grid(row=1, column=1, sticky="nw")
+    line_row.grid(row=1, column=1, sticky="new")
     line = theme.label(line_row, text, muted=True, size=13)
     line.configure(wraplength=900, justify="left")
     line.pack(side="left", anchor="n")
-    # the parser and language at the top (the pilot's rule), after the shorter of the two lines, so the window is
-    # no wider: after the title, unless the title is the longer (SVO's fills its window)
+    # the parser and language at the top right, a soft chip as in the pilot (outlined beside the title it looked
+    # like a second title, Cora, 8 Dec); on the line under the title when the title leaves no room beside it, so
+    # the window is no wider (SVO's fills its window)
     if uses_parser(scriptName):
+        menu = _parser_menu(header)
         header.update_idletasks()
-        on_title = title_label.winfo_reqwidth() <= line.winfo_reqwidth()
-        menu = _parser_menu(title_row if on_title else line_row)
-        menu.pack(side="left", anchor="s" if on_title else "n", padx=(16, 0), pady=(0, 1) if on_title else 0)
+        on_title = title_label.winfo_reqwidth() + menu.winfo_reqwidth() + 24 <= line.winfo_reqwidth()
+        menu.pack(in_=title_row if on_title else line_row, side="right", anchor="n", padx=(24, 0))
+        menu.lift()
     if GUI_IO_util.grid_layout_enabled:
-        header.grid(row=0, column=0, padx=theme.PAD, pady=(theme.PAD - 4, 12), sticky="w")
+        header.grid(row=0, column=0, padx=theme.PAD, pady=(theme.PAD - 4, 12), sticky="ew")
     else:
         # a GUI on the old fixed layout places its first row at y=90: the header fits above it
         header.place(x=theme.PAD, y=12)

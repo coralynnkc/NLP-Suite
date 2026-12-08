@@ -11,7 +11,7 @@ release workflow). Keep the newest version's section at the very top and update 
 - **"Open another tool"** is one menu in place of the "GUIs available for more analyses" tick, which only enabled a menu beside it: pick a tool and it opens.
 - **A file you choose with a tool's own button** (a csv to search, a dictionary) shows like INPUT and OUTPUT, its name in bold and where it is, or "No file chosen", in place of an empty grey field 130 characters wide. Its ↗ is inside, after the name, as on the INPUT and OUTPUT lines, once there is a file to open; the separate ↗ button before it is gone, and the other ↗ buttons have no box around them. Nominalization is half as wide, N-grams a sixth narrower.
 - **An ⓘ only where its help says more than the row's label.** The INPUT/OUTPUT card has none: each of its buttons says what it does when you point at it.
-- **The parser and language at the top** of every tool that uses them ("Stanza · English"), beside the tool's name; pick it to change them.
+- **The parser and language at the top right** of every tool that uses them, a grey "Stanza · English" chip; pick it to change them.
 - **Only the ticked analysis's options show** (N-grams, Style analysis, Statistics, Corpus profiler so far): an unticked analysis is one line, and its options appear when you tick it.
 - **N-grams: each menu's +, Reset and Show sit right after it**, and the csv to search, -K and +K right after their tick, instead of across the window. **+K is read again**: its field was tied to a screen position instead of its value, so the K words after a match were never used.
 - **N-grams, Style analysis and Statistics: Run waits for an analysis to be ticked** ("Tick an analysis" beside it) instead of starting and then warning.
