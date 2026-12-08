@@ -154,6 +154,7 @@ def test_downloaded_suite_does_not_offer_java(iolib):
     assert "Java (JDK)" not in iolib.external_software_choices(downloaded=True)
     assert "Java (JDK)" in iolib.external_software_choices(downloaded=False)
     assert iolib.external_software_choices(downloaded=True)[:3] == ["Stanford CoreNLP", "Gephi", "Google Earth Pro"]
+    assert "MALLET" not in iolib.external_software_choices(downloaded=False)  # comes with the NLP Suite (1.6.57)
 
 
 # MALLET 2.1 (bin and lib, no class) was refused as "not supported yet" until the download's Java had jdk.jshell
@@ -175,3 +176,11 @@ def test_the_bundled_mallet_is_the_app_folders_mallet(iolib, tmp_path):
     assert iolib.bundled_MALLET_dir([str(app)]) is None
     (app / "mallet" / "lib").mkdir()
     assert iolib.bundled_MALLET_dir([str(tmp_path / "other"), str(app)]) == str(app / "mallet")
+
+
+def test_a_mallet_row_saved_by_an_older_release_is_dropped(iolib, tmp_path, monkeypatch):
+    (tmp_path / "NLP_setup_external_software_config.csv").write_text(
+        "Software,Installation_path,Download_link\nStanford CoreNLP,/c,u\nMALLET,/m,u\nWordNet,/w,u\n"
+    )
+    monkeypatch.setattr(iolib.GUI_IO_util, "configPath", str(tmp_path))
+    assert [row[0] for row in iolib.get_existing_software_config()] == ["Software", "Stanford CoreNLP", "WordNet"]
