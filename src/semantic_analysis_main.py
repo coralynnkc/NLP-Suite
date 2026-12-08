@@ -884,7 +884,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     False,
     90,
     GUI_IO_util.labels_x_coordinate,
-    "Tick the checkbox to run the word sense induction (WSI) algorithm to automatically identify the different senses expressed by a word used in your corpus based on Lucy & Bamman, 2021, BERT model.\n\nThe model is bert-base-uncased, unless you choose another Embedding model in Setup > NLP package and language (any Hugging Face model, multilingual ones included).\n\nAdjust the various options in the next line of widgets to control the model parameters.",
+    "Tick the checkbox to run the word sense induction (WSI) algorithm to automatically identify the different senses expressed by a word used in your corpus based on Lucy & Bamman, 2021, BERT model.\n\nThe model is bert-base-uncased (English); the Embedding model chosen in Setup > NLP package and language does not apply to WSI.\n\nAdjust the various options in the next line of widgets to control the model parameters.",
 )
 
 k_means_min_var = GUI_IO_util.Slider(window, 2, 9)

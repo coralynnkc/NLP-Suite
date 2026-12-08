@@ -29,8 +29,6 @@ release workflow). Keep the newest version's section at the very top and update 
 - File classifier: an empty row with a repeated help text is gone.
 
 ## v1.6.57
-- **Word sense induction (WSI) uses the Embedding model you choose** in Setup ▸ NLP package and language, as BERTopic, semantic similarity, BERT word embeddings and the text classifier already did. Any Hugging Face model works, including the multilingual ones for texts in other languages. Left unset, WSI keeps bert-base-uncased and its senses are the same as before.
-
 - **MALLET comes with the NLP Suite, and is gone from Setup external software.** The download now includes MALLET 2.1.1 and the Java it needs, so topic modeling via MALLET works with nothing to set up; run from source code, the NLP Suite downloads MALLET into its `mallet` folder the first time (3 MB). Folders with spaces in their paths now work for the corpus and the output: the NLP Suite runs MALLET through Java directly instead of through MALLET's scripts, which broke on spaces. A MALLET folder chosen in an older release is no longer used.
 
 ## v1.6.56

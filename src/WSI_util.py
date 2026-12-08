@@ -171,9 +171,15 @@ def get_data(inputFilename, inputDir, Word2Vec_Dir, u_vocab="", *, fileType=".tx
     return all_sent, all_vocab, Word2Vec_Dir, docs, o_paths
 
 
+# WSI does not follow the Embedding model setting (Cora, 7 Dec): that one choice is shared by four sentence-level
+# tools, and the sentence encoders it offers are not trained to separate the senses of one word, the job WSI's
+# clustering of masked-language-model vectors does (Amrami & Goldberg; Lucy & Bamman). WSI_classes still matches
+# word pieces to words by character offsets, so another model could be given its own WSI option later.
+WSI_MODEL = "bert-base-uncased"
+
+
 def _model_id():
-    """The embedding model of the Parser & language setup, else bert-base-uncased (WSI's own)."""
-    return embedding_model_util.model_for("WSI")
+    return WSI_MODEL
 
 
 def _first_download_alert(model_id):
