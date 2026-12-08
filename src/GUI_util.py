@@ -379,6 +379,16 @@ def show_run_status(beside=None):
     update()
 
 
+def _set_run_state(state):
+    """Run's state from the I/O checks, kept grey while the tool's own condition holds it (run_requirement):
+    set normal, it showed red until the next status check greyed it again."""
+    global _run_held
+    if str(state) == "normal" and tool_run_reason():
+        _run_held = True
+        state = "disabled"
+    run_button.configure(state=state)
+
+
 def _explain_disabled_run_message():
     mb.showinfo(
         title="Why RUN is disabled",
@@ -905,7 +915,7 @@ def revalidate_run_button_secondary_dir():
     last_missing_IO = config_util.remove_missing_IO_line(last_missing_IO, "secondary")
     if last_missing_IO == "":
         try:
-            run_button.configure(state="normal")
+            _set_run_state("normal")
         except tk.TclError:
             pass
 
@@ -980,7 +990,7 @@ def activateRunButton(config_filename, IO_setup_display_brief, scriptName, missi
     # in menu__main the RUN button should be normal to allow users to see specific GUIs but warning should be given
     if scriptName == "NLP_menu_main.py":
         run_button_state = "normal"
-    run_button.configure(state=run_button_state)
+    _set_run_state(run_button_state)
     # if the run button is disabled, check if a GUI-specific config file is available that may contain the required information
     # if run_button_state=='disabled':
     #     #@@@
@@ -1951,7 +1961,7 @@ def setup_IO_configuration_options(IO_setup_display_brief, scriptName, silent, o
             missing_IO = "Wrong I/O csv config file\n"
             last_missing_IO = missing_IO
             run_button_state = "disabled"
-            run_button.configure(state=run_button_state)
+            _set_run_state(run_button_state)
             return missing_IO, config_filename
     config_filename_selected_config.set(config_filename)
     # @@@
@@ -2748,7 +2758,10 @@ def GUI_bottom(
         except Exception:
             pass  # keep the hand-tuned geometry if anything about the measurement fails
 
-    # laid out and sized: show it (it was hidden while it was built)
+    # laid out and sized: show it (it was hidden while it was built), with Run already grey if the tool's own
+    # condition holds it: shown red, it turned grey half a second later (Cora, 8 Dec)
+    if run_button.winfo_manager():
+        _set_run_state(run_button.cget("state"))
     window.update_idletasks()
     window.deiconify()
 
