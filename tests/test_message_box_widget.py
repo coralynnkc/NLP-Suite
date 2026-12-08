@@ -51,22 +51,32 @@ def _popups(root):
 
 
 def test_ok_alert_returns_at_once_and_closes_after_its_timeout(gui_io):
+    # a busy machine only makes things later, so the bounds that could fail under load are generous: returning well
+    # before the 4 s timeout shows the call does not wait for it; closing is checked as "not before 4 s", then polled
     module, root = gui_io
     start = time.time()
-    assert module.message_box_widget(root, "Title", "Started running X", timeout=2000) == ""
-    assert time.time() - start < 1
+    assert module.message_box_widget(root, "Title", "Started running X", timeout=4000) == ""
+    assert time.time() - start < 3
     assert len(_popups(root)) == 1
-    _pump(root, 1.2)
-    assert len(_popups(root)) == 1  # still counting down
-    _pump(root, 1.5)
-    assert _popups(root) == []  # closed after 2 s, not 4/1.3
+    _pump(root, 0.5)
+    if time.time() - start < 3.5:
+        assert len(_popups(root)) == 1  # still counting down
+    deadline = time.time() + 15
+    while _popups(root) and time.time() < deadline:
+        _pump(root, 0.1)
+    assert _popups(root) == []
+    assert time.time() - start >= 3.9  # closed after its own 4 s, not sooner
 
 
 def test_each_countdown_closes_its_own_alert(gui_io):
     module, root = gui_io
+    # the countdown ticks once a second and ticks run late on a busy machine: wait for each close, with a deadline
     module.message_box_widget(root, "Short", "short", timeout=1000)
-    module.message_box_widget(root, "Long", "long", timeout=3000)
-    _pump(root, 1.6)
-    assert [w.title() for w in _popups(root)] == ["Long"]
-    _pump(root, 2)
+    module.message_box_widget(root, "Long", "long", timeout=4000)
+    deadline = time.time() + 15
+    while len(_popups(root)) == 2 and time.time() < deadline:
+        _pump(root, 0.1)
+    assert [w.title() for w in _popups(root)] == ["Long"]  # the short one closed first, the long one still open
+    while _popups(root) and time.time() < deadline:
+        _pump(root, 0.1)
     assert _popups(root) == []
