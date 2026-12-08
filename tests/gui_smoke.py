@@ -112,7 +112,10 @@ for _sub in ('filedialog','messagebox','font','colorchooser','simpledialog','scr
     _m = MagicMock(); sys.modules['tkinter.'+_sub] = _m; setattr(_tk, _sub, _m)
 # CustomTkinter builds on the real tkinter, so it cannot load over this stand-in: a tool's own CTk widgets
 # (the setup windows', the Slider's, 1.6.58) are mocks here, as GUI_util's are
-sys.modules['customtkinter'] = MagicMock()
+_ctk = MagicMock()
+for _n in ('CTkCheckBox', 'CTkButton', 'CTkLabel', 'CTkRadioButton', 'CTkSwitch'):
+    setattr(_ctk, _n, _rec)  # their labels count for the GOLDEN checks, as the Tk widgets' do
+sys.modules['customtkinter'] = _ctk
 
 # ---------- neutralize import-time guards / heavy infra ----------
 _iolib = MagicMock()

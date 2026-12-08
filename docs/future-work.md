@@ -50,7 +50,7 @@ Work is on `ctk/1.6.58` (fork). The toolkit stays CustomTkinter (CTk): every `ru
 The shared chrome (header, I/O card, options card, footer), the menu and the three setup windows are done.
 
 1. **Each tool's own rows**, in batches, by the recipe of the July branch `ctk/phase1-grid` (redo it on today's files; don't rebase it). Relabel the remaining `*` menu entries on the way (Data visualization, GIS distance, PC-ACE comments, Semantic aggregation, Statistics, CoNLL table analyzer, File matcher, Spell checker).
-2. **The windows on the old fixed layout** (`GUI_IO_util.GRID_OPT_OUT`: DB SQL, PC-ACE data analysis and validation, Corpus profiler, parsers & annotators, and Excel charts and File manager on the Mac) have the new header, colours and footer row but no cards, and their INPUT/OUTPUT paths sit side by side on the I/O row. Move them onto the grid, or give `.place` its own cards.
+2. **The windows on the old fixed layout** (`GUI_IO_util.GRID_OPT_OUT`: DB SQL, PC-ACE data analysis and validation, parsers & annotators, and Excel charts and File manager on the Mac) have the new header, colours and footer row but no cards, and their INPUT/OUTPUT paths sit side by side on the I/O row. Move them onto the grid, or give `.place` its own cards.
 3. **Check on Windows** at 1920×1080 and at 150 %: CTk scales its widgets by the screen's DPI, and the Tk rows placed by pixel do not.
 
 Each PR carries before/after screenshots (`tests/gui_gallery.py`; on a Mac run it by hand, the CI Mac cannot take screenshots).

@@ -100,20 +100,24 @@ def test_profiler_dropdowns_match_registry_labels():
     unmatched = []
     menus = 0
     for node in ast.walk(tree):
-        if not (isinstance(node, ast.Call) and getattr(node.func, "attr", None) == "OptionMenu"):
+        kind = isinstance(node, ast.Call) and getattr(node.func, "attr", None)
+        if kind == "OptionMenu" and len(node.args) > 1:  # tk.OptionMenu(parent, var, *values)
+            var, values = getattr(node.args[1], "id", ""), node.args[2:]
+        elif kind == "menu_button" and len(node.args) > 2 and isinstance(node.args[1], ast.List):
+            var, values = getattr(node.args[2], "id", ""), node.args[1].elts  # theme.menu_button(parent, [values], var)
+        else:
             continue
-        var = getattr(node.args[1], "id", "") if len(node.args) > 1 else ""
         if not var.endswith("_menu_var"):
             continue
         category = var[: -len("_menu_var")]
         if category not in labels:
             continue
         menus += 1
-        for arg in node.args[2:]:
+        for arg in values:
             if not isinstance(arg, ast.Constant):
                 continue
             option = str(arg.value)
-            if option == "*" or option.startswith("---"):
+            if option in ("*", "All") or option.startswith("---"):
                 continue
             if option.lstrip("- ").strip() not in labels[category]:
                 unmatched.append(f"{category}: {option}")

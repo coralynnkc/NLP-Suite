@@ -25,6 +25,7 @@ import traceback
 import config_util
 import corpus_profiler_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_files_util
 import IO_user_interface_util
 
@@ -334,9 +335,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=1,
 )
 
-GUI_label = (
-    "Corpus Profiler: what's in your corpus? (run a battery of analyses; get an HTML report and a paper-style summary)"
-)
+GUI_label = "Corpus Profiler: what's in your corpus?"  # the line under it says the rest
 config_filename = "NLP_default_IO_config.csv"
 # ...but honour an I/O config handed over by a launching GUI (--config). The config -- NOT the live vars --
 # is what the INPUT/OUTPUT box is rendered from, so without this we would DISPLAY the default config while
@@ -392,35 +391,35 @@ _dropdown_x = GUI_IO_util.open_setup_x_coordinate  # rough; nudge to taste
 
 # 1. Counts & measures
 counts_var.set(1)
-counts_checkbox = tk.Checkbutton(
-    window,
-    text="How big / how varied? (Counts, measures, vocabulary, and entities - people, organizations, locations)",
-    variable=counts_var,
-    onvalue=1,
-    offvalue=0,
+counts_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "How big / how varied? (Counts, measures, vocabulary, and entities - people, organizations, locations)",
+    counts_var,
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, counts_checkbox, True
 )
 counts_menu_var.set(ALL_ANALYSES)
-counts_menu = tk.OptionMenu(
-    window,
+counts_menu = theme.menu_button(
+    GUI_IO_util.tool_parent(window),
+    [
+        ALL_ANALYSES,
+        "--- Statistics (sentences, words, syllables)",
+        "     N-grams",
+        "     Sentence length",
+        "--- Vocabulary",
+        "     Vocabulary richness (word type/token ratio or Yule's K)",
+        "     Lexical diversity (TTR, MTLD, vocd-D)",
+        "     Word frequency distribution (Zipf's Law)",
+        "     TF-IDF (most distinctive words per document)",
+        "     Unusual words (via NLTK)",
+        "     Abstract / concrete vocabulary",
+        "     Iconic vocabulary",
+        "     Capital-initial words",
+        "--- Entities",
+        "     People, organizations, locations (NER)",
+    ],
     counts_menu_var,
-    ALL_ANALYSES,
-    "--- Statistics (sentences, words, syllables)",
-    "     N-grams",
-    "     Sentence length",
-    "--- Vocabulary",
-    "     Vocabulary richness (word type/token ratio or Yule's K)",
-    "     Lexical diversity (TTR, MTLD, vocd-D)",
-    "     Word frequency distribution (Zipf's Law)",
-    "     TF-IDF (most distinctive words per document)",
-    "     Unusual words (via NLTK)",
-    "     Abstract / concrete vocabulary",
-    "     Iconic vocabulary",
-    "     Capital-initial words",
-    "--- Entities",
-    "     People, organizations, locations (NER)",
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier_integer, counts_menu, False)
 
@@ -446,153 +445,142 @@ y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier
 
 # 3. Entities (English + Stanford CoreNLP)
 entities_var.set(1)
-entities_checkbox = tk.Checkbutton(
-    window,
-    text="Who said what, and when? (gender, dialogue, dates) (via CoreNLP)",
-    variable=entities_var,
-    onvalue=1,
-    offvalue=0,
+entities_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window), "Who said what, and when? (gender, dialogue, dates) (via CoreNLP)", entities_var
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, entities_checkbox, True
 )
 entities_menu_var.set(ALL_ANALYSES)
-entities_menu = tk.OptionMenu(window, entities_menu_var, ALL_ANALYSES, "Gender, dates, dialogue (via CoreNLP)")
+entities_menu = theme.menu_button(
+    GUI_IO_util.tool_parent(window), [ALL_ANALYSES, "Gender, dates, dialogue (via CoreNLP)"], entities_menu_var
+)
 y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier_integer, entities_menu, False)
 
 # 3b. Spatial — geocodable & symbolic space (network-heavy: pointers to the GIS / Symbolic Space GUIs)
 spatial_var.set(1)
-spatial_checkbox = tk.Checkbutton(
-    window,
-    text="Where does it all happen?  (geocodable and symbolic space)",
-    variable=spatial_var,
-    onvalue=1,
-    offvalue=0,
+spatial_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window), "Where does it all happen?  (geocodable and symbolic space)", spatial_var
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, spatial_checkbox, True
 )
 spatial_menu_var.set(ALL_ANALYSES)
-spatial_menu = tk.OptionMenu(
-    window,
+spatial_menu = theme.menu_button(
+    GUI_IO_util.tool_parent(window),
+    [
+        ALL_ANALYSES,
+        "Geocodable space: proportional-symbol map of corpus locations (Nominatim/Google)",
+        "Full geocoding & mapping: geocoder choice, API key, Google Earth / folium / distances  (opens GIS GUI)",
+        "Symbolic space: actors in non-geocodable space (house, field, forest, threshold)",
+        "Symbolic space: distribution & movement, which needs an actor attribute you choose  (opens Symbolic Space GUI)",
+    ],
     spatial_menu_var,
-    ALL_ANALYSES,
-    "Geocodable space: proportional-symbol map of corpus locations (Nominatim/Google)",
-    "Full geocoding & mapping: geocoder choice, API key, Google Earth / folium / distances  (opens GIS GUI)",
-    "Symbolic space: actors in non-geocodable space (house, field, forest, threshold)",
-    "Symbolic space: distribution & movement, which needs an actor attribute you choose  (opens Symbolic Space GUI)",
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier_integer, spatial_menu, False)
 
 # 4. Grammar & structure (Syntax) — batch parse + CoNLL analyses live in the analyzer GUI
 syntax_var.set(1)
-syntax_checkbox = tk.Checkbutton(
-    window, text="Grammar & structure  (Syntax)", variable=syntax_var, onvalue=1, offvalue=0
-)
+syntax_checkbox = theme.checkbox(GUI_IO_util.tool_parent(window), "Grammar & structure  (Syntax)", syntax_var)
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, syntax_checkbox, True
 )
 syntax_menu_var.set(ALL_ANALYSES)
-syntax_menu = tk.OptionMenu(
-    window,
+syntax_menu = theme.menu_button(
+    GUI_IO_util.tool_parent(window),
+    [
+        ALL_ANALYSES,
+        "Parts of speech: nouns, verbs, adjectives, adverbs, pronouns (Stanza POS)",
+        "Dependency · clause · function words · complexity · readability  (opens CoNLL Analyzer)",
+    ],
     syntax_menu_var,
-    ALL_ANALYSES,
-    "Parts of speech: nouns, verbs, adjectives, adverbs, pronouns (Stanza POS)",
-    "Dependency · clause · function words · complexity · readability  (opens CoNLL Analyzer)",
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier_integer, syntax_menu, False)
 
 # 5. What do the words mean? (Semantics)
 semantics_var.set(1)
-semantics_checkbox = tk.Checkbutton(
-    window, text="What do the words mean?  (Semantics)", variable=semantics_var, onvalue=1, offvalue=0
+semantics_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window), "What do the words mean?  (Semantics)", semantics_var
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, semantics_checkbox, True
 )
 semantics_menu_var.set(ALL_ANALYSES)
-semantics_menu = tk.OptionMenu(
-    window,
+semantics_menu = theme.menu_button(
+    GUI_IO_util.tool_parent(window),
+    [
+        ALL_ANALYSES,
+        "Noun & verb classes (WordNet top synsets)",
+        "Word embeddings (BERT): interactive 2-D t-SNE semantic map",
+        "WSD · semantic similarity · nominalization  (opens Semantic Analysis GUI)",
+    ],
     semantics_menu_var,
-    ALL_ANALYSES,
-    "Noun & verb classes (WordNet top synsets)",
-    "Word embeddings (BERT): interactive 2-D t-SNE semantic map",
-    "WSD · semantic similarity · nominalization  (opens Semantic Analysis GUI)",
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier_integer, semantics_menu, False)
 
 # 6. What is it about? (Topics)
 topics_var.set(1)
-topics_checkbox = tk.Checkbutton(window, text="What is it about?  (Topics)", variable=topics_var, onvalue=1, offvalue=0)
+topics_checkbox = theme.checkbox(GUI_IO_util.tool_parent(window), "What is it about?  (Topics)", topics_var)
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, topics_checkbox, True
 )
 topics_menu_var.set(ALL_ANALYSES)
-topics_menu = tk.OptionMenu(
-    window,
+topics_menu = theme.menu_button(
+    GUI_IO_util.tool_parent(window),
+    [ALL_ANALYSES, "Topic modeling (Gensim LDA)", "BERTopic · MALLET · coherence tuning  (opens Topic Modeling GUI)"],
     topics_menu_var,
-    ALL_ANALYSES,
-    "Topic modeling (Gensim LDA)",
-    "BERTopic · MALLET · coherence tuning  (opens Topic Modeling GUI)",
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier_integer, topics_menu, False)
 
 # 7. Who did what to whom? (Narrative)
 narrative_var.set(1)
-narrative_checkbox = tk.Checkbutton(
-    window, text="Who did what to whom?  (Narrative)", variable=narrative_var, onvalue=1, offvalue=0
+narrative_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window), "Who did what to whom?  (Narrative)", narrative_var
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, narrative_checkbox, True
 )
 narrative_menu_var.set(ALL_ANALYSES)
-narrative_menu = tk.OptionMenu(
-    window,
+narrative_menu = theme.menu_button(
+    GUI_IO_util.tool_parent(window),
+    [ALL_ANALYSES, "SVO (Subject-Verb-Object)", "SRL (Semantic Role Labeling)", "Coreference · 5 Ws  (opens SVO GUI)"],
     narrative_menu_var,
-    ALL_ANALYSES,
-    "SVO (Subject-Verb-Object)",
-    "SRL (Semantic Role Labeling)",
-    "Coreference · 5 Ws  (opens SVO GUI)",
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier_integer, narrative_menu, False)
 
 # 8. How does it feel? (Sentiment)
 sentiment_var.set(1)
-sentiment_checkbox = tk.Checkbutton(
-    window, text="How does it feel?  (Sentiment)", variable=sentiment_var, onvalue=1, offvalue=0
-)
+sentiment_checkbox = theme.checkbox(GUI_IO_util.tool_parent(window), "How does it feel?  (Sentiment)", sentiment_var)
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, sentiment_checkbox, True
 )
 sentiment_menu_var.set(ALL_ANALYSES)
-sentiment_menu = tk.OptionMenu(
-    window,
+sentiment_menu = theme.menu_button(
+    GUI_IO_util.tool_parent(window),
+    [ALL_ANALYSES, "Sentiment (Stanza)", "BERT · spaCy · VADER · NRC · SentiWordNet  (opens Sentiment GUI)"],
     sentiment_menu_var,
-    ALL_ANALYSES,
-    "Sentiment (Stanza)",
-    "BERT · spaCy · VADER · NRC · SentiWordNet  (opens Sentiment GUI)",
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier_integer, sentiment_menu, False)
 
 # 9. Zooming in on characters (emotional arcs + movement in space)
 characters_var.set(1)
-characters_checkbox = tk.Checkbutton(
-    window,
-    text="Zooming in on characters: Characters' emotional arcs and movements in time and space",
-    variable=characters_var,
-    onvalue=1,
-    offvalue=0,
+characters_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "Zooming in on characters: Characters' emotional arcs and movements in time and space",
+    characters_var,
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, characters_checkbox, True
 )
 characters_menu_var.set(ALL_ANALYSES)
-characters_menu = tk.OptionMenu(
-    window,
+characters_menu = theme.menu_button(
+    GUI_IO_util.tool_parent(window),
+    [
+        ALL_ANALYSES,
+        "Emotion arcs (NRC 8 emotions, per character across the story)",
+        "Movement in time & space (each character’s places over the story, mapped)",
+    ],
     characters_menu_var,
-    ALL_ANALYSES,
-    "Emotion arcs (NRC 8 emotions, per character across the story)",
-    "Movement in time & space (each character’s places over the story, mapped)",
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier_integer, characters_menu, False)
 
@@ -601,12 +589,10 @@ y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier
 # manifest a run leaves behind, that is now seconds - and nothing is re-analysed, so the numbers
 # cannot change underneath you.
 rebuild_only_var.set(0)
-rebuild_only_checkbox = tk.Checkbutton(
-    window,
-    variable=rebuild_only_var,
-    onvalue=1,
-    offvalue=0,
-    text="Rebuild the report & summary from an EXISTING profile in the output directory (runs no analysis)",
+rebuild_only_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "Rebuild the report & summary from an EXISTING profile in the output directory (runs no analysis)",
+    rebuild_only_var,
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, rebuild_only_checkbox, True
