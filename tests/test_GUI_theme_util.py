@@ -1,0 +1,123 @@
+"""GUI_theme_util: the CTk look Cora chose on 7 Dec (familiar layout, red on Run only), before any window uses it."""
+
+import importlib.util
+import os
+import sys
+
+import pytest
+
+_SRC = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src")
+spec = importlib.util.spec_from_file_location("GUI_theme_util_real", os.path.join(_SRC, "GUI_theme_util.py"))
+assert spec is not None and spec.loader is not None
+theme = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(theme)
+
+
+def test_contrast_ratio_matches_wcag():
+    # plain comparisons: pytest.approx needs the real numpy, which conftest stubs
+    assert abs(theme.contrast_ratio("#000000", "#ffffff") - 21) < 1e-9
+    assert abs(theme.contrast_ratio("#ffffff", "#ffffff") - 1) < 1e-9
+    assert abs(theme.contrast_ratio("#777777", "#ffffff") - 4.48) < 0.01
+
+
+@pytest.mark.parametrize(
+    "text, surface",
+    [
+        ("TEXT", "CARD"),
+        ("TEXT", "WINDOW_BG"),
+        ("TEXT", "FIELD"),
+        ("MUTED", "CARD"),
+        ("MUTED", "WINDOW_BG"),
+        ("MUTED", "FIELD"),
+        ("TIP_TEXT", "TIP_BG"),
+    ],
+)
+def test_text_is_readable_where_it_sits(text, surface):
+    assert theme.contrast_ratio(getattr(theme, text), getattr(theme, surface)) >= 4.5  # WCAG AA, normal text
+
+
+def test_run_is_the_only_red_and_reads_white():
+    assert theme.contrast_ratio("#ffffff", theme.RUN) >= 4.5
+    assert theme.contrast_ratio("#ffffff", theme.RUN_HOVER) >= 4.5
+    reds = [n for n, v in vars(theme).items() if isinstance(v, str) and v.startswith("#") and _is_red(v)]
+    assert sorted(reds) == ["RUN", "RUN_HOVER"]
+    assert theme.contrast_ratio(theme.ACCENT, theme.CARD) >= 3  # a tick must show on the card (WCAG 1.4.11)
+
+
+def _is_red(hex_colour):
+    r, g, b = (int(hex_colour[i : i + 2], 16) for i in (1, 3, 5))
+    return r > 120 and r > 2 * max(g, b)
+
+
+def _tip(widget_top):
+    return dict(tip_w=300, tip_h=80, screen_w=1440, screen_h=900, widget_top=widget_top)
+
+
+def test_menu_text_and_tooltip_placement():
+    assert theme.menu_text("Excel") == "Excel  ▾"
+    # room below: where asked; off the right edge: pulled back; no room below: above the widget
+    assert theme.clamp_tooltip(100, 200, **_tip(170)) == (100, 200)
+    assert theme.clamp_tooltip(1300, 200, **_tip(170)) == (1132, 200)
+    assert theme.clamp_tooltip(100, 860, **_tip(830)) == (100, 744)
+
+
+def test_paths_are_shown_as_folder_and_place():
+    home = os.path.join(os.sep, "Users", "jane")
+    assert theme.shorten_path(os.path.join(home, "Documents", "corpus"), home) == (
+        "corpus",
+        os.path.join("~", "Documents"),
+    )
+    assert theme.shorten_path(os.path.join(os.sep, "data", "corpus"), home) == ("corpus", os.path.join(os.sep, "data"))
+
+
+def test_no_customtkinter_or_tk_root_at_import():
+    assert "customtkinter" not in vars(theme)
+
+
+def _real_tk():
+    if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
+        pytest.skip("no display")
+    if "customtkinter" in sys.modules and not isinstance(sys.modules["customtkinter"], type(sys)):
+        pytest.skip("customtkinter is stubbed in this run")
+    try:
+        import customtkinter  # noqa: F401
+    except ImportError:
+        pytest.skip("customtkinter not installed")
+    import tkinter as tk
+
+    try:
+        return tk.Tk()
+    except tk.TclError as e:
+        pytest.skip(f"no Tk: {e}")
+
+
+def test_every_widget_builds_and_run_says_why_it_is_disabled():
+    root = _real_tk()
+    try:
+        import tkinter as tk
+
+        c = theme.card(root)
+        c.pack()
+        var = tk.StringVar(value="Excel")
+        menu = theme.menu_button(c.body, ["Excel", "Plotly", None, "No charts"], var)
+        var.set("Plotly")  # set by a tool's own code: the button follows
+        assert menu.cget("text") == "Plotly  ▾"
+        menu.menu.invoke(1)
+        assert var.get() == "Plotly"
+        box = theme.checkbox(c.body, "Open output files")
+        box.select()
+        assert box.var.get() == 1
+        tip = theme.Tooltip(theme.info(c.body, "help"), "help")
+        tip.toggle_pinned()
+        assert tip.pinned and tip.tip is not None
+        tip.toggle_pinned()
+        assert not tip.pinned and tip.tip is None
+        theme.path_line(c.body, "INPUT DIR", os.path.expanduser(os.path.join("~", "corpus")))
+        bar, run, reason = theme.run_close_bar(root)
+        theme.set_run_state(run, reason, "Set the Input files directory")
+        assert run.cget("state") == "disabled" and reason.cget("text") == "Set the Input files directory"
+        theme.set_run_state(run, reason, "")
+        assert run.cget("state") == "normal" and run.cget("fg_color") == theme.RUN
+        root.update_idletasks()
+    finally:
+        root.destroy()
