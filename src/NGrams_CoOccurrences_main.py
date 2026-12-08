@@ -1060,7 +1060,7 @@ def get_csv_file(window, title, fileType, annotate):
 openInputFile_button = tk.Button(
     window,
     width=GUI_IO_util.open_file_directory_button_width,
-    text="",
+    text=GUI_IO_util.OPEN_MARK,
     command=lambda: IO_files_util.openFile(window, csv_file_var.get()),
 )
 # place widget with hover-over info
@@ -1571,10 +1571,9 @@ GUI_util.setup_menu.trace_add("write", activate_NLP_options)
 activate_NLP_options()
 
 if error:
-    mb.showwarning(
-        title="Warning",
-        message="The config file 'NLP_default_package_language_config.csv' could not be found in the sub-directory 'config' of your main NLP Suite folder.\n\nThe Parser & language setup window opens next (it may be behind this one). Choose the options and CLOSE it: this window waits until then.",
-    )
+    # the config could not be read (it is copied from lib/config_defaults when missing): open the setup window,
+    # no warning dialog first (future-work, UI overhaul #9)
+    print("The parser & language config could not be read: opening the Parser & language setup window.")
     run_script_util.run_script("NLP_setup_package_language_main.py")
     # this will display the correct hover-over info after the python call, in case options were changed
     (

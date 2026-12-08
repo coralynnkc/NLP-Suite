@@ -528,7 +528,7 @@ def get_dictionary_file(window, title, fileType):
 openInputFile_button = tk.Button(
     window,
     width=GUI_IO_util.open_file_directory_button_width,
-    text="",
+    text=GUI_IO_util.OPEN_MARK,
     command=lambda: IO_files_util.openFile(window, selectedCsvFile_var.get()),
 )
 # the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info
@@ -629,7 +629,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     1150,
     y_multiplier_integer,
     plus_K_words_entry,
-    True,
+    False,
     False,
     True,
     False,
@@ -642,14 +642,19 @@ extract_sentences_var = tk.IntVar()
 extract_sentences_var.set(0)
 # extract sentences, besides words
 extract_sentences_checkbox = tk.Checkbutton(
-    window, text="", variable=extract_sentences_var, onvalue=1, offvalue=0, command=lambda: activate_all_options()
+    window,
+    text="Extract -K +K sentences",
+    variable=extract_sentences_var,
+    onvalue=1,
+    offvalue=0,
+    command=lambda: activate_all_options(),
 )
 extract_sentences_checkbox.configure(state="disabled")
 
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    1180,
+    GUI_IO_util.labels_x_coordinate + 30,
     y_multiplier_integer,
     extract_sentences_checkbox,
     True,
@@ -665,14 +670,19 @@ coOccurring_keywords_var = tk.IntVar()
 coOccurring_keywords_var.set(0)
 # search for ALL keywords in the same document
 coOccurring_keywords_checkbox = tk.Checkbutton(
-    window, text="", variable=coOccurring_keywords_var, onvalue=1, offvalue=0, command=lambda: activate_all_options()
+    window,
+    text="Words must co-occur",
+    variable=coOccurring_keywords_var,
+    onvalue=1,
+    offvalue=0,
+    command=lambda: activate_all_options(),
 )
 coOccurring_keywords_checkbox.configure(state="disabled")
 
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    1210,
+    GUI_IO_util.open_reminders_x_coordinate,
     y_multiplier_integer,
     coOccurring_keywords_checkbox,
     True,
@@ -688,14 +698,19 @@ create_subcorpus_var = tk.IntVar()
 create_subcorpus_var.set(0)
 # Create subcorpus of files
 create_subcorpus_checkbox = tk.Checkbutton(
-    window, text="", variable=create_subcorpus_var, onvalue=1, offvalue=0, command=lambda: activate_all_options()
+    window,
+    text="Create subcorpus of the files found",
+    variable=create_subcorpus_var,
+    onvalue=1,
+    offvalue=0,
+    command=lambda: activate_all_options(),
 )
 create_subcorpus_checkbox.configure(state="disabled")
 
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    1240,
+    GUI_IO_util.run_button_x_coordinate,
     y_multiplier_integer,
     create_subcorpus_checkbox,
     False,
@@ -847,6 +862,15 @@ def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
         "Please, tick the checkbox to search input txt file(s) by single words or collocations, i.e., combinations of words such as 'coming out,' 'standing in line'.\n\nThe widget where you can enter your comma-separated, case-sensitive words/collocations will become available once you select the option. Enter there the comma-separated, case-sensitive words/set of words that a sentence must contain in order to be extracted from input and saved in output (e.g, coming out, standing in line, boyfriend).\n\nTick the checkbox at the end of the line if you want to search for words CO-OCCURRING TOGETHER in the same sentence or document, depending upon the selected search option (within sentence or within document).\n\nIn INPUT the scripts expect a single txt file or a set of txt files in a directory.\n\nIn OUTPUT the scripts generate a csv file with information about the document, sentence, word/collocation searched, and, most importantly, about the relative position where the search word appears in a document.\nWhen -K +K words are entered, the algorith will generate a wordcloud of all the extracted -K +K words (& sentences) using wordcloud default values (e.g., max words = 100, exclude stopwords & punctuation).\nTick the checkbox at the end of the line to export SENTENCES, rather than words.\nWhen the checkbox 'Create subcorpus of files' is ticked, the algorithm will export all the txt files that contain the search words to a directory called 'subcorpus_search' inside the input directory. A set of csv files are also exported but to the selected output directory.",
     )
     y_multiplier_integer = GUI_IO_util.place_help_button(
+        window,
+        help_button_x_coordinate,
+        y_multiplier_integer,
+        "NLP Suite Help",
+        "Options of the search by word(s), on when it is ticked: extract the -K +K sentences around each found word, "
+        "not only words; find the listed words only where they co-occur in the same sentence or document; and copy "
+        "the files that contain them into a subcorpus folder. Point at each option for more." + GUI_IO_util.msg_Esc,
+    )
+    y_multiplier_integer = GUI_IO_util.place_help_button(
         window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
     )
     return y_multiplier_integer - 1
@@ -897,10 +921,9 @@ GUI_util.setup_menu.trace_add("write", activate_NLP_options)
 activate_NLP_options()
 
 if error:
-    mb.showwarning(
-        title="Warning",
-        message="The config file 'NLP_default_package_language_config.csv' could not be found in the sub-directory 'config' of your main NLP Suite folder.\n\nThe Parser & language setup window opens next (it may be behind this one). Choose the options and CLOSE it: this window waits until then.",
-    )
+    # the config could not be read (it is copied from lib/config_defaults when missing): open the setup window,
+    # no warning dialog first (future-work, UI overhaul #9)
+    print("The parser & language config could not be read: opening the Parser & language setup window.")
     run_script_util.run_script("NLP_setup_package_language_main.py")
     # this will display the correct hover-over info after the python call, in case options were changed
     (

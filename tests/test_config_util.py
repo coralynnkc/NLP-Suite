@@ -216,3 +216,37 @@ class TestResolveRelativeConfigPaths:
 )
 def test_config_file_choice(chosen, action):
     assert config_util.config_file_choice(chosen) == action
+
+
+# --- the parser & language config is copied from lib/config_defaults when missing (UI overhaul #9) ----------
+
+
+def test_seed_copies_a_missing_config(tmp_path):
+    import config_util
+
+    defaults = tmp_path / "defaults"
+    defaults.mkdir()
+    (defaults / "x.csv").write_text("a,b\n1,2\n")
+    config = tmp_path / "config"
+    assert config_util.seed_from_defaults(str(config), str(defaults), "x.csv")
+    assert (config / "x.csv").read_text() == "a,b\n1,2\n"
+
+
+def test_seed_never_overwrites_the_users_config(tmp_path):
+    import config_util
+
+    defaults = tmp_path / "defaults"
+    defaults.mkdir()
+    (defaults / "x.csv").write_text("default\n")
+    config = tmp_path / "config"
+    config.mkdir()
+    (config / "x.csv").write_text("mine\n")
+    assert not config_util.seed_from_defaults(str(config), str(defaults), "x.csv")
+    assert (config / "x.csv").read_text() == "mine\n"
+
+
+def test_seed_without_a_default_does_nothing(tmp_path):
+    import config_util
+
+    assert not config_util.seed_from_defaults(str(tmp_path / "config"), str(tmp_path), "none.csv")
+    assert not (tmp_path / "config").exists()

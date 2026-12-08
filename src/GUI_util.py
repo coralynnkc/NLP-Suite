@@ -15,6 +15,7 @@ for _stream in (sys.stdout, sys.stderr):
 # if IO_libraries_util.install_all_Python_packages(GUI_util.window, "GUI_util", ['tkinter', 'os', 'subprocess', 'PIL']) == False:
 #     sys.exit(0)
 import tkinter as tk
+from tkinter import ttk
 
 import IO_libraries_util
 import tk9_fonts_util
@@ -25,6 +26,12 @@ tk9_fonts_util.apply()  # before the first window: macOS + Tk 9 draws point size
 # suite (GUI_util is imported at the top of essentially every script). No-op on pandas >= 1.3.
 
 window = tk.Tk()
+# Disabled text dark enough to read: Tk's default grey is about 2:1 against the window background, under the 4.5:1
+# WCAG asks for text (Cora, 7 Dec). #5f5f5f is about 5:1 on the light grey. ttk widgets take it from their style.
+DISABLED_FOREGROUND = "#5f5f5f"
+window.option_add("*disabledForeground", DISABLED_FOREGROUND)
+for _style in ("TCombobox", "TEntry", "TCheckbutton", "TRadiobutton", "TLabel", "TButton", "TSpinbox"):
+    ttk.Style(window).map(_style, foreground=[("disabled", DISABLED_FOREGROUND)])
 
 
 def _pin_default_font_size(size=9):
@@ -122,10 +129,10 @@ import config_util
 import GUI_IO_util
 import IO_files_util
 import IO_internet_util
+import window_header_util
 import reminders_util
 import run_disabled_reason_util
 import run_script_util
-import window_title_util
 import TIPS_util
 import usage_util
 
@@ -163,7 +170,7 @@ except KeyError:
 def set_window(size, label, config, config_option):
     global GUI_size, GUI_label, config_filename, config_input_output_numeric_options
 
-    label = window_title_util.window_title(label)
+    label = window_header_util.window_title(label)
     GUI_size, GUI_label, config_filename, config_input_output_numeric_options = size, label, config, config_option
     # window.geometry(GUI_size)
     # window.title(GUI_label)
@@ -178,7 +185,7 @@ def set_window(size, label, config, config_option):
         dir_path = input_main_dir_path.get()
         if dir_path and os.path.isdir(dir_path):
             folder_name = os.path.basename(os.path.normpath(dir_path))
-            window.title(window_title_util.with_corpus(GUI_label, folder_name))
+            window.title(window_header_util.with_corpus(GUI_label, folder_name))
         else:
             window.title(GUI_label)
 
@@ -206,7 +213,6 @@ def clear(e):
     charts_package_options_widget.set("Excel")
     videos_dropdown_field.set("Watch videos")
     tips_dropdown_field.set("Open TIPS files")
-    reminders_dropdown_field.set("Open reminders")
     data_tools_options_widget.set("Data tools")
     setup_menu.set("Setup")
 
@@ -280,6 +286,8 @@ reminders_dropdown_field = tk.StringVar()
 setup_menu = tk.StringVar()
 data_tools_options_widget = tk.StringVar()
 
+# RUN and CLOSE keep their large size on a row of their own, under the bottom row (Cora, 7 Dec): in the bottom row
+# they were taller than the dropdowns beside them and left it ragged (future-work, UI overhaul #20)
 run_button = tk.Button(window, text="RUN", width=10, height=2)
 
 # Anonymous, opt-in usage tracking (see usage_util; a no-op unless a PostHog key is configured).
@@ -298,14 +306,44 @@ def _track_run_click(event):
 run_button.bind("<ButtonRelease-1>", _track_run_click, add="+")
 
 
+def show_run_status(beside=None):
+    """Say why RUN is disabled in a line beside it, in place of the popups some GUIs showed at open (UI overhaul #9).
+
+    RUN is enabled and disabled by GUI_util and by each GUI's own callbacks, so the line follows the button's
+    state rather than any one of them. A click on the disabled RUN still gives the full message.
+    """
+    status = tk.Label(window, text="", foreground="#b3261e", cursor="hand2")
+    if beside is not None:  # just left of the RUN and CLOSE corner, on their row
+        status.place(in_=beside, relx=0.0, rely=0.5, anchor="e", x=-GUI_IO_util.BUTTON_GAP)
+    else:
+        status.place(relx=1.0, rely=1.0, anchor="se", x=-24, y=-6)
+    status.bind("<Button-1>", lambda e: _explain_disabled_run_message())
+
+    def update():
+        try:
+            disabled = str(run_button.cget("state")) == "disabled"
+            text = run_disabled_reason_util.short(last_missing_IO, last_input_problem) if disabled else ""
+            if status.cget("text") != text:
+                status.configure(text=text)
+            window.after(500, update)
+        except tk.TclError:  # the window was closed
+            return
+
+    update()
+
+
+def _explain_disabled_run_message():
+    mb.showinfo(
+        title="Why RUN is disabled",
+        message=run_disabled_reason_util.reason(last_missing_IO, last_input_problem),
+    )
+
+
 def _explain_disabled_run(event):
     # A disabled Tk button ignores clicks: say why RUN is disabled, not nothing (future-work, UI overhaul #8)
     inside = 0 <= event.x < event.widget.winfo_width() and 0 <= event.y < event.widget.winfo_height()
     if inside and str(run_button.cget("state")) == "disabled":
-        mb.showinfo(
-            title="Why RUN is disabled",
-            message=run_disabled_reason_util.reason(last_missing_IO, last_input_problem),
-        )
+        _explain_disabled_run_message()
 
 
 run_button.bind("<ButtonRelease-1>", _explain_disabled_run, add="+")
@@ -406,10 +444,8 @@ def display_logo():
             # the ? HELP column's left edge, minus the ~12px of built-in whitespace on the logo's left, so
             # the mark sits flush above the ? HELP buttons: the reduced grid margin, or the legacy x for a
             # GUI that opted out of grid and still places ? HELP at help_button_x_coordinate.
-            if GUI_IO_util.grid_layout_enabled:
-                logo.place(x=max(GUI_IO_util._GRID_LEFT_MARGIN - 12, 2), y=10)
-            else:
-                logo.place(x=GUI_IO_util.help_button_x_coordinate - 12, y=10)
+            # both layouts start at the same left margin (GUI_IO_util.legacy_x shifts the old fixed one)
+            logo.place(x=max(GUI_IO_util._GRID_LEFT_MARGIN - 12, 2), y=6)
     except Exception:
         pass  # Logo is cosmetic; skip silently if PIL/ImageTk is unavailable or incompatible
 
@@ -437,27 +473,7 @@ def get_GitHub_release_version(silent=True):
     return GitHub_newest_release
 
 
-def parse_release_version(version_string):
-    """'1.6.22' -> (1, 6, 22), so releases can be compared numerically.
-
-    The previous parser sliced every SECOND character ([i:i+1] for i in range(0, len, 2)), which silently
-    assumed SINGLE-DIGIT parts: it read '5.3.4' correctly but truncated '1.6.22' to ('1','6','2') -- making
-    1.6.21 and 1.6.22 indistinguishable and any two-digit release un-announceable.
-
-    Returns (0, 0, 0) for anything unparseable (empty file, 'Not Found', '0.0.0' offline sentinel) so a
-    malformed value NEVER nags the user -- this is a non-essential check. Tolerates a leading 'v' and
-    trailing whitespace/newlines, and pads short versions ('1.7' -> (1, 7, 0))."""
-    s = str(version_string or "").strip().lstrip("vV")
-    parts = []
-    for p in s.split("."):
-        p = p.strip()
-        if not p.isdigit():
-            return (0, 0, 0)
-        parts.append(int(p))
-    if not parts:
-        return (0, 0, 0)
-    parts = (parts + [0, 0, 0])[:3]
-    return tuple(parts)
+parse_release_version = window_header_util.parse_release_version
 
 
 def check_GitHub_release(local_release_version: str, silent=False, GitHub_newest_release=None):
@@ -511,36 +527,33 @@ def display_release():
     #
     release_version_var.set(local_release_version)
 
-    if sys.platform == "darwin":  # Mac OS
-        y_multiplier_integer = -0.8
-    else:
-        y_multiplier_integer = -0.9
-
     local_shown = str(release_version_var.get().replace("\n", ""))
-    # the release on GitHub is checked on a thread (below): until it answers, "..." stands in for it
-    release_lb = tk.Label(window, text="Release " + local_shown + "/...", foreground="red")  # height=1,
-    if GUI_IO_util.grid_layout_enabled:
-        # Keep the release label OUT of the grid flow -- like the .place'd logo -- so it floats under the
-        # logo at the top-left. display_release() runs at the END (GUI_bottom, after finalize_grid_layout),
-        # so gridding it dropped it into a row BELOW the tall intro (far-left, y~94), and its ~107px width
-        # also forced the narrow left column wide. .place touches no column and reproduces the classic
-        # .place header exactly: release tucked under the logo.
-        release_lb.place(x=GUI_IO_util._GRID_LEFT_MARGIN, y=62)
-    else:
-        # place widget with hover-over info
-        y_multiplier_integer = GUI_IO_util.placeWidget(
-            window,
-            GUI_IO_util.help_button_x_coordinate,
-            y_multiplier_integer,
-            release_lb,
-            True,
-            False,
-            False,
-            False,
-            90,
-            GUI_IO_util.help_button_x_coordinate,
-            "The two sets of numbers, separated by /, refer to the NLP Suite release on your machine (left) and the release available on GitHub (right)\nWithout internet the newest release available on GitHub cannot be retrieved and is displayed as 0.0.0.",
-        )
+    # the release on GitHub is checked on a thread (below): until it answers, the label says it is checking
+    # one line without the word "Version", a size smaller than the window's text
+    release_lb = tk.Label(
+        window,
+        text=window_header_util.label(local_shown),
+        foreground=window_header_util.colour(local_shown),
+        justify="center",
+        font=("TkDefaultFont", 11),
+    )
+    # Kept OUT of the grid flow, like the .place'd logo, so it floats under the logo at the top-left in both layouts
+    # (the old fixed layout is shifted to the same left margin, GUI_IO_util.legacy_x). display_release() runs at
+    # the END (GUI_bottom, after finalize_grid_layout): gridding it dropped it into a row below the intro, and its
+    # width forced the narrow left column wide. One line, its left edge under the logo's mark (the logo has ~12 px
+    # of white on its left): centred, the longer texts ran off the window's left edge.
+    release_lb.place(x=GUI_IO_util._GRID_LEFT_MARGIN - 2, y=58, anchor="nw")
+    GUI_IO_util.hover_over_widget(
+        window,
+        None,
+        None,
+        release_lb,
+        False,
+        False,
+        None,
+        "The NLP Suite release on your machine, and the newest release on GitHub when it is newer.\n"
+        "Without internet the newest release cannot be checked.",
+    )
     # Ask GitHub on a thread, so the window can be used at once (on a blocked network the check took up to
     # about 30 s). The thread touches no Tk; the main thread picks up its answer.
     answer = {}
@@ -557,7 +570,10 @@ def display_release():
             return
         GitHub_newest_release = answer.get("release", "0.0.0")
         try:
-            release_lb.config(text="Release " + local_shown + "/" + GitHub_newest_release)
+            release_lb.config(
+                text=window_header_util.label(local_shown, GitHub_newest_release),
+                foreground=window_header_util.colour(local_shown, GitHub_newest_release),
+            )
         except tk.TclError:  # the window was closed before GitHub answered
             return
         # check and display a possible warning message
@@ -565,8 +581,8 @@ def display_release():
             GitHub_release_version_var.set(GitHub_newest_release)
             check_GitHub_release(local_release_version, GitHub_newest_release=GitHub_newest_release)
         else:
-            # no popup: the 0.0.0 top-left already says it, and its hover text explains it
-            print("The newest NLP Suite release on GitHub could not be checked (no internet); it is shown as 0.0.0.")
+            # no popup: the label top-left already says the check could not be made
+            print("The newest NLP Suite release on GitHub could not be checked (no internet).")
 
     window.after(50, show_answer)
     # the release on GitHub, if this session already knows it (it is shown when the thread answers)
@@ -763,8 +779,8 @@ def activateRunButton(config_filename, IO_setup_display_brief, scriptName, missi
     run_button_state, _open_ignored = config_util.check_missing_IO(
         window, config_filename, scriptName, IO_setup_display_brief, missing_IO, silent=True
     )
-    # Tool windows do not warn about missing I/O when they open: a click on the disabled RUN says why it is
-    # disabled (_explain_disabled_run). The menu keeps its warnings.
+    # Other GUIs say why RUN is disabled in the line under RUN (show_run_status), not in a popup on opening;
+    # the menu has no such line and keeps its warnings.
     if missing_IO != "" and not silent and scriptName == "NLP_menu_main.py":
 
         def _deferred_missing_IO(cf=config_filename, mio=missing_IO):
@@ -1162,9 +1178,9 @@ def IO_config_setup_brief(window, y_multiplier_integer, config_filename, scriptN
     # else:
     #     config_filename = config_filename_selected_config.get()
     # setup button to open a pop-up text entry widget where users can paste text to be used instead of an input file
-    openTextWidget_button = tk.Button(
-        window, width=GUI_IO_util.open_file_directory_button_width, text="", command=open_paste_text_popup
-    )
+    # "…": the button opens a window. The same label in both layouts: the old .place layout moves the I/O box right
+    # to make room (below), where it used to cut the label to "Paste" and put the box flush against it
+    openTextWidget_button = tk.Button(window, text="Paste text\u2026", command=open_paste_text_popup)
     # place widget with hover-over info
     y_multiplier_integer = GUI_IO_util.placeWidget(
         window,
@@ -1179,6 +1195,9 @@ def IO_config_setup_brief(window, y_multiplier_integer, config_filename, scriptN
         GUI_IO_util.read_button_x_coordinate,
         "Click to open a text-entry widget where you can paste text for a quick test run, instead of setting up a full I/O configuration.",
     )
+    if GUI_IO_util.grid_layout_enabled:
+        # a gap after the button, so it does not read as the I/O box's caption (future-work, UI overhaul #20)
+        openTextWidget_button.grid_configure(padx=(0, GUI_IO_util.BUTTON_GAP))
 
     # display text area for setup brief
 
@@ -1186,7 +1205,10 @@ def IO_config_setup_brief(window, y_multiplier_integer, config_filename, scriptN
         date_hover_over_label, IO_setup_display_string, config_input_output_alphabetic_options, missing_IO = (
             set_IO_brief_values(config_filename, y_multiplier_integer)
         )
-    IO_setup_brief_display_area = tk.Text(width=60, height=2)
+    # set_IO_brief_values (just above) already made and placed the box when there was none: a second one here lay
+    # exactly on top of it, unseen until the old layout moved one of them right of "Paste text…"
+    if IO_setup_brief_display_area is None or not IO_setup_brief_display_area.winfo_exists():
+        IO_setup_brief_display_area = tk.Text(width=60, height=2)
     # place widget with hover-over info
     y_multiplier_integer = GUI_IO_util.placeWidget(
         window,
@@ -1202,6 +1224,13 @@ def IO_config_setup_brief(window, y_multiplier_integer, config_filename, scriptN
         date_hover_over_label,
     )
     update_display_area(IO_setup_display_string, IO_setup_brief_display_area)
+    if not GUI_IO_util.grid_layout_enabled:
+        window.update_idletasks()
+        paste_x = int(openTextWidget_button.place_info().get("x", 0))
+        box_x = int(IO_setup_brief_display_area.place_info().get("x", 0))
+        clear_x = GUI_IO_util.clear_x(paste_x, openTextWidget_button.winfo_reqwidth())
+        if box_x < clear_x:
+            IO_setup_brief_display_area.place_configure(x=clear_x)
 
     # setup buttons to open an input file, an input directory, an output directory, and a csv config file
     x_coordinate_hover_over = GUI_IO_util.IO_configuration_menu + GUI_IO_util.open_file_button_brief
@@ -1209,7 +1238,7 @@ def IO_config_setup_brief(window, y_multiplier_integer, config_filename, scriptN
     openInputFile_button = tk.Button(
         window,
         width=GUI_IO_util.open_file_directory_button_width,
-        text="",
+        text=GUI_IO_util.OPEN_MARK,
         command=lambda: IO_files_util.open_file_removing_date_from_filename(window, inputFilename.get(), True),
     )
     # place widget with hover-over info
@@ -1231,7 +1260,7 @@ def IO_config_setup_brief(window, y_multiplier_integer, config_filename, scriptN
     openInputDirectory_button = tk.Button(
         window,
         width=GUI_IO_util.open_file_directory_button_width,
-        text="",
+        text=GUI_IO_util.OPEN_MARK,
         command=lambda: IO_files_util.open_directory_removing_date_from_directory(
             window, input_main_dir_path.get(), True
         ),
@@ -1255,7 +1284,7 @@ def IO_config_setup_brief(window, y_multiplier_integer, config_filename, scriptN
     openOutputDirectory_button = tk.Button(
         window,
         width=GUI_IO_util.open_file_directory_button_width,
-        text="",
+        text=GUI_IO_util.OPEN_MARK,
         command=lambda: IO_files_util.openExplorer(window, output_dir_path.get()),
     )
     # place widget with hover-over info
@@ -1277,7 +1306,7 @@ def IO_config_setup_brief(window, y_multiplier_integer, config_filename, scriptN
     openInputConfigFile_button = tk.Button(
         window,
         width=GUI_IO_util.open_file_directory_button_width,
-        text="",
+        text=GUI_IO_util.OPEN_MARK,
         command=lambda: openConfigFile(config_filename_selected_config.get()),
     )
     # place widget with hover-over info
@@ -1440,7 +1469,7 @@ def IO_config_setup_full(window, y_multiplier_integer):
         openInputFile_button = tk.Button(
             window,
             width=GUI_IO_util.open_file_directory_button_width,
-            text="",
+            text=GUI_IO_util.OPEN_MARK,
             command=lambda: IO_files_util.open_file_removing_date_from_filename(window, inputFilename.get(), True),
         )
         y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -1496,7 +1525,7 @@ def IO_config_setup_full(window, y_multiplier_integer):
         openDirectory_button = tk.Button(
             window,
             width=GUI_IO_util.open_file_directory_button_width,
-            text="",
+            text=GUI_IO_util.OPEN_MARK,
             command=lambda: IO_files_util.open_directory_removing_date_from_directory(
                 window, input_main_dir_path.get(), True
             ),
@@ -1553,7 +1582,7 @@ def IO_config_setup_full(window, y_multiplier_integer):
         openDirectory_button = tk.Button(
             window,
             width=GUI_IO_util.open_file_directory_button_width,
-            text="",
+            text=GUI_IO_util.OPEN_MARK,
             command=lambda: IO_files_util.openExplorer(window, input_secondary_dir_path.get()),
         )
         y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -1595,7 +1624,7 @@ def IO_config_setup_full(window, y_multiplier_integer):
         openDirectory_button = tk.Button(
             window,
             width=GUI_IO_util.open_file_directory_button_width,
-            text="",
+            text=GUI_IO_util.OPEN_MARK,
             command=lambda: IO_files_util.openExplorer(window, output_dir_path.get()),
         )
         y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -2014,7 +2043,7 @@ def get_hover_over_info(package_display_area_value):
 
 
 def display_setup_hover_over(y_multiplier_integer):
-    global y_multiplier_integer_SV
+    global y_multiplier_integer_SV, setup_menu_lb
 
     (
         error,
@@ -2032,31 +2061,24 @@ def display_setup_hover_over(y_multiplier_integer):
 
     hover_over_x_coordinate, hover_over_info = get_hover_over_info(package_display_area_value)
 
-    # lay the setup widget
+    # lay the setup widget; it is rebuilt after each Setup choice, so the old one goes
+    if setup_menu_lb is not None and setup_menu_lb.winfo_exists():
+        setup_menu_lb.destroy()
     setup_menu_lb = tk.OptionMenu(
         window,
         setup_menu,
         "Setup NLP package (parsers & annotators) and corpus language",
         "Setup external software",
     )
+    if reminder_titles:
+        setup_menu_lb["menu"].add_separator()
+        setup_menu_lb["menu"].add_cascade(label="Reminders", menu=reminders_menu(setup_menu_lb, setup_script_name))
 
     if y_multiplier_integer_SV == 0:
         y_multiplier_integer_SV = y_multiplier_integer
     # place widget with hover-over info
     # TODO SETUP button
-    y_multiplier_integer = GUI_IO_util.placeWidget(
-        window,
-        GUI_IO_util.open_setup_x_coordinate,
-        y_multiplier_integer_SV,
-        setup_menu_lb,
-        True,
-        False,
-        False,
-        False,
-        90,
-        hover_over_x_coordinate,
-        hover_over_info,
-    )
+    add_to_bottom_bar(setup_menu_lb, hover_over_info)
 
     # y_multiplier_integer=y_multiplier_integer-1
     return (
@@ -2213,6 +2235,28 @@ def get_config_filename_from_IO_values():
     return config_filename
 
 
+bottom_bar = None
+reminder_titles = []
+setup_script_name = ""
+setup_menu_lb = None
+
+
+def add_to_bottom_bar(widget, hover_text):
+    """Pack a widget at the right end of the bottom bar, with its hover-over help."""
+    widget.pack(in_=bottom_bar, side=tk.LEFT, padx=(0, 2 * GUI_IO_util.BUTTON_GAP))
+    widget.lift(bottom_bar)
+    GUI_IO_util.hover_over_widget(window, None, None, widget, False, False, None, hover_text)
+
+
+def reminders_menu(parent, scriptName):
+    """This tool's reminders, each opening that reminder to read it again and turn it on or off, as the old
+    "Open reminders" dropdown did."""
+    menu = tk.Menu(parent, tearoff=0)
+    for title in reminder_titles:
+        menu.add_command(label=title, command=lambda title=title: reminders_util.resetReminder(scriptName, title))
+    return menu
+
+
 def GUI_bottom(
     config_filename,
     config_input_output_numeric_options,
@@ -2234,8 +2278,6 @@ def GUI_bottom(
     # No bottom lines (README, TIPS, RUN, CLOSE) displayed when opening the license agreement GUI
     if config_filename == "license_config.csv":
         return
-
-    reminder_options = []
 
     # for those GUIs (e.g., style analysis) that simply
     #   display options for opening more specialized GUIs
@@ -2292,125 +2334,101 @@ def GUI_bottom(
         # create_chart_output_checkbox.set(1)
         # y_multiplier_integer=y_multiplier_integer+1
         # y_multiplier_integer=y_multiplier_integer+1
-        charts_package_options = ["No charts", "Excel", "Python Plotly (dynamic)", "Python Plotly (static)"]
-        # TODO EXCEL widget (same as open reminders)
         charts_package_options_widget.set("Excel")
-        charts_package_menu_lb = tk.OptionMenu(window, charts_package_options_widget, *charts_package_options)
-        y_multiplier_integer = GUI_IO_util.placeWidget(
-            window,
-            GUI_IO_util.open_TIPS_x_coordinate,
-            y_multiplier_integer,
-            charts_package_menu_lb,
-            True,
-            False,
-            False,
-            False,
-            90,
-            GUI_IO_util.open_TIPS_x_coordinate,
-            "Select the package you wish to use to visualize charts: Excel or Plotly (dynamic/static).\nSelect the 'No charts' option if you do not wish to compute and visualize charts.",
-        )
-
-        # TODO chart type widget (same as setup)
-        if scriptName == "data_visualization_main.py":
-            charts_type_options = [
-                "_________________ Excel & Python options",
-                "Bar chart",
-                "Line chart",
-                "Pie chart",
-                "_________________ Open GUI",
-                "Geographic maps (Open GUI)",
-                "Wordcloud (Open GUI)",
-            ]
-        else:
-            charts_type_options = [
-                "_________________ Excel & Python options",
-                "Bar chart",
-                "Line chart",
-                "Pie chart",
-                "_________________ Open GUI",
-                "Bubble, Radar, Scatter plots (Open GUI)",
-                "Boxplot (Open GUI)",
-                "Colormap (Open GUI)",
-                "Comparative bar charts (Open GUI)",
-                "Geographic maps (Open GUI)",
-                "Gephi (Open GUI)",
-                "Sankey flowchart (Open GUI)",
-                "Sunburst chart (Open GUI)",
-                "Time mapper (Open GUI)",
-                "Treemap chart (Open GUI)",
-                "Wordcloud (Open GUI)",
-            ]
         charts_type_options_widget.set("Bar chart")
-        charts_type_menu_lb = tk.OptionMenu(window, charts_type_options_widget, *charts_type_options)
-        # place widget with hover-over info
-        y_multiplier_integer = GUI_IO_util.placeWidget(
-            window,
-            GUI_IO_util.open_reminders_x_coordinate,
-            y_multiplier_integer,
-            charts_type_menu_lb,
-            True,
-            False,
-            False,
-            False,
-            90,
-            GUI_IO_util.open_TIPS_x_coordinate,
-            "Charts can be visualized automatically as bar, line, or pie charts. Select your preferred option.\nMany more chart types are available in the specialized GUI data_visualization_main.py.\nOpen that GUI and select the csv file and variable you wish to chart.",
-        )
-
-        data_transformation_options = [
-            "No transformation",
-            "Normalize by document size",
-            "Ln",
-            "Log",
-            "Square root",
-            "Z score",
-        ]
         data_transformation_options_widget.set("No transformation")
-        data_transformation_menu_lb = tk.OptionMenu(
-            window, data_transformation_options_widget, *data_transformation_options
-        )
-        # place widget with hover-over info
-        y_multiplier_integer = GUI_IO_util.placeWidget(
-            window,
-            GUI_IO_util.open_setup_x_coordinate,
-            y_multiplier_integer,
-            data_transformation_menu_lb,
-            True,
-            False,
-            False,
-            False,
-            90,
-            GUI_IO_util.open_reminders_x_coordinate,
-            "Select the type of data transformation you wish to apply in plotting charts.\nAll charts involving multiple documents are automatically normalized by document size.",
-        )
+        makes_charts = os.path.basename(scriptName) not in GUI_IO_util.NO_CHART_GUIS
+        if makes_charts:
+            charts_package_options = ["No charts", "Excel", "Python Plotly (dynamic)", "Python Plotly (static)"]
+            # TODO EXCEL widget (same as open reminders)
+            charts_package_options_widget.set("Excel")
+            charts_package_menu_lb = tk.OptionMenu(window, charts_package_options_widget, *charts_package_options)
+            y_multiplier_integer = GUI_IO_util.placeWidget(
+                window,
+                GUI_IO_util.open_TIPS_x_coordinate,
+                y_multiplier_integer,
+                charts_package_menu_lb,
+                True,
+                False,
+                False,
+                False,
+                90,
+                GUI_IO_util.open_TIPS_x_coordinate,
+                "Select the package you wish to use to visualize charts: Excel or Plotly (dynamic/static).\nSelect the 'No charts' option if you do not wish to compute and visualize charts.",
+            )
 
-        def run_data_transformation(*args):
-            if "Normalize" in data_transformation_options_widget.get():
-                mb.showwarning(
-                    title="Warning",
-                    message="All charts involving multiple documents are automatically normalized by document size",
-                )
+            # TODO chart type widget (same as setup)
+            # chart types only: picking an entry chooses it. The "(Open GUI)" entries that opened another window are
+            # in the Data tools menu below (future-work, UI overhaul #18)
+            charts_type_options = ["Bar chart", "Line chart", "Pie chart"]
+            charts_type_options_widget.set("Bar chart")
+            charts_type_menu_lb = tk.OptionMenu(window, charts_type_options_widget, *charts_type_options)
+            # place widget with hover-over info
+            y_multiplier_integer = GUI_IO_util.placeWidget(
+                window,
+                GUI_IO_util.open_reminders_x_coordinate,
+                y_multiplier_integer,
+                charts_type_menu_lb,
+                True,
+                False,
+                False,
+                False,
+                90,
+                GUI_IO_util.open_TIPS_x_coordinate,
+                "Charts can be visualized automatically as bar, line, or pie charts. Select your preferred option.\nMany more chart types are available in the specialized GUI data_visualization_main.py.\nOpen that GUI and select the csv file and variable you wish to chart.",
+            )
 
-        data_transformation_options_widget.trace_add("write", run_data_transformation)
+            data_transformation_options = [
+                "No transformation",
+                "Normalize by document size",
+                "Ln",
+                "Log",
+                "Square root",
+                "Z score",
+            ]
+            data_transformation_options_widget.set("No transformation")
+            data_transformation_menu_lb = tk.OptionMenu(
+                window, data_transformation_options_widget, *data_transformation_options
+            )
+            # place widget with hover-over info
+            y_multiplier_integer = GUI_IO_util.placeWidget(
+                window,
+                GUI_IO_util.open_setup_x_coordinate,
+                y_multiplier_integer,
+                data_transformation_menu_lb,
+                True,
+                False,
+                False,
+                False,
+                90,
+                GUI_IO_util.open_reminders_x_coordinate,
+                "Select the type of data transformation you wish to apply in plotting charts.\nAll charts involving multiple documents are automatically normalized by document size.",
+            )
 
-        def open_GUI(*args):
-            if "Geographic" in charts_type_options_widget.get():
-                run_script_util.run_script("GIS_main.py")
-            if "Wordcloud" in charts_type_options_widget.get():
-                run_script_util.run_script("wordclouds_main.py")
-            if "_____________" in charts_type_options_widget.get():
-                charts_type_options_widget.set("Bar chart")
+            def run_data_transformation(*args):
+                if "Normalize" in data_transformation_options_widget.get():
+                    mb.showwarning(
+                        title="Warning",
+                        message="All charts involving multiple documents are automatically normalized by document size",
+                    )
 
-        charts_type_options_widget.trace_add("write", open_GUI)
+            data_transformation_options_widget.trace_add("write", run_data_transformation)
 
         # if not 'data_manipulation_main.py' in scriptName and not 'data_visualization_1_main.py' in scriptName :
-        data_tools_options = ["Data/corpus sampling", "Data manipulation", "Data statistics", "Data visualization"]
-        data_tools_options_widget.set("Data tools")
-        data_tools_menu_lb = tk.OptionMenu(window, data_tools_options_widget, *data_tools_options)
-        # place widget with hover-over info
+        # A menu button, not a dropdown: each entry opens a GUI, which a list that sets a value should not do
+        # (future-work, UI overhaul #18). Geographic maps and Wordclouds were "(Open GUI)" entries of the chart list.
+        data_tools_menu_lb = tk.Menubutton(window, text="Data tools", indicatoron=True, relief=tk.RAISED)
+        data_tools_menu = tk.Menu(data_tools_menu_lb, tearoff=0)
+        data_tools_menu_lb.configure(menu=data_tools_menu)
+        for label, gui in GUI_IO_util.data_tools_entries(os.path.basename(scriptName)):
+            if label is None:
+                data_tools_menu.add_separator()
+            else:
+                data_tools_menu.add_command(label=label, command=lambda gui=gui: run_script_util.run_script(gui))
+        # after the chart menus, or, in a tool that makes no chart, where they would start, next to "Open output files"
         y_multiplier_integer = GUI_IO_util.placeWidget(
             window,
-            GUI_IO_util.run_button_x_coordinate,
+            GUI_IO_util.run_button_x_coordinate if makes_charts else GUI_IO_util.open_TIPS_x_coordinate,
             y_multiplier_integer,
             data_tools_menu_lb,
             False,
@@ -2419,20 +2437,9 @@ def GUI_bottom(
             False,
             90,
             GUI_IO_util.open_TIPS_x_coordinate,
-            "Select the option to open the GUI that will allow you to perform selected data sampling (corpus sampling), manipulation, statistics, and visualization.",
+            "Open the GUI for data sampling (corpus sampling), manipulation, statistics or visualization, "
+            "or the Geographic maps or Wordclouds GUI.",
         )
-
-        def run_data_tool(*args):
-            if "data_manipulation_main.py" not in scriptName and "manipulation" in data_tools_options_widget.get():
-                run_script_util.run_script("data_manipulation_main.py")
-            if "statistics_csv_main.py" not in scriptName and "statistics" in data_tools_options_widget.get():
-                run_script_util.run_script("statistics_csv_main.py")
-            if "data_visualization_main.py" not in scriptName and "visualization" in data_tools_options_widget.get():
-                run_script_util.run_script("data_visualization_main.py")
-            if "sample_corpus_main.py" not in scriptName and "sampling" in data_tools_options_widget.get():
-                run_script_util.run_script("sample_corpus_main.py")
-
-        data_tools_options_widget.trace_add("write", run_data_tool)
     # else:
     #     y_multiplier_integer += 1
 
@@ -2443,154 +2450,69 @@ def GUI_bottom(
     #         charts_package_options_widget.set('Plotly')
     # charts_package_options_widget.trace_add('write',warning_message)
 
-    readme_button = tk.Button(window, text="Read Me", command=readMe_command, width=10, height=2)
-    # In NLP_setup_IO_main and NLP_setup_package_language_main an extra line of widgets is added to the GUI
-    # if "NLP_setup_IO_main" in scriptName:
-    #     y_multiplier_integer = y_multiplier_integer +1
-    # place widget with hover-over info
-    y_multiplier_integer = GUI_IO_util.placeWidget(
-        window,
-        GUI_IO_util.read_button_x_coordinate,
-        y_multiplier_integer,
+    # The bottom bar: Read Me, Watch videos, Open TIPS files and Setup side by side from the left edge, in one
+    # frame, so a tool without videos has no gap (Cora, 7 Dec). The widgets keep the window as parent and are only
+    # packed inside the frame, so they are raised above it, as RUN and CLOSE are.
+    global bottom_bar, setup_script_name
+    setup_script_name = scriptName
+    bottom_bar = tk.Frame(window)
+    GUI_IO_util.place_bottom_left(bottom_bar, y_multiplier_integer)
+
+    readme_button = tk.Button(window, text="Read Me", command=readMe_command, width=10)
+    add_to_bottom_bar(
         readme_button,
-        True,
-        False,
-        False,
-        False,
-        90,
-        GUI_IO_util.read_button_x_coordinate,
-        "Press the Read Me button to get general information about what the algorithms behind this GUI are meant to do.\n"
-        "Press individual ?HELP buttons to get more specific information about what you can do at each line of the GUI.",
+        "Press the Read Me button to get general information about what the algorithms behind this GUI are meant to "
+        "do.\nPoint at or click any ⓘ to get more specific information about what you can do at each line of the GUI.",
     )
 
-    # GUI_IO_util.placeWidget(window,GUI_IO_util.read_button_x_coordinate,y_multiplier_integer,readme_button,True,False,True)
-
-    videos_dropdown_field.set("Watch videos")
-    if len(videos_lookup) == 1:
-        if videos_options == "No videos available":
+    # Watch videos: one colour in every tool, and no widget in a tool without videos (Cora, 7 Dec). The red/black
+    # colour only said whether a tool had videos, and 41 tools showed a full-size "No videos available" menu
+    # (future-work, UI overhaul #17).
+    if GUI_IO_util.has_videos(videos_lookup, videos_options):
+        videos_dropdown_field.set("Watch videos")
+        if isinstance(videos_options, str):
             videos_menu_lb = tk.OptionMenu(window, videos_dropdown_field, videos_options)
         else:
-            videos_menu_lb = tk.OptionMenu(window, videos_dropdown_field, videos_options)
-            videos_menu_lb.configure(foreground="red")
-    else:
-        videos_menu_lb = tk.OptionMenu(window, videos_dropdown_field, *videos_options)
-        videos_menu_lb.configure(foreground="red")
-    # place widget with hover-over info
-    y_multiplier_integer = GUI_IO_util.placeWidget(
-        window,
-        GUI_IO_util.watch_videos_x_coordinate,
-        y_multiplier_integer,
-        videos_menu_lb,
-        True,
-        False,
-        False,
-        False,
-        90,
-        GUI_IO_util.watch_videos_x_coordinate,
-        "Use the dropdown menu to select the video to watch.",
-    )
-    # the video names are set in each GUI with these commands
-    #   videos_lookup = {'Setup NLP package & language options': 'https://www.youtube.com/watch?v=-F8C22F_T_E_###'}
-    #   videos_options = 'Setup NLP package & language options'
-    # or, when no videos are avilable
-    #   videos_lookup = {'No videos available': ''}
-    #   videos_options = 'No videos available'
+            videos_menu_lb = tk.OptionMenu(window, videos_dropdown_field, *videos_options)
+        add_to_bottom_bar(videos_menu_lb, "Use the dropdown menu to select the video to watch.")
+        videos_dropdown_field.trace_add("write", lambda x, y, z: watch_video(videos_lookup, scriptName))
 
-    videos_dropdown_field.trace_add("write", lambda x, y, z: watch_video(videos_lookup, scriptName))
-
+    # TIPS in black like the rest: red only said that a tool had TIPS, and every tool has
     tips_dropdown_field.set("Open TIPS files")
-    if len(TIPS_lookup) == 1:
-        if TIPS_options == "No TIPS available":
-            tips_menu_lb = tk.OptionMenu(window, tips_dropdown_field, TIPS_options)
-        else:
-            tips_menu_lb = tk.OptionMenu(window, tips_dropdown_field, TIPS_options)
-            tips_menu_lb.configure(foreground="red")
+    if isinstance(TIPS_options, str):
+        tips_menu_lb = tk.OptionMenu(window, tips_dropdown_field, TIPS_options)
     else:
         tips_menu_lb = tk.OptionMenu(window, tips_dropdown_field, *TIPS_options)
-        tips_menu_lb.configure(foreground="red")
-    # place widget with hover-over info
-    y_multiplier_integer = GUI_IO_util.placeWidget(
-        window,
-        GUI_IO_util.open_TIPS_x_coordinate,
-        y_multiplier_integer,
-        tips_menu_lb,
-        True,
-        False,
-        False,
-        False,
-        90,
-        GUI_IO_util.open_TIPS_x_coordinate,
-        "Use the dropdown menu to select the TIPS file to display.\nJust like for the reminders, only the TIPS files available for the current GUI are displayed.",
-    )
-    # tips_menu_lb.place(x=GUI_IO_util.open_TIPS_x_coordinate,y=GUI_IO_util.basic_y_coordinate+GUI_IO_util.y_step*y_multiplier_integer)
-
+    add_to_bottom_bar(tips_menu_lb, "Use the dropdown menu to select the TIPS file to display.")
     TIPS_util.trace_open_tips(tips_dropdown_field, tips_menu_lb, TIPS_lookup)
 
     reminders_util.checkReminder(
         "*", reminders_util.title_options_NLP_Suite_reminders, reminders_util.message_NLP_Suite_reminders
     )
 
-    ### TODO Roby edited
-    # get the list of titles available for a given GUI
-    # if 'NLP_menu_main' in scriptName or 'Default' in setup_IO_menu_var.get():
-    if "NLP_menu_main" in scriptName:
-        config_filename = "NLP_default_IO_config.csv"
-    reminder_options = reminders_util.getReminders_list(scriptName, True)
-    # None returned for a faulty reminders.csv
-    reminders_error = False
-    if reminder_options == None:
-        reminders_error = True
-        reminder_options = ["No Reminders available"]
-
-    # reminders content for specific GUIs are set in the csv file reminders
-    # called from any GUI
-    reminders_dropdown_field.set("Open reminders")
-    reminders_menu_lb = tk.OptionMenu(window, reminders_dropdown_field, "No Reminders available")
-
-    if len(reminder_options) == 0:
-        reminder_options = ["No Reminders available"]
-    if len(reminder_options) == 0 or len(reminder_options) == 1:
-        if reminder_options == ["No Reminders available"]:
-            reminders_menu_lb = tk.OptionMenu(window, reminders_dropdown_field, *reminder_options)
-        else:
-            reminders_menu_lb = tk.OptionMenu(window, reminders_dropdown_field, *reminder_options)
-            reminders_menu_lb.configure(foreground="red")
-    else:
-        reminders_menu_lb = tk.OptionMenu(window, reminders_dropdown_field, *reminder_options)
-        reminders_menu_lb.configure(foreground="red")
-    # place widget with hover-over info
-    y_multiplier_integer = GUI_IO_util.placeWidget(
-        window,
-        GUI_IO_util.open_reminders_x_coordinate,
-        y_multiplier_integer,
-        reminders_menu_lb,
-        True,
-        False,
-        False,
-        False,
-        90,
-        GUI_IO_util.open_TIPS_x_coordinate,
-        "Use the dropdown menu to select the reminder to display and turn ON/OFF.\nJust like for the TIPS, only the reminders available for the current GUI are displayed.",
+    # Reminders are popups with a "don't show again" switch; this tool's list, to read one again or turn it back
+    # on, is in the Setup menu, not a menu of its own in the bottom bar (Cora, 7 Dec). Where there is no Setup
+    # menu (the NLP menu, the setup windows) it is a small Reminders menu in the bar.
+    global reminder_titles
+    reminder_titles = reminders_util.getReminders_list(scriptName, True)
+    reminders_error = reminder_titles is None  # a faulty reminders.csv: said after the window is built, below
+    reminder_titles = reminder_titles or []
+    has_setup_menu = (
+        "NLP_menu_main" not in scriptName
+        and "package_language" not in config_filename
+        and "external_software" not in config_filename
     )
-
-    def trace_reminders_dropdown(*args):
-        if len(reminder_options) > 0:
-            reminders_util.resetReminder(scriptName, reminders_dropdown_field.get())
-
-    reminders_dropdown_field.trace_add("write", trace_reminders_dropdown)
-
-    trace_reminders_dropdown()
+    if not has_setup_menu and reminder_titles:
+        reminders_button = tk.Menubutton(window, text="Reminders", indicatoron=True, relief=tk.RAISED)
+        reminders_button.configure(menu=reminders_menu(reminders_button, scriptName))
+        add_to_bottom_bar(reminders_button, "Read a reminder of this tool again, or turn it on or off.")
 
     # do not lay Setup widget in NLP_menu_main and in NLP_setup_package_language_main
 
     # TODO SETUP button (same as EXCEL)
     y_multiplier_integer_SV = y_multiplier_integer
     # do not display the setup widget when calling from a setup GUI or from NLP_menu_main
-    if (
-        "NLP_menu_main" not in scriptName
-        and "package_language" not in config_filename
-        and "external_software" not in config_filename
-    ):
+    if has_setup_menu:
         # window.nametowidget(setup_menu_lb)
         # error, package, parsers, package_basics, language, package_display_area_value, encoding_var, export_json_var, memory_var, document_length_var, limit_sentence_length_var = config_util.read_NLP_package_language_config()
         setup_parsers_annotators(y_multiplier_integer, scriptName)
@@ -2598,19 +2520,25 @@ def GUI_bottom(
     # there is no RUN button when setting up IO information in any of the NLP_setup scripts
     #   or in any of the GUIs that are ALL options GUIs (except for narrative_analysis where we use checkboxes instead of buttons))
     # TODO RUN button
-    if ("narrative_analysis" in scriptName) or ("NLP_setup_" not in scriptName and ("ALL_main" not in scriptName)):
-        # place widget with hover-over info
-        y_multiplier_integer = GUI_IO_util.placeWidget(
+    # RUN and CLOSE: in the bottom-right corner, on a row of their own under Read Me .. Setup (Cora, 7 Dec). Both
+    # sit in one frame pinned to the right edge; the buttons keep the window as parent (run_button is made before
+    # any GUI is) and are only managed inside the frame, so they are raised above it.
+    run_close_row = y_multiplier_integer_SV + 1
+    run_close_frame = tk.Frame(window)
+    # not in the NLP menu either, where the tool browser's own Open button does what RUN did (UI overhaul #14)
+    if ("narrative_analysis" in scriptName) or (
+        "NLP_setup_" not in scriptName and "ALL_main" not in scriptName and "NLP_menu_main" not in scriptName
+    ):
+        run_button.grid(in_=run_close_frame, row=0, column=0, padx=(0, GUI_IO_util.BUTTON_GAP))
+        run_button.lift(run_close_frame)
+        GUI_IO_util.hover_over_widget(
             window,
-            GUI_IO_util.run_button_x_coordinate,
-            y_multiplier_integer_SV,
+            None,
+            None,
             run_button,
-            True,
             False,
             False,
-            False,
-            90,
-            GUI_IO_util.open_setup_x_coordinate,
+            None,
             "Click on the button to run the algorithm(s) behind the selected option(s)",
         )
 
@@ -2632,24 +2560,33 @@ def GUI_bottom(
     # do not display CLOSE button for the 3 NLP_setup GUIs; the CLOSE is handled in those GUIs
     if "NLP_setup_" not in scriptName:
         close_button = tk.Button(window, text="CLOSE", width=10, height=2, command=lambda: _close_window())
-        # place widget with hover-over info
-        y_multiplier_integer = GUI_IO_util.placeWidget(
+        close_button.grid(in_=run_close_frame, row=0, column=1)
+        close_button.lift(run_close_frame)
+        GUI_IO_util.hover_over_widget(
             window,
-            GUI_IO_util.close_button_x_coordinate,
-            y_multiplier_integer,
+            None,
+            None,
             close_button,
-            True,
             False,
             False,
-            False,
-            90,
-            GUI_IO_util.read_button_x_coordinate,
+            None,
             "When a new release of the NLP Suite is out, pressing the CLOSE button offers to download and install it. The new release is used the next time you open the NLP Suite."
             "\nYou must be connected to the internet for the auto update to work.",
         )
 
+    if run_close_frame.grid_slaves():
+        GUI_IO_util.place_bottom_right(run_close_frame, run_close_row)
+
+    if not GUI_IO_util.grid_layout_enabled and "NLP_setup_" not in scriptName:
+        # an opted-out GUI keeps its hand-tuned size, measured without the RUN/CLOSE row: one row (40 px) more
+        try:
+            tuned_width, tuned_height = (int(v) for v in GUI_size.split("+")[0].split("x"))
+            window.geometry("%dx%d" % (tuned_width, tuned_height + 40))
+        except (ValueError, tk.TclError):
+            pass  # keep the hand-tuned geometry
+
     # An opted-out GUI (GUI_IO_util.GRID_OPT_OUT) is absolutely .place'd -- nothing to finalize, and its
-    # window keeps its hand-tuned size. Everything below is grid-only.
+    # window keeps its hand-tuned size (plus the RUN/CLOSE row). Everything below is grid-only.
     if GUI_IO_util.grid_layout_enabled:
         # Every widget is placed by now, so every x-coordinate this GUI uses is known: turn them into
         # columns and give each widget the span its x-coordinate implied.
@@ -2674,13 +2611,16 @@ def GUI_bottom(
             # it -- large on short GUIs, none on tall ones. reqheight already includes the bar, so
             # reqheight + a fixed margin gives every GUI the same breathing room under its bottom row.
             # (Width keeps its floor: that is the Mac clipping fix and doesn't cause this.)
-            _BOTTOM_MARGIN = 12
+            # 30, not 12: the strip under the bottom row holds the "RUN is disabled: ..." line (show_run_status)
+            _BOTTOM_MARGIN = 30
             height = min(window.winfo_reqheight() + _BOTTOM_MARGIN, window.winfo_screenheight() - 80)
             window.geometry("%dx%d" % (width, height))
         except Exception:
             pass  # keep the hand-tuned geometry if anything about the measurement fails
 
     # Any message should be displayed after the whole GUI has been displayed
+    if run_button.winfo_manager():  # GUIs without a RUN button (setup and ALL GUIs) have nothing to explain
+        show_run_status(beside=run_close_frame)
 
     # although the release version appears in the top part of the GUI,
     #   it is run here otherwise a message will be displayed with an incomplete GUI
@@ -2729,7 +2669,7 @@ def GUI_bottom(
     )
 
     # GUI front end is used for those GUIs that do not have any code to run functions but the buttons just open other GUIs
-    if "GUI front end" not in reminder_options:
+    if "GUI front end" not in reminder_titles:
         # recompute the options since a new line has been added
         message = reminders_util.message_GUIfrontend
     else:

@@ -841,7 +841,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 open_input_csv_file_button = tk.Button(
     window,
     width=GUI_IO_util.open_file_directory_button_width,
-    text="",
+    text=GUI_IO_util.OPEN_MARK,
     command=lambda: IO_files_util.openFile(window, input_csv_file_var.get()),
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -895,20 +895,20 @@ tab_help_x = GUI_IO_util.close_button_x_coordinate - GUI_IO_util.labels_x_coordi
 
 
 def tab_help(parent, y, message):
-    btn = tk.Button(parent, text="? HELP", command=lambda: mb.showinfo("NLP Suite Help", message))
+    btn = GUI_IO_util.help_mark(parent, "NLP Suite Help", message)
     btn.place(x=tab_help_x, y=y)
 
 
 # ── Notebook ──────────────────────────────────────────────────────────────────
 
-# Style the notebook tabs: bold red text, extra padding
+# Style the notebook tabs: the heading font (GUI_IO_util.heading_font), extra padding
 nb_style = ttk.Style()
 nb_style.theme_use("clam")
-nb_style.configure("Viz.TNotebook.Tab", font=("Courier", 11, "bold"), foreground="red", padding=[12, 4])
+nb_style.configure("Viz.TNotebook.Tab", font=GUI_IO_util.heading_font(), padding=[12, 4])
 nb_style.map(
     "Viz.TNotebook.Tab",
     background=[("selected", "#d0e0f0"), ("!selected", "#e8e8e8")],
-    foreground=[("selected", "red"), ("!selected", "#999999")],
+    foreground=[("selected", "black"), ("!selected", "#555555")],
 )
 
 notebook = ttk.Notebook(window, style="Viz.TNotebook")
@@ -1025,7 +1025,7 @@ tab_help(
     "If no date field is selected, a static network graph will be produced.",
 )
 
-Gephi_lb = tk.Label(tab_relational, text="Gephi/vis.js", foreground="red", font=("Courier", 12, "bold"))
+Gephi_lb = tk.Label(tab_relational, text="Gephi/vis.js", font=GUI_IO_util.heading_font())
 Gephi_lb.place(x=10, y=80)
 
 csv_field_dynamic_network_lb = tk.Label(tab_relational, text="csv file field for dynamic graph")
@@ -1043,7 +1043,7 @@ tab_help(
     "Variable 1, 2, and 3 correspond to the csv fields selected above in order.",
 )
 
-Sankey_lb = tk.Label(tab_relational, text="Sankey", foreground="red", font=("Courier", 12, "bold"))
+Sankey_lb = tk.Label(tab_relational, text="Sankey", font=GUI_IO_util.heading_font())
 Sankey_lb.place(x=10, y=115)
 
 Sankey_limit1_lb = tk.Label(tab_relational, text="Variable 1 max")
@@ -1280,7 +1280,7 @@ tab_help(
     "Normalize: apply a data transformation (Min-Max, Z-score, etc.) before plotting.",
 )
 
-colormap_lb = tk.Label(tab_categorical, text="Colormap/heatmap", foreground="red", font=("Courier", 12, "bold"))
+colormap_lb = tk.Label(tab_categorical, text="Colormap/heatmap", font=GUI_IO_util.heading_font())
 colormap_lb.place(x=10, y=115)
 
 max_rows_lb = tk.Label(tab_categorical, text="Max rows")
@@ -1365,9 +1365,7 @@ tab_help(
     "Press Reset to clear the file list.",
 )
 
-comparative_bar_lb = tk.Label(
-    tab_categorical, text="Comparative bar charts", foreground="red", font=("Courier", 12, "bold")
-)
+comparative_bar_lb = tk.Label(tab_categorical, text="Comparative bar charts", font=GUI_IO_util.heading_font())
 comparative_bar_lb.place(x=10, y=150)
 
 
@@ -1474,7 +1472,7 @@ tab_help(
     "TIME MAPPER: creates an interactive HTML timeline.\nSelect the Y-axis field (the variable to display over time).",
 )
 
-temporal_lb = tk.Label(tab_temporal, text="Time mapper", foreground="red", font=("Courier", 12, "bold"))
+temporal_lb = tk.Label(tab_temporal, text="Time mapper", font=GUI_IO_util.heading_font())
 temporal_lb.place(x=10, y=45)
 
 csv_field_time_mapper_lb = tk.Label(tab_temporal, text="Y-axis field")
@@ -1522,7 +1520,7 @@ tab_help(
     "TIMELINE PLOT: creates a line chart (Excel or Plotly).\nSelect the Y-axis field and the Date field for the X-axis.\nChart package is controlled by the Charts package option at the bottom of the GUI.",
 )
 
-timeline_plot_lb = tk.Label(tab_temporal, text="Timeline plot", foreground="red", font=("Courier", 12, "bold"))
+timeline_plot_lb = tk.Label(tab_temporal, text="Timeline plot", font=GUI_IO_util.heading_font())
 timeline_plot_lb.place(x=10, y=115)
 
 timeline_Y_axis_lb = tk.Label(tab_temporal, text="Y-axis field")
@@ -1547,7 +1545,7 @@ tab_help(
     "Date format is shared with the Time mapper row above.",
 )
 
-calendar_lb = tk.Label(tab_temporal, text="Calendar heatmap", foreground="red", font=("Courier", 12, "bold"))
+calendar_lb = tk.Label(tab_temporal, text="Calendar heatmap", font=GUI_IO_util.heading_font())
 calendar_lb.place(x=10, y=150)
 
 calendar_date_lb = tk.Label(tab_temporal, text="Date field")
@@ -1634,7 +1632,7 @@ tab_help(
     "EXCEL/PLOTLY CHARTS: Select an X-axis field. Use + to add additional Y-axis fields, Reset to clear, Show to view current selections.",
 )
 
-Excel_Plotly_lb = tk.Label(tab_numeric, text="Excel/Plotly", foreground="red", font=("Courier", 12, "bold"))
+Excel_Plotly_lb = tk.Label(tab_numeric, text="Excel/Plotly", font=GUI_IO_util.heading_font())
 Excel_Plotly_lb.place(x=10, y=80)
 
 X_axis_lb = tk.Label(tab_numeric, text="X-axis")
@@ -1690,7 +1688,7 @@ tab_help(
     "BOXPLOT: Select data points to display (all, None, outliers). Optionally split by category and pick a category field and color field.",
 )
 
-boxplot_lb = tk.Label(tab_numeric, text="Boxplot", foreground="red", font=("Courier", 12, "bold"))
+boxplot_lb = tk.Label(tab_numeric, text="Boxplot", font=GUI_IO_util.heading_font())
 boxplot_lb.place(x=10, y=115)
 
 points_lb = tk.Label(tab_numeric, text="Data")
@@ -1744,7 +1742,7 @@ tab_help(
     "BUBBLE CHART: Select an X-axis field. Optionally enable Color and enter an RGB value (e.g., 135, 207, 236).",
 )
 
-bubble_chart_lb = tk.Label(tab_numeric, text="Bubble chart", foreground="red", font=("Courier", 12, "bold"))
+bubble_chart_lb = tk.Label(tab_numeric, text="Bubble chart", font=GUI_IO_util.heading_font())
 bubble_chart_lb.place(x=10, y=150)
 
 X_axis_bubble_lb = tk.Label(tab_numeric, text="X-axis")
@@ -1771,7 +1769,7 @@ tab_help(
     "Optionally select a category field to color bars by group, and a marginal plot (rug, box, or violin).",
 )
 
-histogram_lb = tk.Label(tab_numeric, text="Histogram", foreground="red", font=("Courier", 12, "bold"))
+histogram_lb = tk.Label(tab_numeric, text="Histogram", font=GUI_IO_util.heading_font())
 histogram_lb.place(x=10, y=185)
 
 histogram_nbins_lb = tk.Label(tab_numeric, text="Bins")
@@ -1803,7 +1801,7 @@ tab_help(
     "Optionally split by a category field.",
 )
 
-violin_lb = tk.Label(tab_numeric, text="Violin plot", foreground="red", font=("Courier", 12, "bold"))
+violin_lb = tk.Label(tab_numeric, text="Violin plot", font=GUI_IO_util.heading_font())
 violin_lb.place(x=10, y=220)
 
 violin_points_lb = tk.Label(tab_numeric, text="Data")
@@ -1828,7 +1826,7 @@ tab_help(
     "Geographic visualization: map where your corpus's entities are, and how they move.\n\n"
     "Geocodable space (real map coordinates) via the GIS / Google Earth GUIs; non-geocodable\n"
     "space (house, field, forest - no coordinates) via the Symbolic Space GUI. Use the per-row\n"
-    "? HELP buttons for each option below.",
+    "ⓘ for each option below.",
 )
 tab_help(
     tab_geographic,
@@ -1854,9 +1852,7 @@ tab_help(
     "are auto-geocoded via Nominatim, or provide pre-geocoded Latitude / Longitude columns. Then RUN.",
 )
 
-geo_description = tk.Label(
-    tab_geographic, text="Geographic visualization", font=("Courier", 12, "bold"), foreground="red"
-)
+geo_description = tk.Label(tab_geographic, text="Geographic visualization", font=GUI_IO_util.heading_font())
 geo_description.place(x=10, y=10)
 
 geo_open_button = tk.Button(
@@ -1912,7 +1908,7 @@ geo_gen_button = tk.Button(
 geo_gen_button.place(x=10, y=75)
 
 geo_sep = tk.Label(
-    tab_geographic, text="─── Animated movement map (from CSV) ───", font=("Courier", 10, "bold"), foreground="#555"
+    tab_geographic, text="─── Animated movement map (from CSV) ───", font=GUI_IO_util.heading_font(), foreground="#555"
 )
 geo_sep.place(x=10, y=110)
 
@@ -1958,9 +1954,7 @@ tab_help(
     "Click 'Open Wordclouds GUI' to access the full set of options.",
 )
 
-wc_description = tk.Label(
-    tab_wordclouds, text="Wordcloud visualization", font=("Courier", 12, "bold"), foreground="red"
-)
+wc_description = tk.Label(tab_wordclouds, text="Wordcloud visualization", font=GUI_IO_util.heading_font())
 wc_description.place(x=10, y=10)
 
 wc_info = tk.Label(
@@ -1991,7 +1985,7 @@ tab_help(
     10,
     "Build an interactive hierarchical tree from a csv with parent-child columns - family\n"
     "trees / genealogy, org charts, PC-ACE grammar hierarchies, narrative structure, dependency\n"
-    "trees. Map the columns below and click RUN. Use the per-row ? HELP for each column.",
+    "trees. Map the columns below and click RUN. Use the per-row ⓘ for each column.",
 )
 tab_help(
     tab_tree,
@@ -2013,9 +2007,7 @@ tab_help(
     "visually (e.g. by generation, department, or type).",
 )
 
-tree_description = tk.Label(
-    tab_tree, text="Hierarchical tree visualization", font=("Courier", 12, "bold"), foreground="red"
-)
+tree_description = tk.Label(tab_tree, text="Hierarchical tree visualization", font=GUI_IO_util.heading_font())
 tree_description.place(x=10, y=10)
 
 tree_parent_label = tk.Label(tab_tree, text="Parent column:")

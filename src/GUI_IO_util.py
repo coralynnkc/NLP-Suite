@@ -7,6 +7,7 @@ import sys
 import tkinter as tk
 from tkinter import ttk
 import tkinter.messagebox as mb
+import tkinter.font as tkfont
 
 import IO_libraries_util
 import tk9_fonts_util
@@ -19,7 +20,7 @@ tk9_fonts_util.apply()  # its popups are built at Tk 8.6 font sizes too (macOS +
 NLP_Suite_website_name = "NLP Suite GitHub"
 # HELP messages
 
-introduction_main = 'Welcome to this Python 3 script.\nFor brief general information about this script, click on the "Read Me" button.\nFor brief information on specific lines click on any of the "?HELP" buttons.\nFor longer information on various aspects of the script, click on the "Open TIPS files" button and select the pdf help file to view.\nAfter selecting an option, click on "RUN" (the RUN button is disabled until all I/O information has been entered).   Click on "CLOSE" to exit.'
+introduction_main = 'Welcome to this Python 3 script.\nFor brief general information about this script, click on the "Read Me" button.\nFor brief information on specific lines, point at or click any ⓘ.\nFor longer information on various aspects of the script, click on the "Open TIPS files" button and select the pdf help file to view.\nAfter selecting an option, click on "RUN" (the RUN button is disabled until all I/O information has been entered).   Click on "CLOSE" to exit.'
 # msg_fileButtonDisabled="\n\nIf the Select INPUT file button is greyed out because you previously selected an INPUT directory but you now wish to use a file as input, click on the Select INPUT directory button and press ESCape to make all INPUT options available."
 # msg_dirButtonDisabled="\n\nIf the Select INPUT directory button is greyed out because you previously selected an INPUT file but you now wish to use a directory as input, click on the Select INPUT file button and press ESCape to make all INPUT options available."
 msg_openExplorer = "\n\nA small button appears next to the select directory button. Click on the button to open the directory displayed in File Explorer (Finder on a Mac), if one is displayed, or on the directory where the NLP script is saved."
@@ -131,8 +132,174 @@ remindersPath = os.path.join(NLPPath, "reminders")
 
 
 # The function places and displays a message for each ? HELP button in the GUIs
+HELP_MARK = "\u24d8"  # ⓘ, in place of the "? HELP" button that started every row (future-work, UI overhaul #2)
+
+
+BUTTON_GAP = 10  # px between a button and the widget right of it
+
+
+_heading_font = None
+
+
+def heading_font():
+    """The font of section headings and notebook tabs: the window's own font, bold. Headings were red bold Courier in
+    a few tools, unlike every other text (future-work, UI overhaul #10)."""
+    global _heading_font
+    if _heading_font is None:
+        _heading_font = tkfont.nametofont("TkDefaultFont").copy()
+        _heading_font.configure(weight="bold")
+    return _heading_font
+
+
+def snap_to_step(value, lower, step):
+    """A slider value rounded to its step from the lower bound: whole numbers when the step is whole."""
+    snapped = lower + round((float(value) - lower) / step) * step
+    if float(step).is_integer() and float(lower).is_integer():
+        return int(round(snapped))
+    return round(snapped, 10)
+
+
+def Slider(parent, from_, to, step=1, length=120):
+    """A ttk.Scale with its value shown beside it, in place of tk.Scale (future-work, UI overhaul #15): a frame whose
+    get() gives the value on the step (a whole number for whole steps), as tk.Scale did, and whose
+    configure(state=) greys it out. A plain frame given these methods, not a subclass, so the smoke test's stand-in
+    tkinter (whose Frame is a function) builds it too."""
+    frame = tk.Frame(parent)
+    value_lb = tk.Label(frame, width=len(str(to)) + 1, anchor="e")
+    scale = ttk.Scale(frame, from_=from_, to=to, orient=tk.HORIZONTAL, length=length)
+    frame_configure, frame_cget = frame.configure, frame.cget
+    label_options = ("foreground", "fg", "text", "state")  # options a frame lacks: the hover code reads and sets them
+
+    def get():
+        return snap_to_step(scale.get(), from_, step)
+
+    def show(_value=None):
+        snapped = get()
+        if scale.get() != snapped:
+            scale.set(snapped)
+        value_lb.configure(text=str(snapped))
+
+    def set_value(value):
+        scale.set(value)
+        show()
+
+    def configure(cnf=None, **kw):
+        state = kw.pop("state", None)
+        if state is not None:
+            scale.state(["disabled"] if state == "disabled" else ["!disabled"])
+            value_lb.configure(state=state)
+        label_kw = {k: kw.pop(k) for k in list(kw) if k in label_options}
+        if label_kw:
+            value_lb.configure(**label_kw)
+        if cnf or kw:
+            return frame_configure(cnf, **kw)
+
+    def cget(key):
+        return value_lb.cget(key) if key in label_options else frame_cget(key)
+
+    scale.configure(command=show)
+    scale.pack(side=tk.LEFT)
+    value_lb.pack(side=tk.LEFT)
+    # on the instance, so they shadow tk.Frame's own methods for this frame only
+    for name, method in (
+        ("get", get),
+        ("set", set_value),
+        ("configure", configure),
+        ("config", configure),
+        ("cget", cget),
+    ):
+        setattr(frame, name, method)
+    show()
+    return frame
+
+
+_DATA_TOOLS = (
+    ("Data/corpus sampling", "sample_corpus_main.py"),
+    ("Data manipulation", "data_manipulation_main.py"),
+    ("Data statistics", "statistics_csv_main.py"),
+    ("Data visualization", "data_visualization_main.py"),
+    (None, None),
+    ("Geographic maps", "GIS_main.py"),
+    ("Wordclouds", "wordclouds_main.py"),
+)
+
+
+def data_tools_entries(script_name):
+    """The Data tools menu of a GUI: (label, GUI) pairs, (None, None) for a separator, without the GUI itself."""
+    return [(label, gui) for label, gui in _DATA_TOOLS if gui != script_name]
+
+
+def has_videos(videos_lookup, videos_options):
+    """Whether a tool has any video to show: GUIs pass {"No videos available": ""} and that string when it has none."""
+    if not videos_lookup:
+        return False
+    options = [videos_options] if isinstance(videos_options, str) else list(videos_options)
+    return any(option and option != "No videos available" for option in options)
+
+
+def clear_x(left_x, left_width, gap=BUTTON_GAP):
+    """The first x right of a widget at left_x, left_width wide, that leaves gap px free."""
+    return int(left_x) + int(left_width) + gap
+
+
+_HELP_MARK_MAX_PX = 24  # what 18 pt gave on a Mac, where it looked right
+
+
+def help_mark_pixel_size(row_height, linespace_for, largest=_HELP_MARK_MAX_PX, smallest=10):
+    """The largest ⓘ font size in pixels, at most `largest`, whose line fits in row_height (a plain button's height).
+
+    A fixed 18 pt was taller than a button on Windows, so every row grew and windows were up to 15% taller
+    (future-work, UI overhaul #20). linespace_for(px) is the line height Tk gives a font of px pixels."""
+    for px in range(largest, smallest - 1, -1):
+        if linespace_for(px) <= row_height:
+            return px
+    return smallest
+
+
+_help_mark_font = None
+
+
+def _help_mark_font_for(parent):
+    """The ⓘ's font, sized once per process to the window's text: a line at most 2 px taller than a label's, and
+    never taller than a plain button. Sized to the button alone it was larger than the labels beside it (Cora,
+    7 Dec)."""
+    global _help_mark_font
+    if _help_mark_font is None:
+        probe = tk.Button(parent, text="? HELP")
+        button_height = probe.winfo_reqheight()
+        probe.destroy()
+        default_font = tkfont.nametofont("TkDefaultFont")
+        family = default_font.actual("family")
+        text_height = default_font.metrics("linespace")
+        row_height = min(button_height, text_height + 2) if isinstance(text_height, int) else button_height
+        if isinstance(row_height, int):
+            px = help_mark_pixel_size(
+                row_height, lambda size: tkfont.Font(family=family, size=-size).metrics("linespace")
+            )
+        else:  # a Tk that measures nothing (the smoke test's fake Tk): the size that looks right on a Mac
+            px = _HELP_MARK_MAX_PX
+        _help_mark_font = (family, -px)
+    return _help_mark_font
+
+
+def help_mark(parent, text_title, text_info):
+    """The ⓘ that opens a row's help in a window when clicked; the caller places it."""
+    mark = tk.Label(
+        parent,
+        text=HELP_MARK,
+        foreground="gray40",
+        cursor="hand2",
+        font=_help_mark_font_for(parent),
+        borderwidth=0,
+        pady=0,
+    )
+    mark.bind("<Button-1>", lambda e: display_help_button_info(text_title, text_info))
+    return mark
+
+
 def place_help_button(window, x_coordinate, y_coordinate, text_title, text_info):
-    help_button = tk.Button(window, text="? HELP", command=lambda: display_help_button_info(text_title, text_info))
+    # An ⓘ, not a button: hovering shows the row's help at once, a click opens it in a window as before.
+    help_button = help_mark(window, text_title, text_info)
     # place widget with hover-over info
     y_multiplier_integer = placeWidget(
         window,
@@ -145,8 +312,7 @@ def place_help_button(window, x_coordinate, y_coordinate, text_title, text_info)
         False,
         90,
         help_button_x_coordinate,
-        "Press the ?HELP button to get information about what you can do on this line of the GUI.\n"
-        "Press the Read Me button to get general information about what the algorithms behind this GUI are meant to do.",
+        text_info,
     )
 
     # y_multiplier_integer = placeWidget(window,x_coordinate,y_coordinate,help_button,False,False,True)
@@ -316,6 +482,7 @@ def hover_over_widget(
         or "combobox" in str(widget_name)
         or "listbox" in str(widget_name)
         or "entry" in str(widget_name)
+        or widget_name.winfo_class() == "Frame"  # a frame has no text, e.g. GUI_IO_util.Slider
     ):
         wording = ""
     else:
@@ -509,6 +676,22 @@ grid_layout_enabled = True
 #   'darwin' -> macOS only. Grid fits Windows, but its width-expansion (Mac's wider default font) overflows
 #               the smaller Mac screen, so on Mac these keep the compact hand-tuned .place coordinates.
 # To add a Windows-/Linux-only opt-out later, just use scope 'win32' / 'linux'.
+# GUIs whose RUN makes no chart: GUI_bottom leaves out the chart package, chart type and data transformation
+# menus, which did nothing there (future-work, UI overhaul #5). tests/test_no_chart_guis.py fails if one of these
+# starts reading a chart setting, so the list cannot hide a menu a GUI uses.
+NO_CHART_GUIS = {
+    "charts_Excel_main.py",
+    "data_manipulation_main.py",
+    "file_manager_main.py",
+    "file_matcher_main.py",
+    "file_merger_main.py",
+    "GIS_symbolic_main.py",
+    "narrative_analysis_ALL_main.py",
+    "text_classifier_main.py",
+    "wordclouds_main.py",
+}
+
+
 GRID_OPT_OUT = {
     "DB_PCACE_data_analysis_main.py": "all",
     "DB_PCACE_data_validation_main.py": "all",
@@ -542,6 +725,7 @@ _GRID_LEFT_MARGIN = 18
 # Span used by full-width (centerX) rows and by the intro header. Grid creates columns on demand and
 # empty ones collapse to zero width, so a span past the last real column costs nothing.
 _GRID_TOTAL_COLUMNS = 64
+_HELP_COLUMN_WIDTH = 26  # the ⓘ column (place_help_button), with a small gap before the row's label
 # No horizontal padding: the spacing between widgets comes from the per-column minimum widths that
 # finalize_grid_layout derives from the legacy x-coordinates. Padding on top of those would be charged
 # on both sides of every column -- ~220px across a GUI with 28 of them -- and push the last widgets on
@@ -551,7 +735,21 @@ _GRID_PAD_Y = 3
 
 _grid_placements = {}  # row -> [(x, widget), ...] in placement order
 _grid_centered = []  # [(row, widget), ...] for centerX rows
+_grid_right = []  # [(row, widget), ...] pinned to the right edge (RUN and CLOSE, place_bottom_right)
+_grid_left = []  # [(row, widget), ...] spanning the row from the left edge (the bottom bar, place_bottom_left)
 _grid_columns = {}  # x -> column, built by finalize_grid_layout
+
+
+def legacy_x(x):
+    """Where a GUI on the old fixed layout (grid opted out) places an x-coordinate: shifted left as the grid GUIs
+    are (Cora, 4 Dec: the ⓘ is much narrower than "? HELP", so the GUI can move left). Everything moves by the
+    grid's margin saving; what is right of the ⓘ moves also by the ⓘ column's saving. Relative positions within
+    the content do not change, so the hand-tuned (and deliberately overlapping) PC-ACE layouts stay as they were."""
+    margin_saving = help_button_x_coordinate - _GRID_LEFT_MARGIN
+    if x <= help_button_x_coordinate:
+        return max(int(x) - margin_saving, 2)
+    column_saving = max(labels_x_coordinate - help_button_x_coordinate - _HELP_COLUMN_WIDTH, 0)
+    return int(x) - margin_saving - column_saving
 
 
 def _reset_grid_layout():
@@ -562,6 +760,8 @@ def _reset_grid_layout():
     """
     _grid_placements.clear()
     del _grid_centered[:]
+    del _grid_right[:]
+    del _grid_left[:]
     _grid_columns.clear()
 
 
@@ -622,9 +822,17 @@ def finalize_grid_layout(window):
     try:
         window.grid_columnconfigure(0, minsize=left_margin)
         for i in range(len(x_values) - 1):
-            window.grid_columnconfigure(i + 1, minsize=int(x_values[i + 1] - x_values[i]))
+            gap = int(x_values[i + 1] - x_values[i])
+            if x_values[i] == help_button_x_coordinate:
+                # the ⓘ column: its gap was sized for the old "? HELP" button, about 70 px wide
+                gap = min(gap, _HELP_COLUMN_WIDTH)
+            window.grid_columnconfigure(i + 1, minsize=gap)
         # the last column has no following x to measure against: let its content decide
         window.grid_columnconfigure(len(x_values), minsize=0)
+        # an empty column after it takes whatever width the window has beyond the grid's, so the centred rows
+        # (the welcome text) are centred on the window: centred on the columns alone, they sat up to 120 px
+        # left of centre in the tools whose window is wider than their columns (Cora, 4 Dec)
+        window.grid_columnconfigure(last_column, weight=1)
     except Exception:
         pass  # a minimum is an optimisation; the layout still works without it
 
@@ -638,13 +846,58 @@ def finalize_grid_layout(window):
             column = _grid_columns[x]
             try:
                 widget.grid_configure(row=row, column=column, columnspan=max(1, end_column - column))
+                if x == help_button_x_coordinate and end_column - column > 1:
+                    # a wide widget in the ⓘ column (Read Me, in the bottom row) spans into the next column;
+                    # Tk would spread its extra width over both and widen the ⓘ column in every row. Charge
+                    # it to the next column, which is empty on that row, so the content sits close to the ⓘ.
+                    needed = widget.winfo_reqwidth() - _HELP_COLUMN_WIDTH
+                    current = int(window.grid_columnconfigure(column + 1)["minsize"])
+                    if needed > current:
+                        window.grid_columnconfigure(column + 1, minsize=needed)
             except Exception:
                 pass  # a GUI may have destroyed or re-placed the widget since; layout is cosmetic
     for row, widget in _grid_centered:
         try:
-            widget.grid_configure(row=row, column=0, columnspan=max(last_column, 1))
+            widget.grid_configure(row=row, column=0, columnspan=last_column + 1)
         except Exception:
             pass
+    for row, widget in _grid_right:
+        try:
+            widget.grid_configure(row=row, column=0, columnspan=last_column + 1, sticky="e")
+        except Exception:
+            pass
+    for row, widget in _grid_left:
+        try:
+            widget.grid_configure(row=row, column=0, columnspan=last_column + 1, sticky="w")
+        except Exception:
+            pass
+
+
+def place_bottom_left(widget, y_multiplier_integer):
+    """Lay a widget (the bottom bar: Read Me, Watch videos, TIPS, Setup) from the window's left edge across its row,
+    so that what it holds sits side by side, with no gap where a tool lacks one of them (Cora, 7 Dec). It spans the
+    columns in the grid layout, so its width does not move the columns of the rows above."""
+    if not grid_layout_enabled:
+        widget.place(x=legacy_x(read_button_x_coordinate), y=90 + 40 * y_multiplier_integer)
+        return
+    row = _GRID_HEADER_ROWS + int(round(float(y_multiplier_integer) * _GRID_ROW_SCALE))
+    _grid_left.append((row, widget))
+    widget.grid(
+        row=row, column=0, columnspan=_GRID_TOTAL_COLUMNS, padx=(_GRID_LEFT_MARGIN, 0), pady=_GRID_PAD_Y, sticky="w"
+    )
+
+
+def place_bottom_right(widget, y_multiplier_integer):
+    """Pin a widget (the RUN and CLOSE frame) to the window's right edge, on its own row under the bottom row in the
+    grid layout and in the bottom-right corner in the old fixed layout (Cora, 7 Dec)."""
+    if not grid_layout_enabled:
+        widget.place(relx=1.0, rely=1.0, anchor="se", x=-_GRID_LEFT_MARGIN, y=-10)
+        return
+    row = _GRID_HEADER_ROWS + int(round(float(y_multiplier_integer) * _GRID_ROW_SCALE))
+    _grid_right.append((row, widget))
+    widget.grid(
+        row=row, column=0, columnspan=_GRID_TOTAL_COLUMNS, padx=(0, _GRID_LEFT_MARGIN), pady=_GRID_PAD_Y, sticky="e"
+    )
 
 
 # when a widget has hover-over effects, the parameter no_hover_over_widget is set to False
@@ -668,6 +921,7 @@ def placeWidget(
     # spread them, and by how much depends on exact per-machine widget metrics, so the same code that
     # fits here can run off the edge elsewhere. For those, absolute placement is the honest choice.
     if not grid_layout_enabled:
+        x_coordinate = legacy_x(x_coordinate)
         y = basic_y_coordinate + 40 * y_multiplier_integer  # 40 = the legacy line-by-line increment
         if centerX:
             widget_name.place(relx=0.5, anchor=tk.CENTER, y=y)
@@ -750,6 +1004,9 @@ OK_button_width = 3
 select_file_directory_button_width = 30
 IO_button_name_width = 30
 open_file_directory_button_width = 3
+# the mark on the small buttons that open the selected file, folder or config in the computer's own app: they were
+# blank, and said what they did only on hover (Cora, 7 Dec; a word would widen every I/O row, future-work #3)
+OPEN_MARK = "\u2197"
 IO_configuration_menu = 350  # position of menu of default and GUI specific IO options
 setup_pop_up_text_widget = 560  # widget to eventually open a text widget to enter text
 setup_IO_brief_coordinate = 610  # Position of text entry for Input and Output display
@@ -1496,7 +1753,7 @@ def slider_widget(window, textCaption, lower_bound, upper_bound, default_value):
     top = tk.Toplevel(window)
     l = tk.Label(top, text=textCaption)
     l.pack()  # put the widget on the window
-    s = tk.Scale(top, from_=lower_bound, to=upper_bound, orient=tk.HORIZONTAL)
+    s = Slider(top, lower_bound, upper_bound)
     s.set(default_value)
     s.pack()  # put the widget on the window
 

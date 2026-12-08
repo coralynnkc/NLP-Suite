@@ -45,7 +45,9 @@ import GUI_IO_util
 GUI_util.window.mainloop = lambda *a, **k: None
 target = sys.argv[1]
 try:
-    spec = importlib.util.spec_from_file_location("_gui", os.path.join(SRC, target))
+    # run as a script would, so a GUI that builds its window under `if __name__ == "__main__":` (data_manipulation)
+    # is built too
+    spec = importlib.util.spec_from_file_location("__main__", os.path.join(SRC, target))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
 except SystemExit:
@@ -68,7 +70,12 @@ def walk(widget, ox, oy):
     for ch in widget.winfo_children():
         try:
             cx, cy = ox + ch.winfo_x(), oy + ch.winfo_y()
-            rects.append((cx, cy, cx + ch.winfo_width(), cy + ch.winfo_height(), ch.winfo_class(), str(ch)))
+            # the frame a widget is gridded, placed or packed IN (in_=), when that is not its parent: RUN and CLOSE sit in
+            # a corner frame but keep the window as parent (GUI_util.GUI_bottom)
+            manager = ch.winfo_manager()
+            info = {'grid': ch.grid_info, 'place': ch.place_info, 'pack': ch.pack_info}.get(manager, dict)()
+            rects.append((cx, cy, cx + ch.winfo_width(), cy + ch.winfo_height(), ch.winfo_class(), str(ch),
+                          str(info.get('in', ''))))
             if ch.winfo_class() != 'TNotebook':
                 walk(ch, cx, cy)
         except Exception:
@@ -104,6 +111,8 @@ for i in range(len(S)):
             continue
         # a frame and the widgets inside it (the I/O box: its text and open buttons) are one widget, not a collision
         if b[5].startswith(a[5] + ".") or a[5].startswith(b[5] + "."):
+            continue
+        if a[6] == b[5] or b[6] == a[5]:  # managed inside the other (in_=)
             continue
         if v_overlap(a, b) and min(a[2], b[2]) - max(a[0], b[0]) > 8:
             overlaps += 1

@@ -17,6 +17,7 @@
 
 import csv
 import os
+import shutil
 import sys
 import tkinter.messagebox as mb
 
@@ -94,6 +95,19 @@ def _should_warn_missing_package_config():
     return True
 
 
+def seed_from_defaults(config_dir, defaults_dir, filename):
+    """Copy a config file the NLP Suite ships in lib/config_defaults into config/ when config/ has none, as the zip
+    build does for first-time users. A source checkout or a deleted file then starts from the same defaults instead of
+    a warning in every tool that opens (future-work, UI overhaul #9). Returns whether it copied the file."""
+    target = os.path.join(config_dir, filename)
+    source = os.path.join(defaults_dir, filename)
+    if os.path.exists(target) or not os.path.isfile(source):
+        return False
+    os.makedirs(config_dir, exist_ok=True)
+    shutil.copyfile(source, target)
+    return True
+
+
 def read_NLP_package_language_config():
     package = ""
     parsers = []
@@ -106,6 +120,14 @@ def read_NLP_package_language_config():
     limit_sentence_length_var = 100
     config_filename = GUI_IO_util.configPath + os.sep + "NLP_default_package_language_config.csv"
     error = False
+    try:
+        seed_from_defaults(
+            GUI_IO_util.configPath,
+            os.path.join(GUI_IO_util.libPath, "config_defaults"),
+            "NLP_default_package_language_config.csv",
+        )
+    except OSError as e:  # a read-only folder: warn below as before
+        print("The default parser & language config could not be copied to config/:", e)
     if not os.path.exists(config_filename):
         if _should_warn_missing_package_config():
             mb.showwarning(

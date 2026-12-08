@@ -370,7 +370,7 @@ if __name__ == "__main__":
     openInputFile_button = tk.Button(
         window,
         width=GUI_IO_util.open_file_directory_button_width,
-        text="",
+        text=GUI_IO_util.OPEN_MARK,
         command=lambda: IO_files_util.openFile(window, selectedCsvFile_var.get()),
     )
     # sameY True so the '+' can share the row
@@ -1409,7 +1409,7 @@ if __name__ == "__main__":
 
     if (GUI_util.input_main_dir_path.get() != "") or (os.path.basename(GUI_util.inputFilename.get())[-4:] != ".csv"):
         GUI_util.run_button.configure(state="disabled")
-        # no popup when the window opens: a click on the disabled RUN says why (GUI_util._explain_disabled_run)
+        # said in the red line beside RUN (GUI_util.show_run_status), not in a popup at open (UI overhaul #9)
         GUI_util.last_input_problem = (
             "the Data manipulation tools need a csv FILE in INPUT (Setup INPUT/OUTPUT configuration)"
         )

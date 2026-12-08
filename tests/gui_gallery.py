@@ -64,7 +64,9 @@ for _n in ('askyesno', 'askokcancel', 'askretrycancel', 'askquestion'):
     setattr(_mb, _n, lambda *a, **k: True)
 target, png = sys.argv[1], sys.argv[2]
 try:
-    spec = importlib.util.spec_from_file_location("_gui", os.path.join(SRC, target))
+    # run as a script would, so a GUI that builds its window under `if __name__ == "__main__":` (data_manipulation)
+    # is built too
+    spec = importlib.util.spec_from_file_location("__main__", os.path.join(SRC, target))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
 except SystemExit:
@@ -94,7 +96,9 @@ def walk(widget, ox, oy):
     for ch in widget.winfo_children():
         try:
             cx, cy = ox + ch.winfo_x(), oy + ch.winfo_y()
-            rects.append((cx, cy, cx + ch.winfo_width(), cy + ch.winfo_height()))
+            manager = ch.winfo_manager()  # in_= frames, as in gui_layout_gate.py
+            info = {'grid': ch.grid_info, 'place': ch.place_info, 'pack': ch.pack_info}.get(manager, dict)()
+            rects.append((cx, cy, cx + ch.winfo_width(), cy + ch.winfo_height(), str(ch), str(info.get('in', ''))))
             if ch.winfo_class() != 'TNotebook':
                 walk(ch, cx, cy)
         except Exception:
@@ -112,6 +116,8 @@ for i in range(len(S)):
             break
         if abs(a[0] - b[0]) <= 6:
             continue
+        if b[4].startswith(a[4] + ".") or a[4].startswith(b[4] + ".") or a[5] == b[4] or b[5] == a[4]:
+            continue  # a frame and what it holds (children, or widgets managed in_ it) are one widget
         if a[1] < b[3] - 4 and b[1] < a[3] - 4 and min(a[2], b[2]) - max(a[0], b[0]) > 8:
             overlaps += 1
 opted = 0 if GUI_IO_util.grid_layout_enabled else 1

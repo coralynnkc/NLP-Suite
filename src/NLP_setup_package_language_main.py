@@ -237,7 +237,10 @@ def openConfigFile():
 
 
 openInputConfigFile_button = tk.Button(
-    window, width=GUI_IO_util.open_file_directory_button_width, text="", command=lambda: openConfigFile()
+    window,
+    width=GUI_IO_util.open_file_directory_button_width,
+    text=GUI_IO_util.OPEN_MARK,
+    command=lambda: openConfigFile(),
 )
 # place widget with hover-over info
 x_coordinate_hover_over = 1100  # Mac 1150
@@ -488,7 +491,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, memory_var_lb, True
 )
 
-memory_var = tk.Scale(window, from_=1, to=16, orient=tk.HORIZONTAL)
+memory_var = GUI_IO_util.Slider(window, 1, 16)
 memory_var.set(4)
 # place widget with hover-over info # memory_pos
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -510,7 +513,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.open_TIPS_x_coordinate, y_multiplier_integer, document_length_var_lb, True
 )
 
-document_length_var = tk.Scale(window, from_=40000, to=90000, orient=tk.HORIZONTAL)
+document_length_var = GUI_IO_util.Slider(window, 40000, 90000, step=1000)
 document_length_var.set(90000)
 # place widget with hover-over info # document_length_pos
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -532,7 +535,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.sentence_length_lb, y_multiplier_integer, limit_sentence_length_var_lb, True
 )
 
-limit_sentence_length_var = tk.Scale(window, from_=70, to=400, orient=tk.HORIZONTAL)
+limit_sentence_length_var = GUI_IO_util.Slider(window, 70, 400)
 limit_sentence_length_var.set(100)
 # place widget with hover-over info # sentence_length_pos
 y_multiplier_integer = GUI_IO_util.placeWidget(

@@ -416,7 +416,7 @@ def get_dictionary_file(window, title, fileType):
 openInputFile_button = tk.Button(
     window,
     width=GUI_IO_util.open_file_directory_button_width,
-    text="",
+    text=GUI_IO_util.OPEN_MARK,
     command=lambda: IO_files_util.openFile(window, selectedCsvFile_var.get()),
 )
 # the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info

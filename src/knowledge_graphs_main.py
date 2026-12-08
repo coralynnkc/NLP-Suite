@@ -376,7 +376,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 confidence_level_lb = tk.Label(window, text="DBpedia confidence level")
 # y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.knowledge_graphs_YAGO_checkbox_pos,y_multiplier_integerSV,confidence_level_lb,True)
 
-confidence_level_entry = tk.Scale(window, from_=0.0, to=1.0, resolution=0.1, orient=tk.HORIZONTAL)
+confidence_level_entry = GUI_IO_util.Slider(window, 0.0, 1.0, step=0.1)
 # y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.entry_box_x_coordinate+520,y_multiplier_integer,confidence_level_entry)
 confidence_level_entry.set(0.5)
 

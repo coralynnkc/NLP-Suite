@@ -4,6 +4,30 @@ The most recent release is at the top. Each release's bullets are shown as **"Wh
 on the corresponding GitHub Release page (the top section is added automatically by the
 release workflow). Keep the newest version's section at the very top and update it before tagging.
 
+## Unreleased (1.6.58): the look of every window
+- The "? HELP" button that started every row is an ⓘ: point at it to read the row's help, or click it to open the help in a window as before. Every window's content moves left into the room it frees, the tools on the old fixed layout too. The ⓘ is never taller than a button, so rows do not grow on Windows.
+- The release label says what it means, on one line under the logo: "1.6.57 (up to date)", or "1.6.57 (1.6.58 available)" in red when there is an update, in place of "Release 1.6.57/1.6.58"; "(checking…)" while GitHub is asked, "(offline)" without internet.
+- The welcome text is centred on the window.
+- **RUN and CLOSE sit in the bottom-right corner**, on a row of their own under Read Me, Watch videos, TIPS, reminders and Setup, which now line up at one height.
+- When RUN is disabled, a red line beside it says why ("RUN is disabled: set the Input files directory (Setup INPUT/OUTPUT configuration)."); click it, or RUN, for the full message.
+- The paste button at the INPUT/OUTPUT row reads "Paste text…", with room before the INPUT/OUTPUT box, in every tool (it read "Paste" in the tools on the old fixed layout, flush against the box).
+- The chart menus (Excel/Plotly, chart type, data transformation) are gone from the nine tools that make no chart, among them Wordclouds, the Text classifier and the file tools; "Data tools" stays.
+- "Watch videos" appears only in the tools that have videos, in one colour; it was a red or black "No videos available" menu in 41 tools.
+- The chart-type menu lists only chart types (bar, line, pie). Its "(Open GUI)" entries, Geographic maps and Wordclouds, are in the "Data tools" menu, which opens a tool when you pick one instead of setting a value.
+- Headings and notebook tabs in Data visualization, PC-ACE data analysis and Narrative analysis are in the window's own font, bold, not red Courier.
+- SVO has a Subjects, Verbs and Objects header over its three groups of Lemmatize and Filter options.
+- A missing parser & language config is copied from the defaults the NLP Suite ships, instead of a warning in every tool that opens; if it cannot be read, the Parser & language setup opens without the warning.
+- Sliders (CoreNLP memory, document and sentence length, k-means, keywords, confidence) show their value beside them.
+- The bottom row is one bar from the left: Read Me, Watch videos (where a tool has videos), Open TIPS files and Setup sit side by side with no gap where one is missing, all in black. "Open reminders" is gone from it: a tool's reminders are under Setup > Reminders, or a small Reminders menu where there is no Setup menu.
+- The ⓘ is the height of the text beside it, not of a button.
+- The small buttons that open the selected file, folder or config show ↗; they were blank.
+- "Data tools" sits next to "Open output files" in the tools that make no chart, not alone at the far right.
+- The NLP menu has no RUN button: its Open button does the same.
+- Disabled text is darker, about 5:1 against the background (Windows and Linux; the Mac draws it in its own grey).
+- File search by word: its three options after +K have labels (Extract -K +K sentences, Words must co-occur, Create subcorpus of the files found), on a row of their own.
+- File checker/converter/cleaner: its Check, Convert and Clean menus say "Choose…" until you pick one; Corpus profiler's group menus say "All", not "*".
+- File classifier: an empty row with a repeated help text is gone.
+
 ## v1.6.57
 - **Word sense induction (WSI) uses the Embedding model you choose** in Setup ▸ NLP package and language, as BERTopic, semantic similarity, BERT word embeddings and the text classifier already did. Any Hugging Face model works, including the multilingual ones for texts in other languages. Left unset, WSI keeps bert-base-uncased and its senses are the same as before.
 

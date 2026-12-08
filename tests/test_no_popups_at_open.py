@@ -1,8 +1,8 @@
 """No tool window opens with a popup about its INPUT (future-work, UI overhaul #9).
 
-Why RUN is disabled is said when the disabled RUN is clicked (GUI_util._explain_disabled_run). This reads every
-*_main.py and lists the dialogs in code that runs when the window opens (outside any function); only the files
-below may have one, each for a reason a click on RUN cannot give.
+Why RUN is disabled is said in the red line under RUN (GUI_util.show_run_status). This reads every *_main.py
+and lists the dialogs in code that runs when the window opens (outside any function); only the files below may
+have one, each for a reason the RUN line cannot give.
 """
 
 import ast
@@ -12,19 +12,7 @@ SRC = os.path.join(os.path.dirname(__file__), "..", "src")
 DIALOGS = {"showwarning", "showinfo", "showerror", "askyesno", "askokcancel", "askyesnocancel"}
 
 ALLOWED = {
-    # the language config file is missing: a broken install, not a choice the user made
-    "NGrams_CoOccurrences_main.py",
-    "SVO_main.py",
-    "file_checker_converter_cleaner_main.py",
-    "file_search_byWord_main.py",
-    "file_splitter_main.py",
-    "parsers_annotators_main.py",
-    "semantic_analysis_main.py",
-    "sentiment_analysis_main.py",
-    "style_analysis_main.py",
-    "syntactic_analysis_ALL_main.py",
-    "wordclouds_main.py",
-    # the setup windows and the menu keep their warnings
+    # the setup windows and the menu have no RUN line of this kind
     "NLP_menu_main.py",
     "NLP_setup_IO_main.py",
     "NLP_setup_external_software_main.py",
@@ -59,7 +47,7 @@ def test_no_new_popups_when_a_tool_opens():
             if lines:
                 offenders[name] = lines
     assert not offenders, (
-        "a dialog runs when these windows open; say it on a click on the disabled RUN instead "
+        "a dialog runs when these windows open; say it in the RUN line instead "
         "(set GUI_util.last_input_problem) or add the file to ALLOWED with the reason: " + str(offenders)
     )
 

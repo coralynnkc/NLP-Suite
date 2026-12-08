@@ -36,3 +36,65 @@ def test_without_silent_mode_the_window_still_opens(gui_io, monkeypatch):
     monkeypatch.delenv("NLP_SILENT", raising=False)
     with mock.patch.object(gui_io.tk, "Toplevel", side_effect=RuntimeError("window")), pytest.raises(RuntimeError):
         gui_io.message_box_widget(None, "Analysis start", "Started running X.", "OK", 2000)
+
+
+# --- the ⓘ fits a plain button's height; a gap after a button (future-work, UI overhaul #20) ---------------
+
+
+def test_help_mark_keeps_the_mac_size_when_it_fits(gui_io):
+    assert gui_io.help_mark_pixel_size(30, lambda px: px + 4) == 24
+
+
+def test_help_mark_shrinks_to_a_short_windows_button(gui_io):
+    # a 26 px button, a font whose line is 1.2 times its size: 21 px fits (25.2), 22 does not (26.4)
+    assert gui_io.help_mark_pixel_size(26, lambda px: round(px * 1.2, 1)) == 21
+
+
+def test_help_mark_never_below_the_smallest_size(gui_io):
+    assert gui_io.help_mark_pixel_size(5, lambda px: px) == 10
+
+
+def test_clear_x_leaves_the_gap(gui_io):
+    assert gui_io.clear_x(560, 95) == 560 + 95 + gui_io.BUTTON_GAP
+    assert gui_io.clear_x(560, 95, gap=0) == 655
+
+
+# --- Watch videos only in a tool that has videos (future-work, UI overhaul #5, #17) --------------------------
+
+
+def test_no_videos_means_no_widget(gui_io):
+    assert not gui_io.has_videos({"No videos available": ""}, "No videos available")
+    assert not gui_io.has_videos({}, [])
+
+
+def test_one_or_more_videos(gui_io):
+    assert gui_io.has_videos({"Setup": "https://example.org/v"}, "Setup")
+    assert gui_io.has_videos({"A": "u", "B": "v"}, ["A", "B"])
+
+
+# --- the Data tools menu opens GUIs; the chart list only chooses (future-work, UI overhaul #18) --------------
+
+
+def test_data_tools_menu_leaves_out_the_gui_itself(gui_io):
+    guis = [gui for _, gui in gui_io.data_tools_entries("wordclouds_main.py") if gui]
+    assert "wordclouds_main.py" not in guis
+    assert {"GIS_main.py", "data_visualization_main.py", "sample_corpus_main.py"} <= set(guis)
+
+
+def test_data_tools_menu_has_a_separator_before_maps_and_wordclouds(gui_io):
+    labels = [label for label, _ in gui_io.data_tools_entries("NER_main.py")]
+    assert labels.index(None) == labels.index("Geographic maps") - 1
+
+
+# --- sliders give values on their step, as tk.Scale did (future-work, UI overhaul #15) -----------------------
+
+
+def test_whole_steps_give_whole_numbers(gui_io):
+    assert gui_io.snap_to_step(4.4, 1, 1) == 4
+    assert isinstance(gui_io.snap_to_step(4.6, 1, 1), int)
+    assert gui_io.snap_to_step(61499.0, 40000, 1000) == 61000
+
+
+def test_tenth_steps(gui_io):
+    assert gui_io.snap_to_step(0.5300001, 0.0, 0.1) == 0.5
+    assert gui_io.snap_to_step(0.96, 0.0, 0.1) == 1.0

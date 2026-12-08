@@ -353,7 +353,7 @@ openInputFile_button = tk.Button(
     window,
     width=GUI_IO_util.open_file_directory_button_width,
     state="disabled",
-    text="",
+    text=GUI_IO_util.OPEN_MARK,
     command=lambda: IO_files_util.openFile(window, annotator_dictionary_file_var.get()),
 )
 # the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info

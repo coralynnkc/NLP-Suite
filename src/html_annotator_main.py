@@ -366,7 +366,7 @@ openInputFile_button = tk.Button(
     window,
     width=GUI_IO_util.open_file_directory_button_width,
     state="disabled",
-    text="",
+    text=GUI_IO_util.OPEN_MARK,
     command=lambda: IO_files_util.openFile(window, html_annotator_dictionary_file.get()),
 )
 # place widget with hover-over info
