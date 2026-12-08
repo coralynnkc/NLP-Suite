@@ -5,6 +5,7 @@ on the corresponding GitHub Release page (the top section is added automatically
 release workflow). Keep the newest version's section at the very top and update it before tagging.
 
 ## Unreleased (1.6.58): the look of every window
+- **pdf to Word keeps every picture.** A JPEG saved by Word or Acrobat (with an Adobe marker, often CMYK) was left out of the docx with an "IMAGE could not be converted" line; it is now converted to PNG and placed.
 - **Sentiment analysis: "All algorithms"** replaces the `*` at the top of the algorithm menu (it runs the same ones).
 - **Fewer popups.** No tool shows a popup when its window opens. Reminders are off unless they catch something you would otherwise miss after RUN: the default 20 topics, places to check after geocoding, sentences over 100 words, a % sign or a file split for Stanford CoreNLP, a parser that leaves clause tags blank, split files saved beside the input, no SVOs found, and the steps of a merge. PC-ACE data analysis no longer warns on opening when the INPUT has no PC-ACE tables (the line beside RUN says so), Coreference no longer shows its merged-files reminder twice, and Word2Vec's plot reminder comes at RUN, when there is a plot. Any reminder can still be turned on in the reminders menu.
 - **Reminders: new texts reach you.** The reminder texts now come with each release and your own on/off choices are kept apart (in reminders/reminders_choices.json), so an update brings new and corrected reminders without undoing your choices; choices made in an earlier release are carried over.

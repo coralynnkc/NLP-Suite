@@ -492,6 +492,30 @@ def set_single_spacing(document):
     return document
 
 
+def as_docx_picture(data):
+    """The image bytes as a stream python-docx accepts.
+
+    python-docx reads PNG, GIF, BMP, TIFF and JPEG, but not every JPEG: one that opens with an Adobe APP14 marker
+    (FF D8 FF EE, as Word and Acrobat write them, often CMYK) raises UnrecognizedImageError, and the picture was
+    lost. Such an image is re-saved as PNG (RGB) with Pillow."""
+    from docx.image.exceptions import UnrecognizedImageError
+    from docx.image.image import Image as DocxImage
+
+    try:
+        DocxImage.from_blob(data)
+        return io.BytesIO(data)
+    except UnrecognizedImageError:
+        from PIL import Image as PILImage
+
+        picture = PILImage.open(io.BytesIO(data))
+        if picture.mode not in ("RGB", "RGBA", "L", "LA", "P"):
+            picture = picture.convert("RGB")
+        png = io.BytesIO()
+        picture.save(png, format="PNG")
+        png.seek(0)
+        return png
+
+
 def build_docx_from_pdf(doc, outputFilename):
     layout_pages = get_pdf_layout_items(doc)
     try:
@@ -524,7 +548,7 @@ def build_docx_from_pdf(doc, outputFilename):
                 image = available[used]
                 used = used + 1
                 try:
-                    document.add_picture(io.BytesIO(image.data), width=get_docx_image_width(payload[1]))
+                    document.add_picture(as_docx_picture(image.data), width=get_docx_image_width(payload[1]))
                     imagesPlaced = imagesPlaced + 1
                 except Exception:
                     # never fail silently: leave a visible marker where the picture belonged

@@ -601,3 +601,19 @@ class TestControlCharactersDoNotKillTheDocument:
         assert "\x00" not in text
         assert len(text) > 10000  # the document really is there, not an empty shell
         assert "dependencies" in text.lower()
+
+
+def test_an_adobe_jpeg_is_re_saved_so_word_takes_it(tmp_path):
+    # a CMYK JPEG opens with an Adobe APP14 marker (FF D8 FF EE), which python-docx does not recognise: the TIPS
+    # pdf's third picture was lost this way
+    import io
+
+    from docx import Document
+    from PIL import Image
+
+    jpeg = io.BytesIO()
+    Image.new("CMYK", (20, 10), (0, 255, 255, 0)).save(jpeg, format="JPEG")
+    assert jpeg.getvalue()[:4] == b"\xff\xd8\xff\xee"
+    document = Document()
+    document.add_picture(fc.as_docx_picture(jpeg.getvalue()))
+    assert len(document.inline_shapes) == 1
