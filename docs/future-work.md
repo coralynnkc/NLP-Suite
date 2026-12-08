@@ -84,8 +84,8 @@ Scanned 28 Nov 2026 from `requirements.txt`, the model IDs in `src/` and the GUI
 |---|---|---|---|
 | 1 | Retire the `transformer-srl` / AllenNLP 3.8 env | `SRL_util.py`, `SRL_worker.py`, `setup_SRL.py`, `lib/SRL/` | High: no maintained drop-in (SRL, SVO, OpenIE) |
 | 2 | GlotLID for low-resource languages (only if a corpus needs them) | `language_fasttext_util.py`, `file_spell_checker_util.py` | Low: fastText identification is already in |
-| 3 | Maverick as a coreference option (licence: Roberto's call, NER and coreference) | `coreference_neural_util.py`, `coreference_main.py:348` | Medium: licence |
-| 4 | A non-CoreNLP path for OpenIE, enhanced dependencies, clauses and dates (Stanza is the default parser since 1.6.56; these still need CoreNLP) | `SVO_main.py`, `Stanford_CoreNLP_util.py` | High |
+| 3 | Maverick as a coreference option (licence accepted by Cora, 7 Dec: the Suite is non-commercial) | `coreference_neural_util.py`, `coreference_main.py:348` | Medium: dependency pins, so vendor it |
+| 4 | A non-CoreNLP path for OpenIE, normalized dates (SUTime) and the gender annotator. Already parser-independent: clauses (Stanza constituency), quote attribution (`quote_attribution_util`, any CoNLL table) and SVO's enhanced dependencies (`Stanza_util` rebuilds conj/case labels). Small gain: the zip bundles Java (Cora, 7 Dec: later or not at all) | `SVO_main.py`, `Stanford_CoreNLP_util.py`, `parsers_annotators_main.py:137` | Medium (dates by `dateparser`); OpenIE has no maintained replacement |
 
 ### Parsers
 
@@ -95,7 +95,7 @@ Scanned 28 Nov 2026 from `requirements.txt`, the model IDs in `src/` and the GUI
 ### NER and coreference
 
 - **NER, `djagatiya/ner-roberta-base-ontonotesv5-englishv4`:** adequate RoBERTa-base fine-tune (*judgment*). GLiNER sits beside it since 1.6.56, asked for the same 18 OntoNotes tags; letting users name their own entity types is what GLiNER could still add.
-- **Coreference:** CoreNLP (about 2016, pronouns only) and Stanza are the menu's first options; fastcoref ("BERT") also clusters nominal mentions. [Maverick](https://aclanthology.org/2024.acl-long.722) (ACL 2024, `pip install maverick-coref`) reports state of the art on CoNLL-2012 at much lower memory and time, but its official README licenses it CC BY-NC-SA 4.0 (checked 4 Dec 2026): non-commercial. Roberto's call whether an optional download under that licence is acceptable; if so, a second backend in `coreference_neural_util.py`.
+- **Coreference:** CoreNLP (about 2016, pronouns only) and Stanza are the menu's first options; fastcoref ("BERT") also clusters nominal mentions. [Maverick](https://aclanthology.org/2024.acl-long.722) (ACL 2024, `pip install maverick-coref`) reports state of the art on CoNLL-2012 at much lower memory and time, but its official README licenses it CC BY-NC-SA 4.0 (checked 4 Dec 2026): non-commercial. Roberto's call whether an optional download under that licence is acceptable; if so, a second backend in `coreference_neural_util.py`. **Decided by Cora on 7 Dec:** the licence is acceptable (non-commercial use). Its PyPI package (1.0.7, June 2025) pins `protobuf==3.20`, `nltk==3.8.1`, `sentencepiece==0.2.0` and pulls hydra and pytorch-lightning, so vendor the model code (about 3,400 lines, mostly torch and transformers) as fastcoref is, rather than install it. Its README gives 83.6 CoNLL F1 on OntoNotes for `sapienzanlp/maverick-mes-ontonotes`, against 78.5 for F-coref (fastcoref's paper) and about 81 for the word-level models Stanza's is built on (Stanza publishes no score). Measure all three on a hand-coded fiction chapter before shipping it: OntoNotes is news and conversation.
 
 ### Sentiment and emotion
 
@@ -139,6 +139,7 @@ Decided by Cora on 3 Dec: Docusaurus on GitHub Pages under the NLP-Suite organiz
 - **Most of the work** is checking that the 174 converted pages render.
 - **What the PDFs cannot do** (Cora, 4 Dec): one scrolling page per TIPS, with links to the other TIPS and to the code in place of TIPS file names, and interactive parts (a sample input and its output, the menu's categories as a visual).
 - **Design it with** the new menu and the course site mock-up (cards for each tool, search, a picture of the categories; artifact "QTM 446W course site", #corpora) so the three look like one product.
+- **Cora on the preview (7 Dec):** no "read all docs" entry; the nav pane's +/− toggles sit too low (align them with their row's text); use the Suite's logo and colours.
 
 ## Performance
 

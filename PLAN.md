@@ -6,19 +6,24 @@ What comes next, in order, one line each. The evidence and the how for every ite
 
 ## Next, in order
 
-Order decided by Cora on 3 Dec: the analyses students use most come before the UI overhaul. On 7 Dec she moved MALLET 2.1 up to second: it is small, confirmed on the Mac, and topic modeling is in the course. Each release goes through the full release checks.
+Decided by Cora on 7 Dec: two releases and the documentation site are the goal; everything under "Later, or not at all" waits or is dropped. Each release goes through the full release checks.
 
 1. **Windows by hand, on 1.6.56, before classes** (Cora or a volunteer). Nobody has used the app on Windows since 1.6.42; the checklist is below. In the same session, check MALLET 2.1 on a Java runtime with `jdk.jshell`: `mallet.bat`, and one CoreNLP tool on that runtime [MALLET 2.1].
-2. **MALLET 2.1**, its own release with its own release check [MALLET 2.1]. Confirmed on the Mac (5 Dec); left: the jlink build on the Windows runner, and a tool-sweep recipe that downloads MALLET so the release check runs topic modeling.
-3. **Analysis left from 1.6.56** [Outdated NLP tools and models]:
-   - the in-context embeddings read the embedding-model setting (group word pieces with `word_ids()`); WSI can follow
-   - re-time a fresh unzip's first BERTopic run on Windows [Performance]
-   - GLiNER in the course (a TIPS session)
-4. **Characters and the classifier:** check the character tools against a hand-coded chapter before they change again; characters from coreference, not only names; the classifier with the configurable embeddings.
-5. **UI overhaul**, as its own releases [UI overhaul]. First `ui/chrome-fixes` (the ⓘ, version label, "Paste text…", RUN and CLOSE in the corner): check it on Windows (finding #20), then the rest of "Content and chrome first". Then the first-run experience (#580) and running-time estimates in the reminders (#883, #547).
-6. **SRL** (#129) and a non-CoreNLP path for OpenIE, enhanced dependencies, clauses and dates [Outdated NLP tools and models].
-7. **A documentation site in place of the wiki** [Documentation site]. Tell Roberto before switching.
-8. **The updater's other limit:** no resume of a broken download [The updater].
+2. **Release: tools and new models** [Outdated NLP tools and models]:
+   - MALLET 2.1 [MALLET 2.1]: the jlink build on the Windows runner, and a tool-sweep recipe that downloads MALLET so the release check runs topic modeling
+   - the in-context embeddings read the embedding-model setting (group word pieces with `word_ids()`); then WSI
+   - newer embedding models in that setting (Qwen3-Embedding-0.6B, bge-small-en-v1.5; EmbeddingGemma if its terms allow), checked on the MTEB leaderboard [Embeddings and topics]
+   - Maverick as a coreference option, vendored like fastcoref; ship it only if it beats fastcoref and Stanza on our fiction [NER and coreference]
+   - the classifier on the configurable embeddings; characters from coreference, not only names (the character tools were checked by hand on 7 Dec and are fine)
+   - re-time a fresh unzip's first BERTopic run on Windows [Performance]; GLiNER in the course (a TIPS session)
+3. **Release: UI** [UI overhaul]. First `ui/chrome-fixes` (the ⓘ, version label, "Paste text…", RUN and CLOSE in the corner): check it on Windows (finding #20), then the rest of "Content and chrome first". Then the first-run experience (#580) and running-time estimates in the reminders (#883, #547).
+4. **The documentation site in place of the wiki** (Docusaurus) [Documentation site]. Tell Roberto before switching.
+
+## Later, or not at all
+
+- **SRL** (#129) [SRL, SVO, OpenIE].
+- **A non-CoreNLP path** for OpenIE, dates and the gender annotator: little gain, since the zip bundles Java and clauses, quote attribution and SVO's enhanced dependencies already run on Stanza [Outdated NLP tools and models, Proposed order].
+- **The updater's other limit:** no resume of a broken download [The updater].
 
 ## Deadlines
 
@@ -30,7 +35,6 @@ Order decided by Cora on 3 Dec: the analyses students use most come before the U
 
 - His notes, triaged 3 Dec: send him the "his call" list (wishlist or close) and the 1.6.56 analysis features to confirm [Open issues, Roberto's notes].
 - #1566's "Normalize" label.
-- Maverick coreference under a non-commercial licence [Outdated NLP tools and models, NER and coreference].
 - Folding the six hub windows into the menu, before the CTk conversion [UI overhaul, finding #11 and Proposed order].
 
 ## Only if needed
