@@ -59,7 +59,7 @@ Each PR carries before/after screenshots (`tests/gui_gallery.py`; on a Mac run i
 
 | # | Problem | Where |
 |---|---|---|
-| 7 | The grid spreads columns over the full width, so a value can sit far from its label (GIS "Country bias", N-grams "Options") | grid layout |
+| 7 | The grid spreads columns over the full width, so a value can sit far from its label (GIS "Country bias"); `GUI_IO_util.keep_together` puts a row's widgets in one cell, as in N-grams | grid layout |
 
 **For Roberto:** `NLP_welcome_main` and `DB_PCACE_data_analysis_tabbed_main` still have the 1.6.31 look, and nothing opens or names them (checked 7 Dec). Remove them?
 

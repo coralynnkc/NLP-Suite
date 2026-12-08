@@ -1064,9 +1064,8 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 plus_K_words_var.set(0)
-plus_K_words_entry = tk.Entry(
-    window, textvariable=(GUI_IO_util.style_show_ngrams_button_pos) + 115
-)  # extract_sentences_search_words_var)
+# its variable, which run() reads: it was given a position constant plus 115, so +K was never read (1.6.58)
+plus_K_words_entry = tk.Entry(window, textvariable=plus_K_words_var)
 plus_K_words_entry.configure(width=3, state="disabled")
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -1466,6 +1465,15 @@ The NGrams_CoOccurrences script allows searches for Ngrams or word co-occurrence
 """
 
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+# +, Reset and Show right after their menu, not in columns spread to line up with other rows (1.6.58)
+GUI_IO_util.keep_together(
+    ngrams_options_menu_lb, ngrams_options_menu, add_ngrams_button, reset_ngrams_button, show_ngrams_button
+)
+GUI_IO_util.keep_together(viewer_options_menu, add_viewer_button, reset_viewer_button, show_viewer_button)
+GUI_IO_util.keep_together(
+    csv_file, minus_K_lb, minus_K_words_entry, plus_K_lb, plus_K_words_entry, gap=12, column_of=ngrams_menu
+)
+
 # only the ticked analysis's options show (1.6.58, the pilot's rule): the four ticks exclude one another
 _ticks = (Ngrams_compute_var, Ngrams_search_var, ngrams_viewer_var, CoOcc_Viewer_var)
 GUI_IO_util.show_when(

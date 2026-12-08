@@ -680,6 +680,49 @@ def show_when(condition, variables, *widgets):
         variable.trace_add("write", lambda *_: _apply_shown(condition, widgets))
 
 
+def keep_together(first, *rest, gap=8, column_of=None):
+    """Lay rest out right after first, in first's cell (1.6.58): each in a column of its own, the grid spread them
+    to line up with other rows, so N-grams' +, Reset and Show sat far right of their menu (Cora, 8 Dec). A frame
+    takes first's place in the grid and holds them all; show_when on any of them shows or hides it alone. With
+    column_of, the group starts in that widget's column instead of first's (nearer the start of its row)."""
+    if not grid_layout_enabled:
+        return
+    import customtkinter as ctk
+
+    group = ctk.CTkFrame(_container(first.master), fg_color="transparent")
+    at = None
+    if column_of is not None:
+        at = next((x for items in _grid_placements.values() for x, w in items if w is column_of), None)
+    for items in _grid_placements.values():
+        for i, (x, w) in enumerate(items):
+            if w is first:
+                items[i] = (at if at is not None else x, group)
+        items[:] = [(x, w) for x, w in items if all(w is not r for r in rest)]
+    group.grid(in_=_container(first.master), row=first.grid_info().get("row", 0), sticky="w", pady=_GRID_PAD_Y)
+    setattr(group, "members", [first, *rest])  # noqa: B010 (read by _repack)
+    setattr(group, "gap", gap)  # noqa: B010
+    for w in (first, *rest):
+        w.grid_forget()
+        setattr(w, "_group_frame", group)  # noqa: B010 (read by _apply_shown)
+        setattr(w, "_shown", True)  # noqa: B010
+    _repack(group)
+
+
+def _repack(group):
+    """A kept-together group's shown members, in order; the group leaves the grid when none is shown."""
+    members = getattr(group, "members")  # noqa: B009
+    for w in members:
+        w.pack_forget()
+    visible = [w for w in members if getattr(w, "_shown", True)]
+    for i, w in enumerate(visible):
+        w.pack(in_=group, side="left", padx=(0 if i == 0 else getattr(group, "gap"), 0))  # noqa: B009
+        w.lift()
+    if visible and not group.winfo_manager():
+        group.grid()
+    elif not visible:
+        group.grid_remove()
+
+
 def hide(*widgets):
     """Never show widgets a tool still makes and places (a ↗ whose file field now has its own, 1.6.58)."""
     if not grid_layout_enabled:  # placed already: take them off the window
@@ -697,7 +740,21 @@ def _apply_shown(condition, widgets):
     if not _grid_done[0]:  # finalize_grid_layout grids every widget again: apply after it
         return
     show = shown(condition)
+    groups = []
     for w in widgets:
+        group = getattr(w, "_group_frame", None)
+        if group is not None:  # a kept-together member: shown or not within its group
+            setattr(w, "_shown", show)  # noqa: B010
+            if group not in groups:
+                groups.append(group)
+    for group in groups:
+        try:
+            _repack(group)
+        except tk.TclError:
+            continue
+    for w in widgets:
+        if getattr(w, "_group_frame", None) is not None:
+            continue
         try:
             if show and not w.winfo_manager():
                 w.grid()
