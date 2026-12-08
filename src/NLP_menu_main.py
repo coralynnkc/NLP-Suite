@@ -39,6 +39,7 @@ import config_util
 import constants_util
 import first_open_warmup_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_files_util
 import NLP_menu_tools_util
 import NLP_setup_self_update_util
@@ -84,7 +85,7 @@ GUI_util.run_button.configure(command=run)
 
 IO_setup_display_brief = False
 
-GUI_width = GUI_IO_util.get_GUI_width(2)
+GUI_width = min(GUI_IO_util.get_GUI_width(2) or 1180, 1180)  # the familiar pilot's width: the panel stretches to it
 GUI_height = 630  # height of GUI with full I/O display
 
 GUI_size = str(GUI_width) + "x" + str(GUI_height)
@@ -400,6 +401,9 @@ def setup_IO():
     setup_IO_checkbox()
 
 
+io_paths = {}  # the default I/O config's labels and paths, for the Setup card's status line
+
+
 def setup_IO_checkbox():
     # RUN is always normal for NLP_mnenu_main so this test would fail
     # state = str(GUI_util.run_button['state'])
@@ -409,6 +413,9 @@ def setup_IO_checkbox():
         config_filename, config_input_output_numeric_options
     )
 
+    # each row: its label (Input filename with path, Input files directory, ..., Output files directory), its path
+    io_paths.clear()
+    io_paths.update({row[0]: row[1] for row in config_input_output_alphabetic_options if len(row) > 1})
     if missing_IO == "":
         setup_IO_OK_checkbox_var.set(1)
     else:
@@ -437,7 +444,11 @@ def _setup_parsers_and_recheck():
     setup_parsers_annotators_checkbox(NLP_package_language_config)
 
 
+missing_external_software = ""  # what get_external_software_dir found missing, for the Setup card's status line
+
+
 def setup_external_programs_checkbox():
+    global missing_external_software
     # If the config file doesn't exist, external software is not set up
     ext_config = GUI_IO_util.configPath + os.sep + "NLP_setup_external_software_config.csv"
     if not os.path.isfile(ext_config):
@@ -447,6 +458,7 @@ def setup_external_programs_checkbox():
     software_dir, software_url, missing_software, error_found = IO_libraries_util.get_external_software_dir(
         "NLP_menu_main", "", silent=True, only_check_missing=True, install_download="download"
     )
+    missing_external_software = missing_software
     if missing_software != "":
         setup_external_software_OK_checkbox_var.set(0)
     else:
@@ -475,20 +487,22 @@ def getScript(script):
 ctk.deactivate_automatic_dpi_awareness()
 ctk.set_appearance_mode("light")
 
-BRAND_RED = "#b10a0a"
-BRAND_RED_HOVER = "#8f0808"
-CARD_COLOR = "#ffffff"
-CARD_BORDER = "#dcdcdc"
-TEXT_COLOR = "#1f1f1f"
-MUTED_TEXT = "#6e6e6e"
-DISABLED_TEXT = "#a8a8a8"
-ROW_HOVER = "#f4ecec"
-ROW_SELECTED = "#f3d6d6"
+# the colours of every window (GUI_theme_util, 1.6.58): red only on the one main action, here Open, which does what
+# Run does in a tool (Cora, 7 Dec); the rest is neutral
+OPEN_RED, OPEN_RED_HOVER = theme.RUN, theme.RUN_HOVER
+CARD_COLOR = theme.CARD
+CARD_BORDER = theme.CARD_BORDER
+TEXT_COLOR = theme.TEXT
+MUTED_TEXT = theme.MUTED
+DISABLED_TEXT = theme.DISABLED_TEXT
+ROW_HOVER = theme.FIELD
+ROW_SELECTED = theme.FIELD_HOVER
 READY_GREEN = "#2e7d32"
+NEEDS_SETUP = "#a15c00"  # amber, not red: a step to do, not an error
 
 
 def _font(size=13, weight="normal"):
-    return ctk.CTkFont(size=size, weight=weight)
+    return theme.font(size, "bold" if weight == "bold" else "normal")
 
 
 def _outline_button(parent, text, command, width=72):
@@ -497,12 +511,12 @@ def _outline_button(parent, text, command, width=72):
         text=text,
         command=command,
         width=width,
-        height=28,
-        font=_font(12),
-        fg_color="transparent",
+        height=30,
+        font=_font(13),
+        fg_color=CARD_COLOR,
         border_width=1,
-        border_color=BRAND_RED,
-        text_color=BRAND_RED,
+        border_color=theme.BUTTON_BORDER,
+        text_color=TEXT_COLOR,
         hover_color=ROW_HOVER,
         corner_radius=8,
     )
@@ -510,17 +524,24 @@ def _outline_button(parent, text, command, width=72):
 
 # the rows the SETUP buttons and the notebook used to take; GUI_bottom places the RUN bar below them
 panel_rows = 11
-panel_y = GUI_IO_util.basic_y_coordinate + GUI_IO_util.y_step * y_multiplier_integer
 y_multiplier_integer = y_multiplier_integer + panel_rows
-panel_x = GUI_IO_util.help_button_x_coordinate
-panel = ctk.CTkFrame(
-    window,
-    fg_color="transparent",
-    corner_radius=0,
-    width=GUI_width - 2 * panel_x,
-    height=panel_rows * GUI_IO_util.y_step - 20,
+# under the header, at the window's margins, down to the bottom row (Read Me .. Close), as in the familiar pilot
+window.update_idletasks()
+header_bottom = (
+    GUI_util.header_frame.winfo_y() + GUI_util.header_frame.winfo_reqheight() if GUI_util.header_frame else 90
 )
-panel.place(x=panel_x, y=panel_y)
+panel_y = header_bottom + 14
+bottom_row_height = 34 + 12 + 14  # Close, its margin to the edge, and the gap above it
+# a Tk frame: CTk widgets refuse place's width and height offsets; its CTk children take its colour
+panel = tk.Frame(window, background=theme.WINDOW_BG, borderwidth=0, highlightthickness=0)
+panel.place(
+    x=theme.PAD,
+    y=panel_y,
+    relwidth=1.0,
+    width=-2 * theme.PAD,
+    relheight=1.0,
+    height=-(panel_y + bottom_row_height),
+)
 panel.grid_propagate(False)
 panel.grid_columnconfigure(1, weight=1)
 panel.grid_rowconfigure(0, weight=1)
@@ -552,50 +573,55 @@ ctk.CTkLabel(setup_card, text="Setup", font=_font(17, "bold"), text_color=TEXT_C
 )
 
 
-def _show_setup_status(var, dot, status):
+setup_status_text = {}  # title -> what the Setup card says is set (the familiar pilot), see _refresh_setup_status
+
+
+def _refresh_setup_status():
+    """What is set, under each Setup step: corpus_txt \u2192 NLP_output, Stanza \u00b7 English, Missing: MALLET."""
+    try:
+        settings = config_util.read_NLP_package_language_config()
+        package, language = settings[1], settings[4]
+    except Exception as e:  # the status then says only Ready or Needs setup
+        print("The parser and language could not be read:", e)  # noqa: T201 (the status falls back to Ready)
+        package = language = ""
+    input_path = io_paths.get("Input files directory") or io_paths.get("Input filename with path", "")
+    io, parser, external = NLP_menu_tools_util.setup_status_lines(
+        input_path, io_paths.get("Output files directory", ""), package, language, missing_external_software
+    )
+    setup_status_text.update({"Input & output": io, "Parser & language": parser, "External software": external})
+
+
+def _show_setup_status(var, dot, status, title):
+    _refresh_setup_status()
+    said = setup_status_text.get(title, "")
     if var.get() == 1:
         dot.configure(text_color=READY_GREEN)
-        status.configure(text="Ready", text_color=MUTED_TEXT)
+        status.configure(text=said or "Ready", text_color=MUTED_TEXT)
     else:
-        dot.configure(text_color=BRAND_RED)
-        status.configure(text="Needs setup", text_color=BRAND_RED)
+        dot.configure(text_color=NEEDS_SETUP)
+        status.configure(text=said if said.startswith("Missing") else "Needs setup", text_color=NEEDS_SETUP)
 
 
 def _setup_row(row, title, *, status_var, setup_command, config_file, help_message):
-    dot = ctk.CTkLabel(setup_card, text="●", font=_font(14), width=14)
-    dot.grid(row=row, column=0, sticky="n", padx=(18, 8), pady=(8, 0))
+    dot = ctk.CTkLabel(setup_card, text="●", font=_font(14), width=16)
+    dot.grid(row=row, column=0, sticky="nw", padx=(18, 8), pady=(10, 0))
     text = ctk.CTkFrame(setup_card, fg_color="transparent")
-    text.grid(row=row, column=1, sticky="w", pady=6)
-    ctk.CTkLabel(text, text=title, font=_font(13, "bold"), text_color=TEXT_COLOR, height=18).pack(anchor="w")
-    status = ctk.CTkLabel(text, text="", font=_font(12), height=16)
+    text.grid(row=row, column=1, sticky="w", pady=(8, 0))
+    ctk.CTkLabel(text, text=title, font=_font(14, "bold"), text_color=TEXT_COLOR, height=20).pack(anchor="w")
+    status = ctk.CTkLabel(text, text="", font=_font(12), height=18)
     status.pack(anchor="w")
-    _outline_button(setup_card, "Set up", setup_command, width=64).grid(row=row, column=2, padx=(4, 4))
-    ctk.CTkButton(
+    _outline_button(setup_card, "Set up\u2026", setup_command, width=78).grid(
+        row=row, column=2, padx=(8, 4), pady=(8, 0)
+    )
+    theme.open_button(
         setup_card,
-        text="csv",
-        width=38,
-        height=28,
-        font=_font(11),
-        corner_radius=8,
-        fg_color="transparent",
-        hover_color=ROW_HOVER,
-        text_color=MUTED_TEXT,
-        command=lambda: IO_files_util.openFile(window, config_file),
-    ).grid(row=row, column=3)
-    ctk.CTkButton(
-        setup_card,
-        text="?",
-        width=28,
-        height=28,
-        font=_font(12, "bold"),
-        corner_radius=14,
-        fg_color="transparent",
-        hover_color=ROW_HOVER,
-        text_color=MUTED_TEXT,
-        command=lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", help_message),
-    ).grid(row=row, column=4, padx=(0, 12))
-    status_var.trace_add("write", lambda *args: _show_setup_status(status_var, dot, status))
-    _show_setup_status(status_var, dot, status)
+        lambda: IO_files_util.openFile(window, config_file),
+        "Open " + os.path.basename(config_file) + " (in the config folder of the NLP Suite)",
+    ).grid(row=row, column=3, pady=(8, 0))
+    # its help shows on hover and stays when clicked, as every ⓘ (no popup, 1.6.58)
+    theme.info(setup_card, help_message).grid(row=row, column=4, padx=(2, 16), pady=(8, 0))
+    status_var.trace_add("write", lambda *args: _show_setup_status(status_var, dot, status, title))
+    _show_setup_status(status_var, dot, status, title)
 
 
 _setup_row(
@@ -625,30 +651,32 @@ _setup_row(
 
 # CORPUS PROFILER -- the flagship one-click tool keeps a button of its own, apart from the tool list
 ctk.CTkFrame(setup_card, height=1, fg_color=CARD_BORDER).grid(
-    row=5, column=0, columnspan=5, sticky="ew", padx=18, pady=(10, 0)
+    row=5, column=0, columnspan=5, sticky="ew", padx=18, pady=16
 )
-ctk.CTkLabel(setup_card, text="Start here", font=_font(13, "bold"), text_color=TEXT_COLOR).grid(
-    row=6, column=0, columnspan=5, sticky="w", padx=18, pady=(8, 4)
+ctk.CTkLabel(setup_card, text="Start here", font=_font(15, "bold"), text_color=TEXT_COLOR).grid(
+    row=6, column=0, columnspan=5, sticky="w", padx=18
 )
 start_frame = ctk.CTkFrame(setup_card, fg_color="transparent")
 start_frame.grid(row=7, column=0, columnspan=5, sticky="ew", padx=18, pady=(0, 16))
-ctk.CTkButton(
+profiler_button = _outline_button(
     start_frame,
-    text="Corpus profiler: what's in your corpus?",
-    height=38,
-    font=_font(13, "bold"),
-    fg_color=BRAND_RED,
-    hover_color=BRAND_RED_HOVER,
-    corner_radius=10,
-    command=lambda: run_script_util.run_script("corpus_profiler_main.py"),
-).pack(fill="x", pady=(0, 8))
+    "Corpus profiler: what's in your corpus?",
+    lambda: run_script_util.run_script("corpus_profiler_main.py"),
+)
+profiler_button.configure(height=36, font=_font(14))
+profiler_button.pack(fill="x", pady=(8, 2))
+ctk.CTkLabel(
+    start_frame, text="A first look at a new corpus, with sensible defaults.", font=_font(12), text_color=MUTED_TEXT
+).pack(anchor="w", pady=(0, 8))
 # CORPUS LANGUAGE & NLP options available in the Suite
-_outline_button(
+language_button = _outline_button(
     start_frame,
     "Which tools work with my corpus language?",
     # in the bundled python-env, where Stanza loads; the frozen menu has no Stanza (issue #1731)
     lambda: run_script_util.run_script_detached("language_tools_advisor_util.py", GUI_util.output_dir_path.get()),
-).pack(fill="x")
+)
+language_button.configure(height=36, font=_font(14))
+language_button.pack(fill="x")
 
 # --- Tool browser (right) -----------------------------------------------------------------------------------
 # (category, description, the dropdown list it was built from); the lists keep their '' spacers and
@@ -715,11 +743,11 @@ search_entry = ctk.CTkEntry(
     height=36,
     font=_font(14),
     corner_radius=10,
-    border_color=CARD_BORDER,
-    border_width=1,
-    fg_color="#f7f7f7",
+    border_color=theme.BUTTON_BORDER,
+    border_width=2,
+    fg_color=CARD_COLOR,
     text_color=TEXT_COLOR,
-    placeholder_text="Search all tools  (e.g., topic, sentiment, word sense)",
+    placeholder_text="Search all tools (topic, sentiment, word sense\u2026)",
 )
 search_entry.grid(row=0, column=0, columnspan=2, sticky="ew", padx=14, pady=(14, 8))
 
@@ -728,9 +756,13 @@ category_frame = ctk.CTkFrame(tools_card, fg_color="transparent", width=190)
 category_frame.grid(row=1, column=0, rowspan=3, sticky="nsw", padx=(10, 6), pady=(0, 12))
 category_buttons = {}
 for group, names in category_groups:
-    ctk.CTkLabel(category_frame, text=group, font=_font(11, "bold"), text_color=MUTED_TEXT, height=22).pack(
-        anchor="w", padx=8, pady=(6, 0)
-    )
+    ctk.CTkLabel(
+        category_frame,
+        text=NLP_menu_tools_util.sentence_case(group),
+        font=_font(12, "bold"),
+        text_color=MUTED_TEXT,
+        height=22,
+    ).pack(anchor="w", padx=8, pady=(8, 2))
     for name in names:
         category_buttons[name] = ctk.CTkButton(
             category_frame,
@@ -782,13 +814,24 @@ section_labels = {}
 no_match_label = ctk.CTkLabel(tool_list, text="", font=_font(13), text_color=MUTED_TEXT)
 
 # selected tool and Open button
-detail_frame = ctk.CTkFrame(tools_card, fg_color="#f7f7f7", corner_radius=10)
+detail_frame = ctk.CTkFrame(tools_card, fg_color=theme.FIELD, corner_radius=8)
 detail_frame.grid(row=3, column=1, sticky="ew", padx=(6, 14), pady=(6, 12))
 detail_frame.grid_columnconfigure(0, weight=1)
-detail_name = ctk.CTkLabel(detail_frame, text="", font=_font(13, "bold"), text_color=TEXT_COLOR, anchor="w", height=20)
-detail_name.grid(row=0, column=0, sticky="ew", padx=12, pady=(8, 0))
-detail_info = ctk.CTkLabel(detail_frame, text="", font=_font(12), text_color=MUTED_TEXT, anchor="w", height=18)
-detail_info.grid(row=1, column=0, sticky="ew", padx=12, pady=(0, 8))
+# wrapped, not cut off, where a name or description is longer than the box (1180 px window)
+detail_name = ctk.CTkLabel(
+    detail_frame,
+    text="",
+    font=_font(14, "bold"),
+    text_color=TEXT_COLOR,
+    anchor="w",
+    justify="left",
+    wraplength=300,
+)
+detail_name.grid(row=0, column=0, sticky="ew", padx=14, pady=(10, 0))
+detail_info = ctk.CTkLabel(
+    detail_frame, text="", font=_font(12), text_color=MUTED_TEXT, anchor="w", justify="left", wraplength=300
+)
+detail_info.grid(row=1, column=0, sticky="ew", padx=14, pady=(0, 10))
 open_button = ctk.CTkButton(
     detail_frame,
     text="Open",
@@ -796,11 +839,21 @@ open_button = ctk.CTkButton(
     height=34,
     font=_font(13, "bold"),
     corner_radius=10,
-    fg_color=BRAND_RED,
-    hover_color=BRAND_RED_HOVER,
+    fg_color=OPEN_RED,
+    hover_color=OPEN_RED_HOVER,
     command=lambda: run(),
 )
 open_button.grid(row=0, column=1, rowspan=2, padx=10)
+
+
+def _wrap_detail(event):
+    # the text column is the box less the Open button and the paddings
+    width = max(event.width - open_button.winfo_reqwidth() - 60, 120)
+    detail_name.configure(wraplength=width)
+    detail_info.configure(wraplength=width)
+
+
+detail_frame.bind("<Configure>", _wrap_detail, add=True)
 
 current_category = "Corpus / document"
 selected_tool = None
@@ -818,13 +871,13 @@ def _entry_of(label):
 
 def _enable_open(enabled):
     # a disabled CTkButton keeps its red; grey it so it does not look clickable
-    open_button.configure(state="normal" if enabled else "disabled", fg_color=BRAND_RED if enabled else CARD_BORDER)
+    open_button.configure(state="normal" if enabled else "disabled", fg_color=OPEN_RED if enabled else CARD_BORDER)
 
 
 def select_tool(label):
     global selected_tool, script_to_run, IO_values
     if selected_tool in tool_buttons:
-        tool_buttons[selected_tool].configure(fg_color="transparent", text_color=TEXT_COLOR)
+        tool_buttons[selected_tool].configure(fg_color="transparent", text_color=TEXT_COLOR, font=_font(13))
     selected_tool = label
     if label is None:
         # nothing picked yet: when browsing, say what the category holds
@@ -837,7 +890,7 @@ def select_tool(label):
             detail_info.configure(text="")
         _enable_open(False)
         return
-    tool_buttons[label].configure(fg_color=ROW_SELECTED, text_color=BRAND_RED)
+    tool_buttons[label].configure(fg_color=ROW_SELECTED, text_color=TEXT_COLOR, font=_font(13, "bold"))
     getScript(label)
     entry = _entry_of(label)
     detail_name.configure(text=entry["name"])
@@ -884,9 +937,9 @@ def _show_entries(entries, with_sections, empty_message=""):
             if section not in section_labels:
                 section_labels[section] = ctk.CTkLabel(
                     tool_list,
-                    text=section.upper(),
-                    font=_font(11, "bold"),
-                    text_color=MUTED_TEXT,
+                    text=NLP_menu_tools_util.sentence_case(section),
+                    font=_font(13, "bold"),
+                    text_color=TEXT_COLOR,
                     anchor="w",
                     height=22,
                 )
@@ -911,7 +964,7 @@ def show_category(name):
         return
     for category, button in category_buttons.items():
         if category == name:
-            button.configure(fg_color=ROW_SELECTED, text_color=BRAND_RED, font=_font(13, "bold"))
+            button.configure(fg_color=ROW_SELECTED, text_color=TEXT_COLOR, font=_font(13, "bold"))
         else:
             button.configure(fg_color="transparent", text_color=TEXT_COLOR, font=_font(13))
     list_title.grid_remove()
@@ -1016,7 +1069,9 @@ search_entry.bind("<Up>", lambda e: _move_selection(-1))
 search_entry.bind("<Return>", _search_return)
 
 show_category(current_category)
-select_tool(None)
+# the first tool picked, so Open is ready (the familiar pilot); clicking any other picks it instead
+_first = next((entry["label"] for entry in shown_entries if entry["available"]), None)
+select_tool(_first)
 
 
 videos_lookup = {"Setup the NLP Suite": "https://www.youtube.com/watch?v=W56SU9oAbpc"}

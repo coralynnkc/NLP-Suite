@@ -8,6 +8,7 @@ Kept free of Tk and of the suite's import-time side effects so it can be unit-te
 (tests/test_NLP_menu_tools_util.py).
 """
 
+import os
 import re
 
 # Labels whose GUI holds tools the label does not name. Matched by search, never displayed.
@@ -341,3 +342,67 @@ def search(catalog, query, pydict=None):
         results.append((not entry["available"], rank, position, entry))
     results.sort(key=lambda result: result[:3])
     return [result[3] for result in results]
+
+
+_MENU_ENTRY = re.compile(r'^pydict\["((?:[^"\\]|\\.)*)"\]\s*=\s*\[\s*"([^"]+\.py)"', re.MULTILINE)
+
+
+def script_descriptions(menu_source):
+    """{script: one line on what it does}: the TOOL_DESCRIPTIONS line of the first menu entry that opens the script
+    and has one. menu_source is NLP_menu_main.py's text, whose pydict maps each menu label to its script."""
+    descriptions = {}
+    for label, script in _MENU_ENTRY.findall(menu_source):
+        description = TOOL_DESCRIPTIONS.get(label, "")
+        if description and script not in descriptions:
+            descriptions[script] = description
+    return descriptions
+
+
+_descriptions_by_script = None
+
+
+def description_for_script(script):
+    """The line under a tool window's title (1.6.58): what the menu says the tool does; "" when it says nothing."""
+    global _descriptions_by_script
+    if _descriptions_by_script is None:
+        try:
+            menu_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "NLP_menu_main.py")
+            with open(menu_file, encoding="utf-8") as f:
+                _descriptions_by_script = script_descriptions(f.read())
+        except OSError as e:  # the header then shows only where help is
+            print("The tool descriptions could not be read:", e)  # noqa: T201 (the header shows the hint only)
+            _descriptions_by_script = {}
+    return _descriptions_by_script.get(os.path.basename(script), "")
+
+
+_ACRONYMS = {"nlp", "conll", "html", "csv", "svo", "ner", "bert", "srl", "kml", "gis", "pdf", "txt", "db", "sql"}
+
+
+def sentence_case(text):
+    """A section heading as the familiar pilot shows it: "FUNDAMENTAL NLP TOOLS" -> "Fundamental NLP tools"."""
+    words = [w.upper() if w.strip("()&,") in _ACRONYMS else w for w in text.lower().split()]
+    joined = " ".join(words)
+    return joined[:1].upper() + joined[1:]
+
+
+_SOFTWARE_NAMES = {
+    "STANFORD CORENLP": "Stanford CoreNLP",
+    "JAVA (JDK)": "Java",
+    "WORDNET": "WordNet",
+    "GEPHI": "Gephi",
+    "GOOGLE EARTH PRO": "Google Earth Pro",
+    "MALLET": "MALLET",
+}
+
+
+def setup_status_lines(input_path: str, output_path: str, package: str, language: str, missing_software: str):
+    """What the menu's Setup card says under each step (1.6.58, the familiar pilot): what is set, or what is missing.
+    missing_software is IO_libraries_util.get_external_software_dir's: upper-case names, each followed by a blank
+    line. Returns (input & output, parser & language, external software); "" where nothing is known."""
+    io = ""
+    if input_path and output_path:
+        io = os.path.basename(os.path.normpath(input_path)) + " → " + os.path.basename(os.path.normpath(output_path))
+    parser = " · ".join(part for part in (package or "", language or "") if part)
+    names = [n.strip() for n in missing_software.split("\n") if n.strip()]
+    external = "Missing: " + ", ".join(_SOFTWARE_NAMES.get(n, n.title()) for n in names) if names else "All found"
+    return io, parser, external

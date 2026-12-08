@@ -57,7 +57,8 @@ def update_available(local, GitHub):
 
 
 def colour(local, GitHub=None):
-    return "red" if update_available(local, GitHub) else "gray40"
+    """Dark when an update is out (its text says so), else grey. Not red: red is Run's alone (Cora, 7 Dec)."""
+    return "#1f1f1f" if update_available(local, GitHub) else "#5f5f66"
 
 
 _TITLE_PREFIX = "graphical user interface (gui) for "

@@ -529,9 +529,6 @@ def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
         + GUI_IO_util.msg_Esc,
     )
     y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
         window,
         help_button_x_coordinate,
         y_multiplier_integer,
@@ -544,6 +541,11 @@ def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
         y_multiplier_integer,
         "NLP Suite Help",
         "Please, click to select a csv file containing a list of values to be used as a dictionary for searching the input file(s).\n\nEntries in the file, one per line, can be single words or collocations, i.e., combinations of words such as 'coming out,' 'standing in line'.\n\nThe little square button to the right will allow you to open the selected csv file.\n\nThe csv filename will be displayed in the entry widget to the right.",
+    )
+
+    # last, as the output row is: before the dictionary rows it put each of their ⓘ one row up
+    y_multiplier_integer = GUI_IO_util.place_help_button(
+        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
     )
 
     return y_multiplier_integer - 1

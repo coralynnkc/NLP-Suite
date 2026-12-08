@@ -15,7 +15,7 @@ Decided by Cora on 7 Dec: two releases and the documentation site are the goal; 
    - Maverick as a coreference option, vendored like fastcoref; ship it only if it beats fastcoref and Stanza on our fiction [NER and coreference]
    - the classifier on the configurable embeddings; characters from coreference, not only names (the character tools were checked by hand on 7 Dec and are fine)
    - re-time a fresh unzip's first BERTopic run on Windows [Performance]; GLiNER in the course (a TIPS session)
-3. **Release: UI** [UI overhaul], on `ctk/1.6.58`. Done there: fewer popups, the reminders split, `GUI_theme_util` and its bundle check. Next: the shared chrome in CTk, the menu fully in CTk, then each tool's rows in batches (hubs kept), and a Windows check at 150 %. Then the first-run experience (#580) and running-time estimates in the reminders (#883, #547).
+3. **Release: UI** [UI overhaul], on `ctk/1.6.58`. Done there: fewer popups, the reminders split, `GUI_theme_util` and its bundle check. Done there too: the shared chrome (cards, header, footer) and the menu, matched to the pilot across the gallery. Next: each tool's rows in batches (hubs kept), the six windows on the old fixed layout, and a Windows check at 150 %. Then the first-run experience (#580) and running-time estimates in the reminders (#883, #547).
 4. **The documentation site in place of the wiki** (Docusaurus) [Documentation site]. Tell Roberto before switching.
 
 ## Later, or not at all

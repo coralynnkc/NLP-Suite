@@ -76,7 +76,12 @@ def walk(widget, ox, oy):
             info = {'grid': ch.grid_info, 'place': ch.place_info, 'pack': ch.pack_info}.get(manager, dict)()
             rects.append((cx, cy, cx + ch.winfo_width(), cy + ch.winfo_height(), ch.winfo_class(), str(ch),
                           str(info.get('in', ''))))
-            if ch.winfo_class() != 'TNotebook':
+            # a CustomTkinter widget draws itself with an inner Canvas and Label that overlap by design: one box,
+            # unless it is a frame that holds other widgets (the cards, 1.6.58)
+            # (a subclass counts: Run is GUI_theme_util's CTkButton)
+            ctk_base = next((c for c in type(ch).__mro__ if c.__module__.startswith('customtkinter')), None)
+            ctk_leaf = ctk_base is not None and 'Frame' not in ctk_base.__name__
+            if ch.winfo_class() != 'TNotebook' and not ctk_leaf:
                 walk(ch, cx, cy)
         except Exception:
             pass
@@ -92,6 +97,21 @@ overflow = max_right - win_w
 # display areas), not a jumble.
 def v_overlap(a, b):
     return a[1] < b[3] - 4 and b[1] < a[3] - 4
+laid_in = {r[5]: r[6] for r in rects if r[6]}
+
+
+def holders(path):
+    # every widget that holds this one: its parents, and the frames it (or they) are laid out in with in_=
+    seen, todo = set(), [path]
+    while todo:
+        p = todo.pop()
+        for up in (laid_in.get(p, ""), p.rsplit(".", 1)[0] if p.count(".") > 1 else ""):
+            if up and up not in seen:
+                seen.add(up)
+                todo.append(up)
+    return seen
+
+
 overlaps = 0
 worst = ""
 S = sorted(rects, key=lambda r: (r[0], r[1]))
@@ -109,10 +129,9 @@ for i in range(len(S)):
         # width, which a real layered stack has and a collision does not.
         if abs(a[0] - b[0]) <= 6 and a[4] == b[4] and abs((a[2] - a[0]) - (b[2] - b[0])) <= 6:
             continue
-        # a frame and the widgets inside it (the I/O box: its text and open buttons) are one widget, not a collision
-        if b[5].startswith(a[5] + ".") or a[5].startswith(b[5] + "."):
-            continue
-        if a[6] == b[5] or b[6] == a[5]:  # managed inside the other (in_=)
+        # a widget inside the other, by parent or by the frame it is laid out in (in_=), at any depth: the I/O box
+        # and its lines, Read Me in the bottom bar in the footer, the tools' rows in a card's body (1.6.58)
+        if a[5] in holders(b[5]) or b[5] in holders(a[5]):
             continue
         if v_overlap(a, b) and min(a[2], b[2]) - max(a[0], b[0]) > 8:
             overlaps += 1

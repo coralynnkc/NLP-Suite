@@ -282,25 +282,44 @@ def _help_mark_font_for(parent):
     return _help_mark_font
 
 
+_pinned_help = None  # the ⓘ tooltip a click keeps open; one at a time
+
+
 def help_mark(parent, text_title, text_info):
-    """The ⓘ that opens a row's help in a window when clicked; the caller places it."""
+    """The ⓘ after a row's label: its help shows on hover, and a click keeps it open until the ⓘ or the help is
+    clicked again, or another ⓘ is (1.6.58: no popup, Cora, 7 Dec). The caller places it."""
+    import GUI_theme_util
+
     mark = tk.Label(
         parent,
         text=HELP_MARK,
-        foreground="gray40",
+        foreground=GUI_theme_util.MUTED,
         cursor="hand2",
         font=_help_mark_font_for(parent),
         borderwidth=0,
         pady=0,
     )
-    mark.bind("<Button-1>", lambda e: display_help_button_info(text_title, text_info))
+    tip = GUI_theme_util.Tooltip(mark, text_info)
+
+    def toggle(_event=None):
+        global _pinned_help
+        if _pinned_help is not None and _pinned_help is not tip:
+            _pinned_help.unpin()
+        tip.toggle_pinned()
+        _pinned_help = tip if tip.pinned else None
+
+    mark.bind("<Button-1>", toggle)
     return mark
 
 
 def place_help_button(window, x_coordinate, y_coordinate, text_title, text_info):
+    # In the cards layout (1.6.58) the I/O row has its card with its own ⓘ, and the output row's controls each
+    # have their hover help, as in the familiar pilot: their ⓘ in the options card would sit on empty rows
+    if grid_container is not None and text_info in (msg_IO_setup, msg_openOutputFiles):
+        return y_coordinate + 1
     # An ⓘ, not a button: hovering shows the row's help at once, a click opens it in a window as before.
     help_button = help_mark(window, text_title, text_info)
-    # place widget with hover-over info
+    # its help is its own tooltip (help_mark), not placeWidget's hover-over
     y_multiplier_integer = placeWidget(
         window,
         x_coordinate,
@@ -308,7 +327,7 @@ def place_help_button(window, x_coordinate, y_coordinate, text_title, text_info)
         help_button,
         False,
         False,
-        False,
+        True,
         False,
         90,
         help_button_x_coordinate,
@@ -354,16 +373,16 @@ def display_widget_info(window, e, x_coordinate, y_coordinate, x_coordinate_hove
     tooltip_lb = tk.Label(
         _tooltip_window,
         text=text_info,
-        foreground="blue",
-        background="#FFFFDD",
+        # the same dark tooltip as the ⓘ (GUI_theme_util.TIP_BG, TIP_TEXT), in the window's own font
+        foreground="#f2f3f5",
+        background="#24262b",
         anchor="w",
         justify="left",
-        relief="solid",
-        borderwidth=1,
-        padx=4,
-        pady=2,
-        wraplength=wrap,
-        font=("TkDefaultFont", 9),
+        relief="flat",
+        borderwidth=0,
+        padx=10,
+        pady=7,
+        wraplength=min(wrap, 520),
     )
     tooltip_lb.pack()
 
@@ -440,6 +459,11 @@ def delete_display_widget_lb(window, e, text_info):
 
 # https://stackoverflow.com/questions/20399243/display-message-when-hovering-over-something-with-mouse-cursor-in-python
 # called by place_widget which is called in every GUI
+def _is_ctk(widget):
+    """True for a CustomTkinter widget (or one of GUI_theme_util's subclasses of one)."""
+    return any(cls.__module__.startswith("customtkinter") for cls in type(widget).__mro__)
+
+
 def hover_over_widget(
     window,
     x_coordinate,
@@ -447,193 +471,31 @@ def hover_over_widget(
     widget_name,
     no_hover_over_widget=False,
     whole_widget_red=False,
-    x_coordinate_hover_over=90,
+    x_coordinate_hover_over: int | None = 90,
     text_info="",
 ):
     if no_hover_over_widget:
         return
-    # hover-over effect
-    # background = 'red' sets the whole widget in red
-    # background='#F0F0F0' sets the widget in grey
-    # foreground='red' (or any color) sets the color of a widget wording to a selected color
-    # activeforeground='red' it sets to red the wording in the currently active widget wordings
+    if _is_ctk(widget_name):  # a CTk widget has no Tk colours to read or swap: the theme's tooltip
+        if text_info:
+            import GUI_theme_util
 
-    # 'label' in str(widget_name)
-    # 'text' in str(widget_name)
-    # 'entry' in str(widget_name)
-    # 'checkbutton' in str(widget_name)
-    # 'combobox' in str(widget_name) is the ttk menu object
-    # 'scale' in str(widget_name)
+            GUI_theme_util.Tooltip(widget_name, text_info)
+        return
 
-    # --------------------------------------------------------------------
-
-    # on colors available in tkinter
-
-    #   https://stackoverflow.com/questions/4969543/colour-chart-for-tkinter-and-tix
-
-    # --------------------------------------------------------------------
-
-    # scale, text, and combobox widgets do not have a label and code would break below
-    # wording is the wording of the text value displayed in a widget (e.g, RUN, CLOSE,
-    #   or, for a menu, the item currently displayed in the menu, e.g., mm/dd/yyyy for a date menu)
-    if (
-        "scale" in str(widget_name)
-        or "text" in str(widget_name)
-        or "combobox" in str(widget_name)
-        or "listbox" in str(widget_name)
-        or "entry" in str(widget_name)
-        or widget_name.winfo_class() == "Frame"  # a frame has no text, e.g. GUI_IO_util.Slider
-    ):
-        wording = ""
-    else:
-        wording = widget_name.cget("text")
-
-    # colors: get the original colors because must reset widget to the original color upon leaving at the end
-    if widget_name.cget("background") != "#F0F0F0" and widget_name.cget("background") != "red":  # light grey
-        background_color = "#F0F0F0"
-    else:
-        background_color = widget_name.cget("background")
-
-    if widget_name.cget("foreground") != "black" and widget_name.cget("foreground") != "red":
-        foreground_color = "black"
-    else:
-        foreground_color = widget_name.cget("foreground")
-
-    original_foreground_color = foreground_color
-    if foreground_color == "black":
-        change_foreground_color = "red"
-    else:
-        change_foreground_color = "black"
-
-    if wording != "":
-        original_foreground_color = widget_name.cget("foreground")
-        original_background_color = widget_name.cget("background")
-    else:
-        original_background_color = widget_name.cget("background")
-
-    # optionmenu widgets with no item displayed, i.e., ='', are set to red
-    if "optionmenu" in str(widget_name):
-        if wording == "":
-            background_color = "red"
-
-    # # the background_color is always set to red if the parameter is true
-    # # all buttons are also turned red unless disabled
-    if (whole_widget_red or ("button" in str(widget_name))) and (widget_name.cget("state") == "normal"):
-        background_color = "red"
-        change_foreground_color = "black"
-
-    # TODO unfortunately widget_name.cget('state') is measured when it is placed on the GUI
-    #   any change to the widget state because of user's actions in the GUI
-    #   will not be reflected in the colors displayed
-    #   thus, if a checkbutton is normal when placed on the GUI and displayed in red when hovering over
-    #       it will always be displayed in red, and not in sea green, if user's actions disables the widget
-    # labels and disabled widgets are set to green to distinguish them from all other widgets
-    if "label" in str(widget_name) or widget_name.cget("state") == "disabled":
-        background_color = "light sea green"
-        # the next command does not seem to work as it does not display the wording of the widget
-        change_foreground_color = "black"
-
-    # Enter the widget ----------------------------------------------------------
-
-    # no text info available to be displayed ------------------------------------------------------
-    if text_info == "":  # no text info to be displayed
-        if "optionmenu" in str(widget_name):
-            # print('widget_name','wording',wording,widget_name,'state',widget_name.cget('state') == 'disabled')
-            widget_name.bind(
-                "<Enter>",
-                lambda e: e.widget.config(
-                    background=background_color,
-                    activeforeground=change_foreground_color,
-                    foreground=change_foreground_color,
-                ),
-            )
-        else:
-            widget_name.bind(
-                "<Enter>", lambda e: e.widget.config(background=background_color, foreground=change_foreground_color)
-            )
-
-    # text info available -------------------------------------------------------------------------
-    else:  # there is text info to be displayed
-        # these are the y coordinates where the text info is displayed
-        # move up the display if the ino contains line breaks
-        # there should not be more than 2 line breaks
-        number_of_lines = text_info.count("\n")
-        if number_of_lines == 0:
-            nudge = -20
-        elif number_of_lines == 1:
-            nudge = -25
-        elif number_of_lines == 2:
-            nudge = -30
-        else:
-            nudge = 0
-        if y_coordinate is None:
-            # Grid layout (see placeWidget): the widget has no known pixel position yet, so y_coordinate
-            # carries ONLY this nudge and display_widget_info adds the widget's live position at hover
-            # time. Under the old absolute layout the position was known here and the nudge applied to it.
-            y_coordinate = nudge
-        else:
-            y_coordinate = y_coordinate + nudge
-
-        # combobox is the ttk menu object; the regular config breaks
-        # https://stackoverflow.com/questions/71733010/ttkcombobox-foreground-color-change-doesnt-work-properly-whats-wrong
-        color = widget_name.cget("background")
-        # for ttk combox objects
-        #   from tkinter import ttk
-        #   print(ttk.Style().lookup('TButton', 'background'))
-        if "combobox" in str(widget_name):
-            # TODO the widget should be turned red but it is in blue
-            widget_name.bind(
-                "<Enter>",
-                lambda e: (
-                    e.widget.config(
-                        ttk.Style().map(
-                            "Red.TCombobox", foreground=[("readonly", "red")], selectforeground=[("readonly", "red")]
-                        )
-                    ),
-                    display_widget_info(window, e, x_coordinate, y_coordinate, x_coordinate_hover_over, text_info),
-                ),
-            )
-        elif "optionmenu" in str(widget_name):
-            # activeforeground sems to available only for optionmenu
-            widget_name.bind(
-                "<Enter>",
-                lambda e: (
-                    e.widget.config(
-                        background=background_color,
-                        activeforeground=change_foreground_color,
-                        foreground=change_foreground_color,
-                    ),
-                    display_widget_info(window, e, x_coordinate, y_coordinate, x_coordinate_hover_over, text_info),
-                ),
-            )
-        else:
-            widget_name.bind(
-                "<Enter>",
-                lambda e: (
-                    e.widget.config(background=background_color, foreground=change_foreground_color),
-                    display_widget_info(window, e, x_coordinate, y_coordinate, x_coordinate_hover_over, text_info),
-                ),
-            )
-
-    # Leave the widget ----------------------------------------------------------
-    # TODO does not work
-    # https://stackoverflow.com/questions/69549437/combobox-foreground-color-setting-is-lost-when-navigating-out-through-tab-key
-    # if "combobox" in str(widget_name):
-    #     if label != "":
-    #         widget_name.bind('<Leave>',
-    #                     lambda e: ttk.Style().map("myCombobox.TCombobox",
-    #                         selectforeground=[('readonly', 'red')],
-    #                         foreground=[('readonly', 'red')]),
-    #                     lambda e: delete_display_widget_lb(window, e, text_info))
+    # Hovering shows the help, and nothing else (1.6.58): the text no longer turns red nor the background grey,
+    # which flashed on the white options card; red is Run's alone (Cora, 7 Dec)
+    if text_info == "":
+        return
+    number_of_lines = text_info.count("\n")
+    nudge = {0: -20, 1: -25, 2: -30}.get(number_of_lines, 0)
+    y_coordinate = nudge if y_coordinate is None else y_coordinate + nudge
     widget_name.bind(
-        "<Leave>",
-        # upon leaving you must resume/reset the original colors of the widget
-        #  as set in original_background_color and original_foreground_color
-        lambda e: (
-            e.widget.config(background=original_background_color, foreground=original_foreground_color),
-            delete_display_widget_lb(window, e, text_info),
-        ),
+        "<Enter>",
+        lambda e: display_widget_info(window, e, x_coordinate, y_coordinate, x_coordinate_hover_over, text_info),
+        add="+",
     )
+    widget_name.bind("<Leave>", lambda e: delete_display_widget_lb(window, e, text_info), add="+")
     # Also dismiss the tooltip on a CLICK. Dropdown/OptionMenu widgets grab the pointer the moment
     # their menu opens, which swallows the <Leave> event -- without this the tooltip would stay stuck
     # on screen forever. add='+' so we never clobber the widget's own click behavior.
@@ -737,7 +599,17 @@ _grid_placements = {}  # row -> [(x, widget), ...] in placement order
 _grid_centered = []  # [(row, widget), ...] for centerX rows
 _grid_right = []  # [(row, widget), ...] pinned to the right edge (RUN and CLOSE, place_bottom_right)
 _grid_left = []  # [(row, widget), ...] spanning the row from the left edge (the bottom bar, place_bottom_left)
+_grid_full = []  # [(row, widget, sticky), ...] across the options card (its output row and rule, place_card_row)
 _grid_columns = {}  # x -> column, built by finalize_grid_layout
+
+# Where the grid layout lays the tool's rows (1.6.58): the white options card GUI_util.GUI_top makes, inside the
+# window. A widget can be managed by any descendant of its parent (grid's in_), so the tools keep making their
+# widgets with the window as parent. None: the window itself.
+grid_container = None
+
+
+def _container(window):
+    return grid_container if grid_container is not None else window
 
 
 def legacy_x(x):
@@ -758,10 +630,13 @@ def _reset_grid_layout():
     Each GUI is normally its own process, but the smoke test builds them all in one, and placements
     left behind by an earlier GUI would put this one's columns in the wrong places.
     """
+    global grid_container
+    grid_container = None
     _grid_placements.clear()
     del _grid_centered[:]
     del _grid_right[:]
     del _grid_left[:]
+    del _grid_full[:]
     _grid_columns.clear()
 
 
@@ -804,6 +679,7 @@ def finalize_grid_layout(window):
     """
     if not _grid_placements:
         return
+    window = _container(window)  # the columns are the options card's
     x_values = sorted({x for row_items in _grid_placements.values() for x, _ in row_items})
     # Column 0 is a spacer holding the left margin -- the first x-coordinate is a distance from the
     # window edge, so content starts at column 1.
@@ -871,6 +747,11 @@ def finalize_grid_layout(window):
             widget.grid_configure(row=row, column=0, columnspan=last_column + 1, sticky="w")
         except Exception:
             pass
+    for row, widget, sticky in _grid_full:
+        try:
+            widget.grid_configure(row=row, column=0, columnspan=last_column + 1, sticky=sticky)
+        except tk.TclError:
+            pass  # destroyed by the GUI since
 
 
 def place_bottom_left(widget, y_multiplier_integer):
@@ -878,13 +759,39 @@ def place_bottom_left(widget, y_multiplier_integer):
     so that what it holds sits side by side, with no gap where a tool lacks one of them (Cora, 7 Dec). It spans the
     columns in the grid layout, so its width does not move the columns of the rows above."""
     if not grid_layout_enabled:
-        widget.place(x=legacy_x(read_button_x_coordinate), y=90 + 40 * y_multiplier_integer)
+        # in the bottom-left corner, on Run and Close's row (they are in the bottom-right one)
+        widget.place(relx=0.0, rely=1.0, anchor="sw", x=_GRID_LEFT_MARGIN, y=-12)
         return
     row = _GRID_HEADER_ROWS + int(round(float(y_multiplier_integer) * _GRID_ROW_SCALE))
     _grid_left.append((row, widget))
     widget.grid(
-        row=row, column=0, columnspan=_GRID_TOTAL_COLUMNS, padx=(_GRID_LEFT_MARGIN, 0), pady=_GRID_PAD_Y, sticky="w"
+        in_=_container(widget.master),
+        row=row,
+        column=0,
+        columnspan=_GRID_TOTAL_COLUMNS,
+        padx=(_GRID_LEFT_MARGIN, 0),
+        pady=_GRID_PAD_Y,
+        sticky="w",
     )
+    widget.lift()
+
+
+def place_card_row(widget, y_multiplier_integer, sticky="w", pady: int | tuple[int, int] = _GRID_PAD_Y):
+    """Lay a widget across the options card at a row (grid layout only): the output row and the rule above it,
+    which start where the rows' labels do, after the ⓘ column (1.6.58)."""
+    row = _GRID_HEADER_ROWS + int(round(float(y_multiplier_integer) * _GRID_ROW_SCALE))
+    _grid_full.append((row, widget, sticky))
+    left = _GRID_LEFT_MARGIN + _HELP_COLUMN_WIDTH if sticky == "w" else 0
+    widget.grid(
+        in_=_container(widget.master),
+        row=row,
+        column=0,
+        columnspan=_GRID_TOTAL_COLUMNS,
+        padx=(left, 0),
+        pady=pady,
+        sticky=sticky,
+    )
+    widget.lift()
 
 
 def place_bottom_right(widget, y_multiplier_integer):
@@ -896,8 +803,15 @@ def place_bottom_right(widget, y_multiplier_integer):
     row = _GRID_HEADER_ROWS + int(round(float(y_multiplier_integer) * _GRID_ROW_SCALE))
     _grid_right.append((row, widget))
     widget.grid(
-        row=row, column=0, columnspan=_GRID_TOTAL_COLUMNS, padx=(0, _GRID_LEFT_MARGIN), pady=_GRID_PAD_Y, sticky="e"
+        in_=_container(widget.master),
+        row=row,
+        column=0,
+        columnspan=_GRID_TOTAL_COLUMNS,
+        padx=(0, _GRID_LEFT_MARGIN),
+        pady=_GRID_PAD_Y,
+        sticky="e",
     )
+    widget.lift()
 
 
 # when a widget has hover-over effects, the parameter no_hover_over_widget is set to False
@@ -948,7 +862,9 @@ def placeWidget(
     row = _GRID_HEADER_ROWS + int(round(float(y_multiplier_integer) * _GRID_ROW_SCALE))
     if centerX:
         _grid_centered.append((row, widget_name))
-        widget_name.grid(row=row, column=0, columnspan=_GRID_TOTAL_COLUMNS, padx=6, pady=_GRID_PAD_Y, sticky="")
+        widget_name.grid(
+            in_=_container(window), row=row, column=0, columnspan=_GRID_TOTAL_COLUMNS, padx=6, pady=_GRID_PAD_Y
+        )
     else:
         try:
             x = float(x_coordinate)
@@ -958,7 +874,11 @@ def placeWidget(
         # Provisional: the real column is settled by finalize_grid_layout once every x is known. Grid
         # it now anyway so the widget is managed from the outset and anything that measures the window
         # mid-build sees a plausible layout.
-        widget_name.grid(row=row, column=_column_for_x(x), padx=_GRID_PAD_X, pady=_GRID_PAD_Y, sticky="w")
+        widget_name.grid(
+            in_=_container(window), row=row, column=_column_for_x(x), padx=_GRID_PAD_X, pady=_GRID_PAD_Y, sticky="w"
+        )
+    # above the card it is laid out in: a widget made before the card would be drawn under it
+    widget_name.lift()
     # use the following command to change the color of any label to any value
     # widget_name.config(foreground='red')
 

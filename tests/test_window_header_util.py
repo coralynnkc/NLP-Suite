@@ -39,11 +39,11 @@ def test_unparseable_shows_only_the_version():
     assert r.label("1.6.54", "Not Found") == "1.6.54"
 
 
-def test_red_only_when_an_update_is_waiting():
-    assert r.colour("1.6.49", "1.6.54") == "red"
-    assert r.colour("1.6.54", "1.6.54") != "red"
-    assert r.colour("1.6.54") != "red"
-    assert r.colour("1.6.54", "0.0.0") != "red"
+def test_darker_when_an_update_is_waiting_and_never_red():
+    # red is Run's alone (1.6.58, Cora 7 Dec): an update makes the version line dark, not red
+    assert r.colour("1.6.49", "1.6.54") == "#1f1f1f"
+    for local, github in (("1.6.54", "1.6.54"), ("1.6.54", None), ("1.6.54", "0.0.0")):
+        assert r.colour(local, github) == "#5f5f66"
 
 
 def test_window_title_drops_the_GUI_prefix():

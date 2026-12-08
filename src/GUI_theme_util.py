@@ -90,13 +90,42 @@ def shorten_path(path, home=None):
     return os.path.basename(path), parent
 
 
+def middle_ellipsis(text, limit=48):
+    """text cut in the middle to at most limit characters, so both ends of a long path stay readable."""
+    if len(text) <= limit:
+        return text
+    keep = limit - 1
+    return text[: keep - keep // 2] + "\u2026" + text[len(text) - keep // 2 :]
+
+
 # ------------------------------------------------------------------------------------------- widgets
+
+
+_initialised = False
+
+
+def init():
+    """Once per process, before the first CTk widget: light mode, and no DPI awareness of CTk's own on Windows,
+    which would make the whole process DPI-aware and rescale the Tk rows around the CTk ones (as NLP_menu_main
+    found)."""
+    global _initialised
+    if _initialised:
+        return
+    import customtkinter as ctk
+
+    ctk.deactivate_automatic_dpi_awareness()
+    ctk.set_appearance_mode("light")
+    _initialised = True
+
+
+# One step smaller than the familiar pilot's sizes everywhere: its text read a little large (Cora, 7 Dec)
+TEXT_STEP = -1
 
 
 def font(size=13, weight: Literal["normal", "bold"] = "normal"):
     import customtkinter as ctk
 
-    return ctk.CTkFont(size=size, weight=weight)
+    return ctk.CTkFont(size=size + TEXT_STEP, weight=weight)
 
 
 def card(parent):
@@ -269,9 +298,20 @@ def path_line(parent, caption, path, command=None, tip=""):
 
 
 def run_button(parent, command=None):
+    """Run: red when enabled, grey when disabled. The grey follows configure(state=...), which the tools call on
+    GUI_util.run_button directly (about 80 places), so none of them has to know the colours."""
     import customtkinter as ctk
 
-    return ctk.CTkButton(
+    class _RunButton(ctk.CTkButton):
+        def configure(self, require_redraw=False, **kwargs):
+            if "state" in kwargs and "fg_color" not in kwargs:
+                kwargs["fg_color"] = RUN_DISABLED if str(kwargs["state"]) == "disabled" else RUN
+            super().configure(require_redraw, **kwargs)
+
+        def config(self, require_redraw=False, **kwargs):  # pyright: ignore[reportIncompatibleMethodOverride] (Tk alias the tools call)
+            self.configure(require_redraw, **kwargs)
+
+    return _RunButton(
         parent,
         text="Run",
         width=92,
@@ -360,3 +400,46 @@ class Tooltip:
     def unpin(self):
         self.pinned = False
         self.hide()
+
+
+class PathsBox:
+    """The INPUT and OUTPUT lines of a window: for each, its caption, the folder or file name in bold, where it is,
+    and a ↗ that opens it (in place of the I/O text box and the four unlabelled ↗ buttons, future-work #3, #19).
+    Stacked, or side by side for the windows still laid out by pixel, whose rows are 40 px apart."""
+
+    def __init__(self, parent, side_by_side=False):
+        import customtkinter as ctk
+
+        self.frame = ctk.CTkFrame(parent, fg_color="transparent")
+        self.side_by_side = side_by_side
+        self.lines = []
+
+    def winfo_exists(self):
+        return self.frame.winfo_exists()
+
+    def set_lines(self, lines):
+        """lines: [(caption, path, open_command, tip)], path "" when it is not set."""
+        import customtkinter as ctk
+
+        for line in self.lines:
+            line.destroy()
+        self.lines = []
+        for i, (caption, path, command, tip) in enumerate(lines):
+            line = ctk.CTkFrame(self.frame, fg_color=FIELD, corner_radius=CORNER, height=28)
+            label(line, caption, muted=True, size=12).pack(side="left", padx=(10, 8))
+            if path:
+                name, where = shorten_path(path)
+                label(line, middle_ellipsis(name, 40), bold=True).pack(side="left")
+                if where:
+                    label(line, "  in " + middle_ellipsis(where), muted=True, size=12).pack(side="left")
+                open_button(line, command, tip).pack(side="right", padx=(8, 3), pady=1)
+                Tooltip(line, path)
+            else:
+                label(line, "not set: use Setup INPUT/OUTPUT configuration", muted=True, size=12).pack(
+                    side="left", padx=(0, 10)
+                )
+            if self.side_by_side:
+                line.grid(row=0, column=i, sticky="w", padx=(0 if i == 0 else 8, 0))
+            else:
+                line.grid(row=i, column=0, sticky="ew", pady=(0 if i == 0 else 3, 0))
+            self.lines.append(line)

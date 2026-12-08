@@ -38,14 +38,16 @@ Work is on `ctk/1.6.58` (fork). The toolkit stays CustomTkinter (CTk): every `ru
 - **Only the chosen method's options show** (as in the pilot's Topic modeling); parser and language at the top of the window; no "Change…" beside each path.
 - **The hubs stay** (the six "ALL options" windows); they are converted like any other window.
 - **Popups:** none when a window opens; reminders off unless they catch a problem after Run (9 of 69 on). New reminders are off unless `lib/reminders.csv` says ON.
+- **Text one step smaller than the pilot's** (`GUI_theme_util.TEXT_STEP`); each window as wide as its own rows, shown only once it is laid out (Cora, 7 Dec: the pilot read large and wide, and windows shifted as they opened).
 - The building blocks are in `src/GUI_theme_util.py`; `tests/ctk_bundle_smoke.py` builds them with a zip's own Python (release checks run it).
 
 ### Left, in order
 
-1. **The shared chrome in CTk** (in progress): the top (logo, version, I/O setup and paths) and the bottom bar (Read Me, videos, TIPS, Setup, output options, Run and Close) in `GUI_util`, for all 55 windows at once. The tools' own rows stay Tk until step 3.
-2. **The menu fully in CTk** (`NLP_menu_main`): today its tool browser is CTk and its header and footer are Tk.
-3. **Each tool's own rows**, in batches, by the recipe of the July branch `ctk/phase1-grid` (redo it on today's files; don't rebase it). Relabel the remaining `*` menu entries on the way (Data visualization, GIS distance, PC-ACE comments, Semantic aggregation, Statistics, CoNLL table analyzer, File matcher, Spell checker).
-4. **Check on Windows** at 1920×1080 and at 150 %: CTk scales its widgets by the screen's DPI, and the Tk rows placed by pixel do not.
+The shared chrome (header, I/O card, options card, footer) and the menu are done.
+
+1. **Each tool's own rows**, in batches, by the recipe of the July branch `ctk/phase1-grid` (redo it on today's files; don't rebase it). Relabel the remaining `*` menu entries on the way (Data visualization, GIS distance, PC-ACE comments, Semantic aggregation, Statistics, CoNLL table analyzer, File matcher, Spell checker).
+2. **The windows on the old fixed layout** (`GUI_IO_util.GRID_OPT_OUT`: DB SQL, PC-ACE data analysis and validation, Corpus profiler, parsers & annotators, Parser & language setup, and Excel charts and File manager on the Mac) have the new header, colours and footer row but no cards, and their INPUT/OUTPUT paths sit side by side on the I/O row. Move them onto the grid, or give `.place` its own cards.
+3. **Check on Windows** at 1920×1080 and at 150 %: CTk scales its widgets by the screen's DPI, and the Tk rows placed by pixel do not.
 
 Each PR carries before/after screenshots (`tests/gui_gallery.py`; on a Mac run it by hand, the CI Mac cannot take screenshots).
 
@@ -54,8 +56,6 @@ Each PR carries before/after screenshots (`tests/gui_gallery.py`; on a Mac run i
 | # | Problem | Where |
 |---|---|---|
 | 7 | The grid spreads columns over the full width, so a value can sit far from its label (GIS "Country bias", N-grams "Options") | grid layout |
-| 13 | Every window is 1350 px wide (Wordclouds 1450) on a 1470 px screen, though most use the left half | `get_GUI_width` |
-| 19 | I/O paths are long plain strings; show the folder name, where it is, and a ↗ (the path line in `GUI_theme_util`) | `GUI_util` I/O rows |
 
 **For Roberto:** `NLP_welcome_main` and `DB_PCACE_data_analysis_tabbed_main` still have the 1.6.31 look, and nothing opens or names them (checked 7 Dec). Remove them?
 

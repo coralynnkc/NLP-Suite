@@ -297,3 +297,22 @@ def test_every_menu_label_has_a_script_entry():
         if item and "-----" not in item and item not in keys
     ]
     assert not missing, missing
+
+
+def test_sentence_case_keeps_acronyms():
+    assert tools.sentence_case("FUNDAMENTAL NLP TOOLS") == "Fundamental NLP tools"
+    assert tools.sentence_case("CoNLL TABLE (SVO & NER)") == "CONLL table (SVO & NER)"
+
+
+def test_setup_status_lines_say_what_is_set_and_what_is_missing():
+    io, parser, external = tools.setup_status_lines(
+        os.path.join("home", "corpus_txt") + os.sep,
+        os.path.join("home", "NLP_output"),
+        "Stanza",
+        "English",
+        "MALLET\n\nGEPHI\n\n",
+    )
+    assert io == "corpus_txt → NLP_output"
+    assert parser == "Stanza · English"
+    assert external == "Missing: MALLET, Gephi"
+    assert tools.setup_status_lines("", "", "", "", "") == ("", "", "All found")
