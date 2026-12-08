@@ -350,13 +350,10 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 # setup a button to open Windows Explorer on the selected input directory
-openInputFile_button = tk.Button(
-    window,
-    width=GUI_IO_util.open_file_directory_button_width,
-    state="disabled",
-    text=GUI_IO_util.OPEN_MARK,
-    command=lambda: IO_files_util.openFile(window, annotator_dictionary_file_var.get()),
+openInputFile_button = theme.open_button(
+    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, annotator_dictionary_file_var.get())
 )
+openInputFile_button.configure(state="disabled")
 # the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info
 # the two x-coordinate and x-coordinate_hover_over must have the same values
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -632,7 +629,7 @@ def activate_all_options(*args):
     CoreNLP_download_gender_file_checkbox.configure(state="disabled")
     CoreNLP_upload_gender_file_checkbox.configure(state="disabled")
     annotator_dictionary_button.config(state="disabled")
-    openInputFile_button.config(state="disabled")
+    openInputFile_button.configure(state="disabled")
     annotator_dictionary_file.config(state="disabled")
     # personal_pronouns_checkbox.configure(state='disabled')
     # year_state_var.set('')
@@ -654,7 +651,7 @@ def activate_all_options(*args):
         CoreNLP_gender_annotator_checkbox.configure(state="normal")
         plot_checkbox.configure(state="disabled")
         annotator_dictionary_button.config(state="normal")
-        openInputFile_button.config(state="normal")
+        openInputFile_button.configure(state="normal")
         # annotator_dictionary_file.config(state='normal')
         # personal_pronouns_checkbox.configure(state='normal')
     if plot_var.get() == True:
@@ -777,6 +774,9 @@ y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate
 # change the value of the readMe_message
 readMe_message = "The Python 3 scripts provide ways of annotating text files for the gender (female/male) of first names found in the text.\n\nTwo different types of gender annotation are applied.\n\n  1. Stanford CoreNLP gender annotator. This annotator requires Coref annotator which only has about 60% accuracy.\n\n  2. A second approach is based on a variety of first name lists (e.g., US Census name lists, Social Security lists, Carnegie Mellon lists). As a point of warning, it should be noted that many first names may be both male or female first names (e.g., Jamie in the US), sometimes depending upon the country (e.g., Andrea is a male name in Italy and a female name in the US)."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+# the file fields have their own ↗ (1.6.58)
+GUI_IO_util.hide(openInputFile_button)
+
 GUI_util.GUI_bottom(
     config_filename,
     config_input_output_numeric_options,

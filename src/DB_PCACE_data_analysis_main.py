@@ -3116,11 +3116,8 @@ csv_file_button = tk.Button(
 valid_y = GUI_IO_util.placeWidget(validation_tab, GUI_IO_util.labels_x_coordinate, valid_y, csv_file_button, True)
 
 # Button to open the selected CSV file
-openInputFile_button = tk.Button(
-    validation_tab,
-    width=GUI_IO_util.open_file_directory_button_width,
-    text=GUI_IO_util.OPEN_MARK,
-    command=lambda: IO_files_util.openFile(validation_tab, csv_file_var.get()),
+openInputFile_button = theme.open_button(
+    GUI_IO_util.tool_parent(validation_tab), lambda: IO_files_util.openFile(validation_tab, csv_file_var.get())
 )
 valid_y = GUI_IO_util.placeWidget(
     validation_tab,
@@ -4170,6 +4167,9 @@ GUI_IO_util.place_help_button(
     "NLP Suite Help",
     GUI_IO_util.msg_openOutputFiles,
 )
+# the file fields have their own ↗ (1.6.58)
+GUI_IO_util.hide(openInputFile_button)
+
 GUI_util.GUI_bottom(
     config_filename,
     config_input_output_numeric_options,

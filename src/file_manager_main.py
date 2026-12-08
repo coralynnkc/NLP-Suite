@@ -692,11 +692,8 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 
 # setup a button to open Windows Explorer on the selected input directory
 current_y_multiplier_integer = y_multiplier_integer - 1
-openInputFile_button = tk.Button(
-    window,
-    width=GUI_IO_util.open_file_directory_button_width,
-    text=GUI_IO_util.OPEN_MARK,
-    command=lambda: IO_files_util.openFile(window, selectedCsvFile_var.get()),
+openInputFile_button = theme.open_button(
+    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, selectedCsvFile_var.get())
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate + 70, y_multiplier_integer, openInputFile_button, True
@@ -1462,6 +1459,9 @@ y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate
 # change the value of the readMe_message
 readMe_message = "The Python 3 scripts provide several ways of handling files in a directory:\n\nLIST, RENAME, COPY, MOVE, DELETE, COUNT, SPLIT files in a directory (and subdirectories), by a variety of filename filters.\n\nMore specialized file managment options based on the filename are available as separate tools (e.g., Filename checker, File matcher, File classifier)\n\nAll these tools deal with the name of a file, rather than its content. A number of other tools deal with file content (e.g., File merger, File splitter, File type converter, File utf-8 encoding checker)."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+# the file fields have their own ↗ (1.6.58)
+GUI_IO_util.hide(openInputFile_button)
+
 GUI_util.GUI_bottom(
     config_filename,
     config_input_output_numeric_options,

@@ -464,11 +464,8 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 # setup a button to open Windows Explorer on the selected input directory
-open_word_distance_file_button = tk.Button(
-    window,
-    width=GUI_IO_util.open_file_directory_button_width,
-    text=GUI_IO_util.OPEN_MARK,
-    command=lambda: IO_files_util.openFile(window, word_distance_file_var.get()),
+open_word_distance_file_button = theme.open_button(
+    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, word_distance_file_var.get())
 )
 # openInputFile_button.configure(state='disabled')
 # the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info
@@ -696,6 +693,9 @@ GUI_util.inputFilename.trace_add("write", lambda x, y, z: changed_filename(GUI_u
 # change the value of the readMe_message
 readMe_message = "This Python 3 script analyzes a set of documents for Gensim Word2Vec word embeddings (trained on your corpus) or BERT word embeddings (each word encoded on its own by a model pretrained on general English; see the BERT help).\n\nIn INPUT the algorithms expect either a single txt file or a set of txt files in a directory or a csv file containing each word, their n-dimensional vectors, sentence, document, the output of a previous Word2Vec run with txt file(s) in input.\n\nIn OUTPUT, the algorithms display the multi-dimensional output vectors in an html interactive file in either a 2- or 3-dimensional space. To facilitate the search for words in the vsual output, the algorithms also produce a csv file with the Eucledian distances of every word with every other word for the 10 most-frequent words."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+# the file fields have their own ↗ (1.6.58)
+GUI_IO_util.hide(open_word_distance_file_button)
+
 GUI_util.GUI_bottom(
     config_filename,
     config_input_output_numeric_options,

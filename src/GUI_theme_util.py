@@ -532,6 +532,12 @@ class Tooltip:
         self.hide()
 
 
+def _open_file(path):
+    import IO_files_util
+
+    IO_files_util.openFile(None, path)
+
+
 def file_field(parent, variable, empty="No file chosen"):
     """The file a tool's own Select… button chose (1.6.58), shown as the INPUT and OUTPUT paths are: its name in
     bold and where it is, as wide as its text, "No file chosen" until there is one. In place of a read-only Tk Entry
@@ -552,6 +558,8 @@ def file_field(parent, variable, empty="No file chosen"):
             self.where = label(self, "", muted=True, size=12)
             self.where.pack(side="left", padx=(0, 10))
             self.tip = Tooltip(self, "")
+            # its ↗ after the path, as on the INPUT and OUTPUT lines, only once there is a file to open
+            self.opener = open_button(self, lambda: _open_file(variable.get()), "Open this file")
 
         def configure(self, require_redraw=False, **kwargs):  # pyright: ignore[reportIncompatibleMethodOverride]
             state = kwargs.pop("state", None)
@@ -576,7 +584,10 @@ def file_field(parent, variable, empty="No file chosen"):
                 self.name.configure(text=middle_ellipsis(name, 40), text_color=colour, font=font(13, "bold"))
                 self.where.configure(text=("  in " + middle_ellipsis(where)) if where else "")
                 self.tip.text = path
+                if not self.opener.winfo_manager():
+                    self.opener.pack(side="left", padx=(0, 6))
             else:
+                self.opener.pack_forget()
                 self.name.configure(text=empty, text_color=MUTED, font=font(12))
                 self.where.configure(text="")
                 self.tip.text = ""

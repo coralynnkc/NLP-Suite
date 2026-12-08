@@ -725,11 +725,8 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 # setup a button to open Windows Explorer on the selected input directory
-openInputFile_button = tk.Button(
-    window,
-    width=GUI_IO_util.open_file_directory_button_width,
-    text=GUI_IO_util.OPEN_MARK,
-    command=lambda: IO_files_util.openFile(window, csv_file_var.get()),
+openInputFile_button = theme.open_button(
+    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, csv_file_var.get())
 )
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -976,6 +973,9 @@ y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate
 # change the value of the readMe_message
 readMe_message = "These Python 3 scripts bring together the NLP Suite's SYNTACTIC analyses - the analysis of grammatical FORM and STRUCTURE (as opposed to MEANING, handled by the Semantic analysis GUI).\n\nYou can: parse your corpus with Stanford CoreNLP, Stanza, or spaCy to produce a CoNLL table - each token tagged with its part of speech (POSTAG), dependency relation (DEPREL), lemma, and named entity (Parsers & annotators); analyze that CoNLL table for POS and dependency-relation distributions, clause structure, and noun/verb/adjective/adverb/function-word statistics (CoNLL table analyzer); extract Subject-Verb-Object triplets - who did what to whom - via dependency parsing, optionally with Semantic Role Labelling (SVO); measure sentence length, complexity and readability and visualize sentence structure as a dependency tree (Sentence structure); and profile writing style (Style analysis).\n\nUnder 'GUIs available for more analyses' you can also open Corpus statistics, N-grams & Co-Occurrences, and the Corpus Profiler.\n\nMost syntactic analyses take a CoNLL table in input, produced by the Parsers & annotators GUI. Each button opens a dedicated GUI."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+# the file fields have their own ↗ (1.6.58)
+GUI_IO_util.hide(openInputFile_button)
+
 GUI_util.GUI_bottom(
     config_filename,
     config_input_output_numeric_options,

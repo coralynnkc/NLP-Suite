@@ -1517,11 +1517,8 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 # setup a button to open Windows Explorer on the subjects file
-openInputFile_subjects_button = tk.Button(
-    window,
-    width=GUI_IO_util.open_file_directory_button_width,
-    text=GUI_IO_util.OPEN_MARK,
-    command=lambda: IO_files_util.openFile(window, subject_filePath),
+openInputFile_subjects_button = theme.open_button(
+    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, subject_filePath)
 )
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -1589,11 +1586,8 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 # setup a button to open Windows Explorer on the verbs file
-openInputFile_verbs_button = tk.Button(
-    window,
-    width=GUI_IO_util.open_file_directory_button_width,
-    text=GUI_IO_util.OPEN_MARK,
-    command=lambda: IO_files_util.openFile(window, verb_filePath),
+openInputFile_verbs_button = theme.open_button(
+    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, verb_filePath)
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -1662,11 +1656,8 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 # setup a button to open Windows Explorer on the objects file
-openInputFile_objects_button = tk.Button(
-    window,
-    width=GUI_IO_util.open_file_directory_button_width,
-    text=GUI_IO_util.OPEN_MARK,
-    command=lambda: IO_files_util.openFile(window, object_filePath),
+openInputFile_objects_button = theme.open_button(
+    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, object_filePath)
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,

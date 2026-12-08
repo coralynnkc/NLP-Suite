@@ -680,6 +680,19 @@ def show_when(condition, variables, *widgets):
         variable.trace_add("write", lambda *_: _apply_shown(condition, widgets))
 
 
+def hide(*widgets):
+    """Never show widgets a tool still makes and places (a ↗ whose file field now has its own, 1.6.58)."""
+    if not grid_layout_enabled:  # placed already: take them off the window
+        for w in widgets:
+            w.place_forget()
+        return
+    # out of the grid before finalize_grid_layout works out the columns, so they leave no gap
+    for w in widgets:
+        for items in _grid_placements.values():
+            items[:] = [(x, v) for x, v in items if v is not w]
+        w.grid_forget()
+
+
 def _apply_shown(condition, widgets):
     if not _grid_done[0]:  # finalize_grid_layout grids every widget again: apply after it
         return

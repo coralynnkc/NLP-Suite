@@ -331,11 +331,8 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, csv_file_button, True
 )
 
-openInputFile_button = tk.Button(
-    window,
-    width=GUI_IO_util.open_file_directory_button_width,
-    text=GUI_IO_util.OPEN_MARK,
-    command=lambda: IO_files_util.openFile(window, csv_file_var.get()),
+openInputFile_button = theme.open_button(
+    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, csv_file_var.get())
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -588,6 +585,9 @@ y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate
 # change the value of the readMe_message
 readMe_message = "This Python 3 script computes geographic distances between locations, in both kilometers and miles, by either geodesic or great circle distance.\n\nIn INPUT the script expects a single GEOCODED csv (as produced by the GIS mapping/geocoding tool) with a Location column and Latitude/Longitude columns. Locations, coordinates and (optionally) Document/Sentence are read by column name; you do NOT need to prepare a file with two location columns.\n\nThree distance options are available:\n   1. PAIRWISE distances: the distance between every combination of two of the distinct locations, either within each document (per-document) or across the whole file (whole-corpus).\n   2. BASELINE distances: the distance from a location you type (e.g., New York) to each location in the file.\n   3. MOVEMENT distances: the distance between each location and the next one within a document (how far characters move across a story).\n\nAll options compute both GEODESIC and GREAT CIRCLE distances (miles and Km) and produce a distance-distribution chart."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+# the file fields have their own ↗ (1.6.58)
+GUI_IO_util.hide(openInputFile_button)
+
 GUI_util.GUI_bottom(
     config_filename,
     config_input_output_numeric_options,

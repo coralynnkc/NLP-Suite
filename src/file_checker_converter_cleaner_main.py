@@ -373,11 +373,8 @@ def get_dictionary_file(window, title, fileType):
 
 # setup a button to open Windows Explorer on the selected input directory
 # current_y_multiplier_integer=y_multiplier_integer-1
-openInputFile_button = tk.Button(
-    window,
-    width=GUI_IO_util.open_file_directory_button_width,
-    text=GUI_IO_util.OPEN_MARK,
-    command=lambda: IO_files_util.openFile(window, selectedCsvFile_var.get()),
+openInputFile_button = theme.open_button(
+    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, selectedCsvFile_var.get())
 )
 # the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info
 # the two x-coordinate and x-coordinate_hover_over must have the same values
@@ -555,6 +552,9 @@ y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate
 # change the value of the readMe_message
 readMe_message = "This Python 3 script can check the CONTENT of txt files for\n  utf-8 compliace;\n  spelling.\n\nThe script can also convert a file type from\n  csv to txt;\n  docx to txt;\n  pdf to txt;\n  pdf to docx;\n  rtf to txt.\nThe txt type is the only file type NLP tools can process.\n\nThe pdf to txt converter extracts the TEXT ONLY and any image embedded in the pdf file is lost. The pdf to docx converter keeps BOTH the text and the images in a single Word document, reflowed in reading order in a single column (it does not reproduce the original fonts, columns and page layout).\n\nIn INPUT the script can take either a single txt file or a directory, processing all txt fles in the directory.\n   When a file converter algorithm is used, the input file must be of the type (e.g., pdf) required by the converter used (e.g., pdf converter). When a directory is used foor input, the converter will process only the files of a selected type."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+# the file fields have their own ↗ (1.6.58)
+GUI_IO_util.hide(openInputFile_button)
+
 GUI_util.GUI_bottom(
     config_filename,
     config_input_output_numeric_options,

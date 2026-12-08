@@ -762,11 +762,8 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 # setup a button to open Windows Explorer on the selected input directory
-openInputFile_button = tk.Button(
-    window,
-    width=GUI_IO_util.open_file_directory_button_width,
-    text=GUI_IO_util.OPEN_MARK,
-    command=lambda: IO_files_util.openFile(window, csv_file_var.get()),
+openInputFile_button = theme.open_button(
+    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, csv_file_var.get())
 )
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -977,11 +974,8 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 # setup a button to open Windows Explorer on the selected input directory
-openInputFile_button = tk.Button(
-    window,
-    width=GUI_IO_util.open_file_directory_button_width,
-    text=GUI_IO_util.OPEN_MARK,
-    command=lambda: IO_files_util.openFile(window, WSI_keywords_var.get()),
+openInputFile_button = theme.open_button(
+    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, WSI_keywords_var.get())
 )
 # openInputFile_button.configure(state='disabled')
 # the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info
@@ -1290,6 +1284,9 @@ y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate
 # change the value of the readMe_message
 readMe_message = "These Python 3 scripts bring together the NLP Suite's SEMANTIC analyses - the analysis of MEANING.\n\nYou can: discover a word's senses directly from your corpus (Word Sense Induction, WSI, via BERT & k-means) or assign each word its context-correct sense from WordNet (Word Sense Disambiguation, WSD, via a CoNLL table); label semantic roles - who did what to whom - with Semantic Role Labelling (SRL); aggregate words into WordNet, VerbNet and FrameNet categories (Aggregate words by semantics); measure word-level semantic proximity with Word2Vec & BERT word embeddings; and measure document-level semantic similarity & clustering with sentence embeddings (SBERT).\n\nUnder 'More semantic analyses' you can also run coreference resolution, nominalization, abstract/concrete and objective/subjective vocabulary, and topic modelling.\n\nSome options open a dedicated GUI; others run here and produce csv files and charts."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+# the file fields have their own ↗ (1.6.58)
+GUI_IO_util.hide(openInputFile_button)
+
 GUI_util.GUI_bottom(
     config_filename,
     config_input_output_numeric_options,

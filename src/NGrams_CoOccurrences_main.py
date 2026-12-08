@@ -709,38 +709,24 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 
-add_ngrams_button = tk.Button(
-    window,
-    text="+",
-    width=GUI_IO_util.add_button_width,
-    height=1,
-    state="disabled",
-    command=lambda: activate_Ngrams_compute_var(),  # noqa: PLW0108 (activate_Ngrams_compute_var is defined later)
-)
+add_ngrams_button = theme.button(GUI_IO_util.tool_parent(window), "+", command=lambda: activate_Ngrams_compute_var())  # noqa: PLW0108 (activate_Ngrams_compute_var is defined later)
+add_ngrams_button.configure(state="disabled")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.style_add_ngrams_button_pos, y_multiplier_integer, add_ngrams_button, True
 )
 
-reset_ngrams_button = tk.Button(
-    window,
-    text="Reset ",
-    width=GUI_IO_util.reset_button_width,
-    height=1,
-    state="disabled",
+reset_ngrams_button = theme.button(
+    GUI_IO_util.tool_parent(window),
+    "Reset ",
     command=lambda: reset_ngrams_options_list(),  # noqa: PLW0108 (reset_ngrams_options_list is defined later)
 )
+reset_ngrams_button.configure(state="disabled")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.style_reset_ngrams_button_pos, y_multiplier_integer, reset_ngrams_button, True
 )
 
-show_ngrams_button = tk.Button(
-    window,
-    text="Show",
-    width=GUI_IO_util.show_button_width,
-    height=1,
-    state="disabled",
-    command=lambda: show_ngrams_options_list(),  # noqa: PLW0108 (show_ngrams_options_list is defined later)
-)
+show_ngrams_button = theme.button(GUI_IO_util.tool_parent(window), "Show", command=lambda: show_ngrams_options_list())  # noqa: PLW0108 (show_ngrams_options_list is defined later)
+show_ngrams_button.configure(state="disabled")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.style_show_ngrams_button_pos, y_multiplier_integer, show_ngrams_button
 )
@@ -861,38 +847,24 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     True,
 )
 
-add_viewer_button = tk.Button(
-    window,
-    text="+",
-    width=GUI_IO_util.add_button_width,
-    height=1,
-    state="disabled",
-    command=lambda: activate_viewer_var(),  # noqa: PLW0108 (activate_viewer_var is defined later)
-)
+add_viewer_button = theme.button(GUI_IO_util.tool_parent(window), "+", command=lambda: activate_viewer_var())  # noqa: PLW0108 (activate_viewer_var is defined later)
+add_viewer_button.configure(state="disabled")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.style_add_ngrams_button_pos, y_multiplier_integer, add_viewer_button, True
 )
 
-reset_viewer_button = tk.Button(
-    window,
-    text="Reset ",
-    width=GUI_IO_util.reset_button_width,
-    height=1,
-    state="disabled",
+reset_viewer_button = theme.button(
+    GUI_IO_util.tool_parent(window),
+    "Reset ",
     command=lambda: reset_viewer_options_list(),  # noqa: PLW0108 (reset_viewer_options_list is defined later)
 )
+reset_viewer_button.configure(state="disabled")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.style_reset_ngrams_button_pos, y_multiplier_integer, reset_viewer_button, True
 )
 
-show_viewer_button = tk.Button(
-    window,
-    text="Show",
-    width=GUI_IO_util.show_button_width,
-    height=1,
-    state="disabled",
-    command=lambda: show_viewer_options_list(),  # noqa: PLW0108 (show_viewer_options_list is defined later)
-)
+show_viewer_button = theme.button(GUI_IO_util.tool_parent(window), "Show", command=lambda: show_viewer_options_list())  # noqa: PLW0108 (show_viewer_options_list is defined later)
+show_viewer_button.configure(state="disabled")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.style_show_ngrams_button_pos, y_multiplier_integer, show_viewer_button, False
 )
@@ -1035,11 +1007,8 @@ def get_csv_file(window, title, fileType, annotate):
 
 
 # setup a button to open Windows Explorer on the selected input directory
-openInputFile_button = tk.Button(
-    window,
-    width=GUI_IO_util.open_file_directory_button_width,
-    text=GUI_IO_util.OPEN_MARK,
-    command=lambda: IO_files_util.openFile(window, csv_file_var.get()),
+openInputFile_button = theme.open_button(
+    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, csv_file_var.get())
 )
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -1526,7 +1495,6 @@ GUI_IO_util.show_when(
 GUI_IO_util.show_when(
     Ngrams_search_var.get,
     _ticks,
-    openInputFile_button,
     csv_file,
     minus_K_lb,
     minus_K_words_entry,
@@ -1541,6 +1509,9 @@ GUI_IO_util.show_when(
     temporal_aggregation_lb,
     temporal_aggregation_menu,
 )
+
+# the file fields have their own ↗ (1.6.58)
+GUI_IO_util.hide(openInputFile_button)
 
 GUI_util.GUI_bottom(
     config_filename,

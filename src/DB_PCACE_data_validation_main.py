@@ -700,11 +700,8 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 # Button to open the selected CSV file
-openInputFile_button = tk.Button(
-    window,
-    width=GUI_IO_util.open_file_directory_button_width,
-    text=GUI_IO_util.OPEN_MARK,
-    command=lambda: IO_files_util.openFile(window, csv_file_var.get()),
+openInputFile_button = theme.open_button(
+    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, csv_file_var.get())
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -1918,6 +1915,9 @@ readMe_message = (
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 
 GUI_util.run_button.configure(command=run)
+
+# the file fields have their own ↗ (1.6.58)
+GUI_IO_util.hide(openInputFile_button)
 
 GUI_util.GUI_bottom(
     config_filename,

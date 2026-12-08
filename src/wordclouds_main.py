@@ -18,6 +18,7 @@ import tkinter.messagebox as mb
 
 import config_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_csv_util
 import IO_files_util
 import IO_internet_util
@@ -613,13 +614,10 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 # setup a button to open Windows Explorer on open the png image file
-openImage_button = tk.Button(
-    window,
-    width=GUI_IO_util.open_file_directory_button_width,
-    text=GUI_IO_util.OPEN_MARK,
-    state="disabled",
-    command=lambda: IO_files_util.openFile(window, selectedImage_var.get()),
+openImage_button = theme.open_button(
+    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, selectedImage_var.get())
 )
+openImage_button.configure(state="disabled")
 # the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info
 # the two x-coordinate and x-coordinate_hover_over must have the same values
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -889,7 +887,7 @@ def activate_Python_options(*args):
         use_contour_only_checkbox.config(state="disabled")
         prepare_image_checkbox.config(state="disabled")
         select_image_file_button.config(state="disabled")
-        openImage_button.config(state="disabled")
+        openImage_button.configure(state="disabled")
         differentColumns_differentColor_checkbox.config(state="disabled")
         prefer_horizontal_checkbox.config(state="disabled")
         font.config(state="disabled")
@@ -918,7 +916,7 @@ def activate_Python_options(*args):
 
         prepare_image_checkbox.config(state="normal")
         select_image_file_button.config(state="normal")
-        openImage_button.config(state="normal")
+        openImage_button.configure(state="normal")
         use_contour_only_checkbox.config(state="normal")
 
 

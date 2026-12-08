@@ -363,13 +363,10 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 
 # setup a button to open Windows Explorer on the selected input directory
 current_y_multiplier_integer = y_multiplier_integer - 1
-openInputFile_button = tk.Button(
-    window,
-    width=GUI_IO_util.open_file_directory_button_width,
-    state="disabled",
-    text=GUI_IO_util.OPEN_MARK,
-    command=lambda: IO_files_util.openFile(window, html_annotator_dictionary_file.get()),
+openInputFile_button = theme.open_button(
+    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, html_annotator_dictionary_file.get())
 )
+openInputFile_button.configure(state="disabled")
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -619,7 +616,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 def activateDictionary(*args):
     if html_annotator_dictionary_var.get() == 1 or html_annotator_add_dictionary_var.get() == 1:
         annotator_dictionary_button.config(state="normal")
-        openInputFile_button.config(state="normal")
+        openInputFile_button.configure(state="normal")
         html_annotator_dictionary_file.config(state="normal")
         csv_field1_menu.configure(state="normal")
         # csv_field2_menu.configure(state='normal')
@@ -627,7 +624,7 @@ def activateDictionary(*args):
     else:
         html_annotator_dictionary_file_var.set("")
         annotator_dictionary_button.config(state="disabled")
-        openInputFile_button.config(state="disabled")
+        openInputFile_button.configure(state="disabled")
         html_annotator_dictionary_file.config(state="disabled")
         csv_field1_menu.configure(state="disabled")
         # csv_field2_menu.configure(state='disabled')
@@ -810,6 +807,9 @@ y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate
 # change the value of the readMe_message
 readMe_message = "The Python 3 scripts provide different ways of annotating text files in HTML for matching terms found in a user-supplied dictionary file, in knowledge graphs such as DBpedia, YAGO, or WordNet, or in the Stanford CorenNLP gender annotator.\n\ncsv dictionary files can be constructed, for instance, by exporting specific tokens from the CoNLL table (e.g., FORM values of NER PERSON or all past verbs).\n\nThe selection of the knowledge graphs DBpedia, YAGO, WordNet and the Stanford CoreNLP gender annotator will open specialized GUIs."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+# the file fields have their own ↗ (1.6.58)
+GUI_IO_util.hide(openInputFile_button)
+
 GUI_util.GUI_bottom(
     config_filename,
     config_input_output_numeric_options,

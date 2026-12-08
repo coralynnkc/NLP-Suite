@@ -18,6 +18,7 @@ import tkinter.messagebox as mb
 
 import data_manipulation_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import GUI_util
 import IO_csv_util
 import IO_files_util
@@ -367,11 +368,8 @@ if __name__ == "__main__":
     )
 
     # open the current file
-    openInputFile_button = tk.Button(
-        window,
-        width=GUI_IO_util.open_file_directory_button_width,
-        text=GUI_IO_util.OPEN_MARK,
-        command=lambda: IO_files_util.openFile(window, selectedCsvFile_var.get()),
+    openInputFile_button = theme.open_button(
+        GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, selectedCsvFile_var.get())
     )
     # sameY True so the '+' can share the row
     y_multiplier_integer = GUI_IO_util.placeWidget(
