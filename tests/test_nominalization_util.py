@@ -75,3 +75,48 @@ def test_detection_counts(fake_nlp):
 def test_detection_check_ending_uses_the_word_list(fake_nlp):
     nouns, _, _, _ = nominalization_util.nominalized_verb_detection(1, "doc.txt", "", "ignored", True, set())
     assert [row[0] for row in nouns] == ["destruction", "killing"]
+
+
+# A CoNLL table chosen with Select INPUT CSV file is read: its own tags, from the parser that made it (8 Dec)
+_HEADERS = ["ID", "Form", "Lemma", "POS", "NER", "Head", "DepRel", "Sentence ID", "Document ID", "Document"]
+
+
+def _row(form, pos, sentence, doc_id, doc, *, lemma=None):
+    return ["1", form, lemma or form, pos, "O", "0", "dep", str(sentence), str(doc_id), doc]
+
+
+def test_a_conll_table_is_read_by_document_and_sentence():
+    rows = [
+        _row("The", "DT", 1, 1, "a.txt"),
+        _row("destruction", "NN", 1, 1, "a.txt"),
+        _row("killings", "NNS", 2, 1, "a.txt", lemma="killing"),
+        _row("attack", "NN", 1, 2, "b.txt"),
+    ]
+    docs = nominalization_util.conll_documents(_HEADERS, rows)
+    assert docs == [
+        (
+            1,
+            "a.txt",
+            [
+                ("The destruction", [("The", "The", "DT"), ("destruction", "destruction", "NN")]),
+                ("killings", [("killings", "killing", "NNS")]),
+            ],
+        ),
+        (2, "b.txt", [("attack", [("attack", "attack", "NN")])]),
+    ]
+
+
+def test_tagged_sentences_from_a_table_are_counted_as_texts_are(fake_nlp):
+    sentences = [
+        (
+            "The destruction and the killing .",
+            [(t, t, "DT" if t in {"The", "and", "the"} else "NN") for t in "The destruction and the killing .".split()],
+        ),
+    ]
+    nouns, by_sentence, _, nominalized_cnt = nominalization_util.nominalized_verb_detection_tagged(
+        1, "doc.txt", "", sentences, check_ending=False, nominalized_verbs_set=set()
+    )
+    assert [row[:2] for row in nouns] == [["destruction", "destroy"], ["killing", "kill"]]
+    assert nominalized_cnt == {"destruction": 1, "killing": 1}
+    assert by_sentence[0][:5] == [5, "destruction; killing", 2, 40.0, 1]
+    assert fake_nlp == []  # the table's tags are used: nothing is tagged again

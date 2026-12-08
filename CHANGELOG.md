@@ -5,6 +5,7 @@ on the corresponding GitHub Release page (the top section is added automatically
 release workflow). Keep the newest version's section at the very top and update it before tagging.
 
 ## v1.6.57
+- **Nominalization reads the CoNLL table you choose.** Select INPUT CSV file picked a table that was then never read: the tool tagged the INPUT texts again. It now reads the table's words and tags, from the parser that made it, and names its outputs after the table. Without a table it works on the INPUT texts as before.
 - **N-grams: +K is read.** Searching an N-grams csv file never took the K words after a match: the +K field was tied to a screen position instead of its value. It now takes the number you type, as -K does.
 - **NER: BERT keeps names whole.** BERT broke a name when the pieces of one word got different tags: "Jarndyce" came back as "Jar", "Blowers" as "Bl" and "owers". It now tags whole words, and trims a stop or comma stuck to the end of a name ("New York." becomes "New York"; "Esq." and "U.S." keep theirs). Tried on the novels of LitBank, which people labelled by hand, BERT now gets 42 people in 100 right where it got 34.
 - **NER: GLiNER tells countries, cities and buildings apart.** It used to tag nearly every place LOC, so it got almost no GPE or FAC right. It is now asked for places in short words (country, city, town, county; region; building, street). On LitBank's novels cities and countries went from 2 to 68 by F1, and all names from 49 to 58.
