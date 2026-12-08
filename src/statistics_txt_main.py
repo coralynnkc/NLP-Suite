@@ -536,6 +536,15 @@ y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate
 # change the value of the readMe_message
 readMe_message = "The Python 3 scripts provides a quick link to various NLP Suite GUIs for obtaining basic statistics about the corpus (e.g., n-grams, sentence lenght)."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+# each tick's options show only while it is ticked (1.6.58, the pilot's rule)
+GUI_IO_util.show_when(
+    corpus_statistics_var.get,
+    [corpus_statistics_var],
+    corpus_statistics_options_menu,
+    corpus_options_menu_lb,
+    corpus_text_options_menu,
+)
+
 GUI_util.GUI_bottom(
     config_filename,
     config_input_output_numeric_options,

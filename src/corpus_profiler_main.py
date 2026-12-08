@@ -802,6 +802,20 @@ readMe_message = (
 )
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 
+# each tick's options show only while it is ticked (1.6.58, the pilot's rule)
+for _var, _menu in (
+    (counts_var, counts_menu),
+    (entities_var, entities_menu),
+    (spatial_var, spatial_menu),
+    (syntax_var, syntax_menu),
+    (semantics_var, semantics_menu),
+    (topics_var, topics_menu),
+    (narrative_var, narrative_menu),
+    (sentiment_var, sentiment_menu),
+    (characters_var, characters_menu),
+):
+    GUI_IO_util.show_when(_var.get, [_var], _menu)
+
 GUI_util.GUI_bottom(
     config_filename,
     config_input_output_numeric_options,

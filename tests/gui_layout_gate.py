@@ -73,6 +73,8 @@ def walk(widget, ox, oy):
             # the frame a widget is gridded, placed or packed IN (in_=), when that is not its parent: RUN and CLOSE sit in
             # a corner frame but keep the window as parent (GUI_util.GUI_bottom)
             manager = ch.winfo_manager()
+            if not manager:  # hidden (GUI_IO_util.show_when: an unticked analysis's options), so not on screen
+                continue
             info = {'grid': ch.grid_info, 'place': ch.place_info, 'pack': ch.pack_info}.get(manager, dict)()
             rects.append((cx, cy, cx + ch.winfo_width(), cy + ch.winfo_height(), ch.winfo_class(), str(ch),
                           str(info.get('in', ''))))

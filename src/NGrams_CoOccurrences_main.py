@@ -509,6 +509,7 @@ def nothing_ticked():
 
 GUI_util.run_requirement = nothing_ticked
 
+
 # GUI section ______________________________________________________________________________________________________________________________________________________
 
 IO_setup_display_brief = True
@@ -1496,6 +1497,51 @@ The NGrams_CoOccurrences script allows searches for Ngrams or word co-occurrence
 """
 
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+# only the ticked analysis's options show (1.6.58, the pilot's rule): the four ticks exclude one another
+_ticks = (Ngrams_compute_var, Ngrams_search_var, ngrams_viewer_var, CoOcc_Viewer_var)
+GUI_IO_util.show_when(
+    Ngrams_compute_var.get,
+    _ticks,
+    ngrams_menu,
+    ngrams_number_menu_lb,
+    ngrams_number_menu,
+    ngrams_options_menu_lb,
+    ngrams_options_menu,
+    add_ngrams_button,
+    reset_ngrams_button,
+    show_ngrams_button,
+)
+# the search words and their options serve the csv search and both VIEWERs
+GUI_IO_util.show_when(
+    lambda: Ngrams_search_var.get() or ngrams_viewer_var.get() or CoOcc_Viewer_var.get(),
+    _ticks,
+    search_words_lb,
+    search_words_entry,
+    viewer_menu_lb,
+    viewer_options_menu,
+    add_viewer_button,
+    reset_viewer_button,
+    show_viewer_button,
+)
+GUI_IO_util.show_when(
+    Ngrams_search_var.get,
+    _ticks,
+    openInputFile_button,
+    csv_file,
+    minus_K_lb,
+    minus_K_words_entry,
+    plus_K_lb,
+    plus_K_words_entry,
+)
+GUI_IO_util.show_when(
+    lambda: ngrams_viewer_var.get() or CoOcc_Viewer_var.get(),
+    _ticks,
+    date_options_checkbox,
+    date_options_msg,
+    temporal_aggregation_lb,
+    temporal_aggregation_menu,
+)
+
 GUI_util.GUI_bottom(
     config_filename,
     config_input_output_numeric_options,

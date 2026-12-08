@@ -421,3 +421,15 @@ def setup_status_lines(input_path: str, output_path: str, package: str, language
     names = [n.strip() for n in missing_software.split("\n") if n.strip()]
     external = "Missing: " + ", ".join(_SOFTWARE_NAMES.get(n, n.title()) for n in names) if names else "All found"
     return io, parser, external
+
+
+def uses_parser(src_dir: str, script_name: str) -> bool:
+    """Whether a tool reads the parser and language setting, so its header shows them (1.6.58, the pilot's rule:
+    parser and language at the top of the window). The setup windows and the menu show them elsewhere."""
+    if not script_name or script_name.startswith("NLP_setup") or "NLP_menu_main" in script_name:
+        return False
+    try:
+        with open(os.path.join(src_dir, script_name), encoding="utf-8") as f:
+            return "read_NLP_package_language_config(" in f.read()
+    except OSError:
+        return False

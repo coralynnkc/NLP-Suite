@@ -481,6 +481,53 @@ def tk_image_from_pil(pil_image):
 header_version_label = None  # the version line under the logo; display_release fills it in
 
 
+SETUP_PARSER = "Setup NLP package (parsers & annotators) and corpus language"
+
+
+def uses_parser(scriptName):
+    import NLP_menu_tools_util
+
+    return NLP_menu_tools_util.uses_parser(os.path.dirname(os.path.abspath(__file__)), scriptName)
+
+
+def parser_summary():
+    """ "Stanza · English", from the parser and language setting; "Choose parser & language" when there is none."""
+    import NLP_menu_tools_util
+
+    try:
+        _error, package, _parsers, _basics, language, *_rest = config_util.read_NLP_package_language_config()
+    except Exception:  # noqa: BLE001 (an unreadable setting: the tool itself says so at Run)
+        return "Choose parser & language"
+    return NLP_menu_tools_util.setup_status_lines("", "", package, language, "")[1] or "Choose parser & language"
+
+
+def _parser_menu(parent):
+    """The header's parser and language, a menu whose one entry opens their setup, as the Setup menu's first entry
+    does. Read again whenever the window gets the focus back, as after that setup window closes."""
+
+    def pick(_entry):
+        setup_menu.set(SETUP_PARSER)
+
+    menu = theme.menu_button(parent, ["Change parser & language…"], title=parser_summary(), command=pick)
+
+    def refresh(_event=None):
+        if menu.winfo_exists():
+            menu.configure(text=theme.menu_text(parser_summary()))
+
+    window.bind("<FocusIn>", refresh, add="+")
+    GUI_IO_util.hover_over_widget(
+        window,
+        None,
+        None,
+        menu,
+        False,
+        False,
+        None,
+        "The NLP package and corpus language this tool will use. Set once for every tool.",
+    )
+    return menu
+
+
 def display_header(scriptName=""):
     """The top of every window (1.6.58): the logo with the version under it, and beside them the tool's name and
     one line on where help is. It replaces the five-line "Welcome to this Python 3 script" text (future-work, UI
@@ -531,10 +578,22 @@ def display_header(scriptName=""):
     text = (description + "  " + hint) if description else hint
     if "NLP_menu_main" in scriptName:  # the familiar pilot's menu: what to do here, not the suite's full name
         title, text = "Pick a tool", "Set up once on the left, then search or browse the tools on the right."
-    theme.label(header, title, bold=True, size=20).grid(row=0, column=1, sticky="sw")
-    line = theme.label(header, text, muted=True, size=13)
+    title_row = ctk.CTkFrame(header, fg_color="transparent")
+    title_row.grid(row=0, column=1, sticky="sw")
+    title_label = theme.label(title_row, title, bold=True, size=20)
+    title_label.pack(side="left", anchor="s")
+    line_row = ctk.CTkFrame(header, fg_color="transparent")
+    line_row.grid(row=1, column=1, sticky="nw")
+    line = theme.label(line_row, text, muted=True, size=13)
     line.configure(wraplength=900, justify="left")
-    line.grid(row=1, column=1, sticky="nw")
+    line.pack(side="left", anchor="n")
+    # the parser and language at the top (the pilot's rule), after the shorter of the two lines, so the window is
+    # no wider: after the title, unless the title is the longer (SVO's fills its window)
+    if uses_parser(scriptName):
+        header.update_idletasks()
+        on_title = title_label.winfo_reqwidth() <= line.winfo_reqwidth()
+        menu = _parser_menu(title_row if on_title else line_row)
+        menu.pack(side="left", anchor="s" if on_title else "n", padx=(16, 0), pady=(0, 1) if on_title else 0)
     if GUI_IO_util.grid_layout_enabled:
         header.grid(row=0, column=0, padx=theme.PAD, pady=(theme.PAD - 4, 12), sticky="w")
     else:
@@ -1398,20 +1457,21 @@ def IO_config_setup_brief(window, y_multiplier_integer, config_filename, scriptN
             IO_setup_brief_display_area.frame.place_configure(x=clear_x)
 
 
-_IO_HELP = (
-    "Setup INPUT/OUTPUT configuration picks the input file or folder and the output folder.\n"
-    "The menu beside it switches between the default I/O configuration, which every tool shares, and any other "
-    "saved I/O csv config file, to work on another corpus in this tool; its \u2197 opens that csv.\n"
-    "Paste text\u2026 opens a window where you can paste text for a quick test run, instead of a corpus.\n"
-    "Point at a path to see all of it; its \u2197 opens it."
+# each control's own help, shown on pointing at it: the card had an ⓘ holding all four (Cora, 8 Dec: why does
+# input/output need an ⓘ)
+_IO_SETUP_HELP = "Pick the input file or folder and the output folder."
+_IO_MENU_HELP = (
+    "The default I/O configuration is shared by every tool. Pick any other saved I/O csv config file to work on "
+    "another corpus in this tool."
 )
+_IO_PASTE_HELP = "Paste text for a quick test run, instead of a corpus."
 
 
 IO_PATHS_GAP = 16  # between Paste text… and the INPUT line when they share a row
 
 
 def _IO_card(config_filename, scriptName):
-    """The I/O row of the grid layout, in its own card (the familiar pilot): the ⓘ, Setup INPUT/OUTPUT
+    """The I/O row of the grid layout, in its own card (the familiar pilot): Setup INPUT/OUTPUT
     configuration, the configuration menu and its ↗, Paste text…, and the INPUT and OUTPUT lines side by side: on
     the same row when the window is already wide enough for them, else under the buttons (Cora, 8 Dec: stacked, they
     left the card of a wide window mostly empty)."""
@@ -1420,26 +1480,29 @@ def _IO_card(config_filename, scriptName):
 
     body = getattr(io_card, "body")  # noqa: B009 (CTkFrame declares no body)
     body.grid_columnconfigure(3, weight=1)  # the room left, at the right
-    mark = GUI_IO_util.help_mark(body, "INPUT/OUTPUT", _IO_HELP)
-    mark.configure(background=theme.CARD)
-    mark.grid(row=0, column=0, sticky="w", padx=(0, 10))
     buttons = ctk.CTkFrame(body, fg_color="transparent")
     buttons.grid(row=0, column=1, sticky="w")
-    theme.button(
+    setup_button = theme.button(
         buttons,
         "Setup INPUT/OUTPUT configuration",
         command=lambda: setup_IO_configuration_options(True, scriptName, silent=True, open_setup_IO_GUI=True),
-    ).pack(side="left", padx=(0, 8))
-    setup_IO_menu_var.set("Default I/O configuration")
-    theme.menu_button(buttons, ["Default I/O configuration", "Select any I/O csv config file"], setup_IO_menu_var).pack(
-        side="left"
     )
+    setup_button.pack(side="left", padx=(0, 8))
+    theme.Tooltip(setup_button, _IO_SETUP_HELP)
+    setup_IO_menu_var.set("Default I/O configuration")
+    config_menu = theme.menu_button(
+        buttons, ["Default I/O configuration", "Select any I/O csv config file"], setup_IO_menu_var
+    )
+    config_menu.pack(side="left")
+    theme.Tooltip(config_menu, _IO_MENU_HELP)
     theme.open_button(
         buttons,
         lambda: openConfigFile(config_filename_selected_config.get()),
         "Open the csv file this configuration is saved in (in the config folder of the NLP Suite)",
     ).pack(side="left", padx=(2, 8))
-    theme.button(buttons, "Paste text\u2026", command=open_paste_text_popup).pack(side="left")
+    paste_button = theme.button(buttons, "Paste text\u2026", command=open_paste_text_popup)
+    paste_button.pack(side="left")
+    theme.Tooltip(paste_button, _IO_PASTE_HELP)
 
     if config_filename_selected_config.get() == "":
         config_filename = "NLP_default_IO_config.csv"

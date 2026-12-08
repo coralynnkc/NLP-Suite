@@ -930,6 +930,12 @@ y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate
 # change the value of the readMe_message
 readMe_message = "The Python 3 scripts analyze different aspects of style, from the analysis of CoNLL table tags (POSTAG, DEPREL, NER), to sentence complexity and readability, vocabulary analysis (word length and vowel words, abstract/concrete words, unusual words, vocabulary richness (Yule's K))."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+# each tick's options show only while it is ticked (1.6.58, the pilot's rule)
+GUI_IO_util.show_when(
+    complexity_readability_analysis_var.get, [complexity_readability_analysis_var], complexity_readability_analysis_menu
+)
+GUI_IO_util.show_when(vocabulary_analysis_var.get, [vocabulary_analysis_var], vocabulary_analysis_menu)
+
 GUI_util.GUI_bottom(
     config_filename,
     config_input_output_numeric_options,

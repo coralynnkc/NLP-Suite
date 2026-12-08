@@ -324,3 +324,13 @@ def test_a_window_whose_first_menu_entry_is_one_of_its_parts_says_what_the_whole
     src = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src")
     for script in tools.WINDOW_DESCRIPTIONS:
         assert os.path.exists(os.path.join(src, script)), script
+
+
+def test_the_parser_shows_in_tools_that_read_it(tmp_path):
+    (tmp_path / "style_analysis_main.py").write_text("x = config_util.read_NLP_package_language_config()\n")
+    (tmp_path / "wordclouds_main.py").write_text("x = 1\n")
+    (tmp_path / "NLP_setup_IO_main.py").write_text("x = config_util.read_NLP_package_language_config()\n")
+    assert tools.uses_parser(str(tmp_path), "style_analysis_main.py")
+    assert not tools.uses_parser(str(tmp_path), "wordclouds_main.py")
+    assert not tools.uses_parser(str(tmp_path), "NLP_setup_IO_main.py")
+    assert not tools.uses_parser(str(tmp_path), "missing_main.py")

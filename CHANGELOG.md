@@ -10,7 +10,9 @@ release workflow). Keep the newest version's section at the very top and update 
 - **Ticks and menus in the new look, tool by tool** (Corpus profiler, Style analysis and N-grams first, in the order the course uses them). Corpus profiler is laid out like the other windows, and is half as wide. A menu's "*" now reads "All".
 - **"Open another tool"** is one menu in place of the "GUIs available for more analyses" tick, which only enabled a menu beside it: pick a tool and it opens.
 - **A file you choose with a tool's own button** (a csv to search, a dictionary) shows like INPUT and OUTPUT, its name in bold and where it is, or "No file chosen", in place of an empty grey field 130 characters wide. Nominalization is half as wide, N-grams a sixth narrower.
-- **An ⓘ only where its help says more than the row's label.**
+- **An ⓘ only where its help says more than the row's label.** The INPUT/OUTPUT card has none: each of its buttons says what it does when you point at it.
+- **The parser and language at the top** of every tool that uses them ("Stanza · English"), beside the tool's name; pick it to change them.
+- **Only the ticked analysis's options show** (N-grams, Style analysis, Statistics, Corpus profiler so far): an unticked analysis is one line, and its options appear when you tick it.
 - **N-grams, Style analysis and Statistics: Run waits for an analysis to be ticked** ("Tick an analysis" beside it) instead of starting and then warning.
 - **INPUT and OUTPUT sit side by side**, each with the folder's name in bold and where it is ("corpus_txt in ~/Documents/qtm446"); point at one to see the whole path, and its ↗ opens it. They share the row of the Setup INPUT/OUTPUT button when the window is wide enough, so the card is not left mostly empty. The windows that only open other tools (the semantic analysis, sentiment, file and search hubs) have no INPUT/OUTPUT and no Run.
 - **The ⓘ help stays open when you click it**, instead of opening a window; click it again, or another ⓘ, to close it. Pointing at a button or menu shows its help and no longer turns it red.

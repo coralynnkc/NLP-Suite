@@ -656,6 +656,62 @@ def _cell_padx():
 _GRID_PAD_Y = 3
 
 _grid_placements = {}  # row -> [(x, widget), ...] in placement order
+_shown_when = []  # (condition, widgets) of show_when, applied once the grid is final
+_grid_done = [False]
+
+
+def shown(condition):
+    """condition(), or True when it cannot be asked yet (its widgets are still being made)."""
+    try:
+        return bool(condition())
+    except Exception:  # noqa: BLE001 (a tool's variable not made yet: show, as before)
+        return True
+
+
+def show_when(condition, variables, *widgets):
+    """Show widgets only while condition() holds, asked again whenever one of variables changes (1.6.58, the
+    pilot's rule: only the chosen method's options show, Cora, 8 Dec). A row whose widgets are all hidden loses
+    its ⓘ too, so it takes no room. Grid layout only: a window on the old fixed layout keeps every widget."""
+    if not grid_layout_enabled:
+        return
+    entry = (condition, widgets)
+    _shown_when.append(entry)
+    for variable in variables:
+        variable.trace_add("write", lambda *_: _apply_shown(condition, widgets))
+
+
+def _apply_shown(condition, widgets):
+    if not _grid_done[0]:  # finalize_grid_layout grids every widget again: apply after it
+        return
+    show = shown(condition)
+    for w in widgets:
+        try:
+            if show and not w.winfo_manager():
+                w.grid()
+            elif not show:
+                w.grid_remove()
+        except tk.TclError:
+            continue  # destroyed by the tool since
+    _sync_row_marks()
+
+
+def _sync_row_marks():
+    """The ⓘ of a row that has show_when widgets is shown only while one of them is."""
+    controlled = {id(w) for _c, ws in _shown_when for w in ws}
+    for items in _grid_placements.values():
+        others = [w for _x, w in items if getattr(w, "help_text", None) is None]
+        if not any(id(w) in controlled for w in others):
+            continue
+        visible = any(w.winfo_exists() and w.winfo_manager() for w in others)
+        for _x, mark in items:
+            if getattr(mark, "help_text", None) is None or not mark.winfo_exists():
+                continue
+            if visible and not mark.winfo_manager():
+                mark.grid()
+            elif not visible:
+                mark.grid_remove()
+
+
 _grid_centered = []  # [(row, widget), ...] for centerX rows
 _grid_right = []  # [(row, widget), ...] pinned to the right edge (RUN and CLOSE, place_bottom_right)
 _grid_left = []  # [(row, widget), ...] spanning the row from the left edge (the bottom bar, place_bottom_left)
@@ -736,6 +792,8 @@ def _reset_grid_layout():
     global grid_container
     grid_container = None
     _grid_placements.clear()
+    _shown_when.clear()
+    _grid_done[0] = False
     del _grid_centered[:]
     del _grid_right[:]
     del _grid_left[:]
@@ -860,6 +918,20 @@ def finalize_grid_layout(window):
             widget.grid_configure(row=row, column=0, columnspan=last_column + 1, sticky=sticky)
         except tk.TclError:
             pass  # destroyed by the GUI since
+    _grid_done[0] = True
+    if _shown_when:
+        # the columns keep the widths they have with every widget shown: hiding a menu shrank its column, which
+        # clipped a tick spanning it and moved the rows (Cora, 8 Dec: "Gender gues" cut off)
+        try:
+            window.update_idletasks()
+            for column in range(window.grid_size()[0]):
+                width = window.grid_bbox(column, 0)[2]
+                current = int(window.grid_columnconfigure(column, "minsize") or 0)
+                window.grid_columnconfigure(column, minsize=max(current, width))
+        except tk.TclError:
+            pass  # the window was closed while it was being built
+    for condition, widgets in _shown_when:
+        _apply_shown(condition, widgets)
 
 
 def place_bottom_left(widget, y_multiplier_integer):
