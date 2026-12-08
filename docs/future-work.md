@@ -31,6 +31,13 @@ It has two parts. **Open work** is the to-do pool: delete an item, or the fixed 
 
 **Decision so far:** stay with CustomTkinter (CTk). A TypeScript front end would mean rewriting 55 GUIs and the way they start each other; CTk keeps every `run()` as it is.
 
+**The look, decided by Cora on 7 Dec** from the pilots (`pilot/` on fork `ctk/pilot`; review page "NLP Suite CTk pilots"):
+- The **familiar pilot** is the base: every row, label and button name of the Tk window in the same order, the welcome text gone, more room between rows.
+- **Red on Run only**; ticks near-black, links black and underlined, every other control neutral.
+- **Run, then Close**, as now.
+- Sentiment's "GUIs available for more analyses" row stays.
+- From the redesign, two ideas come in: only the chosen method's options show (as in its Topic modeling), and the parser and language show at the top of the window. Not "Change…" beside each path.
+
 The findings below come from building every `*_main.py` under real Tk on a Mac (1470×956 screen), screenshotting it with `tests/gui_gallery.py` and walking its widgets; Windows was not looked at. Counts are from `grep` over `src/`.
 
 ### Where the migration stands
@@ -47,23 +54,15 @@ Most of these are about content and chrome, not the widget toolkit; CTk alone fi
 | # | Finding | Where |
 |---|---|---|
 | 1 | The same five-line "Welcome to this Python 3 script…" block tops every GUI (about 110 px): it explains the HELP buttons, TIPS and RUN, and calls the tool a script | `GUI_util.GUI_top`, all 55 |
-| 2 | A "? HELP" button starts every row: 597 of them. Some rows have nothing else (`file_classifier`, two in `DB_PCACE_data_validation`) | `place_help_button` |
 | 3 | Four blank buttons right of the I/O row (`text=""`, 9 such buttons in `GUI_util`); what they do shows only on hover. The right-most is cut off at the window edge: Wordclouds draws 83 px past its window on a 1470 px screen (fits at 1920) | `GUI_util` I/O row |
-| 4 | "Release 1.6.56/1.6.56": local/GitHub version, not explained | `GUI_util.display_release` |
-| 5 | Read Me, Watch videos, Open TIPS files, Open reminders and Setup on every analysis GUI. "Watch videos" is red in some GUIs and black in others; the colour code is not explained | `GUI_util.GUI_bottom` |
 | 7 | The grid spreads columns across the full 1350 px, so a value can sit far from its label (GIS "Country bias", N-grams "Options", Sample corpus "Date type"); columns do not line up across rows | grid layout |
-| 8 | Disabled controls are very faint, and a disabled RUN looks almost like an enabled one (a click on it says why, `run_disabled_reason_util`, but nothing says so before the click) | all |
-| 9 | A few windows still open with a popup: Setup external software (2, one asks to watch a video), PC-ACE data analysis (when it switches the I/O to its own config), and eleven tools when the language config file is missing. `tests/test_no_popups_at_open.py` lists them and fails on a new one | those GUIs |
-| 10 | Mixed fonts: tab labels and section headings in red bold Courier (PC-ACE data analysis, Data visualization, Narrative analysis ALL); italic red headings in the welcome window | those GUIs |
-| 11 | The five "ALL" hubs (File handler, File search, Semantic analysis, Sentiments & emotions, Syntactic analysis) are lists of "(Open GUI)" buttons, each with a HELP button. The menu's searchable tool list already does this | the `_ALL_main` GUIs |
-| 12 | Column groups without headers: SVO's three Lemmatize/Filter groups do not say which parser each is | `SVO_main` |
+| 8 | Disabled controls are faint on the Mac: Tk draws disabled checkboxes and labels in the system grey there and ignores `disabledForeground`, which now darkens them on Windows and Linux (7 Dec). CTk sets its own colours | all |
+| 9 | Two windows still open with a popup: Setup external software (2, one asks to watch a video) and PC-ACE data analysis (when it switches the I/O to its own config). The eleven tools that warned of a missing language config now copy it from `lib/config_defaults` | those GUIs |
+| 11 | The six "ALL" hubs (File handler, File search, Narrative analysis, Semantic analysis, Sentiments & emotions, Syntactic analysis) are lists of "(Open GUI)" buttons, each with a HELP button. The menu's searchable tool list already does this | the `_ALL_main` GUIs |
 | 13 | Every window is 1350 px wide (Wordclouds 1450, File search by word 1418) on a 1470 px screen, though most use the left half. None is taller than this screen | `get_GUI_width` |
-| 14 | The menu mixes the CTk tool browser with the Tk header and footer; its footer still has RUN beside the browser's own Open button | `NLP_menu_main` |
-| 15 | Old-style Tk sliders (`tk.Scale`) | Setup package & language, Semantic analysis (WSI) |
-| 17 | 41 GUIs show a full-size "No videos available" dropdown whose only action is a popup saying so. Proposal: no widget (or a dim label) when the list is empty, and a button when it has one entry | `GUI_util.GUI_bottom` |
-| 18 | The bottom bar's chart dropdown opens the GIS or Wordclouds GUI when an entry is picked, below a "_________________ Open GUI" separator entry: selecting should select, a button should launch | `GUI_util` chart row |
+| 14 | The menu mixes the CTk tool browser with the Tk header and footer (its RUN is gone, 7 Dec) | `NLP_menu_main` |
 | 19 | The I/O paths are long plain strings (`/Users/…/Documents/…/corpus`). Proposal: one read-only path widget for both I/O layouts, the folder name in bold and the rest dimmed, middle ellipsis, the full path on hover, click to open the folder | `GUI_util.IO_config_setup_full`, `_brief` |
-| 20 | **A first pass at #2, #4, #7, #8 and the chart row** was built and taken out of 1.6.56 (7 Dec): an ⓘ in place of "? HELP", a one-line version label, the welcome text centred, "Paste text", no chart row in the nine GUIs that make no chart, and a red "RUN is disabled: …" line under RUN. It is on the fork, `spike/ui-chrome` (ba679bd3). Problems to fix before it returns, from a local Mac gallery at 1470 px (7 Dec) and the release check: (a) **bottom row out of line.** Read Me, RUN and CLOSE are tall square-cornered `tk.Button`s beside rounded dropdowns about two-thirds their height, so the row is ragged. Open TIPS, Open reminders, Setup and RUN fall under the chart row's four columns, but Read Me and Watch videos are squeezed into the first column, CLOSE hangs past the last, and in a GUI without the chart row (File manager) nothing lines up with the rows above. Where RUN is disabled, the red line pushes RUN and CLOSE below the dropdowns. On the CI Mac runner (about 1024 px) RUN and CLOSE end past the window edge (run 47871905768). (b) **"Paste text" looks like a label, not an action:** a small button almost touching the unframed white I/O box, so it reads as the box's caption. In the GUIs on the old `.place` layout (`GRID_OPT_OUT`, e.g. File manager) it is cut to "Paste" and sits flush against the box (`GUI_util`, the `openTextWidget_button`). The four blank buttons still end at the right edge (#3). (c) **On Windows the ⓘ** (`tk.Label`, 18 pt) is taller than the old button, so windows grow up to 15% (Narrative analysis 640 → 711 px, too tall for 1366×768). (d) The version label reads "(checking…)" in every screenshot; check that it settles | `GUI_IO_util.help_mark`, `GUI_util.GUI_bottom`, `GUI_util` I/O row |
+| 20 | **The ⓘ, the one-line version label, "Paste text…", the chart row only where a GUI charts, and RUN and CLOSE in the bottom-right corner** are on `ui/chrome-fixes` (7 Dec; checked in a Tk 9 Mac gallery at 1470 px). Left to check by hand before it ships: Windows at 1920×1080 and at 150% (the ⓘ is now sized to a button's height, which should keep windows at their old height; Narrative analysis was 640 → 711 px with the 18 pt ⓘ), and the CI Mac runner's 1024 px gallery | `GUI_IO_util.help_mark`, `GUI_util.GUI_bottom` |
 
 ### Tk 9 on the Mac: disabled comboboxes
 
@@ -71,13 +70,14 @@ On Tk 9 (aqua) a disabled ttk combobox draws like an enabled one (white field, s
 
 ### Proposed order (its own releases)
 
-0. **Settings files (decided 2 Dec, not started):** `reminders.csv` mixes the reminder texts, which the code owns, with the user's on/off choice, which the updater must keep, so a changed text never reaches an existing install and every title can exist twice (1.6.56 only made the copies agree). Keep the texts in code or `lib/`, and the user's choices in a small key-value file (title → on/off); move the `config/` CSVs to the same key-value format. Do it with the toolkit work, not before: today's CSVs are read byte-identically without pandas (1.6.56).
+0. **Settings files (decided 2 Dec, not started):** `reminders.csv` mixes the reminder texts, which the code owns, with the user's on/off choice, which the updater must keep, so a changed text never reaches an existing install and every title can exist twice (1.6.56 only made the copies agree). Keep the texts in code or `lib/`, and the user's choices in a small key-value file (title → on/off); move the `config/` CSVs to the same key-value format. The reminders menu itself moved under Setup on 7 Dec; that changed no file. Do it with the toolkit work, not before: today's CSVs are read byte-identically without pandas (1.6.56).
 
-1. **Content and chrome first, no new toolkit** (findings #1–9 and #11 above): cut the welcome block to one line or nothing; replace the HELP column with an ⓘ beside each label that shows the same text; label or icon the four I/O buttons; show the chart row only in GUIs that chart; say why RUN is disabled next to RUN (the popups are gone since 1.6.56; titles are short since 1.6.56). Start from `spike/ui-chrome` (finding #20) and fix its problems first. Almost all of it lives in `GUI_util` and `GUI_IO_util`, so all 55 GUIs change at once.
+1. **Content and chrome first, no new toolkit** (decided by Cora, 7 Dec). Done on `ui/chrome-fixes`: the ⓘ, the version label, the chart row, the RUN line (#20); Watch videos in one colour and only where there are videos (#17); chart types only in the chart menu, other GUIs from the Data tools menu (#18); the language-config popups (#9, part); one heading font (#10); SVO's column headers (#12); `ttk.Scale` sliders (#15). Also done (7 Dec review): one bottom bar with no gaps and reminders under Setup (#5), a smaller ⓘ, ↗ on the open buttons, darker disabled text off the Mac (#8), no RUN in the menu (#14), labels and defaults in a few tools. Left: one path widget for the I/O paths (#19); the last popups at open (#9); windows only as wide as their content (#13), with more room between rows; `NLP_welcome_main` and `DB_PCACE_data_analysis_tabbed_main` still have the old look (Release 1.6.31, red Courier, "?HELP"): ask Roberto whether anything still opens them, and remove them if not; a few `*` menus remain (Sentiment analysis's algorithm).
+   - **Not yet:** the welcome block (#1): without it the window looked wrong when it was tried, so it goes with a larger redesign. The four I/O buttons (#3): labels made every window too wide, so they wait for CTk icons, or for a way to make the first row fit (Wordclouds already overflows by 83 px). Almost all of it lives in `GUI_util` and `GUI_IO_util`, so all 55 GUIs change at once.
 2. **Bring the CTk groundwork over as new files** (no conflicts): `GUI_theme_util.py`, `ctk_bundle_util.py`, the theme JSON, `tests/ctk_bundle_smoke.py`. Run the bundle smoke test inside a built zip on Windows and on a Mac before anything uses it.
 3. **CTk chrome:** `GUI_top`, `GUI_bottom`, the help/tooltip and popup widgets through the factories. Every GUI gets the new look outside its own rows.
-4. **Per-GUI conversion in tranches**, re-running the branch's mechanical recipe on today's files instead of rebasing its 49 commits; use the branch commits as the reference for each GUI's quirks.
-5. **Fold the hubs into the menu** (finding #11).
+4. **Fold the hubs into the menu** (finding #11), before the conversion, so six windows are not converted only to be deleted. Ask Roberto first: the hubs are his design, and the TIPS send people to them. Keep what they add, a grouping by subject, as a menu category or a preset search (for example "Sentiments & emotions" listing its six tools); what opens a hub opens the menu at that group instead: the menu's "(ALL options GUI)" entries, Sentiment analysis's button, and for Narrative analysis also `GIS_symbolic_main`, `GUI_util`, `GUI_IO_util` and `NLP_setup_update_util`.
+5. **Per-GUI conversion in tranches**, re-running the branch's mechanical recipe on today's files instead of rebasing its 49 commits; use the branch commits as the reference for each GUI's quirks.
 
 Each PR carries before/after screenshots from `tests/gui_gallery.py` (in `roberto` since 1.6.43; unattended since 1.6.49, and run by the release-check workflow on Windows; the Mac runner cannot take screenshots, so on a Mac run it by hand).
 
@@ -91,8 +91,8 @@ Scanned 28 Nov 2026 from `requirements.txt`, the model IDs in `src/` and the GUI
 |---|---|---|---|
 | 1 | Retire the `transformer-srl` / AllenNLP 3.8 env | `SRL_util.py`, `SRL_worker.py`, `setup_SRL.py`, `lib/SRL/` | High: no maintained drop-in (SRL, SVO, OpenIE) |
 | 2 | GlotLID for low-resource languages (only if a corpus needs them) | `language_fasttext_util.py`, `file_spell_checker_util.py` | Low: fastText identification is already in |
-| 3 | Maverick as a coreference option (licence: Roberto's call, NER and coreference) | `coreference_neural_util.py`, `coreference_main.py:348` | Medium: licence |
-| 4 | A non-CoreNLP path for OpenIE, enhanced dependencies, clauses and dates (Stanza is the default parser since 1.6.56; these still need CoreNLP) | `SVO_main.py`, `Stanford_CoreNLP_util.py` | High |
+| 3 | Maverick as a coreference option (licence accepted by Cora, 7 Dec: the Suite is non-commercial) | `coreference_neural_util.py`, `coreference_main.py:348` | Medium: dependency pins, so vendor it |
+| 4 | A non-CoreNLP path for OpenIE, normalized dates (SUTime) and the gender annotator. Already parser-independent: clauses (Stanza constituency), quote attribution (`quote_attribution_util`, any CoNLL table) and SVO's enhanced dependencies (`Stanza_util` rebuilds conj/case labels). Small gain: the zip bundles Java (Cora, 7 Dec: later or not at all) | `SVO_main.py`, `Stanford_CoreNLP_util.py`, `parsers_annotators_main.py:137` | Medium (dates by `dateparser`); OpenIE has no maintained replacement |
 
 ### Parsers
 
@@ -102,7 +102,7 @@ Scanned 28 Nov 2026 from `requirements.txt`, the model IDs in `src/` and the GUI
 ### NER and coreference
 
 - **NER, `djagatiya/ner-roberta-base-ontonotesv5-englishv4`:** adequate RoBERTa-base fine-tune (*judgment*). GLiNER sits beside it since 1.6.56, asked for the same 18 OntoNotes tags; letting users name their own entity types is what GLiNER could still add.
-- **Coreference:** CoreNLP (about 2016, pronouns only) and Stanza are the menu's first options; fastcoref ("BERT") also clusters nominal mentions. [Maverick](https://aclanthology.org/2024.acl-long.722) (ACL 2024, `pip install maverick-coref`) reports state of the art on CoNLL-2012 at much lower memory and time, but its official README licenses it CC BY-NC-SA 4.0 (checked 4 Dec 2026): non-commercial. Roberto's call whether an optional download under that licence is acceptable; if so, a second backend in `coreference_neural_util.py`.
+- **Coreference:** CoreNLP (about 2016, pronouns only) and Stanza are the menu's first options; fastcoref ("BERT") also clusters nominal mentions. [Maverick](https://aclanthology.org/2024.acl-long.722) (ACL 2024, `pip install maverick-coref`) reports state of the art on CoNLL-2012 at much lower memory and time, but its official README licenses it CC BY-NC-SA 4.0 (checked 4 Dec 2026): non-commercial. Roberto's call whether an optional download under that licence is acceptable; if so, a second backend in `coreference_neural_util.py`. **Decided by Cora on 7 Dec:** the licence is acceptable (non-commercial use). Its PyPI package (1.0.7, June 2025) pins `protobuf==3.20`, `nltk==3.8.1`, `sentencepiece==0.2.0` and pulls hydra and pytorch-lightning, so vendor the model code (about 3,400 lines, mostly torch and transformers) as fastcoref is, rather than install it. Its README gives 83.6 CoNLL F1 on OntoNotes for `sapienzanlp/maverick-mes-ontonotes`, against 78.5 for F-coref (fastcoref's paper) and about 81 for the word-level models Stanza's is built on (Stanza publishes no score). Measure all three on a hand-coded fiction chapter before shipping it: OntoNotes is news and conversation.
 
 ### Sentiment and emotion
 
@@ -122,7 +122,7 @@ Scanned 28 Nov 2026 from `requirements.txt`, the model IDs in `src/` and the GUI
 
 ### MALLET 2.1
 
-Stay on 2.0.8 (mallet.cs.umass.edu) until the bundled Java has `jdk.jshell`. 2.1.1 (GitHub `mimno/Mallet`, 4 Aug 2026) needs that module, which Temurin's JRE lacks: on the bundled JRE every command stops with `NoClassDefFoundError: jdk/jshell/JShellException` (3 Dec). The setup TIPS and the folder check say to use 2.0.8. Its own release after 1.6.56, with its own release check.
+Stay on 2.0.8 (mallet.cs.umass.edu) until the bundled Java has `jdk.jshell`. 2.1.1 (GitHub `mimno/Mallet`, 4 Aug 2026) needs that module, which Temurin's JRE lacks: on the bundled JRE every command stops with `NoClassDefFoundError: jdk/jshell/JShellException` (3 Dec). The setup TIPS and the folder check say to use 2.0.8. Its own release, with its own release check: second in PLAN since 7 Dec, after the Windows check by hand, which also covers its Windows half.
 
 **Plan:** in `build-installers.yml` download the pinned Temurin 17 JDK (checksum as now) and `jlink` the JRE's 50 modules plus `jdk.jshell` into `dist/NLP_Suite/jre` (`--strip-debug --no-man-pages --no-header-files --compress=2`; shipping the full JDK is the larger alternative); `IO_libraries_util`'s MALLET folder check accepts `bin` + `lib` (2.1) as well as `bin` + `class` (2.0.8), with a test; the download link, the MALLET reminder and the MALLET installation TIPS go back to GitHub's releases (mimno/Mallet).
 
@@ -142,9 +142,11 @@ Stay on 2.0.8 (mallet.cs.umass.edu) until the bundled Java has `jdk.jshell`. 2.1
 Decided by Cora on 3 Dec: Docusaurus on GitHub Pages under the NLP-Suite organization, built from the Markdown already in the repo: the 174 TIPS (one page per tool, searchable and linkable; the in-app TIPS PDFs keep being built from the same files) and the 15 `docs/wiki/` pages as Getting started. One source, so it replaces the wiki rather than adding a third copy; `publish-wiki.yml` becomes the site's build. Search engines do not index wikis of repos this size.
 
 - **Why Docusaurus:** to match the course site Roberto would run on his own GitHub (modelled on Emory's NLP Essentials site). Check Astro Starlight when it starts. Tell Roberto before switching.
+- **In the app** (proposed 7 Dec): Help › TIPS opens the tool's page on the site when online, and a local copy when not, since the app is used offline (laptops in class, the zip's point is no setup). The local copy is one self-contained HTML page per TIPS from pandoc, which `build_tips.py` already runs: it opens from disk with no server (a Docusaurus build does not), links between TIPS work, the browser's find works. The PDFs and the Typst step then go (64 MB of `TIPS/` today).
 - **Most of the work** is checking that the 174 converted pages render.
 - **What the PDFs cannot do** (Cora, 4 Dec): one scrolling page per TIPS, with links to the other TIPS and to the code in place of TIPS file names, and interactive parts (a sample input and its output, the menu's categories as a visual).
 - **Design it with** the new menu and the course site mock-up (cards for each tool, search, a picture of the categories; artifact "QTM 446W course site", #corpora) so the three look like one product.
+- **Cora on the preview (7 Dec):** no "read all docs" entry; the nav pane's +/− toggles sit too low (align them with their row's text); use the Suite's logo and colours.
 
 ## Performance
 
