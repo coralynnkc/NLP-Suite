@@ -99,12 +99,29 @@ def walk(widget, ox, oy):
             manager = ch.winfo_manager()  # in_= frames, as in gui_layout_gate.py
             info = {'grid': ch.grid_info, 'place': ch.place_info, 'pack': ch.pack_info}.get(manager, dict)()
             rects.append((cx, cy, cx + ch.winfo_width(), cy + ch.winfo_height(), str(ch), str(info.get('in', ''))))
-            if ch.winfo_class() != 'TNotebook':
+            # a CustomTkinter widget (or subclass) is one box, unless it is a frame holding others (as in the gate)
+            ctk_base = next((c for c in type(ch).__mro__ if c.__module__.startswith('customtkinter')), None)
+            ctk_leaf = ctk_base is not None and 'Frame' not in ctk_base.__name__
+            if ch.winfo_class() != 'TNotebook' and not ctk_leaf:
                 walk(ch, cx, cy)
         except Exception:
             pass
 walk(w, 0, 0)
 rects = [r for r in rects if r[2] > r[0] and r[3] > r[1]]
+laid_in = {r[4]: r[5] for r in rects if r[5]}
+
+
+def holders(path):
+    # every widget that holds this one: its parents, and the frames it (or they) are laid out in with in_=
+    seen, todo = set(), [path]
+    while todo:
+        p = todo.pop()
+        for up in (laid_in.get(p, ''), p.rsplit('.', 1)[0] if p.count('.') > 1 else ''):
+            if up and up not in seen:
+                seen.add(up)
+                todo.append(up)
+    return seen
+
 max_right = max((r[2] for r in rects), default=0)
 overflow = max_right - win_w
 overlaps = 0
@@ -116,8 +133,8 @@ for i in range(len(S)):
             break
         if abs(a[0] - b[0]) <= 6:
             continue
-        if b[4].startswith(a[4] + ".") or a[4].startswith(b[4] + ".") or a[5] == b[4] or b[5] == a[4]:
-            continue  # a frame and what it holds (children, or widgets managed in_ it) are one widget
+        if a[4] in holders(b[4]) or b[4] in holders(a[4]):
+            continue  # a frame and what it holds (children, or widgets laid in_ it, at any depth) are one widget
         if a[1] < b[3] - 4 and b[1] < a[3] - 4 and min(a[2], b[2]) - max(a[0], b[0]) > 8:
             overlaps += 1
 opted = 0 if GUI_IO_util.grid_layout_enabled else 1
