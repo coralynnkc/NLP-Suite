@@ -358,6 +358,20 @@ def script_descriptions(menu_source):
     return descriptions
 
 
+# The line under a window's title where the first menu entry that opens it is one of its parts, not the whole
+# window (Style analysis read "Detect the language each document is written in.", N-grams only the VIEWER's line)
+WINDOW_DESCRIPTIONS = {
+    "CoNLL_table_analyzer_main.py": "Search a parsed CoNLL table, and count its clauses, nouns, verbs and function words.",
+    "NGrams_CoOccurrences_main.py": "Find frequent word sequences and words that appear together, and chart them over time.",
+    "corpus_checker_PCACE_data_main.py": "Check that a corpus is complete and reliable: duplicates, near-duplicates, unrelated documents.",
+    "data_visualization_main.py": "Chart a csv file: bars, boxplots, heatmaps, Sankey, sunburst, treemap, networks.",
+    "file_checker_converter_cleaner_main.py": "Check, convert and clean text files: utf-8, quotes, find & replace, blank lines, titles.",
+    "file_manager_main.py": "List, rename, copy, move, delete, count or split files by name.",
+    "file_spell_checker_main.py": "Find misspelled and unusual words, and words spelled almost alike.",
+    "statistics_txt_main.py": "Count documents, sentences, words and syllables, and nouns, verbs and other parts of speech.",
+    "style_analysis_main.py": "Vocabulary, sentence complexity, readability and other features of style.",
+}
+
 _descriptions_by_script = None
 
 
@@ -372,7 +386,8 @@ def description_for_script(script):
         except OSError as e:  # the header then shows only where help is
             print("The tool descriptions could not be read:", e)  # noqa: T201 (the header shows the hint only)
             _descriptions_by_script = {}
-    return _descriptions_by_script.get(os.path.basename(script), "")
+    name = os.path.basename(script)
+    return WINDOW_DESCRIPTIONS.get(name) or _descriptions_by_script.get(name, "")
 
 
 _ACRONYMS = {"nlp", "conll", "html", "csv", "svo", "ner", "bert", "srl", "kml", "gis", "pdf", "txt", "db", "sql"}

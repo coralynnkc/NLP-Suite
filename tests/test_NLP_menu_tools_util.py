@@ -316,3 +316,11 @@ def test_setup_status_lines_say_what_is_set_and_what_is_missing():
     assert parser == "Stanza · English"
     assert external == "Missing: MALLET, Gephi"
     assert tools.setup_status_lines("", "", "", "", "") == ("", "", "All found")
+
+
+def test_a_window_whose_first_menu_entry_is_one_of_its_parts_says_what_the_whole_window_does():
+    assert tools.description_for_script("style_analysis_main.py").startswith("Vocabulary, sentence complexity")
+    assert "chart them over time" in tools.description_for_script("NGrams_CoOccurrences_main.py")
+    src = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src")
+    for script in tools.WINDOW_DESCRIPTIONS:
+        assert os.path.exists(os.path.join(src, script)), script

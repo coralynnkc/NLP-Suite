@@ -104,6 +104,10 @@ def test_every_widget_builds_and_run_says_why_it_is_disabled():
         assert menu.cget("text") == "Plotly"
         menu.menu.invoke(1)
         assert var.get() == "Plotly"
+        menu.set_values(["Bar chart", None, "Pie chart"])
+        assert menu.menu.index("end") == 2 and menu.menu.entrycget(0, "label") == "Bar chart"
+        menu.menu.invoke(2)
+        assert var.get() == "Pie chart" and menu.cget("text") == "Pie chart"
         box = theme.checkbox(c.body, "Open output files")
         box.select()
         assert box.var.get() == 1

@@ -82,9 +82,9 @@ def test_the_ngrams_type_menu_offers_no_character_ngrams():
         n
         for n in ast.walk(ast.parse(SOURCE))
         if isinstance(n, ast.Call)
-        and getattr(n.func, "attr", None) == "OptionMenu"
+        and getattr(n.func, "attr", None) == "menu_button"  # GUI_theme_util.menu_button(parent, [values], var)
         and any(isinstance(a, ast.Name) and a.id == "ngrams_menu_var" for a in n.args)
     ]
     assert len(menus) == 1
-    values = [a.value for a in menus[0].args if isinstance(a, ast.Constant)]
+    values = [e.value for e in menus[0].args[1].elts if isinstance(e, ast.Constant)]
     assert "Character" not in values and "Word" in values

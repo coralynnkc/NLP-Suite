@@ -6,7 +6,8 @@ release workflow). Keep the newest version's section at the very top and update 
 
 ## Unreleased (1.6.58): the look of every window
 - **A new look for every window.** A light grey window with white cards: one for INPUT/OUTPUT, one for the tool's options, and under them one row with Read Me, TIPS and Setup on the left and Run and Close on the right. Red is on Run alone. Each window is as wide as its own options and opens once, laid out, instead of shifting as it builds.
-- **Each window says what its tool does**, under its name, beside the logo and version.
+- **Each window says what its tool does**, under its name, beside the logo and version. Style analysis no longer says it detects languages, nor N-grams that it only charts co-occurrences: a window opened by several menu entries says what the whole window does.
+- **Ticks and menus in the new look, tool by tool** (Style analysis and N-grams first, in the order the course uses them). A menu's "*" now reads "All".
 - **INPUT and OUTPUT sit side by side**, each with the folder's name in bold and where it is ("corpus_txt in ~/Documents/qtm446"); point at one to see the whole path, and its ↗ opens it. They share the row of the Setup INPUT/OUTPUT button when the window is wide enough, so the card is not left mostly empty. The windows that only open other tools (the semantic analysis, sentiment, file and search hubs) have no INPUT/OUTPUT and no Run.
 - **The ⓘ help stays open when you click it**, instead of opening a window; click it again, or another ⓘ, to close it. Pointing at a button or menu shows its help and no longer turns it red.
 - **The NLP menu**: "Pick a tool", with About, Release history, NLP Suite team and How to cite as links at the top right. Setup says what is set ("corpus_txt → NLP_output", "Stanza · English") and what is missing ("Missing: Gephi, WordNet"). The first tool is selected when the menu opens, so Open is ready.

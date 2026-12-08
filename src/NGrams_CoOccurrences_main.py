@@ -23,6 +23,7 @@ import pandas as pd
 
 import config_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_csv_util
 import IO_files_util
 import NGrams_CoOccurrences_util
@@ -576,27 +577,21 @@ useLemma = tk.IntVar()
 fullInfo = tk.IntVar()
 
 extra_GUIs_var.set(0)
-extra_GUIs_checkbox = tk.Checkbutton(
-    window,
-    text="GUIs available for more analyses ",
-    variable=extra_GUIs_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
+extra_GUIs_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "GUIs available for more analyses ",
+    extra_GUIs_var,
+    command=lambda: activate_all_options(),  # noqa: PLW0108 (activate_all_options is defined later)
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, extra_GUIs_checkbox, True
 )
 
 extra_GUIs_menu_var.set("")
-extra_GUIs_menu = tk.OptionMenu(
-    window,
+extra_GUIs_menu = theme.menu_button(
+    GUI_IO_util.tool_parent(window),
+    ["Word searches", "Wordnet searches", "CoNLL table analyzer", "Corpus statistics", "Style analysis"],
     extra_GUIs_menu_var,
-    "Word searches",
-    "Wordnet searches",
-    "CoNLL table analyzer",
-    "Corpus statistics",
-    "Style analysis",
 )
 extra_GUIs_menu.configure(state="disabled")
 # place widget with hover-over info
@@ -638,13 +633,11 @@ def open_GUI(*args):
 extra_GUIs_menu_var.trace_add("write", open_GUI)
 
 Ngrams_compute_var.set(0)
-Ngrams_compute_checkbox = tk.Checkbutton(
-    window,
-    text="Compute N-grams",
-    variable=Ngrams_compute_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
+Ngrams_compute_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "Compute N-grams",
+    Ngrams_compute_var,
+    command=lambda: activate_all_options(),  # noqa: PLW0108 (activate_all_options is defined later)
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, Ngrams_compute_checkbox, True
@@ -654,7 +647,7 @@ ngrams_menu_var.set("Word")
 # ngrams_menu_lb = tk.Label(window, text='N-grams type')
 # y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.style_ngrams_menu_pos,y_multiplier_integer,ngrams_menu_lb,True)
 # "Character" was offered but never computed (word N-grams only); 'DEPREL','POSTAG' not available either
-ngrams_menu = tk.OptionMenu(window, ngrams_menu_var, "Word")
+ngrams_menu = theme.menu_button(GUI_IO_util.tool_parent(window), ["Word"], ngrams_menu_var)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -675,7 +668,7 @@ ngrams_number_menu_lb = tk.Label(window, text="N-grams")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, ngrams_number_menu_lb, True
 )
-ngrams_number_menu = tk.OptionMenu(window, ngrams_size, 1, 2, 3, 4, 5, 6)
+ngrams_number_menu = theme.menu_button(GUI_IO_util.tool_parent(window), [1, 2, 3, 4, 5, 6], ngrams_size)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -696,23 +689,25 @@ ngrams_options_menu_var.set("Case sensitive (default)")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.open_TIPS_x_coordinate, y_multiplier_integer, ngrams_options_menu_lb, True
 )
-ngrams_options_menu = tk.OptionMenu(
-    window,
+ngrams_options_menu = theme.menu_button(
+    GUI_IO_util.tool_parent(window),
+    [
+        "Case sensitive (default)",
+        "Case insensitive",
+        "Hapax legomena (once-occurring words)",
+        "Hapax legomena (once-occurring unigrams)",
+        "Lemmatize",
+        "Normalize N-grams",
+        "Exclude punctuation (word N-grams only)",
+        "Exclude articles (word N-grams only)",
+        "Exclude determiners (word N-grams only)",
+        "Exclude ALL stopwords (word N-grams only)",
+        "By sentence index",
+        "Collocation statistics (PMI, log-likelihood, chi-squared, t-score)",
+        "Repetition of words (last K words of a sentence/first N words of next sentence)",
+        "Repetition of words across sentences (special ngrams)",
+    ],
     ngrams_options_menu_var,
-    "Case sensitive (default)",
-    "Case insensitive",
-    "Hapax legomena (once-occurring words)",
-    "Hapax legomena (once-occurring unigrams)",
-    "Lemmatize",
-    "Normalize N-grams",
-    "Exclude punctuation (word N-grams only)",
-    "Exclude articles (word N-grams only)",
-    "Exclude determiners (word N-grams only)",
-    "Exclude ALL stopwords (word N-grams only)",
-    "By sentence index",
-    "Collocation statistics (PMI, log-likelihood, chi-squared, t-score)",
-    "Repetition of words (last K words of a sentence/first N words of next sentence)",
-    "Repetition of words across sentences (special ngrams)",
 )
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -736,7 +731,7 @@ add_ngrams_button = tk.Button(
     width=GUI_IO_util.add_button_width,
     height=1,
     state="disabled",
-    command=lambda: activate_Ngrams_compute_var(),
+    command=lambda: activate_Ngrams_compute_var(),  # noqa: PLW0108 (activate_Ngrams_compute_var is defined later)
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.style_add_ngrams_button_pos, y_multiplier_integer, add_ngrams_button, True
@@ -748,7 +743,7 @@ reset_ngrams_button = tk.Button(
     width=GUI_IO_util.reset_button_width,
     height=1,
     state="disabled",
-    command=lambda: reset_ngrams_options_list(),
+    command=lambda: reset_ngrams_options_list(),  # noqa: PLW0108 (reset_ngrams_options_list is defined later)
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.style_reset_ngrams_button_pos, y_multiplier_integer, reset_ngrams_button, True
@@ -760,7 +755,7 @@ show_ngrams_button = tk.Button(
     width=GUI_IO_util.show_button_width,
     height=1,
     state="disabled",
-    command=lambda: show_ngrams_options_list(),
+    command=lambda: show_ngrams_options_list(),  # noqa: PLW0108 (show_ngrams_options_list is defined later)
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.style_show_ngrams_button_pos, y_multiplier_integer, show_ngrams_button
@@ -859,18 +854,20 @@ viewer_options_menu_var.set("Case sensitive (default)")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, viewer_menu_lb, True
 )
-viewer_options_menu = tk.OptionMenu(
-    window,
+viewer_options_menu = theme.menu_button(
+    GUI_IO_util.tool_parent(window),
+    [
+        "Case sensitive (default)",
+        "Case insensitive",
+        "Lemmatize",
+        "Exact match (default)",
+        "Partial match",
+        "Search within sentence (default)",
+        "Search within document",
+        "Normalize results",
+        "Scale results",
+    ],
     viewer_options_menu_var,
-    "Case sensitive (default)",
-    "Case insensitive",
-    "Lemmatize",
-    "Exact match (default)",
-    "Partial match",
-    "Search within sentence (default)",
-    "Search within document",
-    "Normalize results",
-    "Scale results",
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -886,7 +883,7 @@ add_viewer_button = tk.Button(
     width=GUI_IO_util.add_button_width,
     height=1,
     state="disabled",
-    command=lambda: activate_viewer_var(),
+    command=lambda: activate_viewer_var(),  # noqa: PLW0108 (activate_viewer_var is defined later)
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.style_add_ngrams_button_pos, y_multiplier_integer, add_viewer_button, True
@@ -898,7 +895,7 @@ reset_viewer_button = tk.Button(
     width=GUI_IO_util.reset_button_width,
     height=1,
     state="disabled",
-    command=lambda: reset_viewer_options_list(),
+    command=lambda: reset_viewer_options_list(),  # noqa: PLW0108 (reset_viewer_options_list is defined later)
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.style_reset_ngrams_button_pos, y_multiplier_integer, reset_viewer_button, True
@@ -910,7 +907,7 @@ show_viewer_button = tk.Button(
     width=GUI_IO_util.show_button_width,
     height=1,
     state="disabled",
-    command=lambda: show_viewer_options_list(),
+    command=lambda: show_viewer_options_list(),  # noqa: PLW0108 (show_viewer_options_list is defined later)
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.style_show_ngrams_button_pos, y_multiplier_integer, show_viewer_button, False
@@ -994,12 +991,10 @@ def activate_default_viewer_options(*args):
 activate_default_viewer_options()
 
 Ngrams_search_var.set(0)
-Ngrams_search_checkbox = tk.Checkbutton(
-    window,
-    text="Search N-grams csv file",
-    variable=Ngrams_search_var,
-    onvalue=1,
-    offvalue=0,
+Ngrams_search_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "Search N-grams csv file",
+    Ngrams_search_var,
     command=lambda: get_csv_file(window, "Select INPUT csv file", [("dictionary files", "*.csv")], True),
 )
 # place widget with hover-over info
@@ -1079,7 +1074,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 csv_file = tk.Entry(window, width=GUI_IO_util.widget_width_long, textvariable=csv_file_var)
-csv_file.config(state="disabled")
+csv_file.configure(state="disabled")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.open_TIPS_x_coordinate + 80, y_multiplier_integer, csv_file, True
 )
@@ -1138,13 +1133,11 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 ngrams_viewer_var.set(0)
-Ngrams_viewer_checkbox = tk.Checkbutton(
-    window,
-    text="N-grams VIEWER",
-    variable=ngrams_viewer_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
+Ngrams_viewer_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "N-grams VIEWER",
+    ngrams_viewer_var,
+    command=lambda: activate_all_options(),  # noqa: PLW0108 (activate_all_options is defined later)
 )
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -1161,13 +1154,11 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "The N-grams VIEWER option requires in input file(s) with a date embedded in the filename",
 )
 CoOcc_Viewer_var.set(0)
-CoOcc_viewer_checkbox = tk.Checkbutton(
-    window,
-    text="Co-Occurrences VIEWER",
-    variable=CoOcc_Viewer_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
+CoOcc_viewer_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "Co-Occurrences VIEWER",
+    CoOcc_Viewer_var,
+    command=lambda: activate_all_options(),  # noqa: PLW0108 (activate_all_options is defined later)
 )
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -1186,7 +1177,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 
 # within_sentence_co_occurrence_search_var = tk.IntVar()
 # within_sentence_co_occurrence_search_var.set(0)
-# within_sentence_co_occurrence_search_checkbox = tk.Checkbutton(window, text='Co-Occurrence within sentence (Default: within document)', variable=within_sentence_co_occurrence_search_var, onvalue=1, offvalue=0, command=lambda: activate_all_options())
+# within_sentence_co_occurrence_search_checkbox = tk.Checkbutton(window, text='Co-Occurrence within sentence (Default: within document)', variable=within_sentence_co_occurrence_search_var, onvalue=1, offvalue=0, command=lambda: activate_all_options())  # noqa: PLW0108 (activate_all_options is defined later)
 # # # place widget with hover-over info
 # y_multiplier_integer = GUI_IO_util.placeWidget(window,GUI_IO_util.open_reminders_x_coordinate, y_multiplier_integer,
 #                                    within_sentence_co_occurrence_search_checkbox,
@@ -1204,8 +1195,8 @@ def date_processing():
 
 
 date_options.set(0)
-date_options_checkbox = tk.Checkbutton(
-    window, text="Date options", variable=date_options, onvalue=1, offvalue=0, command=lambda: date_processing()
+date_options_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window), "Date options", date_options, command=date_processing
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_indented_indented_coordinate, y_multiplier_integer, date_options_checkbox, True
@@ -1229,8 +1220,8 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     True,
 )
 
-temporal_aggregation_menu = tk.OptionMenu(
-    window, temporal_aggregation_var, "group of years", "year", "quarter", "month"
+temporal_aggregation_menu = theme.menu_button(
+    GUI_IO_util.tool_parent(window), ["group of years", "year", "quarter", "month"], temporal_aggregation_var
 )  # ,'day'
 temporal_aggregation_menu.configure(state="disabled")
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -1268,10 +1259,10 @@ temporal_aggregation_var.trace_add("write", get_year_group)
 def check_dateFields(*args):
     if date_options.get() == 1:
         date_options_msg.config(text="Date option ON")
-        temporal_aggregation_menu.config(state="normal")
+        temporal_aggregation_menu.configure(state="normal")
     else:
         date_options_msg.config(text="Date option OFF")
-        temporal_aggregation_menu.config(state="disabled")
+        temporal_aggregation_menu.configure(state="disabled")
 
 
 date_options.trace_add("write", check_dateFields)
@@ -1321,7 +1312,7 @@ def activate_all_options():
     show_viewer_button.configure(state="disabled")
     # within_sentence_co_occurrence_search_checkbox.configure(state='disabled')
     search_words_entry.configure(state="normal")
-    date_options_checkbox.config(state="normal")
+    date_options_checkbox.configure(state="normal")
     if "INPUT FILE" in GUI_util.IO_setup_var.get():
         input_label = "INPUT FILE"
     else:
@@ -1371,8 +1362,8 @@ def activate_all_options():
         Ngrams_compute_checkbox.configure(state="disabled")
         Ngrams_search_checkbox.configure(state="disabled")
         search_words_entry.configure(state="normal")
-        date_options_checkbox.config(state="normal")
-        viewer_options_menu.config(state="normal")
+        date_options_checkbox.configure(state="normal")
+        viewer_options_menu.configure(state="normal")
 
     elif Ngrams_search_var.get():
         extra_GUIs_checkbox.configure(state="disabled")
@@ -1386,8 +1377,8 @@ def activate_all_options():
 
     else:
         # search_words_entry.configure(state='disabled')
-        date_options_checkbox.config(state="disabled")
-        viewer_options_menu.config(state="disabled")
+        date_options_checkbox.configure(state="disabled")
+        viewer_options_menu.configure(state="disabled")
 
 
 activate_all_options()

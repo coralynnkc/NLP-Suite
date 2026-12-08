@@ -282,11 +282,17 @@ def menu_button(parent, values, variable=None, title=None, command=None, *, plac
         if command:
             command(v)
 
-    for v in values:
-        if v is None:
-            menu.add_separator()
-        else:
-            menu.add_command(label=v, command=lambda v=v: pick(v))
+    def set_values(new_values):
+        """Replace the entries (None a separator), as the tools rewrote a Tk OptionMenu's ["menu"]."""
+        menu.delete(0, "end")
+        for v in new_values:
+            if v is None:
+                menu.add_separator()
+            else:
+                menu.add_command(label=v, command=lambda v=v: pick(v))
+
+    set_values(values)
+    setattr(b, "set_values", set_values)  # noqa: B010
     if title is None:  # follow the variable, set by a pick or by the tool's own code
         variable.trace_add("write", lambda *_: b.configure(text=menu_text(variable.get() or placeholder)))
     b.configure(command=lambda: menu.tk_popup(b.winfo_rootx(), b.winfo_rooty() + b.winfo_height()))

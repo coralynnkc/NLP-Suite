@@ -633,6 +633,12 @@ def _container(window):
     return grid_container if grid_container is not None else window
 
 
+def tool_parent(window):
+    """The parent a tool makes its CTk widgets in: the options card, so their corners take its white; the window
+    in a GUI still laid out by pixel. (A Tk widget can keep the window as parent: grid's in_ puts it in the card.)"""
+    return _container(window)
+
+
 def legacy_x(x):
     """Where a GUI on the old fixed layout (grid opted out) places an x-coordinate: shifted left as the grid GUIs
     are (Cora, 4 Dec: the ⓘ is much narrower than "? HELP", so the GUI can move left). Everything moves by the
