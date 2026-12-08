@@ -40,7 +40,6 @@ import charts_Plotly_util
 import csv_hyperlink_util
 import csv_words_util
 import IO_csv_util
-import IO_internet_util
 import missing_sentence_ids_util
 import IO_user_interface_util
 
@@ -1158,7 +1157,9 @@ def _count_sentences_with_Stanza(Row_list, header):
     if "Document ID" not in header or "Document" not in header:
         return {}
     doc_pos, name_pos = header.index("Document ID"), header.index("Document")
-    sentence_counter = IO_internet_util.stanza_pipeline(lang="en", processors="tokenize", use_gpu=False, verbose=False)
+    from Stanza_functions_util import configured_pipeline
+
+    sentence_counter = configured_pipeline("tokenize")  # the package and language set (was English Stanza)
     counts = {}
     for row in Row_list:
         try:
@@ -2084,8 +2085,14 @@ def TimeMapper(data, outputFilename, var, date_format_var, cumulative, monthly=N
     if not all(kept):
         mb.showwarning(
             title="Warning",
-            message=str(kept.count(False)) + " of the " + str(len(kept)) + " rows have no date in the format "
-            + date_format_var + " in the " + date_field + " column and are left out of the time mapper.",
+            message=str(kept.count(False))
+            + " of the "
+            + str(len(kept))
+            + " rows have no date in the format "
+            + date_format_var
+            + " in the "
+            + date_field
+            + " column and are left out of the time mapper.",
         )
         data = data[kept].reset_index(drop=True)
         found = [f for f in found if f is not None]

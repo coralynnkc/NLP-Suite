@@ -4,7 +4,6 @@ import os
 import string
 
 import IO_csv_util
-import IO_internet_util
 import stopwords_util
 
 punctuation = string.punctuation
@@ -127,7 +126,9 @@ def readandsplit(
         return re.findall(r"[^\W_]+(?:'[^\W_]+)*", out)
     else:
         if not called:
-            nlp = IO_internet_util.stanza_pipeline(lang="en", processors="tokenize,lemma")
+            from Stanza_functions_util import configured_pipeline
+
+            nlp = configured_pipeline("tokenize, lemma")  # the package and language set (was English Stanza)
             called = 1
         doc = nlp("".join(out))
         if index + 1 == nFiles:

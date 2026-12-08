@@ -19,6 +19,7 @@ Examples of Usage:
 import collections
 import functools
 import sys
+from types import SimpleNamespace
 
 import GUI_util
 import IO_libraries_util
@@ -37,10 +38,78 @@ import IO_internet_util
 # imports this module wait about 18 seconds (9-11 s for stanza.download to re-check a model that was
 # already there, 8.7 s to build the pipeline) before its window appeared, whatever the user then ran.
 # A failure of either step is shown in a dialog and raised (see IO_internet_util.LazyModel).
-def _build_stanza_pipeline():
-    if not IO_internet_util.ensure_stanza_model("Stanza_functions_util.py", lang="en", window=GUI_util.window):
+def _configured():
+    """(package, ISO language code) set in Parser and language, for the basic functions (spaCy or Stanza)."""
+    import basic_NLP_util
+
+    return basic_NLP_util._resolve_package_lang(None, None)
+
+
+class _Sentence:
+    """A spaCy sentence read as a Stanza one: .text, .words (each .text, .lemma, .upos, .xpos), .tokens."""
+
+    def __init__(self, span):
+        self.text = span.text
+        self.words = [
+            SimpleNamespace(text=t.text, lemma=t.lemma_ or t.text, upos=t.pos_, pos=t.pos_, xpos=t.tag_)
+            for t in span
+            if not getattr(t, "is_space", False)
+        ]
+        self.tokens = self.words
+
+
+def spacy_doc_as_stanza(doc):
+    """A spaCy document in the shape the tools read from a Stanza one: .text, .sentences, .num_words."""
+    sentences = [_Sentence(span) for span in doc.sents]
+    return SimpleNamespace(text=doc.text, sentences=sentences, num_words=sum(len(s.words) for s in sentences))
+
+
+class SpacyAsStanza:
+    """A spaCy pipeline called as a Stanza one: pipeline(text) and pipeline.bulk_process(texts)."""
+
+    def __init__(self, nlp):
+        self.nlp = nlp
+
+    def __call__(self, text):
+        return spacy_doc_as_stanza(self.nlp(text))
+
+    def bulk_process(self, texts):
+        return [spacy_doc_as_stanza(doc) for doc in self.nlp.pipe(list(texts))]
+
+
+def _build_pipeline(package, lang, processors):
+    if "spacy" in str(package).lower():
+        import spacy_model_util
+
+        return SpacyAsStanza(spacy_model_util.load(lang, transformer=False))
+    if not IO_internet_util.ensure_stanza_model("Stanza_functions_util.py", lang=lang, window=GUI_util.window):
         return None  # the download failure has been shown; LazyModel raises
-    return IO_internet_util.stanza_pipeline(lang="en", processors="tokenize, lemma")
+    try:
+        return IO_internet_util.stanza_pipeline(lang=lang, processors=processors)
+    except Exception:
+        if "mwt" not in processors:
+            raise
+        # multi-word tokens ("du" = "de le") exist for some languages only; the rest do without
+        rest = ", ".join(p.strip() for p in processors.split(",") if p.strip() != "mwt")
+        return IO_internet_util.stanza_pipeline(lang=lang, processors=rest)
+
+
+_pipelines = {}  # (package, language, processors) -> LazyModel
+
+
+def configured_pipeline(processors="tokenize, lemma"):
+    """The pipeline of the package and language set in Parser and language (spaCy read as Stanza), built the first
+    time it is used. Every tool that split, tokenized or lemmatized with English Stanza whatever the setting goes
+    through this (8 Dec). processors applies to Stanza; spaCy's small model does all of it."""
+    package, lang = _configured()
+    key = (package, lang, processors)
+    if key not in _pipelines:
+        _pipelines[key] = IO_internet_util.LazyModel(
+            lambda: _build_pipeline(package, lang, processors),
+            "Stanza_functions_util.py",
+            "the " + str(package) + " " + str(lang) + " language model",
+        )
+    return _pipelines[key]
 
 
 class CachedPipeline:
@@ -50,19 +119,34 @@ class CachedPipeline:
     about 220 MB; past it the oldest documents are dropped. Single words are not kept: they have their own lemma
     cache. Callers read the documents and do not change them."""
 
-    def __init__(self, build, max_words=300_000):
+    def __init__(self, build, max_words=300_000, key=None):
         self._build = build
+        self._key = key  # when given, the pipeline and its documents are dropped when key() changes (a setting)
+        self._built_for = None
         self._pipeline = None
         self._max_words = max_words
         self._docs = collections.OrderedDict()
         self._words = 0
 
+    def _sync(self):
+        if self._key is None:
+            return
+        current = self._key()
+        if current != self._built_for:
+            self._built_for = current
+            self._pipeline = None
+            self._docs.clear()
+            self._words = 0
+            getattr(lemmatize_stanza_word_cached, "cache_clear")()  # noqa: B009 (an lru_cache, defined below)
+
     def _get(self):
+        self._sync()
         if self._pipeline is None:
             self._pipeline = self._build()
         return self._pipeline
 
     def __call__(self, text, *args, **kwargs):
+        self._sync()
         if args or kwargs or not isinstance(text, str) or len(text.split(None, 1)) < 2:
             return self._get()(text, *args, **kwargs)
         doc = self._docs.get(text)
@@ -86,10 +170,8 @@ class CachedPipeline:
         return getattr(self._get(), name)
 
 
-_stanza_model = IO_internet_util.LazyModel(
-    _build_stanza_pipeline, "Stanza_functions_util.py", "the Stanza English language model"
-)
-stanzaPipeLine = CachedPipeline(lambda: _stanza_model)
+# the shared pipeline, of the package and language set in Parser and language (it was English Stanza)
+stanzaPipeLine = CachedPipeline(configured_pipeline, key=_configured)
 
 # in INPUT the function takes a document or sentence or even word as string
 #   e.g., "Robert went to Italy on vacation"

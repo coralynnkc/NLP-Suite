@@ -26,6 +26,7 @@ import IO_files_util
 import IO_user_interface_util
 import word2vec_distances_util
 
+
 def _load_stopwords():
     """The user's stopword file, or the corpus language's list (stopwords_util)."""
     import stopwords_util
@@ -134,10 +135,15 @@ def run_Gensim_word2vec(
 
     # initialize Stanza pipeline
     if lemmatize_var:
-        stanzaPipeLine = IO_internet_util.stanza_pipeline(lang="en", processors="tokenize, lemma")
+        from Stanza_functions_util import configured_pipeline
+
+        # the package and language set in Parser and language (it was English Stanza)
+        stanzaPipeLine = configured_pipeline("tokenize, lemma")
         print("Tokenizing and Lemmatizing...")
     else:
-        stanzaPipeLine = IO_internet_util.stanza_pipeline(lang="en", processors="tokenize")
+        from Stanza_functions_util import configured_pipeline
+
+        stanzaPipeLine = configured_pipeline("tokenize")
         print("Tokenizing...")
 
     stop_words = _load_stopwords()
