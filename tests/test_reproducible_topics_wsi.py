@@ -30,7 +30,7 @@ def test_WSI_shuffle_is_the_same_every_run():
 
 
 def test_MALLET_train_topics_gets_a_fixed_seed():
-    _, train_cmd = mallet.mallet_commands("bin/mallet", "in", "f.mallet", 20, True, "s.gz", "k.tsv", "c")
+    _, train_cmd = mallet.mallet_commands(["java"], "in", "f.mallet", 20, True, "s.gz", "k.tsv", "c")
     i = train_cmd.index("--random-seed")
     assert train_cmd[i + 1] == str(mallet.RANDOM_SEED) and mallet.RANDOM_SEED != 0  # 0 means "use the clock"
 

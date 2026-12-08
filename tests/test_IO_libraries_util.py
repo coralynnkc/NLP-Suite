@@ -165,3 +165,13 @@ def test_mallet_folders_of_both_layouts_are_recognized(iolib):
     assert iolib.MALLET_version_of_folder(["bin", "lib", "stoplists", "README.md"]) == "2.1"
     assert iolib.MALLET_version_of_folder(["lib", "class"]) is None
     assert iolib.MALLET_version_of_folder(["bin", "docs"]) is None
+
+
+def test_the_bundled_mallet_is_the_app_folders_mallet(iolib, tmp_path):
+    # the zip ships MALLET 2.1.1 in <app>/mallet (1.6.57); found only when it is a MALLET folder
+    app = tmp_path / "NLP Suite"
+    assert iolib.bundled_MALLET_dir([str(app)]) is None
+    (app / "mallet" / "bin").mkdir(parents=True)
+    assert iolib.bundled_MALLET_dir([str(app)]) is None
+    (app / "mallet" / "lib").mkdir()
+    assert iolib.bundled_MALLET_dir([str(tmp_path / "other"), str(app)]) == str(app / "mallet")

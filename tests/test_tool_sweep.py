@@ -224,3 +224,11 @@ def test_seed_config_keeps_the_own_config_and_fills_a_blank_package_and_language
     assert sorted(os.listdir(config_dir)) == ["NLP_default_IO_config.csv", _PL, "extra.csv"]
     with open(os.path.join(bundle, "config", _PL), encoding="utf-8") as f:
         assert ",,spaCy,," in f.read()  # the checkout's own file is not touched
+
+
+def test_a_bundled_mallet_meets_the_mallet_need(tmp_path):
+    config = tmp_path / "config"
+    config.mkdir()
+    assert tool_sweep.missing_need("mallet", str(config), str(tmp_path / "zip"))  # none set up, none bundled
+    (tmp_path / "zip" / "mallet" / "lib").mkdir(parents=True)
+    assert tool_sweep.missing_need("mallet", str(config), str(tmp_path / "zip")) == ""

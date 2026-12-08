@@ -262,8 +262,10 @@ def write_report(sweep):
 # -------------------------------------------------------------------------------------------- child side
 
 
-def missing_need(need, config_dir):
-    """Why a recipe cannot run here, or ''."""
+def missing_need(need, config_dir, bundle=None):
+    """Why a recipe cannot run here, or ''. MALLET is met by the bundle's own mallet/ (1.6.57 on)."""
+    if need == "mallet" and bundle and os.path.isdir(os.path.join(bundle, "mallet", "lib")):
+        return ""
     if need == "internet":
         try:
             socket.create_connection(("nominatim.openstreetmap.org", 443), timeout=5).close()
@@ -336,7 +338,7 @@ def run_one(name, bundle, sweep, external_config=None):
         sys.stdout.flush()
 
     for need in r.needs:
-        why = missing_need(need, config_dir)
+        why = missing_need(need, config_dir, bundle)
         if why:
             record.update(status="SKIPPED", error=why)
             emit()

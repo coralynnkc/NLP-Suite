@@ -10,17 +10,7 @@ MALLET is a Java-based topic-modeling LDA (Latent Dirichlet Allocation) algorith
 
 ## Installing Mallet
 
-Read carefully the MALLET installation TIPS file. You do not need to set the MALLET_HOME environment variable: the NLP Suite sets it each time it runs MALLET.
-
-## File path with blanks
-
-Wherever you install MALLET, remember that MALLET will bomb if the full installation file path contains blanks. Thus, C:\Program files\Mallet will cause MALLET to fail. But not C:\Mallet_Installation\Mallet.
-
-The same is true for the directory where the txt corpus files are stored. You do not need to have these files under the MALLET subdirectory. But wherever you store your txt files, do not leave any blanks in the full directory path of your corpus files. Thus, C:\My Text Corpus\ will cause MALLET to fail. But not C:\MyTextCorpus\ or C:\My_Text_Corpus\
-
-## Installing JAVA
-
-MALLET also requires Java. The NLP Suite downloaded as a zip (Windows or Mac) includes Java and runs MALLET with it; only when running from source code do you need to install Java (read the Java installation TIPS file).
+The downloaded NLP Suite comes with MALLET and the Java it needs, so there is nothing to install; read the MALLET installation TIPS file to use another MALLET, or when running the NLP Suite from source code. Folders with blanks (spaces) in their paths are fine since 1.6.57, for MALLET, your corpus and your output.
 
 ## Topic modeling and LDA
 

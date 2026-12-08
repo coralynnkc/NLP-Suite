@@ -412,6 +412,26 @@ Java_download = "https://www.oracle.com/java/technologies/downloads/archive/"
 MALLET_download = "https://github.com/mimno/Mallet/releases"
 
 
+def _app_roots():
+    """The folders the download's own software sits in: the PyInstaller app's, and the folder above src/ (the
+    tools run from <app>/src on the bundled python-env, and a source checkout keeps jre/ or mallet/ there)."""
+    roots = []
+    if getattr(sys, "frozen", False):
+        app_dir = os.path.dirname(sys.executable)
+        roots += [app_dir, os.path.join(app_dir, "_internal"), getattr(sys, "_MEIPASS", app_dir)]
+    roots.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    return roots
+
+
+def bundled_MALLET_dir(roots=None):
+    """The MALLET that comes with the download (<app>/mallet, since 1.6.57), or None."""
+    for root in _app_roots() if roots is None else roots:
+        d = os.path.join(root, "mallet")
+        if os.path.isdir(d) and MALLET_version_of_folder(os.listdir(d)):
+            return d
+    return None
+
+
 def MALLET_version_of_folder(fileList):
     """Which MALLET a folder holds, from its subfolder names: "2.0.8" (bin and class), "2.1" (bin and lib, the
     layout since 2.1), or None (not a MALLET folder)."""
@@ -423,6 +443,8 @@ def MALLET_version_of_folder(fileList):
     if "lib" in names:
         return "2.1"
     return None
+
+
 WordNet_download = "https://wordnet.princeton.edu/download/current-version"  # Mac tar-gz file; Windows exe file
 
 
@@ -642,22 +664,9 @@ def check_inputExternalProgramFile(calling_script, software_dir, programName, re
     # MALLET
     if programName == "MALLET":
         # check that MALLET has no spaces in path
-        if MALLET_version_of_folder(fileList) and " " not in software_dir:
+        # a path with spaces is fine since 1.6.57: MALLET is run through Java, not its bin/mallet script
+        if MALLET_version_of_folder(fileList):
             return True
-        # check that MALLET has no spaces in path
-        if " " in software_dir:
-            mb.showerror(
-                title="MALLET directory error",
-                message="The selected "
-                + programName.upper()
-                + " directory \n   "
-                + software_dir
-                + "\ncontains a blank (space) in the path.\n\nThe "
-                + programName.upper()
-                + " code cannot handle paths that contain a space and will break.\n\nPlease, move "
-                + programName.upper()
-                + " in a directory with a path containing no spaces and try again.",
-            )
 
         directory_content = (
             wrong_dir_msg
@@ -1055,8 +1064,8 @@ def display_download_installation_messages(
     else:
         WordNet_Chrome_message = ""
 
-    if software_name == "MALLET":
-        MALLET_message = "\n\nA MALLET DIRECTORY CANNOT CONTAIN BLANKS (SPACES) IN THE PATH. THE MALLET CODE CANNOT HANDLE PATHS THAT CONTAIN A SPACE AND WILL BREAK."
+    if software_name == "MALLET" and bundled_MALLET_dir():
+        MALLET_message = "\n\nThe NLP Suite already comes with MALLET (its mallet folder); you need your own only for another version."
     else:
         MALLET_message = ""
 

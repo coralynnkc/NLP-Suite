@@ -4,55 +4,13 @@ title: "Installing MALLET"
 
 # Topic Modeling: MALLET Installation
 
-**From the zip (the NLP Suite downloaded for Windows or Mac), MALLET needs no Java of its own:** the NLP Suite comes with Java and runs MALLET with it. You only download MALLET, unpack it in a folder whose path has no blanks (see below), and select that folder in the menu's Setup for external software. The Java steps below are for running the NLP Suite from source code.
+**The downloaded NLP Suite (the zip for Windows or Mac) comes with MALLET 2.1.1 and the Java it needs, in its `mallet` and `jre` folders, so there is nothing to install:** select MALLET in Topic modeling and click Run. Any folder works, with or without blanks (spaces) in its path, for the NLP Suite, your corpus and your output: since 1.6.57 the NLP Suite runs MALLET through Java directly rather than through MALLET's own `mallet` and `mallet.bat` scripts, which broke on blanks.
 
-## Windows Instructions
+## Another MALLET, or the NLP Suite from source code
 
-Download MALLET from [MALLET's releases on GitHub](https://github.com/mimno/Mallet/releases): the file `mallet-2.1.1-bin.zip` (the same zip for Windows and Mac). Unpack it and select the unpacked folder (it contains `bin` and `lib`) in Setup external software.
+A MALLET folder chosen in Setup external software comes before the one in the download. Download MALLET from [MALLET's releases on GitHub](https://github.com/mimno/Mallet/releases): the file `mallet-2.1.1-bin.zip` (the same zip for Windows and Mac). Unpack it and select the unpacked folder (it contains `bin` and `lib`) in Setup external software. You do not need to set the MALLET_HOME environment variable.
 
-MALLET 2.1 needs Java's `jdk.jshell` module. The Java that comes with the NLP Suite has it since 1.6.57; with an older NLP Suite, or with Java installed separately as a runtime (JRE) rather than a Java Development Kit (JDK), MALLET 2.1 stops with "NoClassDefFoundError: jdk/jshell/JShellException", and the NLP Suite now says so before it runs. MALLET 2.0.8, from [the old MALLET download page](http://mallet.cs.umass.edu/download.php) (its folder contains `bin` and `class`), still works and gives the same topics.
-
-## JAVA installation (from source code only)
-
-From source code, you will also need to install the Java Development Kit.
-
-## Environment variable
-
-MALLET installation also requires modifying an environment variable (essentially, setting up a short-cut so that your computer always knows where to find the MALLET program).
-
-**The NLP Suite sets the MALLET_HOME environment variable itself each time it runs MALLET, using the MALLET folder selected in Setup.**
-
-So… no need for you to setup the environment variable. But, if you really want, below is a description of how to setup manually the required MALLET_HOME environment variable.
-
-To modify environment variable, go to Start and enter environment in the search bar.
-
-![](media/TIPS_NLP_Topic_modeling_MALLET_installation/0001-12.png)
-
-Click on the first entry and click on NEW.
-
-![](media/TIPS_NLP_Topic_modeling_MALLET_installation/0002-01.png)
-
-Enter MALLET_HOME under Variable name and the full MALLET installation directory path (e.g., C:\Installation_path\Mallet) under Variable value. Then click OK. And OK again in the previous form.
-
-![](media/TIPS_NLP_Topic_modeling_MALLET_installation/0002-03.png)
-
-**Reboot the machine for the environment variable to take effect.**
-
-## Mac Instructions
-
-Comparing to Windows, the installation of MALLET on macOS is similar yet easier.
-
-Download and unpack MALLET as for Windows (above). From source code, you will also need to install the Java Development Kit.
-
-## JAVA installation (from source code only)
-
-From source code, you will also need to install the Java Development Kit.
-
-## File path with blanks
-
-**Wherever you install MALLET, remember that MALLET will bomb if the full installation file path contains blanks. Thus, C:\Program files\Mallet will cause MALLET to fail. But not C:\Mallet_Installation\Mallet.**
-
-The same is true for the directory where the txt corpus files are stored. You do not need to have these files under the MALLET subdirectory. But wherever you store your txt files, do not leave any blanks in the full directory path of your corpus files. Thus, C:\My Text Corpus\ will cause MALLET to fail. But not C:\MyTextCorpus\ or C:\My_Text_Corpus\
+MALLET 2.1 needs Java's `jdk.jshell` module. The Java that comes with the NLP Suite has it since 1.6.57. Running from source code with Java installed separately as a runtime (JRE) rather than a Java Development Kit (JDK), MALLET 2.1 would stop with "NoClassDefFoundError: jdk/jshell/JShellException", so the NLP Suite says so before it starts; install a JDK (for example [Temurin 17](https://adoptium.net/)). MALLET 2.0.8, from [the old MALLET download page](http://mallet.cs.umass.edu/download.php) (its folder contains `bin` and `class`), still works on a JRE and gives the same topics.
 
 ## References
 

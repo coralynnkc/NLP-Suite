@@ -336,10 +336,44 @@ jobs:
           JAVA_EXE="$JRE_DIR/bin/java"; [ "$EXT" = "zip" ] && JAVA_EXE="$JRE_DIR/bin/java.exe"
           "$JAVA_EXE" -version
           if ! "$JAVA_EXE" --list-modules | grep -q '^jdk.jshell@'; then echo "::error::jdk.jshell missing from $JRE_DIR"; exit 1; fi
-          N=$("$JAVA_EXE" --list-modules | wc -l | tr -d ' ')
-          if [ "$N" != "51" ]; then echo "::error::$JRE_DIR has $N modules, expected 51 (the JRE's 50 + jdk.jshell)"; exit 1; fi
+          # every module asked for must be there; jlink adds what jdk.jshell needs (jdk.compiler, jdk.jdi, jdk.attach,
+          # jdk.internal.ed/jvmstat/le/opt), 58 in all for 17.0.21
+          HAVE=$("$JAVA_EXE" --list-modules | sed 's/@.*//' | tr -d '\r')
+          for m in ${MODULES//,/ }; do
+            if ! grep -qx "$m" <<< "$HAVE"; then echo "::error::module $m missing from $JRE_DIR"; exit 1; fi
+          done
+          N=$(wc -l <<< "$HAVE" | tr -d ' ')
           rm -rf jdk_extract "jdk_dl.${EXT}"   # keep the workspace clean for the archive step
-          echo "Bundled a Java runtime jlinked from Temurin ${JDK_RELEASE} ($N modules) at $JRE_DIR"
+          echo "Bundled a Java runtime jlinked from Temurin ${JDK_RELEASE} ($N modules, the JRE's 50 + jdk.jshell and what it needs) at $JRE_DIR"
+
+      - name: Bundle MALLET 2.1.1 (topic modeling)
+        shell: bash
+        run: |
+          set -euo pipefail
+          # MALLET (Apache 2.0, about 4 MB) ships at dist/NLP_Suite/mallet, so topic modeling via MALLET needs no
+          # setup (1.6.57); IO_libraries_util.bundled_MALLET_dir() finds it, and a MALLET chosen in Setup external
+          # software still comes first. It runs on the jre above (jdk.jshell) through Java directly, not bin/mallet.
+          MALLET_DIR="dist/NLP_Suite/mallet"
+          MALLET_URL="https://github.com/mimno/Mallet/releases/download/v2.1.1/mallet-2.1.1-bin.zip"
+          MALLET_SHA="f8a8c6be364d2cceda91534fef0045442fec920741c6fb256d68bb15f983910a"
+          curl -fSL "$MALLET_URL" -o mallet_dl.zip
+          if command -v sha256sum >/dev/null; then GOT=$(sha256sum mallet_dl.zip | cut -d' ' -f1)
+          else GOT=$(shasum -a 256 mallet_dl.zip | cut -d' ' -f1); fi
+          GOT="${GOT#\\}"
+          if [ "$GOT" != "$MALLET_SHA" ]; then
+            echo "::error::mallet-2.1.1-bin.zip has SHA256 $GOT, expected $MALLET_SHA. Do not ship it."
+            exit 1
+          fi
+          rm -rf mallet_extract "$MALLET_DIR"; mkdir -p mallet_extract
+          python -c "import zipfile; zipfile.ZipFile('mallet_dl.zip').extractall('mallet_extract')"
+          mv mallet_extract/mallet-2.1.1 "$MALLET_DIR"
+          # the sample data (446 files) is MALLET's own tutorial corpus; the NLP Suite has lib/sampleData
+          rm -rf "$MALLET_DIR/sample-data"
+          chmod +x "$MALLET_DIR/bin/mallet"   # zipfile drops it; the NLP Suite does not need it, a user's shell might
+          rm -rf mallet_extract mallet_dl.zip
+          for f in bin lib stoplists LICENSE; do [ -e "$MALLET_DIR/$f" ] || { echo "::error::$MALLET_DIR/$f missing"; exit 1; }; done
+          ls "$MALLET_DIR/lib"
+          echo "Bundled MALLET 2.1.1 at $MALLET_DIR"
 
       - name: Bundle VC++ runtime DLLs into portable env (Windows only)
         if: runner.os == 'Windows'
@@ -468,10 +502,10 @@ jobs:
           D="dist/NLP_Suite"
           if [ "$RUNNER_OS" = "macOS" ]; then
             PY="$D/python-env/bin/python3"
-            NEED=("$D/NLP_Suite" "$D/Launch NLP Suite (Mac).command" "$PY" "$D/jre/bin/java")
+            NEED=("$D/NLP_Suite" "$D/Launch NLP Suite (Mac).command" "$PY" "$D/jre/bin/java" "$D/mallet/lib")
           else
             PY="$D/python-env/python.exe"
-            NEED=("$D/NLP_Suite.exe" "$PY" "$D/jre/bin/java.exe")
+            NEED=("$D/NLP_Suite.exe" "$PY" "$D/jre/bin/java.exe" "$D/mallet/lib")
           fi
           NEED+=("$D/src/NLP_menu_main.py" "$D/lib/release_version.txt" "$D/GETTING_STARTED.txt" "$D/config")
           MISSING=0

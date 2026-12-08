@@ -16,7 +16,7 @@ MALLET also uses an implementation of Gibbs sampling, a statistical technique me
 
 ## Your Corpus
 
-You want to put everything you wish to topic model into a single folder. This folder needs **not** be inside the MALLET directory (e.g., c:\mallet\mydata). But, wherever you put it, the full directory path of your corpus data should **not contain any blanks** or MALLET will fail; the NLP Suite checks your input and output paths and warns you if they contain a space.
+You want to put everything you wish to topic model into a single folder. This folder needs **not** be inside the MALLET directory, and its path may contain blanks (spaces).
 
 Your texts should be in **.txt format** (that is, you create them with Notepad, or in Word choose Save As → Plain Text).
 
@@ -62,13 +62,9 @@ For an easy tutorial on MALLET, see the online document by Shawn Graham, Scott W
 
 ### MALLET Installation
 
-Download MALLET (`mallet-2.1.1-bin.zip`) from [MALLET's releases on GitHub](https://github.com/mimno/Mallet/releases) and point the NLP Suite to its folder with Setup external software (see [Installing MALLET](<TIPS_NLP_Topic modeling MALLET installation.pdf>)).
+The downloaded NLP Suite comes with MALLET 2.1.1 and the Java it needs, so there is nothing to install. For another MALLET, or the NLP Suite from source code, see [Installing MALLET](<TIPS_NLP_Topic modeling MALLET installation.pdf>).
 
-**Wherever you install MALLET, remember that MALLET will bomb if the full installation file path contains blanks. Thus, `C:\Program files\Mallet` will cause MALLET to fail. But not `C:\Mallet_Installation\Mallet`.**
-
-**The same is true for the directory where the txt corpus files are stored. You do not need to have these files under the MALLET subdirectory. But wherever you store your txt files, do not leave any blanks in the full directory path of your corpus files. Thus, `C:\My Text Corpus\` will cause MALLET to fail. But not `C:\MyTextCorpus\` or `C:\My_Text_Corpus\`.**
-
-You do not need to set the MALLET_HOME environment variable or use the command line: the NLP Suite sets MALLET_HOME itself from the MALLET folder you selected in Setup.
+You do not need to set the MALLET_HOME environment variable or use the command line: the NLP Suite runs MALLET itself.
 
 ## MALLET Options
 

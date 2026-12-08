@@ -14,14 +14,18 @@ with patch.dict(sys.modules, {m: MagicMock() for m in ("file_converter_util",) i
 
 
 def _commands(optimize, num_topics=50):
-    return mallet.mallet_commands("bin/mallet", "in dir", "f.mallet", num_topics, optimize, "s.gz", "k.tsv", "c")
+    return mallet.mallet_commands(
+        ["java", "-cp", "x"], "in dir", "f.mallet", num_topics, optimize, "s.gz", "k.tsv", "c"
+    )
 
 
 def test_import_command():
     import_cmd, _ = _commands(optimize=True)
     assert import_cmd == [
-        "bin/mallet",
-        "import-dir",
+        "java",
+        "-cp",
+        "x",
+        "cc.mallet.classify.tui.Text2Vectors",
         "--input",
         "in dir",
         "--output",
@@ -65,23 +69,49 @@ def test_shares_gensim_corpus_size_advice():
     assert mallet.corpus_size_advice(872)[0] == ""
 
 
-# bin/mallet calls plain `java`: the bundled JRE goes first on its PATH, or MALLET fails wherever Java is not
-# installed separately (the computers the bundled JRE is for)
+# MALLET runs through Java directly (1.6.57): bin/mallet broke on paths with spaces and ran whatever `java` was on
+# the PATH. The command is bin/mallet's own, with the jars of either layout on the class path.
 
 
-def test_the_bundled_java_goes_first_on_the_path(tmp_path):
-    java = os.path.join(str(tmp_path), "jre", "bin", "java")
-    env = mallet.java_env(java, {"PATH": "/usr/bin", "HOME": "/h"})
-    assert env["PATH"].split(os.pathsep)[0] == os.path.dirname(java)
-    assert env["PATH"].split(os.pathsep)[1:] == ["/usr/bin"]
-    assert env["JAVA_HOME"] == os.path.dirname(os.path.dirname(java))
-    assert env["HOME"] == "/h"
+def test_java_command_puts_either_layout_on_the_class_path():
+    folder = os.path.join("Users", "Jane Doe", "mallet")  # a space is fine: one argument
+    new = mallet.java_command("jre/bin/java", folder, "2.1")
+    assert new[0] == "jre/bin/java"
+    assert "-Dfile.encoding=UTF-8" in new and "-Djava.awt.headless=true" in new
+    assert new[-2:] == ["-classpath", os.path.join(folder, "lib", "*")]
+    old = mallet.java_command("java", folder, "2.0.8")
+    assert old[-1].split(os.pathsep) == [os.path.join(folder, "class"), os.path.join(folder, "lib", "mallet-deps.jar")]
 
 
-def test_a_bare_java_leaves_the_environment_alone():
-    environ = {"PATH": "/usr/bin"}
-    assert mallet.java_env("java", environ) == environ
-    assert mallet.java_env("java.exe", environ) == environ
+def test_train_command_runs_the_topic_trainer():
+    _, train_cmd = _commands(optimize=False)
+    assert train_cmd[:5] == ["java", "-cp", "x", "cc.mallet.topics.tui.TopicTrainer", "--input"]
+
+
+def test_setup_mallet_comes_before_the_bundled_one(tmp_path, monkeypatch):
+    def folder(name, sub):
+        d = tmp_path / name
+        (d / "bin").mkdir(parents=True)
+        (d / sub).mkdir()
+        return str(d)
+
+    import types
+
+    monkeypatch.setattr(mallet, "IO_libraries_util", types.SimpleNamespace(MALLET_version_of_folder=_version_of_folder))
+    mine, bundled, wrong = folder("mine", "class"), folder("bundled", "lib"), folder("wrong", "docs")
+    assert mallet.choose_MALLET_dir(mine, bundled) == mine
+    assert mallet.choose_MALLET_dir("", bundled) == bundled
+    assert mallet.choose_MALLET_dir(wrong, bundled) == bundled  # a folder that is not MALLET is passed over
+    assert mallet.choose_MALLET_dir(str(tmp_path / "gone"), None) is None
+
+
+def _version_of_folder(names):  # IO_libraries_util is stubbed here; its own test covers the real one
+    names = set(names)
+    if "bin" in names and "lib" in names:
+        return "2.1"
+    if "bin" in names and "class" in names:
+        return "2.0.8"
+    return None
 
 
 # MALLET 2.1 needs jdk.jshell; on a Java without it every command stopped with NoClassDefFoundError, and the user

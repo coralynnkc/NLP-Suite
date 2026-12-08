@@ -36,7 +36,6 @@ if not IO_libraries_util.install_all_Python_packages(
 
 import os
 import subprocess
-from sys import platform
 import tkinter.messagebox as mb
 
 import charts_util
@@ -54,13 +53,43 @@ OPTIMIZE_INTERVAL = 20
 RANDOM_SEED = 1
 
 
-def mallet_commands(
-    mallet_bin, inputDir, formatted_file, num_topics, optimize, state_file, keys_file, composition_file
-):
-    """The two MALLET command lines, import-dir and train-topics, as argument lists."""
-    import_cmd = [
-        mallet_bin,
-        "import-dir",
+# the Java classes behind bin/mallet's two commands that topic modeling uses
+MALLET_CLASSES = {
+    "import-dir": "cc.mallet.classify.tui.Text2Vectors",
+    "train-topics": "cc.mallet.topics.tui.TopicTrainer",
+}
+
+
+def mallet_classpath(MALLETDir, version):
+    """MALLET's jars, as bin/mallet puts them on the class path: lib/* (2.1), or class + lib/mallet-deps.jar
+    (2.0.8). Java expands the * itself."""
+    if version == "2.1":
+        return os.path.join(MALLETDir, "lib", "*")
+    return os.path.join(MALLETDir, "class") + os.pathsep + os.path.join(MALLETDir, "lib", "mallet-deps.jar")
+
+
+def java_command(java_executable, MALLETDir, version, memory="1g"):
+    """The start of a MALLET command line: Java with bin/mallet's options and class path.
+
+    MALLET is run through Java directly, not through bin/mallet or mallet.bat (1.6.57). Those scripts broke on
+    any path with a space (bin/mallet does not quote its own folder; mallet.bat splits its arguments on spaces),
+    needed MALLET_HOME on Windows and an executable bit on the Mac, and ran whatever `java` came first on the PATH.
+    An argument list needs none of that, so the MALLET folder, the corpus and the output may contain spaces."""
+    return [
+        java_executable,
+        "-Xmx" + memory,
+        "-ea",
+        "-Djava.awt.headless=true",
+        "-Dfile.encoding=UTF-8",
+        "-classpath",
+        mallet_classpath(MALLETDir, version),
+    ]
+
+
+def mallet_commands(java_cmd, inputDir, formatted_file, num_topics, optimize, state_file, keys_file, composition_file):
+    """The two MALLET command lines, import-dir and train-topics, as argument lists (java_cmd: java_command())."""
+    import_cmd = java_cmd + [
+        MALLET_CLASSES["import-dir"],
         "--input",
         inputDir,
         "--output",
@@ -68,7 +97,7 @@ def mallet_commands(
         "--keep-sequence",
         "--remove-stopwords",
     ]
-    train_cmd = [mallet_bin, "train-topics", "--input", formatted_file, "--num-topics", str(num_topics)]
+    train_cmd = java_cmd + [MALLET_CLASSES["train-topics"], "--input", formatted_file, "--num-topics", str(num_topics)]
     if optimize:
         train_cmd += ["--optimize-interval", str(OPTIMIZE_INTERVAL)]
     train_cmd += [
@@ -84,17 +113,13 @@ def mallet_commands(
     return import_cmd, train_cmd
 
 
-def java_env(java_executable, environ):
-    """The environment for bin/mallet, which runs plain `java`: the bundled JRE (or NLP_JAVA_HOME/JAVA_HOME) first
-    on the PATH, and JAVA_HOME set to it. Without it MALLET ran only where Java was installed separately, which the
-    bundled JRE is there to make unnecessary. A bare "java" (none found) leaves the environment as it is."""
-    if not os.path.isabs(java_executable):
-        return environ
-    java_bin = os.path.dirname(java_executable)
-    env = dict(environ)
-    env["PATH"] = os.pathsep.join([java_bin] + [p for p in environ.get("PATH", "").split(os.pathsep) if p])
-    env["JAVA_HOME"] = os.path.dirname(java_bin)
-    return env
+def choose_MALLET_dir(configured, bundled):
+    """The MALLET folder to run: the one chosen in Setup external software when it is a MALLET folder, else the
+    one in the download (since 1.6.57), else None."""
+    for d in (configured, bundled):
+        if d and os.path.isdir(d) and IO_libraries_util.MALLET_version_of_folder(os.listdir(d)):
+            return d
+    return None
 
 
 def java_has_jshell(list_modules_output):
@@ -124,43 +149,22 @@ def mallet_outputs_missing(keys_file, composition_file):
 # RUN section __________________________________________________________________________________________________________
 
 
-def set_MALLET_HOME(MALLETDir):
-    """Point MALLET_HOME at the MALLET folder chosen in Setup, for this run. Returns True if it changed.
-
-    There is nothing for the user to do, so the console says it; three popups used to, two of them calling it
-    a "TEMPORARY FIX".
-    """
-    previous = os.environ.get("MALLET_HOME", "")
-    if previous.replace("\\", "/").lower() == MALLETDir.replace("\\", "/").lower():
-        return False
-    os.environ["MALLET_HOME"] = MALLETDir
-    print(  # noqa: T201
-        "MALLET_HOME set to " + MALLETDir + " for this run" + (" (it was " + previous + ")" if previous else "") + "."
-    )
-    return True
-
-
 def run_MALLET(inputDir, outputDir, openOutputFiles, chartPackage, dataTransformation, OptimizeInterval, numTopics):
-    # to setup environment variable programmatically
-    #   https://stackoverflow.com/questions/4906977/how-to-access-environment-variable-values
-    # to get an environment variable
-    #   malletEnvDir=os.getenv('', 'MALLET_HOME')
-    # os.environ lists all environment variables
-    # # remove env variable; two alternatives
-    # os.environ.pop("MALLET_HOME")
-    # del os.environ['MALLET_HOME']
-
-    # check that the CoreNLPdir as been setup
-    MALLETDir, existing_software_config, errorFound = IO_libraries_util.external_software_install(
-        "topic_modeling_mallet_util", "MALLET", "", silent=False, errorFound=False
-    )
-
-    if MALLETDir == None or MALLETDir == "":
+    # the MALLET chosen in Setup external software, else the one in the download (1.6.57); asked for only if neither
+    configured = IO_libraries_util.get_external_software_dir(
+        "topic_modeling_mallet_util", "MALLET", silent=True, only_check_missing=True, install_download="install"
+    )[0]
+    MALLETDir = choose_MALLET_dir(configured, IO_libraries_util.bundled_MALLET_dir())
+    if MALLETDir is None:
+        MALLETDir, _existing_software_config, _errorFound = IO_libraries_util.external_software_install(
+            "topic_modeling_mallet_util", "MALLET", "", silent=False, errorFound=False
+        )
+    if MALLETDir is None or MALLETDir == "":
         return
+    print("MALLET: " + MALLETDir)  # noqa: T201
 
-    set_MALLET_HOME(MALLETDir)
-
-    if jshell_missing(MALLETDir, IO_libraries_util.get_java_executable()):
+    java_executable = IO_libraries_util.get_java_executable()
+    if jshell_missing(MALLETDir, java_executable):
         mb.showerror(
             title="MALLET 2.1 needs a full Java",
             message="MALLET 2.1 needs Java's jdk.jshell module, which the Java this NLP Suite runs on does not have"
@@ -169,27 +173,12 @@ def run_MALLET(inputDir, outputDir, openOutputFiles, chartPackage, dataTransform
             " use MALLET 2.0.8 instead.",
         )
         return
+    java_cmd = java_command(
+        java_executable, MALLETDir, IO_libraries_util.MALLET_version_of_folder(os.listdir(MALLETDir))
+    )
 
     filesToOpen = []
 
-    MALLETDir = MALLETDir + os.sep + "bin"
-
-    if " " in inputDir:
-        mb.showerror(
-            title="Input file error",
-            message="The selected INPUT directory contains a blank (space) in the path. The MALLET code "
-            "cannot handle input/output paths that contain a space and will break.\n\nPlease, "
-            "place your input files in a directory with a path containing no spaces and try again.",
-        )
-        return
-    if " " in outputDir:
-        mb.showerror(
-            title="Output file error",
-            message="The selected OUTPUT directory contains a blank (space) in the path. The MALLET code "
-            "cannot handle input/output paths that contain a space and will break.\n\nPlease, "
-            "select an output directory with a path containing no spaces and try again.",
-        )
-        return
     if not os.path.isdir(inputDir):
         mb.showerror(
             title="Input directory error",
@@ -266,7 +255,7 @@ def run_MALLET(inputDir, outputDir, openOutputFiles, chartPackage, dataTransform
     )
 
     import_cmd, train_cmd = mallet_commands(
-        MALLETDir + os.sep + "mallet",
+        java_cmd,
         inputDir,
         TXTFiles_MALLETFormatted_FileName,
         numTopics,
@@ -275,12 +264,10 @@ def run_MALLET(inputDir, outputDir, openOutputFiles, chartPackage, dataTransform
         Keys_FileName,
         Composition_FileName,
     )
-    use_shell = platform == "win32"
-    env = java_env(IO_libraries_util.get_java_executable(), os.environ)
 
     # FIRST STEP
     # The output file MALLETFormatted_TXTFiles.mallet contains all corpus TXT files properly formatted for MALLET
-    import_rc = subprocess.call(import_cmd, shell=use_shell, env=env)
+    import_rc = subprocess.call(import_cmd)
 
     # SECOND STEP
     # The output file Composition_FileName is a tsv file indicating the breakdown, by percentage,
@@ -290,7 +277,7 @@ def run_MALLET(inputDir, outputDir, openOutputFiles, chartPackage, dataTransform
     # see www.gzip.org on how to unzip this
     # Interval Optimization leads to better results according to
     # http://programminghistorian.org/lessons/topic-modeling-and-mallet
-    train_rc = subprocess.call(train_cmd, shell=use_shell, env=env)
+    train_rc = subprocess.call(train_cmd)
 
     IO_user_interface_util.timed_alert(
         GUI_util.window, 2000, "Analysis end", "Finished running MALLET Topic modeling at ", True, "", True, startTime
