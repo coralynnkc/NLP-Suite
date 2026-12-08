@@ -87,9 +87,9 @@ except BaseException as e:
 w = GUI_util.window
 w.update_idletasks()
 try:
-    win_w = int(w.geometry().split("+")[0].split("x")[0])
+    win_w, win_h = (int(v) for v in w.geometry().split("+")[0].split("x"))
 except Exception:
-    win_w = w.winfo_reqwidth()
+    win_w, win_h = w.winfo_reqwidth(), w.winfo_reqheight()
 
 rects = []
 def walk(widget, ox, oy):
@@ -144,8 +144,8 @@ try:
     title = getattr(GUI_util, 'GUI_label', '') or w.title()
 except Exception:
     pass
-print("META overflow=%d overlaps=%d opted=%d title=%s"
-      % (overflow, overlaps, opted, base64.b64encode(title.encode('utf-8')).decode()))
+print("META overflow=%d overlaps=%d opted=%d width=%d height=%d title=%s"
+      % (overflow, overlaps, opted, win_w, win_h, base64.b64encode(title.encode('utf-8')).decode()))
 
 try:
     w.deiconify()
@@ -280,10 +280,13 @@ def main():
         err = (p.stderr if p else "") or ""
         meta = next((ln for ln in out.splitlines() if ln.startswith("META")), "")
         overflow = overlaps = opted = None
+        size = ""
         title = ""
         if meta:
             d = dict(kv.split("=", 1) for kv in meta.split() if "=" in kv)
             overflow, overlaps, opted = int(d["overflow"]), int(d["overlaps"]), int(d["opted"])
+            if "width" in d and "height" in d:  # the window's size in screen points (Tk's units, not Retina pixels)
+                size = "%s &times; %s" % (d["width"], d["height"])
             try:
                 title = base64.b64decode(d["title"]).decode("utf-8")
                 # The live window title appends the active corpus ('GUI_label  —  newspaperArticles',
@@ -324,7 +327,7 @@ def main():
         if overflow is None:
             note = "&#9888; " + esc(reason)
         else:
-            note = "overflow %d px &middot; overlaps %d" % (overflow, overlaps)
+            note = (size + " &middot; " if size else "") + "overflow %d px &middot; overlaps %d" % (overflow, overlaps)
             if not os.path.exists(png):
                 shot_fail = next((ln for ln in out.splitlines() if ln.startswith("SHOT_FAIL")), "")
                 note += " &middot; no shot" + (" (" + esc(shot_fail[:160]) + ")" if shot_fail else "")
