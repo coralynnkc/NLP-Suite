@@ -34,24 +34,32 @@ ONTONOTES = [
 ]
 
 
-def test_every_ontonotes_tag_has_a_prompt():
+ALL_LABELS = [label for labels in g.PROMPTS.values() for label in labels]
+
+
+def test_every_ontonotes_tag_has_labels_and_each_label_one_tag():
     assert set(g.PROMPTS) == set(ONTONOTES)
-    assert len(set(g.PROMPTS.values())) == len(ONTONOTES)  # one tag per prompt, so it maps back
-
-
-def test_selected_tags_become_prompts():
-    assert g.prompts_for("PERSON, GPE") == [g.PROMPTS["PERSON"], g.PROMPTS["GPE"]]
+    assert all(g.PROMPTS.values())
+    assert len(set(ALL_LABELS)) == len(ALL_LABELS)  # a label belongs to one tag, so a prediction maps back
+    assert g.labels_for("PERSON, GPE") == {
+        "person name": "PERSON",
+        "country": "GPE",
+        "city": "GPE",
+        "town": "GPE",
+        "county": "GPE",
+    }
 
 
 def test_nothing_or_all_selected_asks_for_every_tag():
-    assert sorted(g.prompts_for("")) == sorted(g.PROMPTS.values())
-    assert sorted(g.prompts_for("--- All social actors, " + ", ".join(ONTONOTES))) == sorted(g.PROMPTS.values())
+    every = {label: tag for tag, labels in g.PROMPTS.items() for label in labels}
+    assert g.labels_for("") == every
+    assert g.labels_for("--- All social actors, " + ", ".join(ONTONOTES)) == every
 
 
 def test_predictions_become_rows_with_the_ontonotes_tag():
     preds = [
-        {"start": 0, "end": 5, "text": "Rosa ", "label": g.PROMPTS["PERSON"], "score": 0.9},
-        {"start": 15, "end": 25, "text": "Montgomery", "label": g.PROMPTS["GPE"], "score": 0.8},
+        {"start": 0, "end": 5, "text": "Rosa ", "label": g.PROMPTS["PERSON"][0], "score": 0.9},
+        {"start": 15, "end": 25, "text": "Montgomery", "label": g.PROMPTS["GPE"][1], "score": 0.8},
     ]
     rows = g.rows(preds, "Rosa Parks in Montgomery.", 3, 1, "doc")
     assert rows == [
@@ -67,17 +75,17 @@ def test_a_label_the_model_invented_is_dropped():
 def test_a_name_tag_needs_a_capitalised_word():
     # GLiNER asked for "person name" still returns "he" and "his father" now and then: not named entities
     preds = [
-        {"text": "he", "label": g.PROMPTS["PERSON"]},
-        {"text": "his father", "label": g.PROMPTS["PERSON"]},
-        {"text": "Nick Ellis", "label": g.PROMPTS["PERSON"]},
-        {"text": "last week", "label": g.PROMPTS["DATE"]},  # dates and numbers can be lowercase
-        {"text": "three", "label": g.PROMPTS["CARDINAL"]},
+        {"text": "he", "label": g.PROMPTS["PERSON"][0]},
+        {"text": "his father", "label": g.PROMPTS["PERSON"][0]},
+        {"text": "Nick Ellis", "label": g.PROMPTS["PERSON"][0]},
+        {"text": "last week", "label": g.PROMPTS["DATE"][0]},  # dates and numbers can be lowercase
+        {"text": "three", "label": g.PROMPTS["CARDINAL"][0]},
     ]
     assert [r[0] for r in g.rows(preds, "s", 1, 1, "d")] == ["Nick Ellis", "last week", "three"]
 
 
 def test_a_pronoun_is_not_a_name_even_capitalised():
-    preds = [{"text": w, "label": g.PROMPTS["PERSON"]} for w in ("She", "His", "They", "Junior")]
+    preds = [{"text": w, "label": g.PROMPTS["PERSON"][0]} for w in ("She", "His", "They", "Junior")]
     assert [r[0] for r in g.rows(preds, "s", 1, 1, "d")] == ["Junior"]
 
 
@@ -98,7 +106,10 @@ def test_own_types_are_asked_for_beside_the_selected_tags():
     labels = g.labels_for("PERSON, GPE", "ship name, disease")
     assert labels == {
         "person name": "PERSON",
-        "name of a country, city or state": "GPE",
+        "country": "GPE",
+        "city": "GPE",
+        "town": "GPE",
+        "county": "GPE",
         "ship name": "SHIP_NAME",
         "disease": "DISEASE",
     }
@@ -106,7 +117,7 @@ def test_own_types_are_asked_for_beside_the_selected_tags():
 
 def test_own_types_alone_when_no_tag_is_listed():
     assert g.labels_for("", "ship name") == {"ship name": "SHIP_NAME"}
-    assert g.labels_for("", "") == {prompt: tag for tag, prompt in g.PROMPTS.items()}  # nothing: every tag, as before
+    assert g.labels_for("", "") == g.labels_for("")  # nothing: every tag, as before
 
 
 def test_an_own_type_is_kept_lowercase_and_not_filtered_as_a_name():

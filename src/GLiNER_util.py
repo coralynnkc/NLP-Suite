@@ -18,28 +18,31 @@ import IO_user_interface_util
 MODEL_ID = "urchade/gliner_medium-v2.1"  # English, Apache-2.0
 THRESHOLD = 0.5  # GLiNER's own default: entities scored below it are left out
 
-# OntoNotes tag -> the prompt GLiNER is given; each prompt is distinct, so a prediction maps back to its tag
+# OntoNotes tag -> the labels GLiNER is given for it; every label is distinct, so a prediction maps back to its tag.
+# Short labels: GLiNER was trained mostly on short type names, and long descriptions lost the places. On LitBank's
+# novels (8 Dec) "name of a country, city or state" beside "location name" gave 0 F1 for GPE and FAC, as GLiNER called
+# nearly every place a location; with these, 25 novels: GPE 62.7, FAC 31.7, all names 47.6 -> 55.1.
 PROMPTS = {
-    "CARDINAL": "cardinal number",
-    "ORDINAL": "ordinal number",
-    "PERCENT": "percentage",
-    "MONEY": "money",
-    "QUANTITY": "quantity or measurement",
-    "PERSON": "person name",
-    "NORP": "name of a nationality, religious or political group",
-    "ORG": "organization name",
-    "GPE": "name of a country, city or state",
-    "LOC": "location name",
-    "FAC": "name of a building, airport, highway or bridge",
-    "DATE": "date",
-    "TIME": "time",
-    "PRODUCT": "product name",
-    "EVENT": "named event",
-    "WORK_OF_ART": "title of a work of art",
-    "LAW": "name of a law",
-    "LANGUAGE": "language name",
+    "CARDINAL": ("cardinal number",),
+    "ORDINAL": ("ordinal number",),
+    "PERCENT": ("percentage",),
+    "MONEY": ("money",),
+    "QUANTITY": ("quantity or measurement",),
+    "PERSON": ("person name",),
+    "NORP": ("name of a nationality, religious or political group",),
+    "ORG": ("organization name",),
+    "GPE": ("country", "city", "town", "county"),
+    "LOC": ("region",),
+    "FAC": ("building", "street"),
+    "DATE": ("date",),
+    "TIME": ("time",),
+    "PRODUCT": ("product name",),
+    "EVENT": ("named event",),
+    "WORK_OF_ART": ("title of a work of art",),
+    "LAW": ("name of a law",),
+    "LANGUAGE": ("language name",),
 }
-_TAGS = {prompt: tag for tag, prompt in PROMPTS.items()}
+_TAGS = {label: tag for tag, labels in PROMPTS.items() for label in labels}
 # tags of proper names: in English these always have a capitalised word, which drops what GLiNER asked for a
 # "person name" still returns now and then ("he", "his father"); dates and numbers can be lowercase ("last week")
 # ...nor a pronoun, capitalised at the start of a sentence ("She")
@@ -71,17 +74,6 @@ PRONOUNS = {
 NAME_TAGS = {"PERSON", "NORP", "ORG", "GPE", "LOC", "FAC", "PRODUCT", "EVENT", "WORK_OF_ART", "LAW", "LANGUAGE"}
 
 
-def selected_tags(NERs):
-    """The OntoNotes tags in the GUI's selection (a comma- or space-separated string); all of them if none."""
-    tags = [t for t in str(NERs).replace(",", " ").split() if t in PROMPTS]
-    return tags or list(PROMPTS)
-
-
-def prompts_for(NERs):
-    """GLiNER's prompts for the selected tags, in the order selected."""
-    return [PROMPTS[t] for t in selected_tags(NERs)]
-
-
 def own_types(text):
     """The user's own entity types, typed in plain words and separated by commas or semicolons ("ship name,
     disease"): stripped, empty ones and repeats (in any case) left out, in the order typed."""
@@ -106,7 +98,7 @@ def labels_for(NERs, own=""):
     OntoNotes tag, as before own types existed."""
     types = own_types(own)
     listed = [t for t in str(NERs).replace(",", " ").split() if t in PROMPTS]
-    labels = {PROMPTS[t]: t for t in (listed if listed or types else list(PROMPTS))}
+    labels = {label: t for t in (listed if listed or types else list(PROMPTS)) for label in PROMPTS[t]}
     for t in types:
         labels.setdefault(t, tag_for_own_type(t))
     return labels
@@ -198,7 +190,7 @@ def NER_tags_GLiNER(  # noqa: PLR0917 (the signature of BERT_util.NER_tags_BERT,
         outputDir,
         outputFilename,
         ["NER"],
-        {"NERs": list(labels.values())},
+        {"NERs": list(dict.fromkeys(labels.values()))},
         chartPackage,
         dataTransformation,
     )

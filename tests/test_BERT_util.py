@@ -116,4 +116,25 @@ def test_sentiment_pipeline_is_built_once_per_model(monkeypatch):
     a = BERT_util.sentiment_pipeline("cardiffnlp/twitter-roberta-base-sentiment-latest")
     assert BERT_util.sentiment_pipeline("cardiffnlp/twitter-roberta-base-sentiment-latest") is a
     BERT_util.sentiment_pipeline("cardiffnlp/twitter-xlm-roberta-base-sentiment")
-    assert built == ["cardiffnlp/twitter-roberta-base-sentiment-latest", "cardiffnlp/twitter-xlm-roberta-base-sentiment"]
+    assert built == [
+        "cardiffnlp/twitter-roberta-base-sentiment-latest",
+        "cardiffnlp/twitter-xlm-roberta-base-sentiment",
+    ]
+
+
+def test_NER_joins_word_pieces_by_whole_word():
+    # "simple" broke names whose pieces got different tags ("Jarndyce" -> "Jar"); measured on LitBank, 8 Dec
+    assert BERT_util.NER_AGGREGATION == "first"
+    src = open(BERT_util.__file__, encoding="utf-8").read()
+    assert 'aggregation_strategy="simple"' not in src and "aggregation_strategy=NER_AGGREGATION" in src
+
+
+def test_entities_lose_punctuation_stuck_to_their_end_but_not_an_abbreviation():
+    t = BERT_util.trim_entity
+    assert t(" New York.") == "New York"
+    assert t(" Paris,") == "Paris"
+    assert t(" Dorian Gray?”") == "Dorian Gray"
+    assert t(" Jarndyce") == "Jarndyce"
+    for kept in ("William Walter Elliot, Esq.", "Young Adventurers, Ltd.", "the U.S.", "John F.", "St."):
+        assert t(kept) == kept
+    assert t(" .") == ""

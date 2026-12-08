@@ -14,16 +14,16 @@ The NLP Suite uses the English model urchade/gliner_medium-v2.1 (Apache 2.0 lice
 
 ## What the NLP Suite asks it for
 
-To keep GLiNER's results comparable with those of the other packages, the NLP Suite asks it by default for the 18 OntoNotes tags that BERT, spaCy and Stanza use, each written as a description, and writes the OntoNotes tag back in the output:
+To keep GLiNER's results comparable with those of the other packages, the NLP Suite asks it by default for the 18 OntoNotes tags that BERT, spaCy and Stanza use, each written in plain words, and writes the OntoNotes tag back in the output:
 
-| Tag | Description GLiNER is given |
+| Tag | What GLiNER is asked for |
 |---|---|
 | PERSON | person name |
 | NORP | name of a nationality, religious or political group |
 | ORG | organization name |
-| GPE | name of a country, city or state |
-| LOC | location name |
-| FAC | name of a building, airport, highway or bridge |
+| GPE | country, city, town, county |
+| LOC | region |
+| FAC | building, street |
 | PRODUCT | product name |
 | EVENT | named event |
 | WORK_OF_ART | title of a work of art |
@@ -36,6 +36,8 @@ To keep GLiNER's results comparable with those of the other packages, the NLP Su
 | QUANTITY | quantity or measurement |
 | ORDINAL | ordinal number |
 | CARDINAL | cardinal number |
+
+Places are asked for in short words, several to a tag, because GLiNER was trained mostly on short type names. Tried on the novels of LitBank (100 English novels with hand-labelled entities), longer descriptions (“name of a country, city or state” beside “location name”) lost the places: GLiNER called nearly every one a location, so it got no country, city or building right. The short words fixed that.
 
 So GLiNER's csv file has the same columns and the same tags as BERT's, and every chart and tool that reads BERT's output reads it too. Select the tags you want in the NER GUI as for any other package; with none selected, all 18 are asked for.
 
