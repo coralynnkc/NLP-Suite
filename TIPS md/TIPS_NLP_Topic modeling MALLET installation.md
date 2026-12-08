@@ -8,9 +8,9 @@ title: "Installing MALLET"
 
 ## Windows Instructions
 
-Download MALLET 2.0.8 from [the MALLET download page](http://mallet.cs.umass.edu/download.php) (Windows: the .zip file; Mac: the .tar.gz file). Unpack it and select the unpacked folder (it contains `bin` and `class`) in Setup external software.
+Download MALLET from [MALLET's releases on GitHub](https://github.com/mimno/Mallet/releases): the file `mallet-2.1.1-bin.zip` (the same zip for Windows and Mac). Unpack it and select the unpacked folder (it contains `bin` and `lib`) in Setup external software.
 
-**Use 2.0.8, not [MALLET 2.1](https://github.com/mimno/Mallet/releases)**: 2.1 needs a full Java Development Kit (its `jdk.jshell` module), and the Java that comes with the NLP Suite is the smaller runtime, so MALLET 2.1 stops at once with "NoClassDefFoundError: jdk/jshell/JShellException".
+MALLET 2.1 needs Java's `jdk.jshell` module. The Java that comes with the NLP Suite has it since 1.6.57; with an older NLP Suite, or with Java installed separately as a runtime (JRE) rather than a Java Development Kit (JDK), MALLET 2.1 stops with "NoClassDefFoundError: jdk/jshell/JShellException", and the NLP Suite now says so before it runs. MALLET 2.0.8, from [the old MALLET download page](http://mallet.cs.umass.edu/download.php) (its folder contains `bin` and `class`), still works and gives the same topics.
 
 ## JAVA installation (from source code only)
 
@@ -42,7 +42,7 @@ Enter MALLET_HOME under Variable name and the full MALLET installation directory
 
 Comparing to Windows, the installation of MALLET on macOS is similar yet easier.
 
-Download and unpack MALLET 2.0.8 as for Windows (above). From source code, you will also need to install the Java Development Kit.
+Download and unpack MALLET as for Windows (above). From source code, you will also need to install the Java Development Kit.
 
 ## JAVA installation (from source code only)
 

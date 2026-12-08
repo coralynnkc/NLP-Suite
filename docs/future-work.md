@@ -122,13 +122,13 @@ Scanned 28 Nov 2026 from `requirements.txt`, the model IDs in `src/` and the GUI
 
 ### MALLET 2.1
 
-Stay on 2.0.8 (mallet.cs.umass.edu) until the bundled Java has `jdk.jshell`. 2.1.1 (GitHub `mimno/Mallet`, 4 Aug 2026) needs that module, which Temurin's JRE lacks: on the bundled JRE every command stops with `NoClassDefFoundError: jdk/jshell/JShellException` (3 Dec). The setup TIPS and the folder check say to use 2.0.8. Its own release, with its own release check: second in PLAN since 7 Dec, after the Windows check by hand, which also covers its Windows half.
-
-**Plan:** in `build-installers.yml` download the pinned Temurin 17 JDK (checksum as now) and `jlink` the JRE's 50 modules plus `jdk.jshell` into `dist/NLP_Suite/jre` (`--strip-debug --no-man-pages --no-header-files --compress=2`; shipping the full JDK is the larger alternative); `IO_libraries_util`'s MALLET folder check accepts `bin` + `lib` (2.1) as well as `bin` + `class` (2.0.8), with a test; the download link, the MALLET reminder and the MALLET installation TIPS go back to GitHub's releases (mimno/Mallet).
+Built on `release/1.6.57` (7 Dec): `build-installers.yml` jlinks the pinned Temurin 17.0.21 JDK into `dist/NLP_Suite/jre` with the JRE's own 50 modules plus `jdk.jshell` (`--strip-debug --no-man-pages --no-header-files --compress=2`), and fails the build unless the result has exactly those 51 modules. `IO_libraries_util.MALLET_version_of_folder` accepts `bin` + `lib` (2.1) as well as `bin` + `class` (2.0.8); the download link, the file name (`mallet-2.1.1-bin.zip`, one zip for both systems) and the two MALLET TIPS point to GitHub (mimno/Mallet). Before a run, `topic_modeling_mallet_util.jshell_missing` stops a MALLET 2.1 run on a Java without `jdk.jshell` (a source checkout with a JRE) with a message, instead of MALLET's `NoClassDefFoundError: jdk/jshell/JShellException`. The release check's sweep gives the candidate MALLET 2.1.1 (checksum checked) and the baseline the 2021 build, so the compare lists any change in the topics.
 
 **Measured on the Mac** (5 Dec, Temurin 17.0.21): the runtime is 63 MB on disk without jshell, 75 MB with (43 and 52 MB compressed; the full JDK would be 177 MB compressed). The jshell runtime gives byte-identical output to Temurin's JRE for seven CoreNLP 4.6.0 pipelines (pcfg and nn parsers, coref + quote, gender, sentiment, OpenIE, NER/dates) on three sample texts, and for MALLET 2.0.8; MALLET 2.1.1 runs on it and matches 2.0.8's topics and document proportions (seed 1, one thread).
 
-**Still to check:** Windows (`mallet.bat`, the jlink build on the Windows runner), and a sweep recipe that downloads MALLET so the release check covers topic modeling.
+**Still to check:** the jlink step on the Windows runner (the release check's build), and `mallet.bat` on Windows by hand (PLAN, Windows check).
+
+**Could go further** (Cora to decide): MALLET 2.1.1 is 3.6 MB unpacked and Apache 2.0, so the zip could ship it in a `mallet/` folder beside `jre/`, and topic modeling via MALLET would need no setup at all.
 
 ### Knowledge graphs, lexicons, utilities
 

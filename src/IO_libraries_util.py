@@ -407,7 +407,22 @@ Google_Earth_download = (
     "https://www.google.com/earth/download/gep/agree.html?hl=en-GB"  # Mac dmg file; Windows exe file
 )
 Java_download = "https://www.oracle.com/java/technologies/downloads/archive/"
-MALLET_download = "http://mallet.cs.umass.edu/download.php"  # Mac tar-gz file; Windows zip file
+# MALLET 2.1 is released on GitHub (mimno/Mallet), one zip for every system; it needs jdk.jshell, which the Java
+# runtime in the download has since 1.6.57 (build-installers.yml jlinks it)
+MALLET_download = "https://github.com/mimno/Mallet/releases"
+
+
+def MALLET_version_of_folder(fileList):
+    """Which MALLET a folder holds, from its subfolder names: "2.0.8" (bin and class), "2.1" (bin and lib, the
+    layout since 2.1), or None (not a MALLET folder)."""
+    names = set(fileList)
+    if "bin" not in names:
+        return None
+    if "class" in names:
+        return "2.0.8"
+    if "lib" in names:
+        return "2.1"
+    return None
 WordNet_download = "https://wordnet.princeton.edu/download/current-version"  # Mac tar-gz file; Windows exe file
 
 
@@ -627,7 +642,7 @@ def check_inputExternalProgramFile(calling_script, software_dir, programName, re
     # MALLET
     if programName == "MALLET":
         # check that MALLET has no spaces in path
-        if ("bin" in fileList and "class" in fileList) and " " not in software_dir:
+        if MALLET_version_of_folder(fileList) and " " not in software_dir:
             return True
         # check that MALLET has no spaces in path
         if " " in software_dir:
@@ -648,9 +663,8 @@ def check_inputExternalProgramFile(calling_script, software_dir, programName, re
             wrong_dir_msg
             + "\n\nThe "
             + programName.upper()
-            + " directory should contain, among other things, the subdirectories 'bin' and 'class'.\n\nMALLET 2.1"
-            " (a folder with 'bin' and 'lib' but no 'class') is not supported yet: it needs a full Java Development Kit,"
-            " which the NLP Suite does not include. Use MALLET 2.0.8 from " + MALLET_download
+            + " directory should contain, among other things, the subdirectories 'bin' and 'lib' (MALLET 2.1) or"
+            " 'bin' and 'class' (MALLET 2.0.8). Download MALLET from " + MALLET_download
         )
         message = directory_content + unarchive_msg + select_directory_msg
 
@@ -966,7 +980,7 @@ def display_download_installation_messages(
     # Stanford CoreNLP zip file for both Mac and Windows
     # Gephi Mac dmg file; Windows exe file
     # Google Earth Pro Mac dmg file; Windows exe file
-    # MALLET Mac tar-gz file; Windows zip file
+    # MALLET one zip file for Mac and Windows (since 2.1)
     # WordNet Mac tar-gz file; Windows exe file
 
     # setup general variables -----------------------------------------------------------------------------
@@ -988,8 +1002,8 @@ def display_download_installation_messages(
             software_extension = ".dmg"
             file_name = "Arm 64 DMG Installer"
         elif software_name == "MALLET":
-            software_extension = ".tar-gz"
-            file_name = "mallet-2.0.8.tar-gz"
+            software_extension = ".zip"  # one zip for every system since 2.1
+            file_name = "mallet-2.1.1-bin.zip"
         elif software_name == "Stanford CoreNLP":
             software_extension = ".zip"  # both Mac & Windows
             file_name = "the latest available CoreNLP zip file"
@@ -1010,7 +1024,7 @@ def display_download_installation_messages(
             file_name = "Windows x64 Installer"
         elif software_name == "MALLET":
             software_extension = ".zip"
-            file_name = "mallet-2.0.8.zip"
+            file_name = "mallet-2.1.1-bin.zip"
         elif software_name == "Stanford CoreNLP":
             software_extension = ".zip"  # both Mac & Windows
             file_name = "the latest available CoreNLP zip file"

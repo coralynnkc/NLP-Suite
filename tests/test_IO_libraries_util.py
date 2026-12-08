@@ -154,3 +154,14 @@ def test_downloaded_suite_does_not_offer_java(iolib):
     assert "Java (JDK)" not in iolib.external_software_choices(downloaded=True)
     assert "Java (JDK)" in iolib.external_software_choices(downloaded=False)
     assert iolib.external_software_choices(downloaded=True)[:3] == ["Stanford CoreNLP", "Gephi", "Google Earth Pro"]
+
+
+# MALLET 2.1 (bin and lib, no class) was refused as "not supported yet" until the download's Java had jdk.jshell
+# (1.6.57)
+
+
+def test_mallet_folders_of_both_layouts_are_recognized(iolib):
+    assert iolib.MALLET_version_of_folder(["bin", "class", "lib", "sample-data"]) == "2.0.8"
+    assert iolib.MALLET_version_of_folder(["bin", "lib", "stoplists", "README.md"]) == "2.1"
+    assert iolib.MALLET_version_of_folder(["lib", "class"]) is None
+    assert iolib.MALLET_version_of_folder(["bin", "docs"]) is None

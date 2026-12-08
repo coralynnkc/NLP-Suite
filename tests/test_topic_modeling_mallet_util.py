@@ -82,3 +82,42 @@ def test_a_bare_java_leaves_the_environment_alone():
     environ = {"PATH": "/usr/bin"}
     assert mallet.java_env("java", environ) == environ
     assert mallet.java_env("java.exe", environ) == environ
+
+
+# MALLET 2.1 needs jdk.jshell; on a Java without it every command stopped with NoClassDefFoundError, and the user
+# saw only that the outputs were missing. Now the run stops first and says why (1.6.57).
+
+
+def test_jshell_is_found_in_list_modules_output():
+    assert mallet.java_has_jshell("java.base@17.0.21\njdk.jshell@17.0.21\njdk.zipfs@17.0.21\n")
+    assert not mallet.java_has_jshell("java.base@17.0.21\njdk.jshell.extra@1\n")
+    assert not mallet.java_has_jshell("")
+
+
+def test_only_mallet_2_1_on_a_java_without_jshell_is_stopped(tmp_path, monkeypatch):
+    import subprocess
+    import types
+
+    layouts = {"old": "2.0.8", "new": "2.1"}
+    for name in layouts:
+        (tmp_path / name).mkdir()
+    runs = []
+
+    def fake_run(cmd, **kw):
+        runs.append(cmd)
+        return types.SimpleNamespace(returncode=0, stdout=fake_run.stdout)
+
+    monkeypatch.setattr(mallet.subprocess, "run", fake_run)
+    for name, version in layouts.items():
+        monkeypatch.setattr(mallet.IO_libraries_util, "MALLET_version_of_folder", lambda names, v=version: v)
+        fake_run.stdout = "java.base@17\n"
+        assert mallet.jshell_missing(str(tmp_path / name), "java") is (version == "2.1")
+        fake_run.stdout = "java.base@17\njdk.jshell@17\n"
+        assert mallet.jshell_missing(str(tmp_path / name), "java") is False
+    assert len(runs) == 2  # Java is asked only for the 2.1 folder
+
+    def broken(cmd, **kw):
+        raise subprocess.TimeoutExpired(cmd, 60)
+
+    monkeypatch.setattr(mallet.subprocess, "run", broken)
+    assert mallet.jshell_missing(str(tmp_path / "new"), "java") is False  # cannot tell: let MALLET run

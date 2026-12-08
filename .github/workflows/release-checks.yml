@@ -218,9 +218,29 @@ jobs:
           else
             echo "::warning::No CoreNLP: its recipes will be SKIPPED"
           fi
-          if curl -fSL --connect-timeout 30 --retry 2 -o mallet.tgz https://github.com/mimno/Mallet/releases/download/v202108/Mallet-202108-bin.tar.gz \
-             && tar -xzf mallet.tgz -C ext && rm mallet.tgz; then
-            echo "MALLET,$(winpath "$(ls -d "$PWD"/ext/Mallet-* | head -1)")," >> external_config.csv
+          # The candidate gets MALLET 2.1.1, what the TIPS send users to since 1.6.57; it needs jdk.jshell, which the
+          # candidate's jlinked Java has. The baseline keeps the 2021 build (the 2.0.8 layout, bin + class): its
+          # Java has no jdk.jshell, and its folder check refuses 2.1. The compare then lists any topic changes.
+          if [ "${{ matrix.which }}" = "cand" ]; then
+            MALLET_URL=https://github.com/mimno/Mallet/releases/download/v2.1.1/mallet-2.1.1-bin.zip
+            MALLET_SHA=f8a8c6be364d2cceda91534fef0045442fec920741c6fb256d68bb15f983910a
+          else
+            MALLET_URL=https://github.com/mimno/Mallet/releases/download/v202108/Mallet-202108-bin.tar.gz
+            MALLET_SHA=""
+          fi
+          MALLET_FILE="mallet_dl.${MALLET_URL##*.}"
+          if curl -fSL --connect-timeout 30 --retry 2 -o "$MALLET_FILE" "$MALLET_URL"; then
+            if [ -n "$MALLET_SHA" ]; then
+              if command -v sha256sum >/dev/null; then GOT=$(sha256sum "$MALLET_FILE" | cut -d' ' -f1)
+              else GOT=$(shasum -a 256 "$MALLET_FILE" | cut -d' ' -f1); fi
+              GOT="${GOT#\\}"
+              if [ "$GOT" != "$MALLET_SHA" ]; then echo "::error::$MALLET_URL has SHA256 $GOT, expected $MALLET_SHA"; exit 1; fi
+            fi
+            if [ "${MALLET_FILE##*.}" = "zip" ]; then python -m zipfile -e "$MALLET_FILE" ext; else tar -xzf "$MALLET_FILE" -C ext; fi
+            rm "$MALLET_FILE"
+            MALLET_DIR=$(ls -d "$PWD"/ext/[Mm]allet-* | head -1)
+            chmod +x "$MALLET_DIR/bin/mallet"   # python's zipfile drops the executable bit
+            echo "MALLET,$(winpath "$MALLET_DIR")," >> external_config.csv
           else
             echo "::warning::No MALLET: its recipes will be SKIPPED"
           fi

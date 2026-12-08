@@ -97,6 +97,24 @@ def java_env(java_executable, environ):
     return env
 
 
+def java_has_jshell(list_modules_output):
+    """True if `java --list-modules` printed jdk.jshell, the module MALLET 2.1 needs (each line "name@version")."""
+    return any(line.strip().split("@")[0] == "jdk.jshell" for line in list_modules_output.splitlines())
+
+
+def jshell_missing(MALLETDir, java_executable):
+    """True when the folder is MALLET 2.1 and the Java it will run on has no jdk.jshell, so every MALLET command
+    would stop with NoClassDefFoundError: jdk/jshell/JShellException. The download's Java has it since 1.6.57;
+    a Java runtime (JRE) installed separately, for a run from source, does not. False when it cannot tell."""
+    try:
+        if IO_libraries_util.MALLET_version_of_folder(os.listdir(MALLETDir)) != "2.1":
+            return False
+        out = subprocess.run([java_executable, "--list-modules"], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return out.returncode == 0 and not java_has_jshell(out.stdout)
+
+
 def mallet_outputs_missing(keys_file, composition_file):
     """The expected MALLET outputs that do not exist. EITHER missing means MALLET failed (the check used
     to fire only when BOTH were missing)."""
@@ -141,6 +159,16 @@ def run_MALLET(inputDir, outputDir, openOutputFiles, chartPackage, dataTransform
         return
 
     set_MALLET_HOME(MALLETDir)
+
+    if jshell_missing(MALLETDir, IO_libraries_util.get_java_executable()):
+        mb.showerror(
+            title="MALLET 2.1 needs a full Java",
+            message="MALLET 2.1 needs Java's jdk.jshell module, which the Java this NLP Suite runs on does not have"
+            " (a Java runtime, JRE, rather than a Java Development Kit, JDK).\n\nThe downloaded NLP Suite comes with"
+            " a Java that has it. If you run the NLP Suite from source, install a JDK (for example Temurin 17), or"
+            " use MALLET 2.0.8 instead.",
+        )
+        return
 
     filesToOpen = []
 

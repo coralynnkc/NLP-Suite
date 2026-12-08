@@ -275,61 +275,71 @@ jobs:
           "$PYTHON" -c "import pandas, numpy, scipy, sklearn, gensim, nltk, torch, transformers, spacy, stanza, bertopic, numba, joblib, sympy; print('imports OK after removing tests')"
           echo "Bundled portable Python environment"
 
-      - name: Bundle Java runtime (JRE) for Stanford CoreNLP tools
+      - name: Bundle Java runtime (JRE) for Stanford CoreNLP tools and MALLET
         shell: bash
         run: |
           set -euo pipefail
           # The portable app has no system Java; Stanford CoreNLP tools (spell checker, coreference,
-          # gender, sentiment, all CoreNLP parsers) need it. Bundle a Temurin JRE at dist/NLP_Suite/jre;
-          # IO_libraries_util.get_java_executable() finds <app>/jre/bin/java at runtime.
+          # gender, sentiment, all CoreNLP parsers) and MALLET need it. A runtime is built at
+          # dist/NLP_Suite/jre; IO_libraries_util.get_java_executable() finds <app>/jre/bin/java at runtime.
+          # Since 1.6.57 it is jlinked from the JDK: Temurin's JRE lacks jdk.jshell, which MALLET 2.1 needs
+          # (NoClassDefFoundError: jdk/jshell/JShellException). The modules are the JRE's own 50 plus
+          # jdk.jshell (future-work, MALLET 2.1: 52 MB compressed on the Mac, against 43 for the JRE and 177
+          # for the whole JDK; CoreNLP output byte-identical to the JRE's).
           JRE_DIR="dist/NLP_Suite/jre"
-          # A pinned release with its published SHA256, so every build of a tag ships the same Java. (The
-          # Adoptium "latest" URL used before could ship a different JRE on a rebuild, unchecked.)
-          # 17.0.21+9 is what v1.6.41 shipped. To update: the release names are listed at
-          #   https://api.adoptium.net/v3/info/release_names?release_type=ga&version=%5B17%2C18%29&image_type=jre
+          # A pinned release with its published SHA256, so every build of a tag ships the same Java.
+          # 17.0.21+9 is what v1.6.41 shipped (as the JRE). To update: the release names are listed at
+          #   https://api.adoptium.net/v3/info/release_names?release_type=ga&version=%5B17%2C18%29&image_type=jdk
           # and each file's name and checksum at
-          #   https://api.adoptium.net/v3/assets/release_name/eclipse/<release, + as %2B>?image_type=jre&os=<mac|windows>
-          JRE_RELEASE="jdk-17.0.21+9"
+          #   https://api.adoptium.net/v3/assets/release_name/eclipse/<release, + as %2B>?image_type=jdk&os=<mac|windows>
+          JDK_RELEASE="jdk-17.0.21+9"
           if [ "$RUNNER_OS" = "macOS" ]; then
-            if [ "$(uname -m)" != "arm64" ]; then echo "::error::Only the Apple Silicon JRE is listed in this step."; exit 1; fi
+            if [ "$(uname -m)" != "arm64" ]; then echo "::error::Only the Apple Silicon JDK is listed in this step."; exit 1; fi
             EXT="tar.gz"
-            JRE_FILE="OpenJDK17U-jre_aarch64_mac_hotspot_17.0.21_9.tar.gz"
-            JRE_SHA="a5ab5bacd6e719d5a5570580ed14dceb2ed532208a39af927906b9742da1745e"
+            JDK_FILE="OpenJDK17U-jdk_aarch64_mac_hotspot_17.0.21_9.tar.gz"
+            JDK_SHA="78b08c7f5a0598242d5719c022e19479cb4a3aa45c37c19726a757a469ed1c15"
           else
             EXT="zip"
-            JRE_FILE="OpenJDK17U-jre_x64_windows_hotspot_17.0.21_9.zip"
-            JRE_SHA="fe4656bd78fb09812dc38c49da777f79cc33e7ee435a254be82f9e7f40d9d117"
+            JDK_FILE="OpenJDK17U-jdk_x64_windows_hotspot_17.0.21_9.zip"
+            JDK_SHA="98518ecf554465057ee5509462631deeee374bc368c12a411d225cd29381f84b"
           fi
-          URL="https://github.com/adoptium/temurin17-binaries/releases/download/${JRE_RELEASE/+/%2B}/${JRE_FILE}"
-          echo "Downloading Temurin JRE ${JRE_RELEASE}: $URL"
+          # Temurin 17's JRE image, module for module (java --list-modules), plus jdk.jshell for MALLET 2.1
+          MODULES="java.base,java.compiler,java.datatransfer,java.desktop,java.instrument,java.logging,java.management,java.management.rmi,java.naming,java.net.http,java.prefs,java.rmi,java.scripting,java.se,java.security.jgss,java.security.sasl,java.smartcardio,java.sql,java.sql.rowset,java.transaction.xa,java.xml,java.xml.crypto,jdk.accessibility,jdk.charsets,jdk.crypto.cryptoki,jdk.crypto.ec,jdk.dynalink,jdk.httpserver,jdk.incubator.foreign,jdk.incubator.vector,jdk.internal.vm.ci,jdk.internal.vm.compiler,jdk.internal.vm.compiler.management,jdk.jdwp.agent,jdk.jfr,jdk.jsobject,jdk.localedata,jdk.management,jdk.management.agent,jdk.management.jfr,jdk.naming.dns,jdk.naming.rmi,jdk.net,jdk.nio.mapmode,jdk.sctp,jdk.security.auth,jdk.security.jgss,jdk.unsupported,jdk.xml.dom,jdk.zipfs,jdk.jshell"
+          URL="https://github.com/adoptium/temurin17-binaries/releases/download/${JDK_RELEASE/+/%2B}/${JDK_FILE}"
+          echo "Downloading Temurin JDK ${JDK_RELEASE}: $URL"
           # Use WORKSPACE-RELATIVE paths, NOT /tmp. On the Windows runner, Git Bash's curl writes to
           # the MSYS /tmp, but native Windows python resolves '/tmp/jre.zip' as C:\tmp\jre.zip -- a
           # different location -- so extraction failed with FileNotFoundError. Relative paths resolve
           # to the same working directory for both the MSYS and native toolchains.
-          curl -fSL "$URL" -o "jre_dl.${EXT}"
-          if command -v sha256sum >/dev/null; then GOT=$(sha256sum "jre_dl.${EXT}" | cut -d' ' -f1)
-          else GOT=$(shasum -a 256 "jre_dl.${EXT}" | cut -d' ' -f1); fi
+          curl -fSL "$URL" -o "jdk_dl.${EXT}"
+          if command -v sha256sum >/dev/null; then GOT=$(sha256sum "jdk_dl.${EXT}" | cut -d' ' -f1)
+          else GOT=$(shasum -a 256 "jdk_dl.${EXT}" | cut -d' ' -f1); fi
           GOT="${GOT#\\}"
-          if [ "$GOT" != "$JRE_SHA" ]; then
-            echo "::error::$JRE_FILE has SHA256 $GOT, expected $JRE_SHA. The download is corrupt or was changed; do not ship it."
+          if [ "$GOT" != "$JDK_SHA" ]; then
+            echo "::error::$JDK_FILE has SHA256 $GOT, expected $JDK_SHA. The download is corrupt or was changed; do not ship it."
             exit 1
           fi
-          echo "SHA256 OK: $JRE_FILE"
-          rm -rf jre_extract; mkdir -p jre_extract
+          echo "SHA256 OK: $JDK_FILE"
+          rm -rf jdk_extract; mkdir -p jdk_extract
           if [ "$EXT" = "zip" ]; then
-            python -c "import zipfile; zipfile.ZipFile('jre_dl.zip').extractall('jre_extract')"
-            JAVA_BIN=$(find jre_extract -type f -name java.exe | head -1)
+            python -c "import zipfile; zipfile.ZipFile('jdk_dl.zip').extractall('jdk_extract')"
+            JLINK=$(find jdk_extract -type f -name jlink.exe | head -1)
           else
-            tar -xzf "jre_dl.tar.gz" -C jre_extract
-            JAVA_BIN=$(find jre_extract -type f -name java | head -1)
+            tar -xzf "jdk_dl.tar.gz" -C jdk_extract
+            JLINK=$(find jdk_extract -type f -name jlink | head -1)
           fi
-          if [ -z "${JAVA_BIN:-}" ]; then echo "ERROR: java not found in extracted JRE"; exit 1; fi
-          HOME_DIR=$(dirname "$(dirname "$JAVA_BIN")")   # .../bin/java -> Home
-          rm -rf "$JRE_DIR"; mkdir -p "$JRE_DIR"
-          cp -R "$HOME_DIR/." "$JRE_DIR/"
-          "$JRE_DIR/bin/$(basename "$JAVA_BIN")" -version
-          rm -rf jre_extract "jre_dl.${EXT}"   # keep the workspace clean for the archive step
-          echo "Bundled Temurin JRE ${JRE_RELEASE} at $JRE_DIR"
+          if [ -z "${JLINK:-}" ]; then echo "ERROR: jlink not found in extracted JDK"; exit 1; fi
+          HOME_DIR=$(dirname "$(dirname "$JLINK")")   # .../bin/jlink -> Home
+          rm -rf "$JRE_DIR"; mkdir -p "$(dirname "$JRE_DIR")"
+          "$JLINK" --module-path "$HOME_DIR/jmods" --add-modules "$MODULES" --output "$JRE_DIR" \
+            --strip-debug --no-man-pages --no-header-files --compress=2
+          JAVA_EXE="$JRE_DIR/bin/java"; [ "$EXT" = "zip" ] && JAVA_EXE="$JRE_DIR/bin/java.exe"
+          "$JAVA_EXE" -version
+          if ! "$JAVA_EXE" --list-modules | grep -q '^jdk.jshell@'; then echo "::error::jdk.jshell missing from $JRE_DIR"; exit 1; fi
+          N=$("$JAVA_EXE" --list-modules | wc -l | tr -d ' ')
+          if [ "$N" != "51" ]; then echo "::error::$JRE_DIR has $N modules, expected 51 (the JRE's 50 + jdk.jshell)"; exit 1; fi
+          rm -rf jdk_extract "jdk_dl.${EXT}"   # keep the workspace clean for the archive step
+          echo "Bundled a Java runtime jlinked from Temurin ${JDK_RELEASE} ($N modules) at $JRE_DIR"
 
       - name: Bundle VC++ runtime DLLs into portable env (Windows only)
         if: runner.os == 'Windows'
