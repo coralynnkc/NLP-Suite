@@ -18,6 +18,7 @@ import tkinter as tk
 import tkinter.messagebox as mb
 
 import GUI_IO_util
+import GUI_theme_util as theme
 import run_script_util
 
 extra_GUIs_var = tk.IntVar()
@@ -39,6 +40,11 @@ def run():
     outputDir = GUI_util.output_dir_path.get()
     corpus_statistics_options_menu_var = globals()["corpus_statistics_options_menu_var"].get()
     corpus_text_options_menu_var = globals()["corpus_text_options_menu_var"].get()
+    # the menus say "All" (1.6.58); the analyses below test for "*"
+    if corpus_statistics_options_menu_var == "All":
+        corpus_statistics_options_menu_var = "*"
+    if corpus_text_options_menu_var == "All":
+        corpus_text_options_menu_var = "*"
     openOutputFiles = GUI_util.open_csv_output_checkbox.get()
     chartPackage = GUI_util.charts_package_options_widget.get()
     dataTransformation = GUI_util.data_transformation_options_widget.get()
@@ -301,27 +307,27 @@ window.bind("<Escape>", clear)
 
 
 extra_GUIs_var.set(0)
-extra_GUIs_checkbox = tk.Checkbutton(
-    window,
-    text="GUIs available for more analyses",
-    variable=extra_GUIs_var,
-    onvalue=1,
-    offvalue=0,
+extra_GUIs_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "GUIs available for more analyses",
+    extra_GUIs_var,
     command=lambda: activate_all_options(),
-)
+)  # noqa: PLW0108 (activate_all_options is defined later)
 # extra_GUIs_checkbox.configure(state='disabled')
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, extra_GUIs_checkbox, True
 )
 
 extra_GUIs_menu_var.set("")
-extra_GUIs_menu = tk.OptionMenu(
-    window,
+extra_GUIs_menu = theme.menu_button(
+    GUI_IO_util.tool_parent(window),
+    [
+        "N-grams & Co-occurrences",
+        "CoNLL Table Analyzer (Open GUI)",
+        "Style Analysis (Open GUI)",
+        "Corpus Profiler (Open GUI)",
+    ],
     extra_GUIs_menu_var,
-    "N-grams & Co-occurrences",
-    "CoNLL Table Analyzer (Open GUI)",
-    "Style Analysis (Open GUI)",
-    "Corpus Profiler (Open GUI)",
 )
 extra_GUIs_menu.configure(state="disabled")
 # place widget with hover-over info
@@ -361,31 +367,31 @@ def open_GUI(*args):
 extra_GUIs_menu_var.trace_add("write", open_GUI)
 
 corpus_statistics_var.set(0)
-corpus_statistics_checkbox = tk.Checkbutton(
-    window,
-    text="Compute corpus statistics",
-    variable=corpus_statistics_var,
-    onvalue=1,
-    offvalue=0,
+corpus_statistics_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "Compute corpus statistics",
+    corpus_statistics_var,
     command=lambda: activate_all_options(),
-)
+)  # noqa: PLW0108 (activate_all_options is defined later)
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, corpus_statistics_checkbox, True
 )
 
-corpus_statistics_options_menu_var.set("*")
+corpus_statistics_options_menu_var.set("All")
 
-corpus_statistics_options_menu = tk.OptionMenu(
-    window,
+corpus_statistics_options_menu = theme.menu_button(
+    GUI_IO_util.tool_parent(window),
+    [
+        "All",
+        "Compute frequencies of sentences, words, syllables, and top-20 words",
+        "Compute sentence length",
+        "Compute line length",
+        "Compute TF-IDF (most distinctive words per document)",
+        "Compute Lexical diversity (TTR, MTLD, vocd-D)",
+        "Compute Readability scores (Flesch, Gunning Fog, Coleman-Liau)",
+        "Compute Word frequency distribution (Zipf's Law)",
+    ],
     corpus_statistics_options_menu_var,
-    "*",
-    "Compute frequencies of sentences, words, syllables, and top-20 words",
-    "Compute sentence length",
-    "Compute line length",
-    "Compute TF-IDF (most distinctive words per document)",
-    "Compute Lexical diversity (TTR, MTLD, vocd-D)",
-    "Compute Readability scores (Flesch, Gunning Fog, Coleman-Liau)",
-    "Compute Word frequency distribution (Zipf's Law)",
 )
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -409,8 +415,10 @@ corpus_options_menu_lb = tk.Label(window, text="Text options")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.style_corpus_text_options_menu_lb_pos, y_multiplier_integer, corpus_options_menu_lb, True
 )
-corpus_text_options_menu = tk.OptionMenu(
-    window, corpus_text_options_menu_var, "*", "Lemmatize words", "Exclude stopwords & punctuation"
+corpus_text_options_menu = theme.menu_button(
+    GUI_IO_util.tool_parent(window),
+    ["All", "Lemmatize words", "Exclude stopwords & punctuation"],
+    corpus_text_options_menu_var,
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.style_corpus_options_menu_men_pos, y_multiplier_integer, corpus_text_options_menu
@@ -429,14 +437,12 @@ def activate_corpus_options(*args):
 corpus_statistics_var.trace_add("write", activate_corpus_options)
 
 corpus_statistics_byPOS_var.set(0)
-corpus_statistics_byPOS_checkbox = tk.Checkbutton(
-    window,
-    text="Compute corpus statistics by POS (Part of Speech) tag value",
-    variable=corpus_statistics_byPOS_var,
-    onvalue=1,
-    offvalue=0,
+corpus_statistics_byPOS_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "Compute corpus statistics by POS (Part of Speech) tag value",
+    corpus_statistics_byPOS_var,
     command=lambda: activate_all_options(),
-)
+)  # noqa: PLW0108 (activate_all_options is defined later)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,

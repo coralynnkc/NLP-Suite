@@ -13,6 +13,7 @@ import tkinter as tk
 import tkinter.messagebox as mb
 
 import GUI_IO_util
+import GUI_theme_util as theme
 import GUI_util
 import IO_files_util
 
@@ -148,20 +149,18 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 csv_file = tk.Entry(window, width=GUI_IO_util.csv_file_width, textvariable=csv_file_var)
-csv_file.config(state="disabled")
+csv_file.configure(state="disabled")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, csv_file
 )
 
 
 extra_GUIs_var.set(0)
-extra_GUIs_checkbox = tk.Checkbutton(
-    window,
-    text="GUIs available for more analyses ",
-    variable=extra_GUIs_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: open_GUI(),
+extra_GUIs_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "GUIs available for more analyses ",
+    extra_GUIs_var,
+    command=lambda: open_GUI(),  # noqa: PLW0108 (open_GUI is defined later)
 )
 # extra_GUIs_checkbox.configure(state='disabled')
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -169,15 +168,17 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 extra_GUIs_menu_var.set("")
-extra_GUIs_menu = tk.OptionMenu(
-    window,
+extra_GUIs_menu = theme.menu_button(
+    GUI_IO_util.tool_parent(window),
+    [
+        "Semantic analysis (Open GUI)",
+        "Parsers & annotators (Open GUI)",
+        "N-grams & Co-Occurrences (Open GUI)",
+        "CoNLL table analyzer (Open GUI)",
+        "WordNet (Open GUI)",
+        "What's in Your Corpus (Open GUI)",
+    ],
     extra_GUIs_menu_var,
-    "Semantic analysis (Open GUI)",
-    "Parsers & annotators (Open GUI)",
-    "N-grams & Co-Occurrences (Open GUI)",
-    "CoNLL table analyzer (Open GUI)",
-    "WordNet (Open GUI)",
-    "What's in Your Corpus (Open GUI)",
 )
 extra_GUIs_menu.configure(state="disabled")
 # place widget with hover-over info
@@ -219,8 +220,9 @@ def open_GUI(*args):
 extra_GUIs_menu_var.trace_add("write", open_GUI)
 
 check_nom_verb_ending_var.set(1)
-check_nom_verb_ending_checkbox = tk.Checkbutton(window, variable=check_nom_verb_ending_var, onvalue=1, offvalue=0)
-check_nom_verb_ending_checkbox.config(text="Check the nominalized verb ending")
+check_nom_verb_ending_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window), "Check the nominalized verb ending", check_nom_verb_ending_var
+)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
