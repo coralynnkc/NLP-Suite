@@ -2495,7 +2495,7 @@ def GUI_bottom(
     # menu (the NLP menu, the setup windows) it is a small Reminders menu in the bar.
     global reminder_titles
     reminder_titles = reminders_util.getReminders_list(scriptName, True)
-    reminders_error = reminder_titles is None  # a faulty reminders.csv: said after the window is built, below
+    reminders_error = reminder_titles is None  # a faulty lib/reminders.csv: said after the window is built, below
     reminder_titles = reminder_titles or []
     has_setup_menu = (
         "NLP_menu_main" not in scriptName

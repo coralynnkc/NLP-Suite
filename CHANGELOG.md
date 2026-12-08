@@ -5,6 +5,7 @@ on the corresponding GitHub Release page (the top section is added automatically
 release workflow). Keep the newest version's section at the very top and update it before tagging.
 
 ## Unreleased (1.6.58): the look of every window
+- **Reminders: new texts reach you, and the useful ones are on.** The reminder texts now come with each release, and your own on/off choices are kept apart (in reminders/reminders_choices.json), so an update brings new and corrected reminders without undoing the ones you turned off; choices made in an earlier release are carried over. Releases until now shipped almost every reminder turned off: the warnings worth seeing once are now on (long CoreNLP and geocoding runs, results to read with care, output saved somewhere unexpected), and the ones that only describe a window, or popped up each time it opened, are off. Answer No to "see this message again?" to turn one off, or use the reminders menu.
 - The "? HELP" button that started every row is an ⓘ: point at it to read the row's help, or click it to open the help in a window as before. Every window's content moves left into the room it frees, the tools on the old fixed layout too. The ⓘ is never taller than a button, so rows do not grow on Windows.
 - The release label says what it means, on one line under the logo: "1.6.57 (up to date)", or "1.6.57 (1.6.58 available)" in red when there is an update, in place of "Release 1.6.57/1.6.58"; "(checking…)" while GitHub is asked, "(offline)" without internet.
 - The welcome text is centred on the window.

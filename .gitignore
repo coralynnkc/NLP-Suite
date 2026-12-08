@@ -75,3 +75,6 @@ test_data/
 
 # MALLET, downloaded on first use in a source checkout (topic_modeling_mallet_util.ensure_MALLET)
 /mallet/
+
+# Each user's reminder choices (the texts are in lib/reminders.csv since 1.6.58)
+/reminders/

@@ -15,7 +15,7 @@ Decided by Cora on 7 Dec: two releases and the documentation site are the goal; 
    - Maverick as a coreference option, vendored like fastcoref; ship it only if it beats fastcoref and Stanza on our fiction [NER and coreference]
    - the classifier on the configurable embeddings; characters from coreference, not only names (the character tools were checked by hand on 7 Dec and are fine)
    - re-time a fresh unzip's first BERTopic run on Windows [Performance]; GLiNER in the course (a TIPS session)
-3. **Release: UI** [UI overhaul]. First `ui/chrome-fixes` (the ⓘ, version label, "Paste text…", RUN and CLOSE in the corner): check it on Windows (finding #20), then the rest of "Content and chrome first". Then the first-run experience (#580) and running-time estimates in the reminders (#883, #547).
+3. **Release: UI** [UI overhaul], on `ctk/1.6.58` (from `release/1.6.57` with `ui/chrome-fixes` merged; reminders split done, the `config/` CSVs left). First `ui/chrome-fixes` (the ⓘ, version label, "Paste text…", RUN and CLOSE in the corner): check it on Windows (finding #20), then the rest of "Content and chrome first". Then the first-run experience (#580) and running-time estimates in the reminders (#883, #547).
 4. **The documentation site in place of the wiki** (Docusaurus) [Documentation site]. Tell Roberto before switching.
 
 ## Later, or not at all

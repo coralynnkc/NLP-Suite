@@ -7,7 +7,7 @@ Suite (IO_libraries_util, the Java TIPS) takes from Eclipse Temurin. The reminde
 import os
 
 _ROOT = os.path.join(os.path.dirname(__file__), "..")
-_FILES = [os.path.join(_ROOT, "src", "reminders_util.py"), os.path.join(_ROOT, "reminders", "reminders.csv")]
+_FILES = [os.path.join(_ROOT, "src", "reminders_util.py"), os.path.join(_ROOT, "lib", "reminders.csv")]
 
 
 def test_no_reminder_points_to_java_com():

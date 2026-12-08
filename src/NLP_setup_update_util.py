@@ -152,8 +152,8 @@ def git_folder_is_damaged(error):
     return "dubious ownership" not in text and any(e in text for e in _DAMAGED_GIT_ERRORS)
 
 
-# The user's own data in a source checkout. config/ is ignored (since 1.6.48); reminders/reminders.csv is
-# tracked, so an update must leave both where they are instead of stashing them.
+# The user's own data in a source checkout, ignored by git: config/ (since 1.6.48) and reminders/ (since 1.6.58, when
+# the reminder texts moved to lib/reminders.csv); an update leaves both where they are instead of stashing them.
 USER_DATA_PATHS = ("config", "reminders")
 
 
@@ -342,7 +342,8 @@ def update_self(GitHub_release_version):
         ["git", "remote", "add", "-m", "current-stable", "-f", "origin", "https://github.com/NLP-Suite/NLP-Suite.git"],
         ["git", "checkout", "-f", "current-stable"],
     )
-    # 'checkout -f' writes current-stable over the tracked files, reminders.csv among them: keep the user's copy
+    # 'checkout -f' wrote current-stable over reminders/reminders.csv while it was tracked (to 1.6.57): keep the user's
+    # copy, from which 1.6.58 carries over their reminder choices
     reminders = os.path.join(NLPPath, "reminders", "reminders.csv")
     saved_reminders = None
     if os.path.isfile(reminders):
