@@ -164,6 +164,14 @@ def card(parent):
     return frame
 
 
+def row_frame(parent):
+    """A transparent frame holding a label and its value side by side (pack them left), placed as one widget, so
+    the grid keeps the value beside its label instead of in a column past the window's longest tick (1.6.58)."""
+    import customtkinter as ctk
+
+    return ctk.CTkFrame(parent, fg_color="transparent", corner_radius=0)
+
+
 def label(parent, text, bold=False, muted=False, size=13):
     import customtkinter as ctk
 
@@ -301,7 +309,10 @@ def menu_button(parent, values, variable=None, title=None, command=None, *, plac
     add_chevron(b)
 
     def fit(*_):  # the label, then room for the chevron: CTk sizes a button to its text and drops trailing spaces
-        b.configure(width=b.cget("font").measure(b.cget("text")) + 40)
+        # measured from the variable, not the button: Tcl runs the newest trace first, so this ran before the
+        # trace that sets the text and sized the button to its previous value (a longer one was clipped)
+        text = menu_text(title or variable.get() or placeholder)
+        b.configure(width=b.cget("font").measure(text) + 40)
 
     fit()
     if title is None:
@@ -490,7 +501,7 @@ def stepper(parent, variable, *, low=0, high=None):
             self.entry = ctk.CTkEntry(
                 self,
                 textvariable=variable,
-                width=26,
+                width=34,  # three digits (a number of topics)
                 height=18,
                 border_width=0,
                 fg_color=CARD,

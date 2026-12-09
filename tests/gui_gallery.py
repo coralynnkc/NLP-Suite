@@ -97,6 +97,8 @@ def walk(widget, ox, oy):
         try:
             cx, cy = ox + ch.winfo_x(), oy + ch.winfo_y()
             manager = ch.winfo_manager()  # in_= frames, as in gui_layout_gate.py
+            if not manager:  # hidden (GUI_IO_util.show_when), so not on screen: its last geometry is stale
+                continue
             info = {'grid': ch.grid_info, 'place': ch.place_info, 'pack': ch.pack_info}.get(manager, dict)()
             rects.append((cx, cy, cx + ch.winfo_width(), cy + ch.winfo_height(), str(ch), str(info.get('in', ''))))
             # a CustomTkinter widget (or subclass) is one box, unless it is a frame holding others (as in the gate)

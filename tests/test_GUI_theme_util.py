@@ -127,6 +127,21 @@ def test_every_widget_builds_and_run_says_why_it_is_disabled():
         root.destroy()
 
 
+def test_a_menu_widens_to_a_longer_value_set_by_code():
+    # Tcl runs a variable's newest trace first: the width was measured before the text changed, so a longer
+    # value was clipped under the chevron (Word2Vec's "Do not plot word vectors", 1.6.58)
+    root = _real_tk()
+    try:
+        import tkinter as tk
+
+        var = tk.StringVar(value="Plot")
+        menu = theme.menu_button(root, ["Plot", "Do not plot word vectors"], var)
+        var.set("Do not plot word vectors")
+        assert menu.cget("width") == menu.cget("font").measure("Do not plot word vectors") + 40
+    finally:
+        root.destroy()
+
+
 def test_the_paths_lay_out_side_by_side_or_stacked():
     root = _real_tk()
     try:
