@@ -272,7 +272,8 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=2,
 )  # to be added for full display
 
-GUI_label = "Graphical User Interface (GUI) for Coreference PRONOMINAL Resolution (via CoreNLP, Stanza or BERT) and Manual Editing"
+# the long title set the window's width; the subtitle and the package menu say the rest (batch 3 review question 2)
+GUI_label = "Graphical User Interface (GUI) for Coreference Resolution"
 config_filename = "NLP_default_IO_config.csv"
 head, scriptName = os.path.split(os.path.basename(__file__))
 
@@ -329,27 +330,28 @@ continue_manual_Coref_var = tk.IntVar()
 corefed_txt_file_var = tk.StringVar()
 
 
-def open_GUI():
-    run_script_util.run_script("file_checker_converter_cleaner_main.py")
+# the file checker was a full-width button above the options (batch 3 review question 3, as in Parsers & annotators)
+OTHER_TOOLS = {"File checking & cleaning": "file_checker_converter_cleaner_main.py"}
+other_tool_var = tk.StringVar()
+other_tool_flag = tk.IntVar()
 
 
-pre_processing_button = theme.button(
-    GUI_IO_util.tool_parent(window), "Pre-processing tools (file checking & cleaning)", command=open_GUI
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
+def open_other_tool(*_):
+    script = OTHER_TOOLS.get(other_tool_var.get())
+    if script:
+        run_script_util.run_script(script)
+
+
+other_tool_var.trace_add("write", open_other_tool)
+_, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
-    GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
-    pre_processing_button,
-    row_help="Click on the 'Pre-processing tools' button to open the GUI where you will be able to perform a variety "
-    "of\n   file checking options (e.g., utf-8 encoding compliance of your corpus or sentence length);\n   file cleaning "
-    "options (e.g., convert non-ASCII apostrophes & quotes and % to percent).\n\nNon utf-8 compliant texts are likely "
-    "to lead to code breakdown in various algorithms.\n\nASCII apostrophes & quotes (the slanted punctuation symbols "
-    "of Microsoft Word), will not break any code but they will display in a csv document as weird characters.\n\n% "
-    "signs will lead to code breakdon of Stanford CoreNLP.\n\nSentences without an end-of-sentence marker (. ! ?) in "
-    "Stanford CoreNLP will be processed together with the next sentence, potentially leading to very long sentences."
-    "\n\nSentences longer than 70 or 100 words may pose problems to Stanford CoreNLP (the average sentence length of "
-    "modern English is 20 words). Please, read carefully the TIPS_NLP_Stanford CoreNLP memory issues.pdf.",
+    list(OTHER_TOOLS),
+    other_tool_var,
+    other_tool_flag,
+    text_info="Open another tool of the NLP Suite: file checking & cleaning before you resolve coreference (utf-8 "
+    "encoding, non-ASCII apostrophes and quotes, % signs and very long sentences, which can break Stanford CoreNLP). "
+    "It opens at once, without Run.",
 )
 
 # working on an earlier run's coreferenced file is its own tick, as Word2Vec's search of earlier distances (batch 2

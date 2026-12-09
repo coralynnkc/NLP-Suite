@@ -82,7 +82,8 @@ def run():
     config_filename = globals()["config_filename"]
     # "All packages" in the menu is "*" here, as the menu showed it until 1.6.58
     NER_package = "*" if NER_packages_var.get() == NER_packages_util.ALL_LABEL else NER_packages_var.get()
-    NER_entity_timeline = NER_entity_timeline_var.get()
+    timeline_only = NER_package == TIMELINE_ONLY
+    NER_entity_timeline = NER_entity_timeline_var.get() or timeline_only
     # GLiNER chosen on its own: the user's own entity types ("*" asks for the tags only)
     own_types = NER_own_types_var.get().strip() if "GLiNER" in NER_package else ""
     # the tags ticked (all the package's with none ticked); none with GLiNER's "Only these"
@@ -130,7 +131,7 @@ def run():
         )
         return
 
-    skip_NER_extraction = NER_entity_timeline and tags.strip() == "" and not own_types
+    skip_NER_extraction = timeline_only
 
     # "*" runs every package, GLiNER included; for another language it skips the English-only ones (1.6.57)
     run_packages, skipped_packages = NER_packages_util.packages_to_run(NER_package, language)
@@ -322,7 +323,7 @@ def run():
     # NER Entity Timeline (Stanza) -------------------------------------------------------------------------
 
     if NER_entity_timeline:
-        if "Stanza" not in NER_package and NER_package != "*":
+        if not timeline_only and "Stanza" not in NER_package and NER_package != "*":
             mb.showwarning(
                 title="NER Entity Timeline",
                 message="The NER Entity Timeline always uses Stanza as its NER engine, regardless of the NER package selected above ("
@@ -501,29 +502,33 @@ NER_entry_var = tk.StringVar()  # the tags run() extracts, comma-separated: kept
 GUI = ""
 
 
-def open_GUI1():
-    run_script_util.run_script("file_checker_converter_cleaner_main.py")
+# the file checker was a full-width button above the options (batch 3 review question 3, as in Parsers & annotators)
+OTHER_TOOLS = {"File checking & cleaning": "file_checker_converter_cleaner_main.py"}
+other_tool_var = tk.StringVar()
+other_tool_flag = tk.IntVar()
 
 
-pre_processing_button = theme.button(
-    GUI_IO_util.tool_parent(window), "Pre-processing tools (file checking & cleaning)", command=open_GUI1
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
+def open_other_tool(*_):
+    script = OTHER_TOOLS.get(other_tool_var.get())
+    if script:
+        run_script_util.run_script(script)
+
+
+other_tool_var.trace_add("write", open_other_tool)
+_, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
-    GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
-    pre_processing_button,
-    row_help="Click on the 'Pre-processing tools' button to open the GUI where you will be able to perform a variety "
-    "of\n   file checking options (e.g., utf-8 encoding compliance of your corpus or sentence length);\n   file cleaning "
-    "options (e.g., convert non-ASCII apostrophes & quotes and % to percent).\n\nNon utf-8 compliant texts are likely "
-    "to lead to code breakdown in various algorithms.\n\nASCII apostrophes & quotes (the slanted punctuation symbols "
-    "of Microsoft Word), will not break any code but they will display in a csv document as weird characters.\n\n% "
-    "signs will lead to code breakdon of Stanford CoreNLP.\n\nSentences without an end-of-sentence marker (. ! ?) in "
-    "Stanford CoreNLP will be processed together with the next sentence, potentially leading to very long sentences."
-    "\n\nSentences longer than 70 or 100 words may pose problems to Stanford CoreNLP (the average sentence length of "
-    "modern English is 20 words). Please, read carefully the TIPS_NLP_Stanford CoreNLP memory issues.pdf.",
+    list(OTHER_TOOLS),
+    other_tool_var,
+    other_tool_flag,
+    text_info="Open another tool of the NLP Suite: file checking & cleaning before you extract entities (utf-8 "
+    "encoding, non-ASCII apostrophes and quotes, % signs and very long sentences, which can break Stanford CoreNLP). "
+    "It opens at once, without Run.",
 )
 
+# the timeline alone was Reset with no tag added and the timeline ticked; with no tick meaning all tags, it is an
+# entry of the package menu (batch 3 review question 1)
+TIMELINE_ONLY = "Entity timeline only (Stanza)"
 NER_PACKAGES = [
     NER_packages_util.ALL_LABEL,
     "BERT (English language model)",
@@ -531,6 +536,7 @@ NER_PACKAGES = [
     "spaCy",
     "Stanford CoreNLP",
     "Stanza",
+    TIMELINE_ONLY,
 ]
 package_row = theme.row_frame(GUI_IO_util.tool_parent(window))
 theme.label(package_row, "NER package").pack(side="left", padx=(0, 10))
@@ -548,7 +554,8 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     row_help="Select the NER package you wish to use as NER annotator. 'All packages' runs the five, each with all "
     "its tags; for a corpus not in English it leaves out BERT and GLiNER, English models, which are greyed then.\n\n"
     "All NER annotators handle multi-word expressions (MWE), such as 'Harry Potter' as a single PERSON or 'United "
-    "States of America' as a single COUNTRY/GPE.",
+    "States of America' as a single COUNTRY/GPE.\n\n'Entity timeline only' extracts no tags: it runs only the "
+    "entity timeline (below), with Stanza.",
 )
 
 # the tags as a menu of ticks (1.6.58), in place of a menu, +, Reset and a greyed list of the tags added: one menu
@@ -714,7 +721,10 @@ window.bind("<FocusIn>", language_fit, add="+")
 tags_chosen()
 
 # only what applies shows (1.6.58): the package's tag scheme (all packages run every tag), GLiNER's own types
-GUI_IO_util.show_when(lambda: NER_packages_var.get() != NER_packages_util.ALL_LABEL, [NER_packages_var], tags_row)
+GUI_IO_util.show_when(
+    lambda: NER_packages_var.get() not in (NER_packages_util.ALL_LABEL, TIMELINE_ONLY), [NER_packages_var], tags_row
+)
+GUI_IO_util.show_when(lambda: NER_packages_var.get() != TIMELINE_ONLY, [NER_packages_var], NER_entity_timeline_checkbox)
 
 
 def show_scheme_menu(*_):

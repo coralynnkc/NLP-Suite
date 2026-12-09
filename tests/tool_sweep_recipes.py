@@ -144,6 +144,9 @@ add(
     )
 )
 
+# the entity timeline alone, an entry of the package menu (no tags extracted)
+add(R("NER_timeline_only", "NER_main", set=dict(NER_packages_var="Entity timeline only (Stanza)")))
+
 # ------------------------------------------------------------------ coreference
 for key, label in (("BERT_fastcoref", "BERT"), ("Stanza", "Stanza"), ("CoreNLP", "Stanford CoreNLP")):
     add(
