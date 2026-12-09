@@ -11,7 +11,6 @@ Decided by Cora on 7 Dec: two releases and the documentation site are the goal; 
 1. **Windows by hand, on 1.6.56, before classes** (Cora or a volunteer). Nobody has used the app on Windows since 1.6.42; the checklist is below. In the same session, check MALLET 2.1 on a Java runtime with `jdk.jshell`: `mallet.bat`, and one CoreNLP tool on that runtime [MALLET 2.1].
 2. **Release: tools and new models** [Outdated NLP tools and models]:
    - MALLET 2.1 [MALLET 2.1]: built on `release/1.6.57`; the release check's build and sweep are its Windows test
-   - newer embedding models in that setting (Qwen3-Embedding-0.6B, bge-small-en-v1.5; EmbeddingGemma if its terms allow), checked on the MTEB leaderboard [Embeddings and topics]
    - the classifier on the configurable embeddings; characters from coreference, not only names (the character tools were checked by hand on 7 Dec and are fine)
    - re-time a fresh unzip's first BERTopic run on Windows [Performance]; GLiNER in the course (a TIPS session)
 3. **Release: UI** [UI overhaul]. First `ui/chrome-fixes` (the ⓘ, version label, "Paste text…", RUN and CLOSE in the corner): check it on Windows (finding #20), then the rest of "Content and chrome first". Then the first-run experience (#580) and running-time estimates in the reminders (#883, #547).
