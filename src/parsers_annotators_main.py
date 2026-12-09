@@ -17,6 +17,7 @@ import tkinter.messagebox as mb
 
 import config_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_files_util
 import IO_user_interface_util
 import reminders_util
@@ -508,17 +509,39 @@ inputFilename = GUI_util.inputFilename
 input_main_dir_path = GUI_util.input_main_dir_path
 
 
+TASK_PARSER = "Parser (CoNLL table)"
+TASK_ANNOTATOR = "Annotator"
+# the annotators, under three headings the menu greys (picking a heading ran nothing but a warning)
+ANNOTATOR_HEADINGS = (
+    "Fundamental NLP tools (via CoreNLP, spaCy, Stanza)",
+    "Special annotators (via BERT, CoreNLP, spaCy, Stanza)",
+    "More special annotators (CoreNLP only)",
+)
+ANNOTATORS = [
+    ANNOTATOR_HEADINGS[0],
+    "Sentence splitter (with sentence length)",
+    "Lemma annotator",
+    "POS annotator",
+    "NER annotator",
+    ANNOTATOR_HEADINGS[1],
+    "Coreference PRONOMINAL resolution (via CoreNLP, Stanza, BERT)",
+    "Sentiment analysis",
+    "OpenIE - Relation triples extractor (via CoreNLP)",
+    "SVO extraction (via CoreNLP, spaCy, Stanza)",
+    ANNOTATOR_HEADINGS[2],
+    "Gender annotator (via CoreNLP)",
+    "Normalized NER date annotator (via CoreNLP)",
+    "Quote/dialogue annotator (via CoreNLP)",
+]
+
+
 def clear(e):
-    # package.set('Stanford CoreNLP')
-    # language.set("English")
-    parser_var.set(1)
-    parser_menu_var.set("Probabilistic Context Free Grammar (PCFG)")
-    annotators_var.set(0)
+    task_var.set(TASK_PARSER)
     annotators_menu_var.set("")
-    manual_Coref_checkbox.place_forget()  # invisible
-    open_GUI_checkbox.place_forget()  # invisible
-    Json_checkbox.place_forget()  # invisible
-    quote_checkbox.place_forget()  # invisible
+    Json_var.set(0)
+    quote_var.set(0)
+    manual_Coref_var.set(0)
+    CoNLL_table_analyzer_var.set(0)
     GUI_util.clear("Escape")
 
 
@@ -527,33 +550,31 @@ window.bind("<Escape>", clear)
 package = tk.StringVar()
 language = tk.StringVar()
 language_list = []
-CoreNLP_gender_annotator_var = tk.IntVar()
-split_files_var = tk.IntVar()
-quote_extractor_var = tk.IntVar()
 extra_GUIs_var = tk.IntVar()
 extra_GUIs_menu_var = tk.StringVar()
 manual_Coref_var = tk.IntVar()
-open_GUI_var = tk.IntVar()
+open_GUI_var = tk.IntVar()  # run() opens the Coreference GUI with it; that GUI is in Open another tool now
+task_var = tk.StringVar()
 parser_var = tk.IntVar()
 parser_menu_var = tk.StringVar()
 Json_var = tk.IntVar()
-
 CoNLL_table_analyzer_var = tk.IntVar()
-
 annotators_var = tk.IntVar()
 annotators_menu_var = tk.StringVar()
-
 quote_var = tk.IntVar()
-y_multiplier_integer_SV = 0  # used to set the parser widget on the proper GUI line
-y_multiplier_integer_SV1 = 0  # used to set the quote_var widget and coref widget on the proper GUI line
+
+OTHER_TOOLS = {
+    "File checking & cleaning": "file_checker_converter_cleaner_main.py",
+    "Coreference resolution": "coreference_main.py",
+    # was an annotator that opened its GUI on Run (batch 2 review question 2, as in Semantic analysis)
+    "Word embeddings (Word2Vec)": "word2vec_main.py",
+}
 
 
 def open_GUI(*args):
-    if extra_GUIs_menu_var.get() != "":
-        if "checking" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("file_checker_converter_cleaner_main.py")
-        elif "Coref" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("coreference_main.py")
+    script = OTHER_TOOLS.get(extra_GUIs_menu_var.get())
+    if script:
+        run_script_util.run_script(script)
 
 
 extra_GUIs_menu_var.trace_add("write", open_GUI)
@@ -562,261 +583,191 @@ extra_GUIs_var.set(0)
 extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
     y_multiplier_integer,
-    ["File checking & cleaning (Open GUI)", "Coreference resolution (Open GUI)"],
+    list(OTHER_TOOLS),
     extra_GUIs_menu_var,
     extra_GUIs_var,
-    text_info="Select other related types of analysis you wish to perform"
-    "\nThe selected GUI will open without having to press RUN",
+    text_info="Open another tool of the NLP Suite: file checking & cleaning before you parse; coreference resolution "
+    "with Stanza or BERT besides CoreNLP, and with manual editing; word embeddings with BERT or Gensim. It opens at "
+    "once, without Run.",
 )
 
-y_multiplier_integer_SV = y_multiplier_integer
-
-parser_checkbox = tk.Checkbutton(
-    window, variable=parser_var, onvalue=1, offvalue=0, command=lambda: activate_NLP_options()
-)
-# place widget with hover-over info
+# one Task menu in place of the Parser and Annotators ticks, which excluded one another with a popup (batch 2 review
+# question 4, as the Method menus); it sets parser_var and annotators_var, which run() reads
+task_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+theme.label(task_row, "Task").pack(side="left", padx=(0, 10))
+task_menu = theme.menu_button(task_row, [TASK_PARSER, TASK_ANNOTATOR], task_var)
+task_menu.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
     GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer_SV,
-    parser_checkbox,
-    True,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "If you wish to change the NLP package used (spaCy, Stanford CoreNLP, Stanza) and their available parsers, use the Setup dropdown menu at the bottom of this GUI",
-)
-
-available_parsers = ""
-
-parser_var.set(1)
-
-parsers = []
-
-if len(parsers) == 0:
-    parser_menu = tk.OptionMenu(window, parser_menu_var, parsers)
-    # parser_menu.configure(width=50)
-else:
-    parser_menu = tk.OptionMenu(window, parser_menu_var, *parsers)
-    # parser_menu.configure(width=50)
-#     # place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.parsers_annotators_parser_menu_pos,
     y_multiplier_integer,
-    parser_menu,
-    False,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "If you wish to change the NLP package used (spaCy, Stanford CoreNLP, Stanza) and their available parsers, use the Setup dropdown menu at the bottom of this GUI",
+    task_row,
+    row_help="Parse your texts into a CoNLL table, or run one annotator.\n\nThe parser produces a CoNLL table (CoNLL U "
+    "format), the basis of many of the NLP analyses: noun & verb analysis, function words, clause analysis, query "
+    "CoNLL. The NLP package (spaCy, Stanford CoreNLP, Stanza) is the one chosen at the top right, in Parser and "
+    "language.\n\nThe annotators tag sentences, lemmas, POS, NER, coreference, sentiment, relation triples, SVO, "
+    "gender, dates and quotes.",
 )
 
-Json_checkbox = tk.Checkbutton(window, text="Export Json file", variable=Json_var, onvalue=1, offvalue=0)
+
+def task_chosen(*_):
+    parser_var.set(1 if task_var.get() == TASK_PARSER else 0)
+    annotators_var.set(1 if task_var.get() == TASK_ANNOTATOR else 0)
+
+
+task_var.trace_add("write", task_chosen)
+
+parser_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+# "Parsers for <package>" (the package was a full-width label that kept this window on the old fixed layout)
+parser_lb = theme.label(parser_row, "Parsers")
+parser_lb.pack(side="left", padx=(0, 10))
+parser_menu = theme.menu_button(parser_row, [], parser_menu_var)
+parser_menu.pack(side="left", padx=(0, 24))
+# CoreNLP's json, only for CoreNLP
+parser_Json_checkbox = theme.checkbox(parser_row, "Export json file", Json_var)
+y_multiplier_integer = GUI_IO_util.placeWidget(
+    window,
+    GUI_IO_util.labels_x_indented_coordinate,
+    y_multiplier_integer,
+    parser_row,
+    row_help="The parsers of the NLP package chosen in Parser and language (top right); change the package there.\n\n"
+    "Two types of parsers are available:\n   1. Dependency parser: produces a tree where each word is connected to "
+    "its head word via a grammatical relation (e.g., nsubj, dobj, amod). It answers 'which word modifies/depends on "
+    "which?' Useful for SVO extraction, relation analysis, and the CoNLL table.\n   2. Constituency parser: produces "
+    "a phrase-structure tree that groups words into nested constituents (e.g., NP, VP, S). It answers 'what are the "
+    "phrases?' Useful for clause analysis.\n\nStanza (the default NLP package) provides both, and exports the 'feats' "
+    "column with verb Mood and Tense. spaCy provides dependency parsing only. Stanford CoreNLP offers the recommended "
+    "Probabilistic Context Free Grammar (PCFG) parser, or a slower, more accurate Neural-network dependency parser, "
+    "which does not produce clausal tags; tick 'Export json file' for CoreNLP's json too.\n\nRECORD NUMBER, DOCUMENT "
+    "ID, SENTENCE ID, DOCUMENT (INPUT filename) and DATE (if the filename embeds a date) are added to the standard "
+    "fields.\n\nPERFORMANCE TIP: On machines without an NVIDIA GPU, spaCy is 3-5x faster than Stanza for dependency "
+    "parsing and produces the same CoNLL table. Stanza's unique advantage is constituency parsing (for clause "
+    "analysis).",
+)
 
 CoNLL_table_analyzer_var.set(0)
-# CoNLL_table_analyzer_checkbox = tk.Checkbutton(window, text='CoNLL table analyzer', variable=CoNLL_table_analyzer_var,
-#                                                onvalue=1, offvalue=0, command=lambda: check_CoNLL_table())
-CoNLL_table_analyzer_checkbox = tk.Checkbutton(
-    window,
-    text="CoNLL table analyzer",
-    variable=CoNLL_table_analyzer_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: check_CoNLL_table(),
+CoNLL_table_analyzer_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window), "Open the CoNLL table analyzer after parsing", CoNLL_table_analyzer_var
 )
-# place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     CoNLL_table_analyzer_checkbox,
-    True,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "The CoNLL table analyzer can be used with CoNLL tables generated by any parser (spaCy, Stanford CoreNLP, Stanza)",
+    row_help="Tick the checkbox to open the CoNLL table analyzer GUI on the new CoNLL table once the parser is done.\n\n"
+    "The CoNLL table analyzer can be used with CoNLL tables produced by any parser (spaCy, Stanford CoreNLP, Stanza).",
 )
 
-CoNLL_table_analyzer_checkbox_msg = tk.Label()
-CoNLL_table_analyzer_checkbox_msg.config(text="Open the CoNLL table analyzer GUI")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.parsers_annotators_parser_open_CoNLL_pos,
-    y_multiplier_integer,
-    CoNLL_table_analyzer_checkbox_msg,
-)
-
-
-def check_CoNLL_table(*args):
-    if CoNLL_table_analyzer_var.get() == 1:
-        CoNLL_table_analyzer_checkbox_msg.config(text="Open CoNLL table analyzer GUI")
-    else:
-        CoNLL_table_analyzer_checkbox_msg.config(text="Do NOT open CoNLL table analyzer GUI")
-
-
-CoNLL_table_analyzer_var.trace_add("write", check_CoNLL_table)
-
-check_CoNLL_table()
-
-
-# def activate_SentenceTable(*args):
-#     global parser_menu
-#     if parser_var.get() == 0:
-#         parser_menu_var.set('')
-#         # parser_menu.configure(width=50, state='disabled')
-#         parser_menu.configure(state='disabled')
-#         # compute_sentence_var.set(0)
-#         CoNLL_table_analyzer_var.set(0)
-#     else:
-#         parser_menu_var.set('Probabilistic Context Free Grammar (PCFG)')
-#         # parser_menu.configure(width=50, state='normal')
-#         parser_menu.configure(state='normal')
-#         # compute_sentence_var.set(1)
-#         CoNLL_table_analyzer_var.set(1)
-
-Annotators_checkbox = tk.Checkbutton(window, text="Annotators", variable=annotators_var, onvalue=1, offvalue=0)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    Annotators_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    'Click on the "Annotators" checkbox and then use the dropdown menu to select the type of annotator to run (e.g., POS, gender, sentiment)',
-)
-
+annotator_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+theme.label(annotator_row, "Annotator").pack(side="left", padx=(0, 10))
 annotators_menu_var.set("")
-annotators_menu_var.set("")
-annotators_menu = tk.OptionMenu(
-    window,
-    annotators_menu_var,
-    "Fundamental NLP tools (via CoreNLP, spaCy, Stanza) -----------------------------------------------",
-    "   Sentence splitter (with sentence length)",
-    "   Lemma annotator",
-    "   POS annotator",
-    "   NER annotator",
-    "Special annotators (via BERT, CoreNLP, spaCy, Stanza) -----------------------------------------",
-    "   Coreference PRONOMINAL resolution (via CoreNLP, Stanza, BERT)",
-    "   Sentiment analysis",
-    "   OpenIE - Relation triples extractor (via CoreNLP)",
-    "   SVO extraction (via CoreNLP, spaCy, Stanza)",
-    "   Word embeddings (Word2Vec) (via BERT, Gensim) (Open GUI)",
-    "More special annotators (CoreNLP only) --------------------------------------------------------",
-    "   Gender annotator (via CoreNLP)",
-    "   Normalized NER date annotator (via CoreNLP)",
-    "   Quote/dialogue annotator (via CoreNLP)",
-)
-
-# place widget with hover-over info
+annotators_menu = theme.menu_button(annotator_row, ANNOTATORS, annotators_menu_var)
+annotators_menu.pack(side="left")
+for _i, _entry in enumerate(ANNOTATORS):
+    if _entry in ANNOTATOR_HEADINGS:
+        annotators_menu.menu.entryconfigure(_i, state="disabled")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.parsers_annotators_parser_annotator_pos,
+    GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
-    annotators_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.watch_videos_x_coordinate,
-    'Click on the "Annotators" checkbox to select the type of annotator to run (e.g., POS, gender, sentiment)',
+    annotator_row,
+    row_help="Select the annotator to run. Those marked CoreNLP only run via Stanford CoreNLP whatever the package "
+    "chosen in Parser and language.\n\n1. PRONOMINAL coreference resolution refers to such cases as 'John said that "
+    "he would...'; 'he' would be substituted by 'John'. It runs here via Stanford CoreNLP; with another package it "
+    "opens the Coreference GUI (Stanza, BERT).\n\n2. The CoreNLP NER annotator recognizes named (PERSON, LOCATION, "
+    "ORGANIZATION, MISC), numerical (MONEY, NUMBER, ORDINAL, PERCENT) and temporal (DATE, TIME, DURATION, SET) values; "
+    "via regexner also EMAIL, URL, CITY, STATE_OR_PROVINCE, COUNTRY, NATIONALITY, RELIGION, (job) TITLE, IDEOLOGY, "
+    "CRIMINAL_CHARGE, CAUSE_OF_DEATH.\n\n3. The NER NORMALIZED DATE annotator extracts standard dates in the "
+    "yyyy-mm-dd format (e.g., 'the day before Christmas' extracted as 'xxxx-12-24').\n\n4. The GENDER annotator "
+    "extracts the gender of first names and personal pronouns; it requires a great deal of memory.\n\n5. The QUOTE "
+    "annotator extracts quotes and attributes them to the speaker.\n\n6. The SENTIMENT ANALYSIS annotator computes the "
+    "sentiment (negative, neutral, positive) of each sentence.\n\n7. The OpenIE (Open Information Extraction) "
+    "annotator extracts relation triples: a subject, a relation, and the object of the relation.\n\nANNOTATORS MARKED "
+    "AS NEURAL NETWORK ARE MORE ACCURATE, BUT SLOW AND REQUIRE A GREAT DEAL OF MEMORY.",
 )
 
-y_multiplier_integer_SV1 = y_multiplier_integer
-
-manual_Coref_checkbox = tk.Checkbutton(window, text="Manual edit", variable=manual_Coref_var, onvalue=1, offvalue=0)
-
-open_GUI_checkbox = tk.Checkbutton(window, text="Open coreference GUI", variable=open_GUI_var, onvalue=1, offvalue=0)
-
-quote_checkbox = tk.Checkbutton(window, text="Include single quotes", variable=quote_var, onvalue=1, offvalue=0)
-
-
-def activate_annotators_menu(*args):
-    global y_multiplier_integer, y_multiplier_integer_SV1
-    if parser_var.get() == True and (annotators_var.get() == True and annotators_menu_var.get() != ""):
-        mb.showinfo(
-            "Warning",
-            "You have selected to run BOTH the CoreNLP parser AND the annotator '"
-            + annotators_menu_var.get().lstrip()
-            + "'.\n\nPlease, select one or the other and try again.",
-        )
-        return
-    if annotators_var.get() == True:
-        # if 'POS' in annotators_menu_var.get():
-        #     mb.showinfo("Warning", "You have selected to run the CoreNLP parser AND the lemma/POS annotator. The parser already computes lemmas and POS tags.\n\nPlease, tick either the parser or the annotator checkbox.")
-        #     annotators_var.set(0)
-        #     annotators_menu_var.set('')
-        #     return
-        annotators_menu.configure(state="normal")
-        if y_multiplier_integer_SV1 == 0:
-            y_multiplier_integer_SV1 = y_multiplier_integer
-
-        if "CoreNLP" in annotators_menu_var.get():
-            y_multiplier_integer = y_multiplier_integer_SV1 - 1
-            Json_var.set(0)
-            y_multiplier_integer = GUI_IO_util.placeWidget(
-                window, GUI_IO_util.open_setup_x_coordinate, y_multiplier_integer, Json_checkbox, True
-            )
-
-        if "*" in annotators_menu_var.get() or "dialogue" in annotators_menu_var.get():
-            y_multiplier_integer = y_multiplier_integer_SV1 - 1
-            quote_var.set(0)
-            y_multiplier_integer = GUI_IO_util.placeWidget(
-                window, GUI_IO_util.run_button_x_coordinate, y_multiplier_integer, quote_checkbox, True
-            )
-            quote_checkbox.configure(state="normal")
-        else:
-            quote_checkbox.place_forget()  # invisible
-
-        if "Coreference" in annotators_menu_var.get():
-            y_multiplier_integer = y_multiplier_integer_SV1 - 1
-            manual_Coref_var.set(0)
-            y_multiplier_integer = GUI_IO_util.placeWidget(
-                window,
-                GUI_IO_util.parsers_annotators_parser_manual_coref_edit_pos,
-                y_multiplier_integer,
-                manual_Coref_checkbox,
-                True,
-            )
-
-            open_GUI_var.set(0)
-            y_multiplier_integer = GUI_IO_util.placeWidget(
-                window, GUI_IO_util.parsers_annotators_parser_openGUI_pos, y_multiplier_integer, open_GUI_checkbox
-            )
-            open_GUI_checkbox.configure(state="normal")
-            if input_main_dir_path.get() != "":
-                manual_Coref_checkbox.configure(state="disabled")
-            else:
-                manual_Coref_checkbox.configure(state="normal")
-        else:
-            manual_Coref_checkbox.place_forget()  # invisible
-            open_GUI_checkbox.place_forget()  # invisible
-    else:
-        manual_Coref_checkbox.place_forget()  # invisible
-        open_GUI_checkbox.place_forget()  # invisible
-        annotators_menu_var.set("")
-        annotators_menu.configure(state="disabled")
-    if "CoreNLP" not in annotators_menu_var.get():
-        Json_checkbox.place_forget()  # invisible
+# what the chosen annotator offers, each shown only for it (they were placed over one another on a fixed row)
+annotator_options_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+manual_Coref_checkbox = theme.checkbox(
+    annotator_options_row, "Manually edit the coreferenced document", manual_Coref_var
+)
+quote_checkbox = theme.checkbox(annotator_options_row, "Include single quotes", quote_var)
+annotator_Json_checkbox = theme.checkbox(annotator_options_row, "Export json file", Json_var)
+y_multiplier_integer = GUI_IO_util.placeWidget(
+    window,
+    GUI_IO_util.labels_x_indented_coordinate,
+    y_multiplier_integer,
+    annotator_options_row,
+    row_help="'Manually edit the coreferenced document' (coreference): resolve by hand cases of unresolved or wrongly "
+    "resolved coreferences; greyed with a directory in INPUT. MANUAL EDITING REQUIRES A LOT OF MEMORY SINCE BOTH "
+    "ORIGINAL AND CO-REFERENCED FILE ARE BROUGHT IN MEMORY.\n\n'Include single quotes' (quotes): CoreNLP's quote "
+    "annotator takes DOUBLE quotes; tick it for single quotes too.\n\n'Export json file' (Stanford CoreNLP): CoreNLP's "
+    "json output besides the csv files.",
+)
 
 
-parser_var.trace_add("write", activate_annotators_menu)
-annotators_var.trace_add("write", activate_annotators_menu)
-annotators_menu_var.trace_add("write", activate_annotators_menu)
+def uses_CoreNLP():
+    """Whether the run goes through Stanford CoreNLP: its package, or a CoreNLP-only annotator."""
+    if task_var.get() == TASK_ANNOTATOR and "CoreNLP)" in annotators_menu_var.get().replace("CoreNLP, ", ""):
+        return True
+    return "CoreNLP" in configured_package()
 
-activate_annotators_menu()
+
+def configured_package():
+    try:
+        return config_util.read_NLP_package_language_config()[1]
+    except Exception:  # noqa: BLE001 (an unreadable setting: RUN says so)
+        return ""
+
+
+def show_options(*_):
+    """Pack the options that apply to the task and annotator chosen (show_when shows rows, not widgets in a row)."""
+    annotator = annotators_menu_var.get()
+    wanted = {
+        parser_Json_checkbox: task_var.get() == TASK_PARSER and uses_CoreNLP(),
+        manual_Coref_checkbox: "Coreference" in annotator,
+        quote_checkbox: "dialogue" in annotator,
+        annotator_Json_checkbox: bool(annotator) and uses_CoreNLP(),
+    }
+    for widget, shown in wanted.items():
+        if not shown:
+            widget.pack_forget()
+            if widget is not annotator_Json_checkbox and widget is not parser_Json_checkbox:
+                widget.var.set(0)
+        elif not widget.winfo_manager():
+            widget.pack(side="left", padx=(0, 24))
+    if not wanted[parser_Json_checkbox] and not wanted[annotator_Json_checkbox]:
+        Json_var.set(0)
+    # coreference by hand needs one file in INPUT
+    manual_Coref_checkbox.configure(state="disabled" if input_main_dir_path.get() else "normal")
+
+
+for _var in (task_var, annotators_menu_var, input_main_dir_path):
+    _var.trace_add("write", show_options)
+
+# only what applies shows (1.6.58)
+GUI_IO_util.show_when(lambda: task_var.get() == TASK_PARSER, [task_var], parser_row, CoNLL_table_analyzer_checkbox)
+GUI_IO_util.show_when(lambda: task_var.get() == TASK_ANNOTATOR, [task_var], annotator_row)
+GUI_IO_util.show_when(
+    lambda: (
+        any(k in annotators_menu_var.get() for k in ("Coreference", "dialogue"))
+        or (task_var.get() == TASK_ANNOTATOR and bool(annotators_menu_var.get()) and uses_CoreNLP())
+    ),
+    [task_var, annotators_menu_var],
+    annotator_options_row,
+)
+
+
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement), or "" when it can start."""
+    if task_var.get() == TASK_ANNOTATOR and not annotators_menu_var.get():
+        return "Choose an annotator"
+    return ""
+
+
+GUI_util.run_requirement = run_reason
+
+task_var.set(TASK_PARSER)
 
 videos_lookup = {"Parsers & annotators": "https://youtu.be/ItEVxCXm2rc"}
 videos_options = "Parsers & annotators"
@@ -878,62 +829,6 @@ TIPS_options = (
     "Things to do with words: Overall view",
 )  # , 'Java download install run','Universal dependencies'
 
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-
-
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_txtFile
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_corpusData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the 'GUIs available' checkbox if you wish to see and select the range of available tools suitable for pre processing.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to use the selected parser: spaCy, Stanford CoreNLP, Stanza. The parser will produce a CoNLL table (CoNLL U format).\n\nThe CoNLL table is the basis of many of the NLP analyses: noun & verb analysis, function words, clause analysis, query CoNLL.\n\nTwo types of parsers are available:\n   1. Dependency parser: produces a tree where each word is connected to its head word via a grammatical relation (e.g., nsubj, dobj, amod). It answers 'which word modifies/depends on which?' Useful for SVO extraction, relation analysis, and the CoNLL table.\n   2. Constituency parser: produces a phrase-structure tree that groups words into nested constituents (e.g., NP, VP, S). It answers 'what are the phrases?' Useful for clause analysis and understanding sentence structure hierarchically.\n\nStanza (the default NLP package) provides both dependency and constituency parsing. Stanza will export the 'feats' column with information about verb Mood (e.g., infinitive, imperative) and Verb Tense (e.g., Present, Past).\n\nspaCy provides dependency parsing only.\n\nFor Stanford CoreNLP you have a choice between two types of parsers:\n   1. the recommended default Probabilistic Context Free Grammar (PCFG) parser;\n   2. a Neural-network dependency parser.\nThe neural network approach is more accurate but much slower. The neural-network parser does not produce clausal tags.\n\nThe following fields will be automatically added to the standard fields of a CoNLL table (CoNLL U format): RECORD NUMBER, DOCUMENT ID, SENTENCE ID, DOCUMENT (INPUT filename), DATE (if the filename embeds a date).\n\nPERFORMANCE TIP: On machines without an NVIDIA GPU, spaCy is 3-5x faster than Stanza for dependency parsing and produces the same CoNLL table output. Stanza's unique advantage is constituency parsing (for clause analysis), which spaCy does not provide. If you only need dependency parsing (CoNLL table, SVO extraction), spaCy or spaCy (transformer) will be significantly faster. Stanza and spaCy (transformer) benefit greatly from NVIDIA GPU acceleration (CUDA).",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick/untick the checkbox if you want to open (or not) the CoNLL table analyzer GUI to analyze the parser results contained in the CoNLL table.\n\nThe CoNLL table analyzer can be used with CoNLL tables produced by any parser (spaCy, Stanford CoreNLP, Stanza).",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, using the dropdown menu, select one of the many other annotators available through Stanford CoreNLP: Coreference pronominal resolution, DepRel, POS, NER (Named Entity Recognition), NER normalized date. gender, quote, and sentiment analysis.\n\nANNOTATORS MARKED AS NEURAL NETWORK ARE MORE ACCURATE, BUT SLOW AND REQUIRE A GREAT DEAL OF MEMORY.\n\n1.  PRONOMINAL co-reference resolution refers to such cases as 'John said that he would...'; 'he' would be substituted by 'John'. CoreNLP can resolve other cases but the algorithm here is restricted to pronominal resolution.\n\nThe co-reference resolution checkbox is disabled when selected an entire directory in input. The co-reference resolution algorithm is a memory hog. You may not have enough memory on your machine.\n\nTick the checkbox Manually edit coreferenced document if you wish to resolve manually cases of unresolved or wrongly resolved coreferences. MANUAL EDITING REQUIRES A LOT OF MEMORY SINCE BOTH ORIGINAL AND CO-REFERENCED FILE ARE BROUGHT IN MEMORY. DEPENDING UPON FILE SIZES, YOU MAY NOT HAVE ENOUGH MEMORY FOR THIS STEP.\n\nTick the Open GUI checkbox to open the specialized GUI for pronominal coreference resolution.\n\n2.  The CoreNLP NER annotator recognizes the following NER values:\n  named (PERSON, LOCATION, ORGANIZATION, MISC);\n  numerical (MONEY, NUMBER, ORDINAL, PERCENT);\n  temporal (DATE, TIME, DURATION, SET).\n  In addition, via regexner, the following entity classes are tagged: EMAIL, URL, CITY, STATE_OR_PROVINCE, COUNTRY, NATIONALITY, RELIGION, (job) TITLE, IDEOLOGY, CRIMINAL_CHARGE, CAUSE_OF_DEATH.\n\n3.  The NER NORMALIZED DATE annotator extracts standard dates from text in the yyyy-mm-dd format (e.g., 'the day before Christmas' extracted as 'xxxx-12-24').\n\n4.  The CoreNLP coref GENDER annotator extracts the gender of both first names and personal pronouns (he, him, his, she, her, hers) using a neural network approach. This annotator requires a great deal of memory. So, please, adjust the memory allowing as much memory as you can afford.\n\n5.  The CoreNLP QUOTE annotator extracts quotes from text and attributes the quote to the speaker. The default CoreNLP parameter is DOUBLE quotes. If you want to process both DOUBLE and SINGLE quotes, plase tick the checkbox 'Include single quotes.'\n\n6.  The SENTIMENT ANALYSIS annotator computes the sentiment values (negative, neutral, positive) of each sentence in a text.\n\n6.  The OpenIE (Open Information Extraction) annotator extracts  open-domain relation triples, representing a subject, a relation, and the object of the relation.\n\n\n\nIn INPUT the algorithms expect a single txt file or a directory of txt files.\n\nIn OUTPUT the algorithms will produce a number of csv files  and Excel charts. The Gender annotator will also produce an html file with male tags displayed in blue and female tags displayed in red. The Coreference annotator will produce txt-format copies of the same input txt files but co-referenced.\n\nSelect * to run Gender annotator (Neural Network), Normalized NER date, and Quote/dialogue annotator (Neural Network).",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
 
 # change the value of the readMe_message
 readMe_message = "This Python 3 script will perform different types of textual operations using a selected NLP package (e.g., spaCy, Stanford CoreNLP, Stanza). The main operation is text parsing to produce the CoNLL table (CoNLL U format).\n\nYOU MUST BE CONNETED TO THE INTERNET TO RUN THE SCRIPTS.\n\nIn INPUT the algorithms expect a single txt file or a directory of txt files.\n\nIn OUTPUT the algorithms will produce different file types: txt-format copies of the same input txt files for co-reference, csv files (HTML for gender annotator), and different types of visuals, from Bar charts to utey flowcharts."
@@ -954,17 +849,19 @@ GUI_util.GUI_bottom(
 )
 
 
+def show_parsers(package_name, parsers_list):
+    """The package's name in the parser row's label and its parsers in the menu, the first chosen when the package
+    changed (or the chosen one is not the package's)."""
+    parser_lb.configure(text="Parsers for " + package_name if package_name else "Parsers")
+    names = [p.strip() for p in parsers_list if p.strip()]
+    parser_menu.set_values(names)
+    if names and parser_menu_var.get() not in names:
+        parser_menu_var.set(names[0])
+    show_options()
+
+
 def activate_NLP_options(*args):
-    global \
-        error, \
-        parsers, \
-        available_parsers, \
-        parser_lb, \
-        package, \
-        package_display_area_value, \
-        language, \
-        language_list, \
-        y_multiplier_integer
+    global error, parsers, package, package_display_area_value, language, language_list
     (
         error,
         package,
@@ -979,55 +876,20 @@ def activate_NLP_options(*args):
         document_length_var,
         limit_sentence_length_var,
     ) = GUI_util.setup_parsers_annotators(y_multiplier_integer, scriptName)
-    if package != "":
-        available_parsers = "Parsers for " + str(package)  # + '                          '
-    else:
-        available_parsers = "Parsers"
-    if "CoreNLP" not in package:
-        Json_checkbox.place_forget()  # invisible
-    elif parser_var.get():
-        Json_var.set(0)
-        y_multiplier_integer = y_multiplier_integer_SV
-        y_multiplier_integer = GUI_IO_util.placeWidget(
-            window, GUI_IO_util.open_setup_x_coordinate, y_multiplier_integer, Json_checkbox, True
-        )
-        Json_checkbox.configure(state="normal")
-    if CoNLL_table_analyzer_var.get() == 1:
-        CoNLL_table_analyzer_checkbox_msg.config(text="Open CoNLL table analyzer GUI")
-    else:
-        CoNLL_table_analyzer_checkbox_msg.config(text="Do NOT open CoNLL table analyzer GUI")
-    CoNLL_table_analyzer_checkbox.configure(state="normal")
+    language_list = [language]
+    show_parsers(package, parsers)
 
-    if parser_var.get() == 0 and annotators_var.get() == 0:
-        Json_checkbox.place_forget()  # invisible
 
-    if package_display_area_value_new != package_display_area_value:
-        language_list = [language]
-        parser_menu_var.set(parsers[0])
-        m = parser_menu["menu"]
-        m.delete(0, "end")
-        for s in parsers:
-            s = s.lstrip()  # remove leading blanks since parsers are separated by ,blank
-            m.add_command(label=s, command=lambda value=s: parser_menu_var.set(value))
-
+def package_fit(_event=None):
+    """Read the package again when the window gets the focus back, as after Parser and language (top right) closes."""
     try:
-        parser_lb.config(text=available_parsers)
-    except NameError:
-        parser_lb = tk.Label(window, text=available_parsers)
-        y_multiplier_integer = GUI_IO_util.placeWidget(
-            window,
-            GUI_IO_util.parsers_annotators_parser_lb_pos,
-            y_multiplier_integer_SV,
-            parser_lb,
-            True,
-            False,
-            False,
-            False,
-            90,
-            GUI_IO_util.labels_x_coordinate,
-            "If you wish to change the NLP package used (spaCy, Stanford CoreNLP, Stanza) and their available parsers, use the Setup dropdown menu at the bottom of this GUI",
-        )
+        config = config_util.read_NLP_package_language_config()
+        show_parsers(config[1], config[2])
+    except (tk.TclError, Exception):  # noqa: BLE001 (closed window or unreadable setting: RUN says so)
+        return
 
+
+window.bind("<FocusIn>", package_fit, add="+")
 
 GUI_util.setup_menu.trace_add("write", activate_NLP_options)
 activate_NLP_options()
@@ -1056,8 +918,7 @@ if error:
 # CoNLL handoff: when launched from the Semantic Aggregation hub's 'Run the default parser' option, pre-tick
 # 'Open the CoNLL table analyzer' so that, after parsing, this GUI opens the analyzer with the fresh CoNLL.
 if "open_analyzer" in sys.argv:
-    parser_var.set(1)
+    task_var.set(TASK_PARSER)
     CoNLL_table_analyzer_var.set(1)
-    CoNLL_table_analyzer_checkbox_msg.config(text="Open CoNLL table analyzer GUI")
 
 GUI_util.window.mainloop()

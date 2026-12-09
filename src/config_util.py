@@ -197,6 +197,15 @@ def default_coref_package(language):
     return "Stanford CoreNLP" if language == "Chinese" else "Stanza"
 
 
+COREF_LANGUAGES = {"Stanford CoreNLP": ("English", "Chinese"), "Stanza": ("English",), "BERT": ("English",)}
+
+
+def coref_resolves(package, language):
+    """Whether package resolves coreference in language (the coreference GUI greys the others, 1.6.58). An unset
+    language is not held against any package: RUN reads the setting again."""
+    return not language or language in COREF_LANGUAGES.get(package, ())
+
+
 def write_NLP_package_language_config_file(
     window,
     config_filename,

@@ -605,8 +605,7 @@ grid_layout_enabled = True
 #   'all'    -> every platform. Layout too coupled to pixel positions for grid to reproduce: the dense
 #               PC-ACE hub overlaps widgets on purpose and its content lives in .place'd notebook tabs;
 #               NLP_menu .place's its CustomTkinter tool browser at a computed y; DB_SQL uses a 12-line Text box with a
-#               hand-tuned row bump and right-edge-aligned buttons; parsers has a full-width package label
-#               that overruns its slot. All worked as-is on .place, so opting out is a no-op, not a regression.
+#               hand-tuned row bump and right-edge-aligned buttons. All worked as-is on .place, so opting out is a no-op, not a regression.
 #   'darwin' -> macOS only. Grid fits Windows, but its width-expansion (Mac's wider default font) overflows
 #               the smaller Mac screen, so on Mac these keep the compact hand-tuned .place coordinates.
 # To add a Windows-/Linux-only opt-out later, just use scope 'win32' / 'linux'.
@@ -631,7 +630,6 @@ GRID_OPT_OUT = {
     "DB_PCACE_data_validation_main.py": "all",
     "NLP_menu_main.py": "all",
     "DB_SQL_main.py": "all",
-    "parsers_annotators_main.py": "all",
     "charts_Excel_main.py": "darwin",
     "file_manager_main.py": "darwin",
 }

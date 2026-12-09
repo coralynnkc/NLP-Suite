@@ -47,10 +47,12 @@ def run():
     openOutputFiles = GUI_util.open_csv_output_checkbox.get()
     chartPackage = GUI_util.charts_package_options_widget.get()
     dataTransformation = GUI_util.data_transformation_options_widget.get()
-    Coref = CoRef_var.get()
-    Manual_Coref_var = manual_Coref_var.get()
-    split_coreferenced_files_var = globals()["split_coreferenced_files_var"].get()
-    continue_manual_Coref_var = globals()["continue_manual_Coref_var"].get()
+    # an earlier run's file is split or edited on its own, without resolving the corpus again (1.6.58)
+    earlier_file = earlier_file_var.get()
+    Coref = "" if earlier_file else CoRef_var.get()
+    Manual_Coref_var = 0 if earlier_file else manual_Coref_var.get()
+    split_coreferenced_files_var = earlier_file and globals()["split_coreferenced_files_var"].get()
+    continue_manual_Coref_var = earlier_file and globals()["continue_manual_Coref_var"].get()
     corefed_txt_file = corefed_txt_file_var.get()
 
     config_filename = GUI_util.config_filename_selected_config.get()
@@ -307,20 +309,19 @@ input_main_dir_path = GUI_util.input_main_dir_path
 
 
 def clear(e):
+    earlier_file_var.set(0)
     CoRef_var.set(config_util.default_coref_package(config_util.read_NLP_package_language_config()[4]))
     manual_Coref_var.set(0)
-    manual_Coref_checkbox.configure(state="disabled")
     corefed_txt_file_var.set("")
     continue_manual_Coref_var.set(0)
     split_coreferenced_files_var.set(0)
-    continue_manual_Coref_var_checkbox.configure(state="disabled")
-    split_coreferenced_files_checkbox.configure(state="disabled")
     GUI_util.clear("Escape")
 
 
 window.bind("<Escape>", clear)
 
 language_var = tk.StringVar()
+earlier_file_var = tk.IntVar()
 CoRef_var = tk.StringVar()
 manual_Coref_var = tk.IntVar()
 split_coreferenced_files_var = tk.IntVar()
@@ -332,36 +333,65 @@ def open_GUI():
     run_script_util.run_script("file_checker_converter_cleaner_main.py")
 
 
-pre_processing_button = tk.Button(
-    window,
-    width=GUI_IO_util.widget_width_short,
-    text="Pre-processing tools (file checking & cleaning GUI)",
-    command=open_GUI,
+pre_processing_button = theme.button(
+    GUI_IO_util.tool_parent(window), "Pre-processing tools (file checking & cleaning)", command=open_GUI
 )
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, pre_processing_button
-)
-
-CoRef_lb = tk.Label(window, text="Coreference resolution")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, CoRef_lb, True
-)
-
-CoRef_var.set(config_util.default_coref_package(config_util.read_NLP_package_language_config()[4]))
-CoRef_var_menu = tk.OptionMenu(window, CoRef_var, "Stanford CoreNLP", "Stanza", "BERT")
-# place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.coreference_CoRef_var_menu_pos,
-    y_multiplier_integer,
-    CoRef_var_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
     GUI_IO_util.labels_x_coordinate,
-    "Select the NLP package for coreference resolution.\n\nStanford CoreNLP: requires Java and CoreNLP installed; supports English and Chinese.\nStanza: pure Python, no Java needed; a large model, accurate but slow (minutes per document on a laptop).\nBERT (fastcoref, the default for English): English only, and much faster than Stanza; the first run downloads its model (about 500 MB).",
+    y_multiplier_integer,
+    pre_processing_button,
+    row_help="Click on the 'Pre-processing tools' button to open the GUI where you will be able to perform a variety "
+    "of\n   file checking options (e.g., utf-8 encoding compliance of your corpus or sentence length);\n   file cleaning "
+    "options (e.g., convert non-ASCII apostrophes & quotes and % to percent).\n\nNon utf-8 compliant texts are likely "
+    "to lead to code breakdown in various algorithms.\n\nASCII apostrophes & quotes (the slanted punctuation symbols "
+    "of Microsoft Word), will not break any code but they will display in a csv document as weird characters.\n\n% "
+    "signs will lead to code breakdon of Stanford CoreNLP.\n\nSentences without an end-of-sentence marker (. ! ?) in "
+    "Stanford CoreNLP will be processed together with the next sentence, potentially leading to very long sentences."
+    "\n\nSentences longer than 70 or 100 words may pose problems to Stanford CoreNLP (the average sentence length of "
+    "modern English is 20 words). Please, read carefully the TIPS_NLP_Stanford CoreNLP memory issues.pdf.",
+)
+
+# working on an earlier run's coreferenced file is its own tick, as Word2Vec's search of earlier distances (batch 2
+# review question 6): the package menu always had a value, so splitting or continuing a file ran coreference on the
+# whole INPUT first
+earlier_file_var.set(0)
+earlier_file_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window), "Work on the coreferenced file of an earlier run", earlier_file_var
+)
+y_multiplier_integer = GUI_IO_util.placeWidget(
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    earlier_file_checkbox,
+    row_help="Tick the checkbox to split, or to go on editing by hand, a txt file coreferenced by an earlier run, "
+    "without resolving the corpus again.",
+)
+
+COREF_PACKAGES = ["Stanford CoreNLP", "Stanza", "BERT"]
+coref_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+theme.label(coref_row, "Coreference resolution").pack(side="left", padx=(0, 10))
+CoRef_var.set(config_util.default_coref_package(config_util.read_NLP_package_language_config()[4]))
+CoRef_var_menu = theme.menu_button(coref_row, COREF_PACKAGES, CoRef_var)
+CoRef_var_menu.pack(side="left", padx=(0, 12))
+# the languages greyed packages lack, and the download BERT's first run makes (a note in place of a popup)
+coref_note = theme.label(coref_row, "", muted=True, size=12)
+coref_note.pack(side="left")
+y_multiplier_integer = GUI_IO_util.placeWidget(
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    coref_row,
+    row_help="Select the NLP package for coreference resolution.\n\nStanford CoreNLP: requires Java and CoreNLP "
+    "installed; supports English and Chinese.\nStanza: pure Python, no Java needed; a large model, accurate but slow "
+    "(minutes per document on a laptop); English only.\nBERT (fastcoref, the default for English): English only, and "
+    "much faster than Stanza; the first run downloads its model (about 500 MB).\n\nA package that does not resolve "
+    "the corpus language set in Setup > Parser and language is greyed.\n\nOnly pronominal, and not nominal, "
+    "coreference resolution is implemented, for four types of PRONOUNS:\n   nominative: I, you, he/she, it, we, they;"
+    "\n   possessive: my, mine, our(s), his/her(s), their, its, yours;\n   objective: me, you, him, her, it, them;\n"
+    "   reflexive: myself, yourself, himself, herself, oneself, itself, ourselves, yourselves, themselves.\n\nPlease, "
+    "BE PATIENT. Depending upon size and number of documents the algorithm may take a long a time.\n\nIn OUTPUT the "
+    "algorithm produces coreferenced copies of the input txt files.",
 )
 
 
@@ -372,131 +402,123 @@ def _fastcoref_downloaded():
     return os.path.isdir(os.path.join(os.path.expanduser("~"), ".cache", "huggingface", "hub", model))
 
 
-def activate_options(*args):
-    selected = CoRef_var.get()
-    # only while its model still has to be downloaded: BERT is the English default, so this also runs on Reset
-    if selected == "BERT" and not _fastcoref_downloaded():
-        mb.showwarning(
-            title="BERT coreference (fastcoref)",
-            message="BERT coreference uses the 'fastcoref' neural model (English only).\n\n"
-            "fastcoref is part of the NLP Suite; the first run "
-            "downloads its model (~500 MB) and needs an internet connection.\n\n"
-            "The NLP Suite replaces only pronouns with their referent.",
-        )
+def corpus_language():
+    try:
+        return config_util.read_NLP_package_language_config()[4]
+    except Exception:  # noqa: BLE001 (an unreadable setting: RUN says so)
+        return ""
 
 
-CoRef_var.trace_add("write", activate_options)
+def language_fit(_event=None):
+    """Grey the packages that do not resolve the corpus language, and say so beside the menu; asked again when the
+    window gets the focus back, as after the Parser and language setup closes."""
+    language = corpus_language()
+    try:
+        for i, package in enumerate(COREF_PACKAGES):
+            CoRef_var_menu.menu.entryconfigure(
+                i, state="normal" if config_util.coref_resolves(package, language) else "disabled"
+            )
+        if not config_util.coref_resolves(CoRef_var.get(), language):
+            CoRef_var.set(config_util.default_coref_package(language))
+        if not config_util.coref_resolves(CoRef_var.get(), language):
+            coref_note.configure(text="No package resolves " + language)
+        elif language and language != "English":
+            coref_note.configure(text="Stanza and BERT: English only")
+        elif CoRef_var.get() == "BERT" and not _fastcoref_downloaded():
+            coref_note.configure(text="the first run downloads its model (about 500 MB)")
+        else:
+            coref_note.configure(text="")
+    except tk.TclError:
+        return  # the window was closed
 
-# CoRef_var.set(1)
-# CoRef_checkbox = tk.Checkbutton(window, text='Coreference Resolution, PRONOMINAL (via Stanford CoreNLP - Neural Network)',
-#                                 variable=CoRef_var, onvalue=1, offvalue=0)
-# y_multiplier_integer = GUI_IO_util.placeWidget(window,GUI_IO_util.labels_x_coordinate, y_multiplier_integer,
-#                                                CoRef_checkbox)
 
-# CoRef_menu_var.set("Neural Network")
-# CoRef_menu = tk.OptionMenu(window, CoRef_menu_var, 'Deterministic', 'Statistical', 'Neural Network')
-# y_multiplier_integer = GUI_IO_util.placeWidget(window,GUI_IO_util.SVO_2nd_column, y_multiplier_integer, CoRef_menu)
-#
+CoRef_var.trace_add("write", lambda *_: language_fit())
+window.bind("<FocusIn>", language_fit, add="+")
 
 manual_Coref_var.set(0)
-manual_Coref_checkbox = tk.Checkbutton(
-    window, text="Manually edit coreferenced document ", variable=manual_Coref_var, onvalue=1, offvalue=0
+manual_Coref_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window), "Manually edit the coreferenced document", manual_Coref_var
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, manual_Coref_checkbox
+    window,
+    GUI_IO_util.labels_x_indented_coordinate,
+    y_multiplier_integer,
+    manual_Coref_checkbox,
+    row_help="Tick the checkbox if you wish to resolve manually cases of unresolved or wrongly resolved "
+    "coreferences.\n\nThe option is greyed with a directory in INPUT.\n\nMANUAL EDITING REQUIRES A LOT OF MEMORY "
+    "SINCE BOTH ORIGINAL AND CO-REFERENCED FILE ARE BROUGHT IN MEMORY. DEPENDING UPON FILE SIZES, YOU MAY NOT HAVE "
+    "ENOUGH MEMORY FOR THIS STEP.\n\nIn output, the manual coreference algorithm will display the original text on "
+    "the left, highlighting in BLUE the pronouns not coreferenced, and in YELLOW the coreferenced pronouns, and the "
+    "coreferenced text on the right, highlighting in RED the coreferenced pronoun.",
 )
 
 
-def get_corefed_txt_file(window, title, fileType, annotate):
-    if corefed_txt_file != "":
+def get_corefed_txt_file(window, title, fileType):
+    # the folder of the file chosen before: the test compared the file field widget with "", so it always failed
+    # and the dialog opened in the src folder
+    if corefed_txt_file_var.get():
         initialFolder = os.path.dirname(os.path.abspath(corefed_txt_file_var.get()))
     else:
-        initialFolder = os.path.dirname(os.path.abspath(__file__))
+        initialFolder = GUI_util.output_dir_path.get() or os.path.dirname(os.path.abspath(__file__))
     filePath = tk.filedialog.askopenfilename(title=title, initialdir=initialFolder, filetypes=fileType)
-
     if len(filePath) > 0:
         corefed_txt_file_var.set(filePath)
-        split_coreferenced_files_checkbox.configure(state="normal")
-        continue_manual_Coref_var_checkbox.configure(state="normal")
-    else:
-        split_coreferenced_files_checkbox.configure(state="disabled")
-        continue_manual_Coref_var_checkbox.configure(state="disabled")
     return filePath
 
 
-corefed_txt_file_button = tk.Button(
-    window,
-    width=GUI_IO_util.select_file_directory_button_width,
-    text="Select INPUT corefed TXT file",
-    command=lambda: get_corefed_txt_file(window, "Select INPUT csv file", [("coreferenced file", "*.txt")], True),
+corefed_file_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+corefed_txt_file_button = theme.button(
+    corefed_file_row,
+    "Select coreferenced txt file",
+    command=lambda: get_corefed_txt_file(
+        window, "Select INPUT coreferenced txt file", [("coreferenced file", "*.txt")]
+    ),
 )
-# place widget with hover-over info
+corefed_txt_file_button.pack(side="left", padx=(0, 10))
+corefed_txt_file = theme.file_field(corefed_file_row, corefed_txt_file_var)
+corefed_txt_file.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.labels_x_coordinate,
+    GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
-    corefed_txt_file_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Click on the button to select a previosuly coreferenced txt file for further manual coreference",
-)
-
-# setup a button to open Windows Explorer on the selected input directory
-openInputFile_button = theme.open_button(
-    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, corefed_txt_file_var.get())
-)
-# the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info
-# the two x-coordinate and x-coordinate_hover_over must have the same values
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
-    y_multiplier_integer,
-    openInputFile_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Open coreferenced txt file",
-)
-
-corefed_txt_file = theme.file_field(GUI_IO_util.tool_parent(window), corefed_txt_file_var)
-corefed_txt_file.config(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, corefed_txt_file
+    corefed_file_row,
+    row_help="Select a txt file coreferenced by an earlier run. Its name shows beside the button; point at it for the "
+    "whole path, and its ↗ opens it.",
 )
 
 split_coreferenced_files_var.set(0)
-split_coreferenced_files_checkbox = tk.Checkbutton(
-    window,
-    text="Split merged coreferenced file (with filenames embedded in <@# #@>) for manual editing to fit memory",
-    variable=split_coreferenced_files_var,
-    onvalue=1,
-    offvalue=0,
+split_coreferenced_files_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "Split a merged coreferenced file (filenames in <@# #@>) to fit memory",
+    split_coreferenced_files_var,
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, split_coreferenced_files_checkbox
+    window,
+    GUI_IO_util.labels_x_indented_coordinate,
+    y_multiplier_integer,
+    split_coreferenced_files_checkbox,
+    row_help="Tick the checkbox if you wish to automatically split files that may be too long to bring in memory for "
+    "original vs. coreferenced files.\n\nIn INPUT the algorithm expects the coreferenced merged file (selected via "
+    "the button 'Select coreferenced txt file').\n\nIn OUTPUT the algorithm will save the split individual files into "
+    "a subfolder of the the output directory.",
 )
-split_coreferenced_files_checkbox.config(state="disabled")
 
 continue_manual_Coref_var.set(0)
-continue_manual_Coref_var_checkbox = tk.Checkbutton(
-    window,
-    text="Continue manual coreferencing of previously coreferenced document",
-    variable=continue_manual_Coref_var,
-    onvalue=1,
-    offvalue=0,
+continue_manual_Coref_var_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "Continue manual coreferencing of the coreferenced file",
+    continue_manual_Coref_var,
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, continue_manual_Coref_var_checkbox
+    window,
+    GUI_IO_util.labels_x_indented_coordinate,
+    y_multiplier_integer,
+    continue_manual_Coref_var_checkbox,
+    row_help="Tick the checkbox if you wish to go on coreferencing by hand a previously coreferenced file.\n\nIn "
+    "INPUT the algorithm expects the original txt file (selected in the INPUT/OUTPUT configuration) and the "
+    "previously coreferenced file (selected via the button 'Select coreferenced txt file').\n\nIn OUTPUT the "
+    "algorithm will save the same newly manually coreferenced file.",
 )
-
-continue_manual_Coref_var_checkbox.configure(state="disabled")
 
 
 def activateCoRefOptions():
@@ -518,16 +540,32 @@ GUI_util.input_main_dir_path.trace_add("write", lambda x, y, z: changed_filename
 # must trace on input_main_dir_path, rather than inputFilename,
 #   because inputFilename is set BEFORE input_main_dir_path in GUI_util and it is not up-to-date
 
-# def activateTxtFileOptions(*args):
-#     if corefed_txt_file.get()!='':
-#         split_coreferenced_files_checkbox.configure(state='normal')
-#         continue_manual_Coref_var_checkbox.configure(state='normal')
-#     else:
-#         split_coreferenced_files_checkbox.configure(state='disabled')
-#         continue_manual_Coref_var_checkbox.configure(state='disabled')
-# corefed_txt_file_var.trace_add('write', activateTxtFileOptions)
-#
-# activateTxtFileOptions()
+# only what applies shows (1.6.58): the earlier file's row and what can be done with it while the tick is on, the
+# package and manual edit while it is off
+GUI_IO_util.show_when(lambda: not earlier_file_var.get(), [earlier_file_var], coref_row, manual_Coref_checkbox)
+GUI_IO_util.show_when(
+    earlier_file_var.get,
+    [earlier_file_var],
+    corefed_file_row,
+    split_coreferenced_files_checkbox,
+    continue_manual_Coref_var_checkbox,
+)
+
+
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement), or "" when it can start."""
+    if earlier_file_var.get():
+        if not corefed_txt_file_var.get():
+            return "Select a coreferenced file"
+        if not split_coreferenced_files_var.get() and not continue_manual_Coref_var.get():
+            return "Tick split or continue"
+        return ""
+    if not config_util.coref_resolves(CoRef_var.get(), corpus_language()):
+        return "No package for " + corpus_language()
+    return ""
+
+
+GUI_util.run_requirement = run_reason
 
 videos_lookup = {"No videos available": ""}
 videos_options = "No videos available"
@@ -552,92 +590,9 @@ TIPS_options = (
 )
 
 
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if IO_setup_display_brief == False:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            "Please, select either a txt file to be analyzed and extract SVO triplets from it, or a csv file of previously extracted SVOs if all you want to do is to visualize the previously computed results."
-            + GUI_IO_util.msg_openFile,
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_corpusData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-
-    #    top.title("Comparing result from {0} (Edit text on the right hand side and Save) - in BLUE pronouns not done; in YELLOW & RED pronouns done".format('Neural Network'))
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click on the 'Pre-processing tools' button to open the GUI where you will be able to perform a variety of\n   file checking options (e.g., utf-8 encoding compliance of your corpus or sentence length);\n   file cleaning options (e.g., convert non-ASCII apostrophes & quotes and % to percent).\n\nNon utf-8 compliant texts are likely to lead to code breakdown in various algorithms.\n\nASCII apostrophes & quotes (the slanted punctuation symbols of Microsoft Word), will not break any code but they will display in a csv document as weird characters.\n\n% signs will lead to code breakdon of Stanford CoreNLP.\n\nSentences without an end-of-sentence marker (. ! ?) in Stanford CoreNLP will be processed together with the next sentence, potentially leading to very long sentences.\n\nSentences longer than 70 or 100 words may pose problems to Stanford CoreNLP (the average sentence length of modern English is 20 words). Please, read carefully the TIPS_NLP_Stanford CoreNLP memory issues.pdf."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, using the dropdown menu, select the NLP package you would like to use for coreference resolution: Stanford CoreNLP (needs Java and CoreNLP; English and Chinese), Stanza (English) or BERT (fastcoref; English).\n\nAll three use neural networks. Only pronominal, and not nominal, coreference resolution is implemented for four different types of PRONOUNS:\n   nominative: I, you, he/she, it, we, they;\n   possessive: my, mine, our(s), his/her(s), their, its, yours;\n   objective: me, you, him, her, it, them;\n   reflexive: myself, yourself, himself, herself, oneself, itself, ourselves, yourselves, themselves.\n\nPlease, BE PATIENT. Depending upon size and number of documents to be coreferenced the algorithm may take a long a time.\n\nIn INPUT the algorithm expects a single txt file or a directory of txt files.\n\nIn OUTPUT the algorithm will produce txt-format copies of the same input txt files but co-referenced.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to resolve manually cases of unresolved or wrongly resolved coreferences.\n\nThe option is not available with a directory in input.\n\nMANUAL EDITING REQUIRES A LOT OF MEMORY SINCE BOTH ORIGINAL AND CO-REFERENCED FILE ARE BROUGHT IN MEMORY. DEPENDING UPON FILE SIZES, YOU MAY NOT HAVE ENOUGH MEMORY FOR THIS STEP.\n\nIn output, the manual coreference algorithm will display the original text on the left, highlighting in BLUE the pronouns not coreferenced by CoreNLP, and in YELLOW the coreferenced pronouns, and the coreferenced text on the right, highlighting in the RED the coreferenced pronoun."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, use the 'Select INPUT corefed TXT file' button to select a previosuly coreferenced file for further manual coreference.\n\nYou can use the little square widget to the right of the button to open the selected input coref txt file for inspection."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to automatically split files that may be too long to bring in memory for original vs. coreferenced files.\n\nIn INPUT the algorithm expects the coreferenced merged file (selected via the button 'Select INPUT corefed txt file').\n\nIn OUTPUT the algorithm will save the split individual files into a subfolder of the the output directory."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkboxes if you wish to run manually corefence a previously coreferenced file.\n\nIn INPUT the algorithm expects the original txt file(s) (selected in either the 'Default I/O configuration' or the 'Alternative I/O configuration') and the previously coreferenced file (selected via the button 'Select INPUT corefed txt file').\n\nIn OUTPUT the algorithm will save the same newly manually coreferenced file."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
-
 # change the value of the readMe_message
 readMe_message = "This set of Python 3 scripts implement different options to carry out coreference resolution, with one of three packages: Stanford CoreNLP, Stanza or BERT (fastcoref). All three use neural networks; the NLP Suite resolves four different types of PRONOUNS:\n   nominative: I, you, he/she, it, we, they;\n   possessive: my, mine, our(s), his/her(s), their, its, yours;\n   objective: me, you, him, her, it, them;\n   reflexive: myself, yourself, himself, herself, oneself, itself, ourselves, yourselves, themselves.\n\nThe NLP Suite implements only PRONOMINAL coreference but NOT NOMINAL.\n\nIn INPUT the scripts expect either a single txt file or a set of txt files in a directory.\n\nIn OUTPUT, the scripts will produce\n   1. coreferenced txt file(s);\n   2. a csv file coref_table with each pronoun (antecedent) and its referent;\n   3. bar charts of frequency distributions of antecedents and referents;\n   4. a Sankey flowchart of pronouns (antecedents) and their referents.\n\nIf manual edit is selected, the script will also display a split-screen file for manual editing. On the left-hand side, pronouns resolved by the selected package are tagged in YELLOW; pronouns NOT resolved are tagged in BLUE. On the right-hand side, resolved pronouns are tagged in RED, with the pronouns replaced by the referenced nouns.\n\nThe user can edit any unresolved or wrongly resolved pronominal cases directly on the right panel, as if it were any text editor and then save the changes."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
-# the file fields have their own ↗ (1.6.58)
-GUI_IO_util.hide(openInputFile_button)
 
 GUI_util.GUI_bottom(
     config_filename,
@@ -652,11 +607,9 @@ GUI_util.GUI_bottom(
     scriptName,
 )
 
-# the merged-files reminder is checked by activateCoRefOptions() below; it was also checked here, so it showed twice
-reminders_util.checkReminder(
-    scriptName, reminders_util.title_options_only_CoreNLP_coref, reminders_util.message_only_CoreNLP_coref, True
-)
-
+# the merged-files reminder is checked by activateCoRefOptions() below. The reminder that listed the three packages
+# went (1.6.58): the menu's ⓘ says it
 activateCoRefOptions()
+language_fit()
 
 GUI_util.window.mainloop()

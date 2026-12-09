@@ -20,6 +20,7 @@ import tkinter.messagebox as mb
 import config_util
 import csv_words_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_files_util
 import NER_packages_util
 import run_script_util
@@ -79,11 +80,14 @@ def run():
     chartPackage = GUI_util.charts_package_options_widget.get()
     dataTransformation = GUI_util.data_transformation_options_widget.get()
     config_filename = globals()["config_filename"]
-    NER_package = NER_packages_var.get()
-    NER_list = globals()["NER_list"]
+    # "All packages" in the menu is "*" here, as the menu showed it until 1.6.58
+    NER_package = "*" if NER_packages_var.get() == NER_packages_util.ALL_LABEL else NER_packages_var.get()
     NER_entity_timeline = NER_entity_timeline_var.get()
     # GLiNER chosen on its own: the user's own entity types ("*" asks for the tags only)
     own_types = NER_own_types_var.get().strip() if "GLiNER" in NER_package else ""
+    # the tags ticked (all the package's with none ticked); none with GLiNER's "Only these"
+    tags = "" if own_types and NER_own_only_var.get() else NER_entry_var.get()
+    tags_ticked = bool(ticked_tags[scheme()])
 
     config_filename = GUI_util.config_filename_selected_config.get()
 
@@ -119,21 +123,14 @@ def run():
         )
         return
 
-    if NER_entry_var.get().strip() == "" and not NER_entity_timeline and not own_types:
+    if tags.strip() == "" and not NER_entity_timeline and not own_types:
         mb.showwarning(
             title="No options selected",
             message="No options have been selected.\n\nPlease, select an option and try again.",
         )
         return
 
-    if len(NER_list) == 0 and "CoreNLP" in NER_packages_var.get():
-        mb.showwarning(
-            title="No NER tag selected",
-            message="No NER tag has been selected.\n\nPlease, select an NER tag and try again.",
-        )
-        return
-
-    skip_NER_extraction = NER_entity_timeline and NER_entry_var.get().strip() == ""
+    skip_NER_extraction = NER_entity_timeline and tags.strip() == "" and not own_types
 
     # "*" runs every package, GLiNER included; for another language it skips the English-only ones (1.6.57)
     run_packages, skipped_packages = NER_packages_util.packages_to_run(NER_package, language)
@@ -166,7 +163,7 @@ def run():
         if "*" in NER_package:
             NER_selection = ", ".join(BERT_util.NER_dict["NERs"])
         else:
-            NER_selection = NER_entry_var.get()
+            NER_selection = tags
         outputFiles = BERT_util.NER_tags_BERT(
             window,
             inputFilename,
@@ -206,7 +203,7 @@ def run():
             chartPackage,
             dataTransformation,
             # '*' (run all) asks for every tag, as for BERT; GLiNER on its own, for the user's selection
-            NERs=", ".join(GLiNER_util.PROMPTS) if "*" in NER_package else NER_entry_var.get(),
+            NERs=", ".join(GLiNER_util.PROMPTS) if "*" in NER_package else tags,
             own=own_types,
         )
         if outputFiles:
@@ -221,7 +218,7 @@ def run():
         if "*" in NER_package:
             NER_selection = ", ".join(spaCy_util.NER_dict)
         else:
-            NER_selection = NER_entry_var.get()
+            NER_selection = tags
         outputFiles = spaCy_util.spaCy_annotate(
             config_filename,
             inputFilename,
@@ -252,7 +249,7 @@ def run():
     # Stanford CoreNLP -------------------------------------------------------------------------
 
     if not skip_NER_extraction and "CoreNLP" in run_packages:
-        NER_list = NER_entry_var.get()  # Stanford_CoreNLP_util.NER_list
+        NER_list = tags
         outputFiles = Stanford_CoreNLP_util.CoreNLP_annotate(
             config_filename,
             inputFilename,
@@ -288,11 +285,12 @@ def run():
         document_length_var = 1
         limit_sentence_length_var = 1000
 
-        # '*' (run all) extracts every tag; an explicit Stanza run honors the user's tag selection
-        if "*" in NER_package:
+        # '*' (run all) extracts every tag, as does a Stanza run with no tag ticked: its language's own tags, where the
+        # OntoNotes list kept a corpus not in English from finding any; an explicit Stanza run honors the ticks
+        if "*" in NER_package or not tags_ticked:
             NER_selection = ", ".join(get_NER_list("Stanza", language))
         else:
-            NER_selection = NER_entry_var.get()
+            NER_selection = tags
 
         outputFiles = Stanza_util.Stanza_annotate(
             config_filename,
@@ -449,10 +447,8 @@ def run():
     if openOutputFiles == True:
         IO_files_util.OpenOutputFiles(GUI_util.window, openOutputFiles, filesToOpen, outputDir, scriptName)
 
-    if "*" in NER_package:
-        NER_list = []
-        NER_tag_var.set(" ")
-        NER_entry_var.set(NER_list)
+    # the tags chosen stay for the next run: emptying them after an "All packages" run stopped the next one with
+    # "No options have been selected"
 
 
 # the values of the GUI widgets MUST be entered in the command otherwise they will not be updated
@@ -499,16 +495,8 @@ input_main_dir_path = GUI_util.input_main_dir_path
 
 GUI_util.GUI_top(config_input_output_numeric_options, config_filename, IO_setup_display_brief, scriptName)
 
-NER_list = []
-
 encoding_var = tk.StringVar()
-
-NER_tag_var = tk.StringVar()
-NER_entry_var = tk.StringVar()
-
-global coming_from_add, coming_from_reset
-coming_from_add = False
-coming_from_reset = False
+NER_entry_var = tk.StringVar()  # the tags run() extracts, comma-separated: kept from the ticks by tags_chosen()
 
 GUI = ""
 
@@ -517,382 +505,154 @@ def open_GUI1():
     run_script_util.run_script("file_checker_converter_cleaner_main.py")
 
 
-pre_processing_button = tk.Button(window, text="Pre-processing tools (file checking & cleaning GUI)", command=open_GUI1)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, pre_processing_button
+pre_processing_button = theme.button(
+    GUI_IO_util.tool_parent(window), "Pre-processing tools (file checking & cleaning)", command=open_GUI1
 )
-
-NER_entry_lb = tk.Label(window, text="NER packages")
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, NER_entry_lb, True
-)
-
-NER_packages_var = tk.StringVar()
-NER_packages_var.set("BERT (English language model)")
-NER_packages_menu = tk.OptionMenu(
     window,
-    NER_packages_var,
-    "*",
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    pre_processing_button,
+    row_help="Click on the 'Pre-processing tools' button to open the GUI where you will be able to perform a variety "
+    "of\n   file checking options (e.g., utf-8 encoding compliance of your corpus or sentence length);\n   file cleaning "
+    "options (e.g., convert non-ASCII apostrophes & quotes and % to percent).\n\nNon utf-8 compliant texts are likely "
+    "to lead to code breakdown in various algorithms.\n\nASCII apostrophes & quotes (the slanted punctuation symbols "
+    "of Microsoft Word), will not break any code but they will display in a csv document as weird characters.\n\n% "
+    "signs will lead to code breakdon of Stanford CoreNLP.\n\nSentences without an end-of-sentence marker (. ! ?) in "
+    "Stanford CoreNLP will be processed together with the next sentence, potentially leading to very long sentences."
+    "\n\nSentences longer than 70 or 100 words may pose problems to Stanford CoreNLP (the average sentence length of "
+    "modern English is 20 words). Please, read carefully the TIPS_NLP_Stanford CoreNLP memory issues.pdf.",
+)
+
+NER_PACKAGES = [
+    NER_packages_util.ALL_LABEL,
     "BERT (English language model)",
     "GLiNER (zero-shot, English)",
     "spaCy",
     "Stanford CoreNLP",
     "Stanza",
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.NER_NER_packages_menu_pos,
-    y_multiplier_integer,
-    NER_packages_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Select the NER package you wish to use as NER annotator",
-)
-
-NER_tag_lb = tk.Label(window, text="NER tags")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, NER_tag_lb, True
-)
-
-# NER tags menu
-# CoreNLP uses its own fine-grained NER scheme (CITY, STATE_OR_PROVINCE, CAUSE_OF_DEATH, ...)
-NER_tags_CoreNLP = [
-    "All NER tags",
-    "--- All quantitative expressions",
-    "NUMBER",
-    "ORDINAL",
-    "PERCENT",
-    "--- All social actors",
-    "PERSON",
-    "ORGANIZATION",
-    "--- All spatial expressions",
-    "CITY",
-    "STATE_OR_PROVINCE",
-    "COUNTRY",
-    "LOCATION",
-    "--- All temporal expressions",
-    "DATE",
-    "TIME",
-    "DURATION",
-    "SET",
-    "--- All other expressions",
-    "CAUSE_OF_DEATH",
-    "CRIMINAL_CHARGE",
-    "EMAIL",
-    "IDEOLOGY",
-    "MISC",
-    "MONEY",
-    "NATIONALITY",
-    "RELIGION",
-    "TITLE",
-    "URL",
 ]
-# spaCy and Stanza (English) use the OntoNotes scheme (GPE, LOC, NORP, FAC, CARDINAL, ...)
-NER_tags_OntoNotes = [
-    "All NER tags",
-    "--- All quantitative expressions",
-    "CARDINAL",
-    "ORDINAL",
-    "PERCENT",
-    "MONEY",
-    "QUANTITY",
-    "--- All social actors",
-    "PERSON",
-    "NORP",
-    "ORG",
-    "--- All spatial expressions",
-    "GPE",
-    "LOC",
-    "FAC",
-    "--- All temporal expressions",
-    "DATE",
-    "TIME",
-    "--- All other expressions",
-    "PRODUCT",
-    "EVENT",
-    "WORK_OF_ART",
-    "LAW",
-    "LANGUAGE",
-]
-# BERT now uses an OntoNotes-fine-tuned model (djagatiya/ner-roberta-base-ontonotesv5-englishv4),
-# so it shares the same grouped OntoNotes scheme (18 tags, by category) as spaCy & Stanza
-NER_tags_BERT = NER_tags_OntoNotes
-
-NER_tag_var.set("All NER tags")  # --- All NER tags
-NER_menu = tk.OptionMenu(window, NER_tag_var, *NER_tags_CoreNLP)
-
-
-# repopulate the NER tags dropdown to match the selected package's NER scheme
-def set_NER_menu_options(tags_list):
-    menu = NER_menu["menu"]
-    menu.delete(0, "end")
-    for tag in tags_list:
-        menu.add_command(label=tag, command=lambda value=tag: NER_tag_var.set(value))
-
-
-# the package's full set of real tags (excludes the 'All NER tags' and '--- ...' selectors)
-def _full_tag_set(pkg):
-    if "BERT" in pkg or "GLiNER" in pkg:
-        tags = NER_tags_BERT
-    elif ("spaCy" in pkg) or ("Stanza" in pkg):
-        tags = NER_tags_OntoNotes
-    else:
-        tags = NER_tags_CoreNLP
-    return {t for t in tags if t != "All NER tags" and "---" not in t}
-
-
-# place widget with hover-over info
+package_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+theme.label(package_row, "NER package").pack(side="left", padx=(0, 10))
+NER_packages_var = tk.StringVar()
+NER_packages_var.set("BERT (English language model)")
+NER_packages_menu = theme.menu_button(package_row, NER_PACKAGES, NER_packages_var)
+NER_packages_menu.pack(side="left", padx=(0, 12))
+package_note = theme.label(package_row, "", muted=True, size=12)  # "English only" for BERT and GLiNER
+package_note.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.NER_NER_menu_pos,
-    y_multiplier_integer,
-    NER_menu,
-    True,
-    False,
-    True,
-    False,
-    90,
     GUI_IO_util.labels_x_coordinate,
-    "Select the NER tag(s) you wish to search for. Click on the + or Reset buttons when the widget is disabled to add new NER tags or to start fresh.",
-)
-
-add_NER_button = tk.Button(
-    window,
-    text="+",
-    width=GUI_IO_util.add_button_width,
-    height=1,
-    state="disabled",
-    command=lambda: activate_NER_Options(True, False),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.open_reminders_x_coordinate,
     y_multiplier_integer,
-    add_NER_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Click on the + button, when available, to add a new NER tag.\nSelect the NER tag(s) you wish to search for. Click on the + or Reset buttons when the widget is disabled to add new NER tags or to start fresh.",
+    package_row,
+    row_help="Select the NER package you wish to use as NER annotator. 'All packages' runs the five, each with all "
+    "its tags; for a corpus not in English it leaves out BERT and GLiNER, English models, which are greyed then.\n\n"
+    "All NER annotators handle multi-word expressions (MWE), such as 'Harry Potter' as a single PERSON or 'United "
+    "States of America' as a single COUNTRY/GPE.",
 )
-# y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.setup_pop_up_text_widget,y_multiplier_integer,add_NER_button, True)
 
-reset_NER_button = tk.Button(
-    window,
-    text="Reset ",
-    width=GUI_IO_util.reset_button_width,
-    height=1,
-    state="disabled",
-    command=lambda: clear_NER_list(coming_from_add=False, coming_from_reset=True),
-)
-# place widget with hover-over info
+# the tags as a menu of ticks (1.6.58), in place of a menu, +, Reset and a greyed list of the tags added: one menu
+# per tag scheme, the package's shown. Nothing ticked extracts all the package's tags, the old default
+tags_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+theme.label(tags_row, "NER tags").pack(side="left", padx=(0, 10))
+ticked_tags = {"CoreNLP": [], "OntoNotes": []}
+
+
+def scheme():
+    return "CoreNLP" if "CoreNLP" in NER_packages_var.get() else "OntoNotes"
+
+
+def tags_chosen(*_):
+    NER_entry_var.set(NER_packages_util.tag_selection(ticked_tags[scheme()], NER_packages_var.get()))
+
+
+tag_menus = {
+    "CoreNLP": theme.tick_menu(
+        tags_row, list(NER_packages_util.CORENLP_TAGS), ticked_tags["CoreNLP"], command=tags_chosen, empty="All tags"
+    ),
+    "OntoNotes": theme.tick_menu(
+        tags_row,
+        list(NER_packages_util.ONTONOTES_TAGS),
+        ticked_tags["OntoNotes"],
+        command=tags_chosen,
+        empty="All tags",
+    ),
+}
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.NER_reset_NER_button_pos,
+    GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
-    reset_NER_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Click the 'Reset ' button, to clear all currently selected NER tags and start fresh, selecting and adding new NER tags.",
+    tags_row,
+    row_help="Tick the NER tags you wish to extract; with none ticked, all the package's tags are extracted. The menu "
+    "stays open while you tick; Reset unticks them all.\n\nThe tags follow the package's own scheme:\n   - Stanford "
+    "CoreNLP: its own fine-grained scheme: named (PERSON, LOCATION, ORGANIZATION, MISC); numerical (MONEY, NUMBER, "
+    "ORDINAL, PERCENT); temporal (DATE, TIME, DURATION, SET); and, via regexner, EMAIL, URL, CITY, "
+    "STATE_OR_PROVINCE, COUNTRY, NATIONALITY, RELIGION, (job) TITLE, IDEOLOGY, CRIMINAL_CHARGE, CAUSE_OF_DEATH;\n"
+    "   - spaCy, Stanza, BERT and GLiNER: the OntoNotes scheme (PERSON, NORP, ORG, GPE, LOC, FAC, DATE, TIME, MONEY, "
+    "QUANTITY, ...).\n\nStanza for a corpus not in English, with no tag ticked, extracts its language's own tags.",
 )
 
-# y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.NER_reset_NER_button_pos,y_multiplier_integer,reset_NER_button,True)
-
-NER_entry_lb = tk.Label(window, text="NER list")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.NER_NER_entry_lb_pos, y_multiplier_integer, NER_entry_lb, True
-)
-
-NER_entry = tk.Entry(window, width=GUI_IO_util.widget_width_medium, textvariable=NER_entry_var)
-NER_entry.configure(state="disabled")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.NER_NER_entry_pos,
-    y_multiplier_integer,
-    NER_entry,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_reminders_x_coordinate,
-    "The widget, always disabled, displays all the NER tags available for the selected package",
-)
-# y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.NER_NER_entry_pos,y_multiplier_integer,NER_entry)
-
-# GLiNER finds any type of entity named in plain words (1.6.57): the user's own types, beside the tags listed above
-NER_own_types_lb = tk.Label(window, text="Own entity types")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, NER_own_types_lb, True
-)
+# GLiNER finds any type of entity named in plain words (1.6.57): the user's own types, beside the tags ticked above
+own_types_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+theme.label(own_types_row, "Own entity types").pack(side="left", padx=(0, 10))
 NER_own_types_var = tk.StringVar()
-NER_own_types_entry = tk.Entry(window, width=GUI_IO_util.widget_width_medium, textvariable=NER_own_types_var)
-NER_own_types_entry.configure(state="disabled")
+NER_own_types_entry = tk.Entry(own_types_row, width=GUI_IO_util.widget_width_short, textvariable=NER_own_types_var)
+NER_own_types_entry.pack(side="left", padx=(0, 16))
+# searching only one's own types was Reset with nothing added after it; with no tick meaning all tags, it is a tick
+NER_own_only_var = tk.IntVar()
+theme.checkbox(own_types_row, "Only these", NER_own_only_var).pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.NER_NER_entry_pos,
+    GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
-    NER_own_types_entry,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_reminders_x_coordinate,
-    "GLiNER only. Type the kinds of entity you want found, in plain words, separated by commas: for example "
-    "ship name, disease, political party, weapon. Each is written in the output as a tag (SHIP_NAME, DISEASE).\n"
-    "They are searched beside the tags in the NER list; to search only your own types, click Reset to empty "
-    "the list. Plain, specific words work best.",
+    own_types_row,
+    row_help="GLiNER only: type the kinds of entity you want found, in plain words, separated by commas, for example: "
+    "ship name, disease, political party, weapon.\n\nGLiNER is a zero-shot model: it was not trained on a fixed list "
+    "of entity types, so it can look for types no other package knows. Each of your types is written in the output "
+    "csv as a tag in capitals (SHIP_NAME, DISEASE), beside the OntoNotes tags.\n\nYour types are searched together "
+    "with the NER tags; tick 'Only these' to search only your own types.\n\nSpecific, concrete words work best "
+    "('ship name' rather than 'vessel'). Try your types on a few documents and read the results before running them "
+    "on a whole corpus. See the TIPS 'NER with GLiNER'.",
 )
 
 NER_entity_timeline_var = tk.IntVar()
-NER_entity_timeline_checkbox = tk.Checkbutton(
-    window,
-    text="NER Entity Timeline (when people/places/organizations appear across narrative, via Stanza)",
-    variable=NER_entity_timeline_var,
-    onvalue=1,
-    offvalue=0,
+NER_entity_timeline_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "NER entity timeline (when people, places and organizations appear across the narrative, via Stanza)",
+    NER_entity_timeline_var,
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, NER_entity_timeline_checkbox
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    NER_entity_timeline_checkbox,
+    row_help="Tick the checkbox to run the NER Entity Timeline tool.\n\nThis tool uses Stanza NER to extract named "
+    "entities (PERSON, GPE, LOC, ORG, etc.) and track WHEN they appear across the narrative.\n\nThe tool produces:\n"
+    "   - Entity timeline CSV with every mention, its sentence, and narrative position (0 = beginning, 1 = end)\n"
+    "   - Frequency bar chart of the top 20 entities across all types\n   - Per-type scatter timelines showing when "
+    "each PERSON, GPE, ORG, or LOC appears\n   - Entity presence heatmap showing the density of mentions across 10 "
+    "narrative segments\n   - Per-document entity counts (when processing multiple documents)\n\nThis tool runs "
+    "independently of the NER package selected above: it always uses Stanza.\n\nNOTE: The heatmap divides the text "
+    "into 10 narrative-position bins (0-10%, 10-20%, ... 90-100%). With very short texts all entities will cluster in "
+    "one bin, producing a single dark column. This is expected: the heatmap is designed for longer documents where "
+    "entity mentions spread across the narrative arc.",
 )
 
 
 def clear(e):
     NER_entity_timeline_var.set(0)
     NER_own_types_var.set("")
-    clear_NER_list(coming_from_add=False, coming_from_reset=True)
+    NER_own_only_var.set(0)
+    NER_packages_var.set("BERT (English language model)")
+    for chosen in ticked_tags.values():
+        chosen.clear()
+    for menu in tag_menus.values():
+        theme.tick_refresh(menu)
+    tags_chosen()
     GUI_util.clear("Escape")
 
 
 window.bind("<Escape>", clear)
-
-
-def add_NER_tag(coming_from_add, coming_from_reset):
-    global NER_list
-    # if '---' in str(NER_list):
-    #     mb.showwarning(title='Warning', message='You cannot add any other NER tags once you have selected an NER set ---\n\nPlease, press ESCape or RESET or RUN.')
-    #     window.focus_force()
-    #     return
-
-    reset_NER_button.configure(state="normal")
-    if coming_from_reset:
-        NER_tag_var.set(" ")
-        NER_entry_var.set(" ")
-        coming_from_reset = False
-        return coming_from_reset
-    if coming_from_add:
-        add_NER_button.configure(state="normal")
-    pkg = NER_packages_var.get()
-    sel = NER_tag_var.get()
-    # BERT (OntoNotes-fine-tuned model), spaCy and Stanza all use the OntoNotes NER scheme;
-    # CoreNLP uses its own fine-grained scheme
-    if ("BERT" in pkg) or ("GLiNER" in pkg) or ("spaCy" in pkg) or ("Stanza" in pkg):
-        if "All NER tags" in sel:
-            NER_list = [
-                "PERSON",
-                "NORP",
-                "ORG",
-                "GPE",
-                "LOC",
-                "FAC",
-                "PRODUCT",
-                "EVENT",
-                "WORK_OF_ART",
-                "LAW",
-                "LANGUAGE",
-                "DATE",
-                "TIME",
-                "PERCENT",
-                "MONEY",
-                "QUANTITY",
-                "ORDINAL",
-                "CARDINAL",
-            ]
-            NER_entry_var.set(", ".join(NER_list))
-        elif sel == "--- All quantitative expressions":
-            NER_list = ["CARDINAL", "ORDINAL", "PERCENT", "MONEY", "QUANTITY"]
-            NER_entry_var.set(", ".join(NER_list))
-        elif sel == "--- All social actors":
-            NER_list = ["PERSON", "NORP", "ORG"]
-            NER_entry_var.set(", ".join(NER_list))
-        elif sel == "--- All spatial expressions":
-            NER_list = ["GPE", "LOC", "FAC"]
-            NER_entry_var.set(", ".join(NER_list))
-        elif sel == "--- All temporal expressions":
-            NER_list = ["DATE", "TIME"]
-            NER_entry_var.set(", ".join(NER_list))
-        elif sel == "--- All other expressions":
-            NER_list = ["PRODUCT", "EVENT", "WORK_OF_ART", "LAW", "LANGUAGE"]
-            NER_entry_var.set(", ".join(NER_list))
-    elif "All NER tags" in sel:  # == '--- All NER tags':
-        NER_list = NER_list
-        NER_entry_var.set(
-            "PERSON, ORGANIZATION, MISC, MONEY, NUMBER, ORDINAL, PERCENT, DATE, TIME, DURATION, SET, EMAIL, URL, CITY,STATE_OR_PROVINCE, COUNTRY, LOCATION, NATIONALITY, RELIGION, TITLE, IDEOLOGY, CRIMINAL_CHARGE,CAUSE_OF_DEATH"
-        )
-    elif sel == "--- All quantitative expressions":
-        NER_list = ["NUMBER", "ORDINAL", "PERCENT"]
-        NER_entry_var.set("NUMBER, ORDINAL, PERCENT")
-    elif sel == "--- All social actors":
-        NER_list = ["PERSON", "ORGANIZATION"]
-        NER_entry_var.set("PERSON, ORGANIZATION")
-    elif sel == "--- All spatial expressions":
-        NER_list = ["CITY", "STATE_OR_PROVINCE", "COUNTRY", "LOCATION"]
-        NER_entry_var.set("CITY, STATE_OR_PROVINCE, COUNTRY, LOCATION")
-    elif sel == "--- All temporal expressions":
-        NER_list = ["DATE", "TIME", "DURATION", "SET"]
-        NER_entry_var.set("DATE, TIME, DURATION, SET")
-    elif sel == "--- All other expressions":
-        mb.showwarning(
-            title="Warning",
-            message="You cannot select the option --- All other expressions.\n\nPlease, select a different option and try again.",
-        )
-        NER_tag_var.set(" ")
-        window.focus_force()
-        return
-    # individual-tag selection (the 'All NER tags' and '--- ...' labels are selectors, not literal tags)
-    if sel != " " and "---" not in sel and "All NER tags" not in sel:
-        full_default = _full_tag_set(pkg)
-        current = {t.strip() for t in NER_entry_var.get().replace(",", " ").split() if t.strip()}
-        if not current or current == full_default:
-            # textbox still holds the default (all tags) -> start a fresh subset with this tag
-            NER_list = [sel]
-            NER_entry_var.set(sel)
-        elif sel in current:
-            mb.showwarning(
-                title="Warning",
-                message='The NER tag "'
-                + sel
-                + '" is already in your selection NER list: '
-                + str(NER_entry_var.get())
-                + ".\n\nPlease, select another NER tag (or hit the Reset button and try again).",
-            )
-            window.focus_force()
-            return
-        else:
-            # building a subset: add this tag to the existing selection
-            NER_list.append(sel)
-            NER_entry_var.set(NER_entry_var.get() + ", " + sel)
-        add_NER_button.configure(state="normal")
-        reset_NER_button.configure(state="normal")
-
-
-NER_tag_var.trace_add("write", lambda x, y, z: add_NER_tag(coming_from_add, coming_from_reset))
-
-add_NER_tag(coming_from_add, coming_from_reset)
 
 
 def get_NER_list(package, language):
@@ -926,86 +686,60 @@ def get_NER_list(package, language):
     return NER_list
 
 
-# get the NLP package and language options
-(
-    error,
-    package,
-    parsers,
-    package_basics,
-    language,
-    package_display_area_value,
-    encoding_var,
-    export_json_var,
-    memory_var,
-    document_length_var,
-    limit_sentence_length_var,
-) = config_util.read_NLP_package_language_config()
-language_var = language
-language_list = [language]
+def corpus_language():
+    try:
+        return config_util.read_NLP_package_language_config()[4]
+    except Exception:  # noqa: BLE001 (an unreadable setting: RUN says so)
+        return ""
 
 
-def activate_NER_Options(coming_from_add, coming_from_reset):
-    import spaCy_util
-
-    add_NER_button.configure(state="disabled")
-    reset_NER_button.configure(state="disabled")
-    NER_menu.configure(state="disabled")
-    NER_own_types_entry.configure(state="normal" if "GLiNER" in NER_packages_var.get() else "disabled")
-    if "BERT" in NER_packages_var.get() or "GLiNER" in NER_packages_var.get():
-        set_NER_menu_options(NER_tags_BERT)
-        NER_menu.configure(state="normal")
-        reset_NER_button.configure(state="normal")
-        if coming_from_reset:
-            NER_tag_var.set(" ")
-        elif not coming_from_add:
-            NER_tag_var.set("All NER tags")
-    elif "CoreNLP" in NER_packages_var.get():
-        set_NER_menu_options(NER_tags_CoreNLP)
-        NER_menu.configure(state="normal")
-        reset_NER_button.configure(state="normal")
-        if coming_from_reset:
-            NER_tag_var.set(" ")
-        elif not coming_from_add:
-            NER_tag_var.set("All NER tags")  # --- All NER tags
-    elif "spaCy" in NER_packages_var.get():
-        set_NER_menu_options(NER_tags_OntoNotes)
-        NER_menu.configure(state="normal")
-        reset_NER_button.configure(state="normal")
-        NER_list = spaCy_util.NER_dict
-        NER_entry_var.set(NER_list)
-        if coming_from_reset:
-            NER_tag_var.set(" ")
-        elif not coming_from_add:
-            NER_tag_var.set("All NER tags")
-    elif "Stanza" in NER_packages_var.get():
-        set_NER_menu_options(NER_tags_OntoNotes)
-        NER_menu.configure(state="normal")
-        reset_NER_button.configure(state="normal")
-        NER_list = get_NER_list("Stanza", language)
-        NER_entry_var.set(NER_list)
-        if coming_from_reset:
-            NER_tag_var.set(" ")
-        elif not coming_from_add:
-            NER_tag_var.set("All NER tags")
-    else:
-        NER_list = []
-        NER_entry_var.set(NER_list)
+def language_fit(_event=None):
+    """Grey BERT and GLiNER, English models, for a corpus in another language, and say so beside the menu; asked
+    again when the window gets the focus back, as after the Parser and language setup closes (batch 2 review
+    question 7, as Word2Vec's BERT)."""
+    language = corpus_language()
+    english_only = bool(language) and language != "English"
+    try:
+        for i in (1, 2):  # BERT, GLiNER
+            NER_packages_menu.menu.entryconfigure(i, state="disabled" if english_only else "normal")
+        package_note.configure(text="BERT and GLiNER: English only" if english_only else "")
+    except tk.TclError:
+        return  # the window was closed
+    if english_only and any(p in NER_packages_var.get() for p in NER_packages_util.ENGLISH_ONLY):
+        NER_packages_var.set("Stanza")
 
 
-NER_packages_var.trace_add("write", lambda x, y, z: activate_NER_Options(coming_from_add, coming_from_reset))
+NER_packages_var.trace_add("write", tags_chosen)
+window.bind("<FocusIn>", language_fit, add="+")
+tags_chosen()
 
-# activate_NER_Options(coming_from_add, coming_from_reset)
-
-
-def clear_NER_list(coming_from_add, coming_from_reset):
-    if coming_from_reset:  # and NER_packages_var.get()=='Stanford CoreNLP':
-        NER_list.clear()
-        NER_entry_var.set(" ")
-        NER_entry = ""
-        NER_tag_var.set(" ")
+# only what applies shows (1.6.58): the package's tag scheme (all packages run every tag), GLiNER's own types
+GUI_IO_util.show_when(lambda: NER_packages_var.get() != NER_packages_util.ALL_LABEL, [NER_packages_var], tags_row)
 
 
-activate_NER_Options(coming_from_add, coming_from_reset)
+def show_scheme_menu(*_):
+    """The tags menu of the package's scheme, in the tags row (show_when shows whole rows, not a widget in one)."""
+    for name, menu in tag_menus.items():
+        if name == scheme():
+            if not menu.winfo_manager():
+                menu.pack(side="left")
+        else:
+            menu.pack_forget()
+
+
+NER_packages_var.trace_add("write", show_scheme_menu)
+show_scheme_menu()
+GUI_IO_util.show_when(lambda: "GLiNER" in NER_packages_var.get(), [NER_packages_var], own_types_row)
+
+
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement), or "" when it can start."""
+    if NER_own_only_var.get() and "GLiNER" in NER_packages_var.get() and not NER_own_types_var.get().strip():
+        return "Type your entity types"
+    return ""
+
+
+GUI_util.run_requirement = run_reason
 
 videos_lookup = {"NER extractor": "https://www.youtube.com/watch?v=QyvzjYp5D6s"}
 videos_options = "NER extractor"
@@ -1032,78 +766,6 @@ TIPS_options = (
 )
 
 
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_txtFile
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_corpusData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click on the 'Pre-processing tools' button to open the GUI where you will be able to perform a variety of\n   file checking options (e.g., utf-8 encoding compliance of your corpus or sentence length);\n   file cleaning options (e.g., convert non-ASCII apostrophes & quotes and % to percent).\n\nNon utf-8 compliant texts are likely to lead to code breakdown in various algorithms.\n\nASCII apostrophes & quotes (the slanted punctuation symbols of Microsoft Word), will not break any code but they will display in a csv document as weird characters.\n\n% signs will lead to code breakdon of Stanford CoreNLP.\n\nSentences without an end-of-sentence marker (. ! ?) in Stanford CoreNLP will be processed together with the next sentence, potentially leading to very long sentences.\n\nSentences longer than 70 or 100 words may pose problems to Stanford CoreNLP (the average sentence length of modern English is 20 words). Please, read carefully the TIPS_NLP_Stanford CoreNLP memory issues.pdf.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, using the dropdown menu, select the 23 NER tags that you would like to extract.\n\nFor English, the Stanford CoreNLP, by default through the NERClassifierCombiner annotator, recognizes the following NER values:\n  named (PERSON, LOCATION, ORGANIZATION, MISC);\n  numerical (MONEY, NUMBER, ORDINAL, PERCENT);\n  temporal (DATE, TIME, DURATION, SET).\n  In addition, via regexner, the following entity classes are tagged: EMAIL, URL, CITY, STATE_OR_PROVINCE, COUNTRY, NATIONALITY, RELIGION, (job) TITLE, IDEOLOGY, CRIMINAL_CHARGE, CAUSE_OF_DEATH.\n\nClick on the + button to add more NER tags.\nClick on the Reset button (or ESCape) to cancel all selected options and start over."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "All NER annotators handle multi-word expressions (MWE), such as 'Harry Potter' as a single PERSON or 'United States of America' as a single COUNTRY/GPE.\n\nThe NER tags dropdown adapts to the package selected above, each using its own tag scheme:\n   - Stanford CoreNLP: its own fine-grained scheme (CITY, STATE_OR_PROVINCE, COUNTRY, LOCATION, CAUSE_OF_DEATH, CRIMINAL_CHARGE, ...);\n   - spaCy, Stanza and BERT: the OntoNotes scheme (PERSON, NORP, ORG, GPE, LOC, FAC, DATE, TIME, MONEY, QUANTITY, ...).\n\nSelect 'All NER tags' to extract every tag, or pick a category (e.g. 'All spatial expressions') or an individual tag to extract only those. Your selection filters the output for all packages.\n\nPress the ESCape button to clear any previously selected options and start fresh."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "GLiNER only (select GLiNER in the NER packages menu): type the kinds of entity you want found, in plain words, "
-        "separated by commas, for example: ship name, disease, political party, weapon.\n\n"
-        "GLiNER is a zero-shot model: it was not trained on a fixed list of entity types, so it can look for types no "
-        "other package knows. Each of your types is written in the output csv as a tag in capitals (SHIP_NAME, "
-        "DISEASE), beside the OntoNotes tags.\n\nYour types are searched together with the tags in the NER list. To "
-        "search only your own types, click Reset to empty the list first.\n\nSpecific, concrete words work best "
-        "('ship name' rather than 'vessel'). Try your types on a few documents and read the results before running "
-        "them on a whole corpus. See the TIPS 'NER with GLiNER'." + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to run the NER Entity Timeline tool.\n\nThis tool uses Stanza NER to extract named entities (PERSON, GPE, LOC, ORG, etc.) and track WHEN they appear across the narrative.\n\nThe tool produces:\n   - Entity timeline CSV with every mention, its sentence, and narrative position (0 = beginning, 1 = end)\n   - Frequency bar chart of the top 20 entities across all types\n   - Per-type scatter timelines showing when each PERSON, GPE, ORG, or LOC appears\n   - Entity presence heatmap showing the density of mentions across 10 narrative segments\n   - Per-document entity counts (when processing multiple documents)\n\nThis tool runs independently of the NER package selected above: it always uses Stanza.\n\nNOTE: The heatmap divides the text into 10 narrative-position bins (0-10%, 10-20%, ... 90-100%). With very short texts (e.g., a single sentence like 'Berkeley went to New York with her friend Maria'), all entities will cluster in one bin, producing a single dark column. This is expected, because the heatmap is designed for longer documents where entity mentions spread across the narrative arc."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
-
 # change the value of the readMe_message
 readMe_message = "This Python 3 script will extract NER tags from either tetxt file(s) using different packages for NER  annotation: BERT, GLiNER, spaCy, Stanford CoreNLP, Stanza.\n\nIn INPUT the algorith expects a single txt file or a set of txt files in a directory.\n\nIn OUTPUT the algorithm exports a csv file of extracted NER values and several bar charts (if the checkbox 'Create chart(s)' is not ticked off)."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
@@ -1123,5 +785,7 @@ GUI_util.GUI_bottom(
 # reminders are based on the script name
 # reminders_util.checkReminder(scriptName, reminders_util.NER_frequencies,
 #                              reminders_util.message_NER_frequencies, True)
+
+language_fit()
 
 GUI_util.window.mainloop()

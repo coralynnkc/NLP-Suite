@@ -91,8 +91,8 @@ Scanned 28 Nov 2026 from `requirements.txt`, the model IDs in `src/` and the GUI
 |---|---|---|---|
 | 1 | Retire the `transformer-srl` / AllenNLP 3.8 env | `SRL_util.py`, `SRL_worker.py`, `setup_SRL.py`, `lib/SRL/` | High: no maintained drop-in (SRL, SVO, OpenIE) |
 | 2 | GlotLID for low-resource languages (only if a corpus needs them) | `language_fasttext_util.py`, `file_spell_checker_util.py` | Low: fastText identification is already in |
-| 3 | Maverick as a coreference option (licence accepted by Cora, 7 Dec: the Suite is non-commercial) | `coreference_neural_util.py`, `coreference_main.py:348` | Medium: dependency pins, so vendor it |
-| 4 | A non-CoreNLP path for OpenIE, normalized dates (SUTime) and the gender annotator. Already parser-independent: clauses (Stanza constituency), quote attribution (`quote_attribution_util`, any CoNLL table) and SVO's enhanced dependencies (`Stanza_util` rebuilds conj/case labels). Small gain: the zip bundles Java (Cora, 7 Dec: later or not at all) | `SVO_main.py`, `Stanford_CoreNLP_util.py`, `parsers_annotators_main.py:137` | Medium (dates by `dateparser`); OpenIE has no maintained replacement |
+| 3 | Maverick as a coreference option (licence accepted by Cora, 7 Dec: the Suite is non-commercial) | `coreference_neural_util.py`, `coreference_main.py:371` | Medium: dependency pins, so vendor it |
+| 4 | A non-CoreNLP path for OpenIE, normalized dates (SUTime) and the gender annotator. Already parser-independent: clauses (Stanza constituency), quote attribution (`quote_attribution_util`, any CoNLL table) and SVO's enhanced dependencies (`Stanza_util` rebuilds conj/case labels). Small gain: the zip bundles Java (Cora, 7 Dec: later or not at all) | `SVO_main.py`, `Stanford_CoreNLP_util.py`, `parsers_annotators_main.py:138` | Medium (dates by `dateparser`); OpenIE has no maintained replacement |
 
 ### Parsers
 

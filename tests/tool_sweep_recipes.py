@@ -125,19 +125,19 @@ for key, label in (
         R(
             "NER_" + key,
             "NER_main",
-            set=dict(NER_packages_var=label, NER_tag_var="All NER tags", NER_entity_timeline_var=0),
+            set=dict(NER_packages_var=label, NER_entity_timeline_var=0),  # no tag ticked: all tags
             needs=("corenlp",) if key == "CoreNLP" else (),
         )
     )
 
-# GLiNER with the user's own entity types only (the NER list emptied, as Reset leaves it)
+# GLiNER with the user's own entity types only ("Only these" ticked)
 add(
     R(
         "NER_GLiNER_own_types",
         "NER_main",
         set=dict(
             NER_packages_var="GLiNER (zero-shot, English)",
-            NER_entry_var="",
+            NER_own_only_var=1,
             NER_own_types_var="book title, newspaper",
             NER_entity_timeline_var=0,
         ),

@@ -386,7 +386,6 @@ def run():
                 filesToOpen.extend(outputFiles)
                 csv_file_var.set(outputFiles[1])
                 NER_extractor_var.set(0)
-                NER_extractor_checkbox.config(state="disabled")
                 geocode_locations_var.set(0)
 
         if len(filesToOpen) > 0:
@@ -468,7 +467,6 @@ inputIsGeocoded = False
 def clear(e):
     csv_file_var.set("")
     NER_extractor_var.set(1)
-    NER_extractor_checkbox.config(state="disabled")
     NER_package_var.set("Stanza")
     location_menu_var.set("")
     geocode_locations_var.set(1)
@@ -506,7 +504,7 @@ def check_csv_file_headers(csv_file):
         location_menu = "NER"
         geocoder_var.set("Nominatim")
         geocoder = "Nominatim"
-        location_field.config(state="disabled")
+        location_field.configure(state="disabled")
     if ("Location" in headers and "Latitude" not in headers) or "Word" in headers:
         geocode_locations_var.set(1)
         geocode_locations_checkbox.configure(state="disabled")
@@ -519,7 +517,6 @@ def check_csv_file_headers(csv_file):
             location_menu = "Location"  # RF
     elif "Latitude" in headers and "Longitude" in headers:
         NER_extractor_var.set(0)
-        NER_extractor_checkbox.config(state="disabled")
         geocode_locations_var.set(0)
         geocode_locations_checkbox.configure(state="disabled")
         geocode_locations = False
@@ -535,14 +532,12 @@ def check_csv_file_headers(csv_file):
         csv_file_var.set("")
         NER_extractor_var.set(1)
         NER_extractor = True
-        NER_extractor_checkbox.config(state="disabled")
         # cannotRun = True
         # return cannotRun
     else:  # no location or lat long
         geocoder_var.set("Nominatim")
         geocode_locations_var.set(1)
         geocode_locations = True
-        NER_extractor_checkbox.config(state="disabled")
         NER_extractor_var.set(1)
         NER_extractor = True
 
@@ -586,10 +581,8 @@ def display_csv_file_options():
         return cannotRun
     menu_values = IO_csv_util.get_csvfile_headers(csv_file_var.get())
     # must change all 3 widgets where menus must be updated after changing the filename
-    m = location_field["menu"]
-    m.delete(0, "end")
-    for s in menu_values:
-        m.add_command(label=s, command=lambda value=s: location_menu_var.set(value))
+    location_field.set_values(list(menu_values))
+    location_field.configure(state="normal")
     # if Google_Earth_OpenGUI.get() == False:
     #     # GIS_package_var.set('Google Earth Pro & Google Maps')
     #     GIS_package_var.set('Python folium pin map & heatmap')
@@ -641,7 +634,7 @@ def get_csv_file(window, title, fileType, annotate):
     if chosen != "__BROWSE__":
         filePath = chosen
     else:
-        if csv_file != "":
+        if csv_file_var.get():
             initialFolder = os.path.dirname(os.path.abspath(csv_file_var.get()))
         else:
             initialFolder = os.path.dirname(os.path.abspath(__file__))
@@ -661,160 +654,132 @@ def get_csv_file(window, title, fileType, annotate):
     return filePath
 
 
-csv_file_button = tk.Button(
+OTHER_TOOLS = {
+    # the button beside "MAP characters" (1.6.58: in Open another tool, as in the other windows)
+    "Symbolic (non-geocodable) space": "GIS_symbolic_main.py",
+    # was a tick that opened it after Run; it opens at once now
+    "Google Earth Pro": "GIS_Google_Earth_main.py",
+}
+extra_GUIs_var = tk.IntVar()
+extra_GUIs_menu_var = tk.StringVar()
+extra_GUIs_menu_var.trace_add(
+    "write",
+    lambda *_: (
+        OTHER_TOOLS.get(extra_GUIs_menu_var.get())
+        and run_script_util.run_script(OTHER_TOOLS[extra_GUIs_menu_var.get()])
+    ),
+)
+extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
-    width=GUI_IO_util.select_file_directory_button_width,
-    text="Select INPUT CSV file",
-    command=lambda: get_csv_file(window, "Select INPUT csv file", [("dictionary files", "*.csv")], True),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, csv_file_button, True
-)
-
-# setup a button to open Windows Explorer on the selected input directory
-openInputFile_button = theme.open_button(
-    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, csv_file_var.get())
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
     y_multiplier_integer,
-    openInputFile_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Open INPUT csv dictionary file",
+    list(OTHER_TOOLS),
+    extra_GUIs_menu_var,
+    extra_GUIs_var,
+    text_info="Symbolic (non-geocodable) space: the companion to this tool for kinds of place that carry social "
+    "meaning but have NO map coordinates (house, field, threshold, woods), and how gender / race / class map onto "
+    "them.\n\nGoogle Earth Pro: its own GUI for more map options; select there the csv file produced here by the NER "
+    "location extractor or the geocoder. It opens at once, without Run.",
 )
 
-csv_file = theme.file_field(GUI_IO_util.tool_parent(window), csv_file_var)
-csv_file.config(state="disabled")
+csv_file_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+csv_file_button = theme.button(
+    csv_file_row,
+    "Select csv file of locations",
+    command=lambda: get_csv_file(window, "Select INPUT csv file", [("csv files", "*.csv")], True),
+)
+csv_file_button.pack(side="left", padx=(0, 10))
+csv_file = theme.file_field(csv_file_row, csv_file_var)
+csv_file.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, csv_file
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    csv_file_row,
+    row_help="With txt files in INPUT the pipeline goes from text to map: it extracts the locations, geocodes and maps "
+    "them. The csv file of locations it produces shows here; edit it and Run again to geocode from it.\n\nYou can also "
+    "select\n   1. a csv file, however created (e.g., NER annotator), with a column of locations (header 'Location'; "
+    "Atlanta, New York City, Paris, South Korea); when a DATE field is present, the GIS algorithms will create dynamic "
+    "maps;\n   2. a csv file of geocoded locations (with fields LATITUDE and LONGITUDE) created by this algorithm or "
+    "externally; 'Document', 'Sentence', 'Summary' or 'Date' fields are displayed when clicking on a pin;\n   3. a "
+    "CoNLL table with NER location tags: highly discouraged, since the CoNLL table has one record per word and "
+    "'United States of America' would not be geocoded as a single entity.\n\nThe options below follow what the file "
+    "holds. TO RERUN THE PIPELINE FROM TEXT TO MAPS, PRESS ESC TO CLEAR THE FILE. Its ↗ opens it.",
 )
 
 map_characters_var = tk.IntVar()
-map_characters_checkbox = tk.Checkbutton(window, variable=map_characters_var, onvalue=1, offvalue=0)
-map_characters_checkbox.config(text="MAP characters moving in time and geocodable space")
+map_characters_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window), "Map characters moving in time and geocodable space", map_characters_var
+)
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     map_characters_checkbox,
-    True,
-    x_coordinate_hover_over=GUI_IO_util.labels_x_coordinate,
-    text_info="Here 'space' means GEOGRAPHIC, geocodable space - real places that resolve to map "
-    "coordinates (cities, counties, countries).\n\nFor SYMBOLIC / SOCIAL space that has "
-    "NO map coordinates (e.g. house vs. field), or how a social attribute (gender, race, "
-    "class) maps onto types of space, use the 'Symbolic / non-geocodable space' GUI - "
-    "opened with the button to the right.",
+    row_help="This option extracts person entities and locations from your text files using Stanza NER, then produces "
+    "an animated map showing how characters move across GEOGRAPHIC space (real places that resolve to map "
+    "coordinates: cities, counties, countries) over the course of the narrative.\n\nThe map shows dashed lines "
+    "connecting successive locations for each person, with a timeline slider when dates or document sequence are "
+    "available.\n\nREQUIREMENT: Text file(s) in input (not a csv file).\n\nFor SYMBOLIC / SOCIAL space that has NO map "
+    "coordinates - e.g. house vs. field, or how a social attribute (gender, race, class) maps onto types of space - "
+    "use 'Symbolic (non-geocodable) space' in Open another tool.",
 )
 
-# same row: shortcut to the non-geocodable sibling (this GUI has no 'GUIs available' dropdown).
-# NOTE (layout): x=560 is chosen to clear the long checkbox label; verify/nudge if it overlaps.
-open_symbolic_button = tk.Button(
-    window,
-    text="Open Symbolic (non-geocodable) Space GUI",
-    command=lambda: run_script_util.run_script("GIS_symbolic_main.py"),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    560,
-    y_multiplier_integer,
-    open_symbolic_button,
-    False,
-    x_coordinate_hover_over=560,
-    text_info="Open the Symbolic / non-geocodable Space GUI - the companion to this tool for kinds "
-    "of place that carry social meaning but have NO map coordinates (house, field, "
-    "threshold, woods), and how gender / race / class map onto them.",
-)
-
+# the locations are extracted from txt files only: the EXTRACT tick was always greyed, ticked or not by the input,
+# so the row now shows only with no csv file chosen, and NER_extractor_var keeps what the input implies
 NER_extractor_var.set(0)
 NER_package_var = tk.StringVar()
 NER_package_var.set("Stanza")
-
-NER_extractor_checkbox = tk.Checkbutton(window, variable=NER_extractor_var, onvalue=1, offvalue=0)
-NER_extractor_checkbox.config(text="EXTRACT locations (via NER)")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, NER_extractor_checkbox, True
-)
-
-NER_package_menu = tk.OptionMenu(window, NER_package_var, "BERT", "Stanza", "spaCy", "Stanford CoreNLP")
-# place widget with hover-over info
+extract_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+theme.label(extract_row, "Extract locations with").pack(side="left", padx=(0, 10))
+NER_package_menu = theme.menu_button(extract_row, ["BERT", "Stanza", "spaCy", "Stanford CoreNLP"], NER_package_var)
+NER_package_menu.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.IO_configuration_menu,
-    y_multiplier_integer,
-    NER_package_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Select the NLP package for NER location extraction.\n\n"
-    "BERT: highest accuracy (~92% F1), uses XLM-RoBERTa transformer; slowest but best for small corpora.\n"
-    "Stanza (recommended): modern BiLSTM-CRF neural network (~89% F1), 30+ languages, good speed/accuracy tradeoff.\n"
-    "spaCy: fast (~86-90% F1), 20+ languages.\n"
-    "Stanford CoreNLP: fine-grained location types (CITY, STATE, COUNTRY), English-focused, requires Java.",
-)
-
-if os.path.isfile(inputFilename.get()):
-    menu_values = IO_csv_util.get_csvfile_headers(inputFilename.get())
-else:
-    menu_values = " "
-
-location_field_lb = tk.Label(window, text="Select the column containing location names")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, location_field_lb, True
-)
-if menu_values != " ":
-    location_field = tk.OptionMenu(window, location_menu_var, *menu_values)
-else:
-    location_field = tk.OptionMenu(window, location_menu_var, menu_values)
-
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, location_field
-)
-
-geocode_locations_var.set(0)
-geocode_locations_checkbox = tk.Checkbutton(window, variable=geocode_locations_var, onvalue=1, offvalue=0)
-geocode_locations_checkbox.config(text="GEOCODE locations")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, geocode_locations_checkbox, True
-)
-
-
-geocoder_lb = tk.Label(window, text="Geocoder")
-
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.label_columns, y_multiplier_integer, geocoder_lb, True
-)
-geocoder_var.set("Nominatim")
-geocoder = tk.OptionMenu(window, geocoder_var, "Nominatim", "Google")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.entry_box_x_coordinate,
-    y_multiplier_integer,
-    geocoder,
-    False,
-    False,
-    True,
-    False,
-    90,
     GUI_IO_util.labels_x_coordinate,
-    "Select the geocoder to be used: Nominatim or Google.\nNominatim is less accurate than Google, but Google requires an API key (please, read the TIPS file on how to obtain a free Google API key).",
+    y_multiplier_integer,
+    extract_row,
+    row_help="The NLP package that EXTRACTS the locations from your txt files using NER (Named Entity Recognition):\n\n"
+    "   BERT: a RoBERTa model trained on OntoNotes, English only; the first run downloads the model.\n\n   Stanza "
+    "(recommended): modern neural network (BiLSTM-CRF), 30+ languages; multi-word entities are pre-joined ('United "
+    "States of America' is returned as a single entity).\n\n   spaCy: fast, 20+ languages.\n\n   Stanford CoreNLP: "
+    "fine-grained location types (CITY, STATE_OR_PROVINCE, COUNTRY, LOCATION), primarily English, requires Java.\n\n"
+    "The row shows with txt file(s) in INPUT and no csv file chosen.\n\nLocations known under different names ('United "
+    "States', 'US', 'USA') are geocoded under a single name with the entries of lib/wordLists/multi_name_locations.csv; "
+    "edit the file to suit your needs.",
 )
 
-# https://developers.google.com/maps/documentation/embed/get-api-key
-# Google_API_geocode_lb = tk.Label(window, text='API key')
-# Google_API_geocode = tk.Entry(window, width=40, textvariable=Google_API_Google_geocode_var)
+location_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+theme.label(location_row, "Column of location names").pack(side="left", padx=(0, 10))
+location_field = theme.menu_button(location_row, [], location_menu_var)
+location_field.pack(side="left")
+y_multiplier_integer = GUI_IO_util.placeWidget(
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    location_row,
+    row_help="Select the column of the csv file containing the location names (e.g., New York) to be geocoded and "
+    "mapped.\n\nGREYED FOR A CoNLL TABLE: ITS NER COLUMN IS USED.",
+)
 
-# save_APIkey_button_Google_geocode = tk.Button(window, text='OK', width=2,height=1,command=lambda: config_util.Google_API_Config_Save('Google-geocode-API_config.csv',Google_API_Google_geocode_var.get()))
+geocode_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+geocode_locations_var.set(0)
+geocode_locations_checkbox = theme.checkbox(geocode_row, "Geocode locations", geocode_locations_var)
+geocode_locations_checkbox.pack(side="left", padx=(0, 24))
+theme.label(geocode_row, "Geocoder").pack(side="left", padx=(0, 10))
+geocoder_var.set("Nominatim")
+geocoder = theme.menu_button(geocode_row, ["Nominatim", "Google"], geocoder_var)
+geocoder.pack(side="left")
+y_multiplier_integer = GUI_IO_util.placeWidget(
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    geocode_row,
+    row_help="Tick the checkbox to GEOCODE the locations. It is set by the INPUT: greyed for a csv file already "
+    "geocoded.\n\nThe geocoder: Nominatim, or Google, more accurate but needing an API key (read the TIPS file on how "
+    "to obtain a free Google API key).\n\n'Split' locations (e.g. South America, Atlantic City) are joined together "
+    "for geocoding using the prefixes south, north, west, east, los, new, san, las, la, hong and the suffixes city, "
+    "island. WITH A CoNLL TABLE IN INPUT, ONLY TWO CONSECUTIVE VALUES ARE JOINED ('New South Wales' would not be).",
+)
 
 
 def activate_Google_API_geocode(*args):
@@ -824,7 +789,6 @@ def activate_Google_API_geocode(*args):
         key = GIS_pipeline_util.getGoogleAPIkey(window, "Google-geocode-API_config.csv")
         if key == "" or key == None:
             geocoder_var.set("Nominatim")
-            geocoder = "Nominatim"
         area.configure(state="disabled")
         restrict_checkbox.configure(state="disabled")
     else:
@@ -834,78 +798,63 @@ def activate_Google_API_geocode(*args):
 
 geocoder_var.trace_add("write", activate_Google_API_geocode)
 
-# split lines
-
-country_bias_lb = tk.Label(window, text="Country bias")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.label_columns, y_multiplier_integer, country_bias_lb, True
-)
-
-country_menu = constants_util.ISO_GIS_country_menu
-
+bias_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+theme.label(bias_row, "Country bias").pack(side="left", padx=(0, 10))
 country_bias_var.set("")
-country_bias = ttk.Combobox(window, width=GUI_IO_util.country_bias_width, textvariable=country_bias_var)
-country_bias["values"] = country_menu
-country_bias.configure(state="disabled")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.entry_box_x_coordinate,
-    y_multiplier_integer,
-    country_bias,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Select a country to privilege geocoding locations in that country when similar locations are found in other countries (e.g., Rome, Georgia, US, and Rome, Italy)",
-)
-
-area_lb = tk.Label(window, text="Area")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.open_setup_x_coordinate, y_multiplier_integer, area_lb, True
-)
-
+country_bias = theme.combo(bias_row, constants_util.ISO_GIS_country_menu, country_bias_var, width=240)
+country_bias.pack(side="left", padx=(0, 24))
+theme.label(bias_row, "Area").pack(side="left", padx=(0, 10))
 area_var.set("e.g., (34.98527, -85.59790), (30.770444, -81.521974)")
-area = tk.Entry(window, width=GUI_IO_util.area_width, textvariable=area_var)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.area_pos,
-    y_multiplier_integer,
-    area,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "For Nominatim, you can enter the latitude and longiture of upper left-hand corner and lower right-hand corner of a rectangular area to privilege locations in that area (e.g., Rome, Georgia, vs. Rome, New York)",
-)
-
+area = tk.Entry(bias_row, width=GUI_IO_util.area_width, textvariable=area_var)
+area.pack(side="left", padx=(0, 16))
 restrict_var.set(0)
-restrict_checkbox = tk.Checkbutton(window, text="Restrict", variable=restrict_var, onvalue=1, offvalue=0)
-# place widget with hover-over info
+restrict_checkbox = theme.checkbox(bias_row, "Restrict", restrict_var)
+restrict_checkbox.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.restrict_pos,
+    GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
-    restrict_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_TIPS_x_coordinate,
-    "For Nominatim, after entering area latitude and longitude, you can restrict locations to that specific area or leave it open for Nominatim to decide",
+    bias_row,
+    row_help="To obtain more accurate geocoded results, select (or type) a country where most locations are expected "
+    "to be. Locations in that country are PREFERRED over locations with the same name in other countries: with "
+    "United States, Florence, Rome or Venice are geocoded in the United States rather than in Italy.\n\nFor "
+    "locations mostly in a specific area, enter the latitude and longitude of the upper left-hand and lower "
+    "right-hand corners of a rectangle, e.g. (34.98527, -85.59790), (30.770444, -81.521974). Tick Restrict to search "
+    "ONLY that area (otherwise it is just a preference).\n\nAREA AND RESTRICT ARE FOR NOMINATIM ONLY.",
 )
 
+map_row = theme.row_frame(GUI_IO_util.tool_parent(window))
 map_locations_var.set(0)
-map_locations_checkbox = tk.Checkbutton(window, variable=map_locations_var, onvalue=1, offvalue=0)
-map_locations_checkbox.config(text="MAP locations")
+map_locations_checkbox = theme.checkbox(map_row, "Map locations", map_locations_var)
+map_locations_checkbox.pack(side="left", padx=(0, 24))
+theme.label(map_row, "Software").pack(side="left", padx=(0, 10))
+GIS_package_var.set("Python folium pin map & heatmap")
+# QGIS, Tableau and TimeMapper are out of the menu (1.6.58): picking one only cleared it with a popup. The
+# kml written here maps in QGIS by hand, as the ⓘ and the 24 QGIS TIPS say
+GIS_package = theme.menu_button(
+    map_row,
+    [
+        "Python folium pin map & heatmap",
+        "Proportional circle map",
+        "Google Earth Pro & Google Maps",
+        "Google Earth Pro",
+        "Google Maps",
+    ],
+    GIS_package_var,
+)
+GIS_package.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, map_locations_checkbox, True
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    map_row,
+    row_help="Tick the checkbox to MAP the geocoded locations, with the software chosen in the menu: by default a "
+    "Python folium pin map & heatmap.\n\nGoogle Maps requires an API key, asked for when you choose it. When applying "
+    "for an API key you need to enter billing information, although it is VERY unlikely you will be charged since you "
+    "are not producing maps on a massive scale "
+    "(https://developers.google.com/maps/documentation/embed/get-api-key).\n\nQGIS: the NLP Suite does not drive "
+    "QGIS; choose any of the options to geocode your locations and write the kml file, then import that file into "
+    "QGIS. The TIPS menu carries 24 QGIS documents covering the whole process.",
 )
 
 
@@ -917,27 +866,21 @@ def display_txt_file_options(*args):
             if geocode_locations_var.get() == False and map_locations_var.get() == True:
                 mb.showwarning(
                     title="Warning",
-                    message="The 'GEOCODE locations' checkbox is ticked off but you have the 'MAP locations' checkbox ticked.\n\nYou cannot map without geocoding.",
+                    message="The 'Geocode locations' checkbox is ticked off but you have the 'Map locations' checkbox ticked.\n\nYou cannot map without geocoding.",
                 )
                 cannotRun = True
             else:
                 location_menu_var.set("")
-                location_field.config(state="disabled")
+                location_field.configure(state="disabled")
                 NER_extractor_var.set(1)
-                NER_extractor = True
-                NER_extractor_checkbox.configure(state="disabled")
-                country_bias.configure(state="normal")
                 if inputIsGeocoded:
                     geocode_locations_var.set(0)
-                    geocode_locations = False
                 else:
                     geocode_locations_var.set(1)
-                    geocode_locations = True
                 map_locations_var.set(1)
-                map_locations = True
         else:
             location_menu_var.set("")
-            location_field.config(state="disabled")
+            location_field.configure(state="disabled")
     else:
         display_csv_file_options()
     return cannotRun
@@ -968,90 +911,22 @@ geocode_locations_var.trace_add("write", activate_geocoder)
 def call_reminders(*args):
     if map_locations_var.get() == True:
         if GIS_package_var.get() == "":
-            # GIS_package_var.set('Google Earth Pro & Google Maps')
             GIS_package_var.set("Python folium pin map & heatmap")
+        GIS_package.configure(state="normal")
     else:
         GIS_package_var.set("")
+        GIS_package.configure(state="disabled")
     if display_csv_file_options():
         return
 
 
 map_locations_var.trace_add("write", call_reminders)
 
-GIS_package_lb = tk.Label(window, text="Software")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.label_columns, y_multiplier_integer, GIS_package_lb, True
-)
-
-GIS_package_var.set("Python folium pin map & heatmap")
-GIS_package = tk.OptionMenu(
-    window,
-    GIS_package_var,
-    "Python folium pin map & heatmap",
-    "Proportional circle map",
-    "Google Earth Pro & Google Maps",
-    "Google Earth Pro",
-    "Google Maps",
-    "QGIS",
-    "Tableau",
-    "TimeMapper",
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.entry_box_x_coordinate,
-    y_multiplier_integer,
-    GIS_package,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.watch_videos_x_coordinate,
-    "The visualization of GIS maps is set by default on Python folium pin map & heatmap.\nGoogle maps do have some advantages but... Google requires setting up a free API key. And you may wish not to that, regarless of advantages.",
-)
-# y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer,GIS_package,True)
-
-Google_Earth_OpenGUI.set(0)
-GIS_package2_checkbox = tk.Checkbutton(window, variable=Google_Earth_OpenGUI, onvalue=1, offvalue=0)
-GIS_package2_checkbox.config(text="Google Earth Pro - Open GUI")
-
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.open_setup_x_coordinate,
-    y_multiplier_integer,
-    GIS_package2_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_reminders_x_coordinate,
-    "Open the GIS_Google_Earth_main GUI.\nGUI opened automatically after running the NER location extractor (and geocoder).\nAfter the GUI opens, you will need to select as input the csv file produced by either the NER location extractor or the geocoder.",
-)
-
-
-# map_characters_help_button = tk.Button(window, text='? HELP', width=5,
-#     command=lambda: mb.showinfo("Map character movement",
-#         "This option extracts person entities and locations from your text files using Stanza NER, "
-#         "then produces an animated map showing how characters move across locations over the course of the narrative.\n\n"
-#         "The map shows dashed lines connecting successive locations for each person, with a timeline slider "
-#         "when dates or document sequence are available.\n\n"
-#         "REQUIREMENT: Text file(s) in input (not a csv file).\n\n"
-#         "The option uses the same NER extraction as the GIS pipeline but focuses on PERSON entities "
-#         "and their co-occurring locations rather than geocoding all location mentions."))
-# y_multiplier_integer = GUI_IO_util.placeWidget(window, GUI_IO_util.open_TIPS_x_coordinate, y_multiplier_integer,
-#                     map_characters_help_button, False)
-
-open_API_config_lb = tk.Label(window, text="View Google API key")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, open_API_config_lb, True
-)
-
+API_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+theme.label(API_row, "View Google API key").pack(side="left", padx=(0, 10))
 open_API_config_var.set("Google Maps")
-API = tk.OptionMenu(window, open_API_config_var, "Google Maps", "Google geocoding")
-y_multiplier_integer = GUI_IO_util.placeWidget(window, GUI_IO_util.label_columns, y_multiplier_integer, API, True)
+API = theme.menu_button(API_row, ["Google Maps", "Google geocoding"], open_API_config_var)
+API.pack(side="left", padx=(0, 10))
 
 
 def _view_Google_API_key(config_file):
@@ -1067,58 +942,19 @@ def _selected_API_config_file():
     return "Google-geocode-API_config.csv"
 
 
-open_API_config_button = theme.open_button(
-    GUI_IO_util.tool_parent(window), lambda: _view_Google_API_key(_selected_API_config_file())
-)
-# place widget with hover-over info
+open_API_config_button = theme.open_button(API_row, lambda: _view_Google_API_key(_selected_API_config_file()))
+open_API_config_button.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.open_reminders_x_coordinate,
+    GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
-    open_API_config_button,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_reminders_x_coordinate,
-    "Open csv file for Google API key",
+    API_row,
+    row_help="Select the Google API key you wish to see, then click on the ↗ to open its config file and view or "
+    "change the key. The row shows while Google geocodes or maps.",
 )
-
-
-# https://developers.google.com/maps/documentation/embed/get-api-key
-# Google_API_Google_maps_lb = tk.Label(window, text='API key')
-# Google_API_Google_maps = tk.Entry(window, width=40, textvariable=Google_API_Google_maps_var)
 
 
 def activate_Google_API_Google_Maps(*args):
-    global GIS_package2_checkbox
-    if (
-        "folium" not in GIS_package_var.get()
-        and "Google" not in GIS_package_var.get()
-        and len(GIS_package_var.get()) > 0
-    ):
-        # QGIS is not unavailable, it is simply not AUTOMATED: the Suite geocodes and writes the kml, and
-        # the user maps it in QGIS. Telling them it is 'not available yet' hid a workflow that works and
-        # that the 24 QGIS TIPS in the dropdown below document step by step.
-        if "QGIS" in GIS_package_var.get():
-            GIS_package_var.set("")
-            mb.showinfo(
-                title="Mapping in QGIS",
-                message="The NLP Suite does not drive QGIS directly; it prepares the map data and you "
-                "open it in QGIS.\n\nPlease, select any of the Google or folium options to geocode "
-                "your locations and write the kml file, then import that file into QGIS.\n\nThe TIPS "
-                "dropdown at the bottom of this GUI carries 24 QGIS documents covering the whole "
-                "process: importing the kml, dot, heat, feature and frequency maps, styling points "
-                "and attributes, and what to do about the common QGIS errors.",
-            )
-        else:
-            GIS_package_var.set("")
-            mb.showwarning(
-                title="Warning",
-                message="The selected software option is not available yet. Sorry!\n\nSelect any of the Google options and try again.",
-            )
-        return
     if "Maps" in GIS_package_var.get():
         import GIS_pipeline_util  # here, not at the top: it imports pandas and geopy, and this runs at open
 
@@ -1129,18 +965,16 @@ def activate_Google_API_Google_Maps(*args):
 
 GIS_package_var.trace_add("write", activate_Google_API_Google_Maps)
 
-
-def display_reminder(*args):
-    if Google_Earth_OpenGUI.get():
-        routine_options = reminders_util.getReminders_list(scriptName)
-        reminders_util.checkReminder(
-            scriptName, reminders_util.title_options_Google_Earth, reminders_util.message_Google_Earth, True
-        )
-        routine_options = reminders_util.getReminders_list(scriptName)
-        return
-
-
-Google_Earth_OpenGUI.trace_add("write", display_reminder)
+# only what applies shows (1.6.58): extraction for txt input, the column for a csv file, the bias while geocoding,
+# the API key row while a Google service is chosen
+GUI_IO_util.show_when(lambda: not csv_file_var.get(), [csv_file_var], extract_row)
+GUI_IO_util.show_when(lambda: bool(csv_file_var.get()), [csv_file_var], location_row)
+GUI_IO_util.show_when(geocode_locations_var.get, [geocode_locations_var], bias_row)
+GUI_IO_util.show_when(
+    lambda: geocoder_var.get() == "Google" or "Google" in GIS_package_var.get(),
+    [geocoder_var, GIS_package_var],
+    API_row,
+)
 
 videos_lookup = {"GIS: From texts to maps": "https://www.youtube.com/watch?v=kIgXoxa6Az0"}
 videos_options = "GIS: From texts to maps"
@@ -1231,123 +1065,9 @@ TIPS_options = (
 )
 
 
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if IO_setup_display_brief == False:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            "Please, select an input file for the GIS script. Two two types of files are acceptable: txt or csv.\n\nTXT FILE. When a txt file is selected, the script will use NER to obtain a list of locations saved as a csv file. The script will then process this file the same way as it would process a csv file in input containing location names.\n\nCSV FILE. When a csv file is selected it can be:\n  1. a file containing a column of location names that need to be geocoded (e.g., New York);\n  2. a file of previously geocoded locations with at least three columns: location names, latitude, longitude (all other columns would be ignored);\n  3. a CoNLL table that may contain NER Location values.\n\nA CoNLL table is a file generated by the Python script parsers_annotators_main.py (the script parses text documents using the selected parser: spaCy, Stanford CoreNLP, or Stanza)."
-            + GUI_IO_util.msg_Esc,
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            GUI_IO_util.msg_corpusData + GUI_IO_util.msg_Esc,
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            GUI_IO_util.msg_outputDirectory + GUI_IO_util.msg_Esc,
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "The INPUT csv file widget displays the csv LOCATION file as soon as produced by the NER annotator.\n\nEdit the file and rerun the algorithm to geocode from scratch.\n\nYou can also use the 'Select INPUT CSV file' button to select\n   1. a csv file, however created (e.g., NER annotator), containing a list of locations, i.e., a column header 'Location' and different locations in each row (e.g., Atlanta, New York City, Paris, South Korea); when a DATE field is present, the GIS algorithms will create dynamic maps;\n   2. a csv file of geocoded locations (with fields LATITUDE and LONGITUDE) previosuly created either by this algorithm or externally; if a 'Document' field, or 'Sentence' field, or 'Summary' field or 'Date' field are presnt in the csv file, they will be displayed when clicking on a pin; when a 'Date' field is present, the GIS algorithms will create dynamic maps;\n   3. a csv CoNLL table file with NER location tags; this last option, however, is highly discouraged since the CoNLL table currently available in the NLP Suite has one record per word/token and such country location like 'United States of America' would then not be taken as a single entity for geocoding, but as separate entities.\n\nDifferent options will be available depending upon what the csv file widget displays.\n\nTO RERUN THE PIPELINE, FROM SCRATCH, FROM TEXT TO MAPS, PRESS ESC TO CLEAR THE CSV FILE WIDGET.\n\nYou can also select a geocoded csv file and run the 'MAP locations' option."
-        + GUI_IO_util.msg_openFile,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "This option extracts person entities and locations from your text files using Stanza NER, "
-        "then produces an animated map showing how characters move across GEOGRAPHIC space (real places that resolve to map coordinates: cities, counties, countries) over the course of the narrative.\n\n"
-        "The map shows dashed lines connecting successive locations for each person, with a timeline slider "
-        "when dates or document sequence are available.\n\n"
-        "REQUIREMENT: Text file(s) in input (not a csv file).\n\n"
-        "The option uses the same NER extraction as the GIS pipeline but focuses on PERSON entities "
-        "and their co-occurring locations rather than geocoding all location mentions.\n\n"
-        "NOTE ON 'SPACE': here 'space' means GEOGRAPHIC, geocodable space. For SYMBOLIC / SOCIAL space that has NO map coordinates - e.g. house vs. field, or how a social attribute (gender, race, class) maps onto types of space - use the 'Symbolic / social space' option below."
-        + GUI_IO_util.msg_Esc,
-    )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to EXTRACT locations from a text file using NER (Named Entity Recognition).\n\nUse the dropdown menu to select the NER package:\n\n   BERT: a RoBERTa model trained on OntoNotes, English only; the first run downloads the model.\n\n   Stanza (recommended): modern neural network (BiLSTM-CRF), supports 30+ languages, multi-word entities are pre-joined (e.g., 'United States of America' is returned as a single entity).\n\n   spaCy: fast, supports 20+ languages.\n\n   Stanford CoreNLP: fine-grained location types (CITY, STATE_OR_PROVINCE, COUNTRY, LOCATION), primarily English, requires Java.\n\nThe option is available ONLY when input txt file(s) is selected.\n\nTo improve the geocoding of those locations that can take multiple names (e.g., 'United States', 'US', 'USA'), the NLP Suite Stanford CoreNLP algorithm uses the entries of the multi_name_locations.csv file stored in the lib\\wordLists subdirectory of the NLP Suite installation folder. Locations known under different names can be all geocoded under a single name (e.g., 'United States'). You can edit the multi_name_locations.csv file to suit your specific needs and improve geocoding."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, using the dropdown menu, select the column containing the location names (e.g., New York) to be geocoded and mapped.\n\nTHE OPTION IS NOT AVAILABLE WHEN SELECTING A CONLL INPUT CSV FILE. NER IS THE COLUMN AUTOMATICALLY USED WHEN WORKING WITH A CONLL FILE IN INPUT."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to GEOCODE a list of locations.\n\n'Split' locations (e.g. South America, Atlantic City) will be joined together for geocoding using the following prefix values:\n  south, north, west, east, los, new, san, las, la, hong\nand suffix values:\n  city, island\n\nWHEN USING THE CoNLL TABLE AS INPUT, ONLY TWO CONSECUTIVE VALUES WILL BE JOINED TOGETHER (thus, 'New South Wales' would not be joined).\n\nThe geocoding option is available ONLY when a csv file of locations NOT yet geocoded is selected."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "To obtain more accurate geocoded results, select a country where most locations are expected to be. Locations falling in the selected country of bias will be given PREFERENCE by the geocoder over locations with the same name in other countries. Thus, if you select United States as your country bias, the geocoder will geocode locations such as Florence, Rome, or Venice in the United States rather than in Italy.\n\nIf you want to geocode locations mostly located in a specific area, enter the latitude and longitude for the upper left-hand and lower right-hand corners of a rectangle that will be used for finding the locations.\n\nTick the Restrict checkbox if you wish to restrict the search area to the selected area ONLY (otherwise, it is just a preference).\n\nAREA AND RESTRICT WIDGETS ARE AVAILABLE ONLY FOR NOMINATIM."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to MAP a list of geocoded locations.\n\nUsing the dropdown menu, select the GIS (Geographic Information System) package you wish to use to produce maps.\n\nGoogle Maps requires an API key that you obtain from registering.\n\nWhen selecting Google Maps, the API key field will become available.\n\nYou will need to get the API key from the Google console and entering it there. REMEMBER! When applying for an API key you will need to enter billing information; billing information is required although it is VERY unlikely you will be charged since you are not producing maps on a massive scale.\n https://developers.google.com/maps/documentation/embed/get-api-key.\n\nAfter entering the Google API key, click OK to save it and the key will be read in automatically next time around.\n\nTick the Open GUI checkbox ONLY if you wish to open the Google Earth Pro GUI for more options after running the NER location extractor (and, perhaps, the geocoder)."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, using the dropdown menu, select the Google Api key you wish to visualize, then click on the button to open the config file to view/change the key."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
-
 # change the value of the readMe_message
 readMe_message = "This Python 3 script allows users to go from text to map in three steps:\n\n1. EXTRACT locations from a text file using NER (Named Entity Recognition) via the selected NER package (BERT, Stanza, spaCy, or Stanford CoreNLP);\n2. GEOCODE locations, previously extracted, using Nominatim or Google (an API is needed for Google);\n3. MAP locations, previously geocoded, using a selected GIS package (e.g., Google Earth Pro; Google Maps to produce heat maps; Google Maps requires an API key).\n\nOptions are preset and/or disabled depending upon the input type (directory or file; txt or csv file; csv CoNLL file or list of locations to be geocoded or already geocoded).\n\nAll three steps can be selected and carried out in sequence in a pipeline, going automatically from text to map.\n\nIn INPUT, the script can either take:\n   1. A CoNLL table produced by the selected parser and use the NER (Named Entity Recognition) values of LOCATION (STATE, PROVINCE, CITY, COUNTRY), values for geocoding;\n   2. a csv file that contains location names to be geocoded (e.g., Chicago);\n   2. a csv file that contains geocoded location names with latitude and longitude.\n\ncsv files, except for the CoNLL table, must have a column header 'Location' (the header 'Word' from the NER annotator will be converted automatically to 'Location')."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
-# the file fields have their own ↗ (1.6.58)
-GUI_IO_util.hide(openInputFile_button)
 
 GUI_util.GUI_bottom(
     config_filename,
