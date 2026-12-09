@@ -7,7 +7,7 @@ one are labeled by the classifier.
 Model: logistic regression with balanced class weights (scikit-learn) on one of two kinds of features.
 TFIDF (the default): word and two-word features (stopwords of the corpus language removed, stopwords_util); its
 top words say what the classifier learned. EMBEDDINGS: each document's sentence embedding (the model of the
-Parser & language setup's "Embedding model", else all-MiniLM-L6-v2), which knows that "goalkeeper" and "striker"
+Parser & language setup's "Embedding model", else bge-small-en-v1.5), which knows that "goalkeeper" and "striker"
 are about the same thing even when the labeled documents never use both, so it usually needs fewer labeled
 documents; but it has no words to show. A long document is embedded in windows of WINDOW_WORDS words, averaged,
 because the models read only the first few hundred word pieces. How well it does is measured by stratified k-fold cross
@@ -32,7 +32,7 @@ PREDICTIONS_HEADER = ["Document ID", "Document", "Label", "Predicted label", "Pr
 REPORT_HEADER = ["Label", "Precision", "Recall", "F1", "Documents"]
 TOP_WORDS = 15
 TFIDF, EMBEDDINGS = "tfidf", "embeddings"
-WINDOW_WORDS = 150  # all-MiniLM-L6-v2 reads 256 word pieces; 150 words stay under that
+WINDOW_WORDS = 150  # all-MiniLM-L6-v2 reads 256 word pieces, bge-small 512; 150 words stay under both
 
 
 def read_documents(csv_path, label_column="Label", document_column="Document", text_column="Text", base_dir=""):

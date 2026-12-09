@@ -13,8 +13,10 @@ import embedding_model_util as em  # noqa: E402
 
 
 def test_unset_each_tool_keeps_its_own_model(tmp_path):
-    assert em.model_for("BERTopic", str(tmp_path)) == "sentence-transformers/all-MiniLM-L6-v2"
-    assert em.model_for("semantic similarity", str(tmp_path)) == "sentence-transformers/all-MiniLM-L6-v2"
+    assert em.model_for("BERTopic", str(tmp_path)) == "BAAI/bge-small-en-v1.5"
+    assert em.model_for("semantic similarity", str(tmp_path)) == "BAAI/bge-small-en-v1.5"
+    assert em.model_for("text classifier", str(tmp_path)) == "BAAI/bge-small-en-v1.5"
+    assert em.model_for("word embeddings", str(tmp_path)) == "sentence-transformers/all-distilroberta-v1"
     assert em.model_for("word embeddings", str(tmp_path)) == "sentence-transformers/all-distilroberta-v1"
 
 
@@ -55,11 +57,12 @@ def test_hugging_face_cache_folder_name():
 
 def test_without_a_known_config_folder_each_tool_keeps_its_own_model(monkeypatch):
     monkeypatch.setattr(em, "_config_dir", lambda: None)
-    assert em.model_for("BERTopic") == "sentence-transformers/all-MiniLM-L6-v2"
+    assert em.model_for("BERTopic") == "BAAI/bge-small-en-v1.5"
 
 
 def test_only_a_multilingual_model_knows_other_languages():
     assert em.english_only("sentence-transformers/all-distilroberta-v1")
+    assert em.english_only("BAAI/bge-small-en-v1.5")  # the default: BERT stays greyed for another language
     assert not em.english_only("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
 
 

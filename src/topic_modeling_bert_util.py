@@ -68,7 +68,7 @@ def run_BERTopic(inputDir, outputDir, openOutputFiles, split_docs_var):
         return []
     import embedding_model_util
 
-    # the model chosen in the Parser & language setup, or BERTopic's own (all-MiniLM-L6-v2)
+    # the model chosen in the Parser & language setup, or bge-small-en-v1.5 (all-MiniLM-L6-v2, BERTopic's own, before 1.6.57)
     embedding_model = embedding_model_util.model_for("BERTopic")
     _cache_dir = os.path.join(
         os.path.expanduser("~"), ".cache", "huggingface", "hub", embedding_model_util.cache_folder_name(embedding_model)

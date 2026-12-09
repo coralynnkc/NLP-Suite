@@ -10,7 +10,7 @@ The “Word embeddings with BERT” and “Word2Vec with Gensim” features embe
 
 # How it works: SBERT (Sentence-BERT)
 
-Plain BERT produces one vector per word/token, which is awkward for comparing whole documents. SBERT (Sentence-BERT, the sentence-transformers library; Reimers & Gurevych 2019) is a variant fine-tuned so that a single fixed-length vector represents a whole passage, and the cosine similarity between two such vectors reflects how similar their meanings are. NLP Suite uses the compact, fast all-MiniLM-L6-v2 model. The sentence-transformers library comes with the NLP Suite; the model file itself (~80 MB) is downloaded automatically the first time you run the feature, so the first run needs an internet connection.
+Plain BERT produces one vector per word/token, which is awkward for comparing whole documents. SBERT (Sentence-BERT, the sentence-transformers library; Reimers & Gurevych 2019) is a variant fine-tuned so that a single fixed-length vector represents a whole passage, and the cosine similarity between two such vectors reflects how similar their meanings are. NLP Suite uses the compact bge-small-en-v1.5 model (all-MiniLM-L6-v2 before release 1.6.57), unless you choose another Embedding model in Setup ▸ NLP package and language. The sentence-transformers library comes with the NLP Suite; the model file itself (~130 MB) is downloaded automatically the first time you run the feature, so the first run needs an internet connection.
 
 # What the feature computes
 

@@ -950,7 +950,7 @@ def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
         y_multiplier_integer,
         "NLP Suite Help",
         "Please, using the dropdown menu, select the sentence-embedding model used by four tools: BERTopic topic modeling, semantic similarity, BERT word embeddings and the text classifier (its Meaning features).\n\n"
-        "Each tool's own model (the default) keeps the model each tool has always used (all-MiniLM-L6-v2 for BERTopic, semantic similarity and the text classifier, all-distilroberta-v1 for word embeddings), so your results do not change.\n\n"
+        "Each tool's own model (the default): bge-small-en-v1.5 for BERTopic, semantic similarity and the text classifier (all-MiniLM-L6-v2 before 1.6.57: choose it here to get the results of earlier releases), all-distilroberta-v1 for word embeddings.\n\n"
         "Any other choice is used by all four tools. The multilingual models handle 50+ languages; the BGE models (2023) are newer and usually better on English. "
         "You can also type the ID of any Hugging Face sentence-transformers model. A model is downloaded the first time a tool uses it.\n\n"
         "Word sense induction (WSI) is not affected: it needs a BERT model and keeps bert-base-uncased.\n\n"
