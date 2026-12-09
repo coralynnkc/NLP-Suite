@@ -51,6 +51,7 @@ import tkinter.messagebox as mb
 
 # python -m spacy download en_core_web_sm)
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_files_util
 import IO_internet_util
 import reminders_util
@@ -79,7 +80,9 @@ def run():
     openOutputFiles = GUI_util.open_csv_output_checkbox.get()
     chartPackage = GUI_util.charts_package_options_widget.get()
     dataTransformation = GUI_util.data_transformation_options_widget.get()
-    num_topics = num_topics_var.get()
+    # what is typed, as a whole number of at least 2 (an IntVar's get() failed on anything else)
+    num_topics = theme.step_value(num_topics_entry.get(), 0, low=2)
+    num_topics_var.set(num_topics)
     BERT_var = globals()["BERT_var"].get()
     split_docs_var = globals()["split_docs_var"].get()
     MALLET_var = globals()["MALLET_var"].get()
@@ -92,7 +95,7 @@ def run():
     if not BERT_var and not MALLET_var and not Gensim_var:
         mb.showwarning(
             title="Warning",
-            message="There are no options selected.\n\nPlease, select one of the available options (MALLET or Gensim) and try again.",
+            message="There are no options selected.\n\nPlease, select one of the available options (BERTopic, MALLET or Gensim) and try again.",
         )
         return
 
@@ -166,7 +169,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=1,
 )  # to be added for full display
 
-GUI_label = "Graphical User Interface (GUI) for Topic Modeling with MALLET and Gensim"
+GUI_label = "Graphical User Interface (GUI) for Topic Modeling with BERTopic, MALLET and Gensim"
 
 head, scriptName = os.path.split(os.path.basename(__file__))
 
@@ -204,19 +207,20 @@ if current_process().name == "MainProcess":
     nounsOnly_var = tk.IntVar()
     optimize_intervals_var = tk.IntVar()
 
-    num_topics_lb = tk.Label(window, text="Number of topics ")
-    y_multiplier_integer = GUI_IO_util.placeWidget(
-        window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, num_topics_lb, True
-    )
-
     num_topics_var.set(20)
-    num_topics_entry = tk.Entry(window, width=5, textvariable=num_topics_var)
+    # the label and its number in one frame, so the grid keeps them together (1.6.58: the number sat in a column
+    # past the longest tick, far from its label)
+    num_topics_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+    num_topics_lb = theme.label(num_topics_row, "Number of topics")
+    num_topics_lb.pack(side="left", padx=(0, 10))
+    num_topics_entry = theme.stepper(num_topics_row, num_topics_var, low=2)
+    num_topics_entry.pack(side="left")
     # place widget with hover-over info
     y_multiplier_integer = GUI_IO_util.placeWidget(
         window,
-        GUI_IO_util.labels_x_indented_coordinate + 100,
+        GUI_IO_util.labels_x_coordinate,
         y_multiplier_integer,
-        num_topics_entry,
+        num_topics_row,
         False,
         False,
         True,
@@ -226,13 +230,11 @@ if current_process().name == "MainProcess":
         "Enter the number of topics to be used. Try different number of topics for better results (e.g., 70, 5).",
     )
     BERT_var.set(0)
-    BERT_checkbox = tk.Checkbutton(
-        window,
-        text="Topic modeling (via BERTopic)",
-        variable=BERT_var,
-        onvalue=1,
-        offvalue=0,
-        command=lambda: activate_options(),
+    BERT_checkbox = theme.checkbox(
+        GUI_IO_util.tool_parent(window),
+        "Topic modeling (via BERTopic)",
+        BERT_var,
+        command=lambda: activate_options(),  # noqa: PLW0108 (activate_options is defined later)
     )
     # place widget with hover-over info
     y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -249,13 +251,11 @@ if current_process().name == "MainProcess":
         "Tick/untick the checkbox to run the BERtopic LLM (Large Language Model) topic modeling.\nBERTopic was developed by Maarten Grootendorst in 2022.\nBERTopic is based on BERT, released by Google in October 2018.",
     )
     split_docs_var.set(0)
-    split_docs_checkbox = tk.Checkbutton(
-        window,
-        text="Split documents into sentences (recommended for datasets consisting of a small number of long documents)",
-        variable=split_docs_var,
-        onvalue=1,
-        offvalue=0,
-        command=lambda: activate_options(),
+    split_docs_checkbox = theme.checkbox(
+        GUI_IO_util.tool_parent(window),
+        "Split documents into sentences (recommended for datasets consisting of a small number of long documents)",
+        split_docs_var,
+        command=lambda: activate_options(),  # noqa: PLW0108 (activate_options is defined later)
     )
     # place widget with hover-over info
     y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -263,13 +263,11 @@ if current_process().name == "MainProcess":
     )
 
     MALLET_var.set(0)
-    MALLET_checkbox = tk.Checkbutton(
-        window,
-        text="Topic modeling (via MALLET)",
-        variable=MALLET_var,
-        onvalue=1,
-        offvalue=0,
-        command=lambda: activate_options(),
+    MALLET_checkbox = theme.checkbox(
+        GUI_IO_util.tool_parent(window),
+        "Topic modeling (via MALLET)",
+        MALLET_var,
+        command=lambda: activate_options(),  # noqa: PLW0108 (activate_options is defined later)
     )
     # place widget with hover-over info
     y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -287,21 +285,21 @@ if current_process().name == "MainProcess":
     )
 
     optimize_intervals_var.set(1)
-    optimize_intervals_checkbox = tk.Checkbutton(
-        window, text="Optimize topic intervals", variable=optimize_intervals_var, onvalue=1, offvalue=0
+    optimize_intervals_checkbox = theme.checkbox(
+        GUI_IO_util.tool_parent(window),
+        "Optimize topic intervals",
+        optimize_intervals_var,
     )
     y_multiplier_integer = GUI_IO_util.placeWidget(
         window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, optimize_intervals_checkbox
     )
 
     Gensim_var.set(0)
-    Gensim_checkbox = tk.Checkbutton(
-        window,
-        text="Topic modeling (via Gensim)",
-        variable=Gensim_var,
-        onvalue=1,
-        offvalue=0,
-        command=lambda: activate_options(),
+    Gensim_checkbox = theme.checkbox(
+        GUI_IO_util.tool_parent(window),
+        "Topic modeling (via Gensim)",
+        Gensim_var,
+        command=lambda: activate_options(),  # noqa: PLW0108 (activate_options is defined later)
     )
     # place widget with hover-over info
     y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -318,34 +316,44 @@ if current_process().name == "MainProcess":
         "Tick/untick the checkbox to run the Gensim LDA (Latent Dirichlet Allocation) topic modeling algorithm.\nGensim runs its own LDA (not MALLET) and displays the results in interactive visuals.",
     )
     remove_stopwords_var.set(1)
-    remove_stopwords_checkbox = tk.Checkbutton(
-        window, text="Remove stopwords", variable=remove_stopwords_var, onvalue=1, offvalue=0
+    remove_stopwords_checkbox = theme.checkbox(
+        GUI_IO_util.tool_parent(window),
+        "Remove stopwords",
+        remove_stopwords_var,
     )
     y_multiplier_integer = GUI_IO_util.placeWidget(
         window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, remove_stopwords_checkbox
     )
 
     lemmatize_var.set(1)
-    lemmatize_checkbox = tk.Checkbutton(
-        window,
-        text="Lemmatize words (Nouns, verbs, adverbs, adjectives)",
-        variable=lemmatize_var,
-        onvalue=1,
-        offvalue=0,
+    lemmatize_checkbox = theme.checkbox(
+        GUI_IO_util.tool_parent(window),
+        "Lemmatize words (Nouns, verbs, adverbs, adjectives)",
+        lemmatize_var,
     )
     y_multiplier_integer = GUI_IO_util.placeWidget(
         window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, lemmatize_checkbox
     )
 
     nounsOnly_var.set(0)
-    nounsOnly_checkbox = tk.Checkbutton(
-        window, text="Use nouns only (lemmatized)", variable=nounsOnly_var, onvalue=1, offvalue=0
+    nounsOnly_checkbox = theme.checkbox(
+        GUI_IO_util.tool_parent(window),
+        "Use nouns only (lemmatized)",
+        nounsOnly_var,
     )
     y_multiplier_integer = GUI_IO_util.placeWidget(
-        window, GUI_IO_util.labels_x_indented_coordinate + 20, y_multiplier_integer, nounsOnly_checkbox
+        window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, nounsOnly_checkbox
     )
 
+    def nothing_ticked():
+        """Why Run waits (GUI_util.run_requirement), or "" once a topic model is ticked."""
+        return "" if BERT_var.get() or MALLET_var.get() or Gensim_var.get() else "Tick a topic model"
+
+    GUI_util.run_requirement = nothing_ticked
+
     def activate_options():
+        # BERTopic finds its own number of topics
+        num_topics_entry.configure(state="disabled" if BERT_var.get() else "normal")
         if BERT_var.get():
             BERT_checkbox.configure(state="normal")
             MALLET_checkbox.configure(state="disabled")
@@ -496,8 +504,16 @@ if current_process().name == "MainProcess":
     y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
 
     # change the value of the readMe_message
-    readMe_message = "This Python 3 script analyzes a set of documents for topic modeling with Gensim.\n\nIn INPUT the script expects a set of text files stored in a directory.\n\nIn OUTPUT, the script creates an html file with graphical displays of topic information.\n\nGensim topic modelling requires internet connection to run."
+    readMe_message = "This Python 3 script analyzes a set of documents for topic modeling with BERTopic, MALLET or Gensim.\n\nIn INPUT the script expects a set of text files stored in a directory.\n\nIn OUTPUT, the script creates an html file with graphical displays of topic information.\n\nGensim topic modelling requires internet connection to run."
     readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+    # each method's options show only while it is ticked (1.6.58, the pilot's rule)
+    GUI_IO_util.show_when(BERT_var.get, [BERT_var], split_docs_checkbox)
+    GUI_IO_util.show_when(MALLET_var.get, [MALLET_var], optimize_intervals_checkbox)
+    GUI_IO_util.show_when(Gensim_var.get, [Gensim_var], remove_stopwords_checkbox, lemmatize_checkbox)
+    # nouns only works on the lemmas: unlemmatized, it was ignored (topic_modeling_gensim_util)
+    GUI_IO_util.show_when(
+        lambda: Gensim_var.get() and lemmatize_var.get(), [Gensim_var, lemmatize_var], nounsOnly_checkbox
+    )
     GUI_util.GUI_bottom(
         config_filename,
         config_input_output_numeric_options,

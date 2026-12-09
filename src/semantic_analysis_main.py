@@ -50,6 +50,8 @@ def run():
     SSC_var = globals()["SSC_var"].get()
     vocabulary_analysis_var = globals()["vocabulary_analysis_var"].get()
     vocabulary_analysis_menu_var = globals()["vocabulary_analysis_menu_var"].get()
+    if vocabulary_analysis_menu_var == "All":  # the menu says "All" (1.6.58); the analyses below test for "*"
+        vocabulary_analysis_menu_var = "*"
 
     config_filename = GUI_util.config_filename_selected_config.get()
 
@@ -208,6 +210,14 @@ def run():
 
         if "Iconic" in vocabulary_analysis_menu_var:
             mb.showwarning("Warning", "The selected option is not available yet.\n\nSorry!")
+            return
+
+        # two entries open their own tools; they did nothing before 1.6.58
+        if "Nominalization" in vocabulary_analysis_menu_var:
+            run_script_util.run_script("nominalization_main.py")
+            return
+        if "Topic modeling" in vocabulary_analysis_menu_var:
+            run_script_util.run_script("topic_modeling_main.py")
             return
 
         if "*" == vocabulary_analysis_menu_var:
@@ -727,7 +737,7 @@ def clear(e):
 
     vocabulary_analysis_var.set(0)
 
-    vocabulary_analysis_menu_var.set("*")
+    vocabulary_analysis_menu_var.set("All")
 
     activate_all_options()
     GUI_util.clear("Escape")
@@ -749,10 +759,9 @@ vocabulary_analysis_var = tk.IntVar()
 vocabulary_analysis_menu_var = tk.StringVar()
 
 
-csv_file_button = tk.Button(
-    window,
-    width=GUI_IO_util.select_file_directory_button_width,
-    text="Select INPUT CSV file",
+csv_file_button = theme.button(
+    GUI_IO_util.tool_parent(window),
+    "Select INPUT CSV file",
     command=lambda: IO_files_util.get_corpus_CoNLL_csv(
         window, csv_file_var, "Select INPUT csv CoNLL table file", [("csv files", "*.csv")], True
     ),
@@ -834,15 +843,12 @@ extra_GUIs_menu_var.trace_add("write", open_GUI)
 ## option for WSI via BERT
 # Word sense induction (WSI) is the problem of automatically identifying the different senses expressed by a word used in a collection of documents.
 WSI_var.set(0)
-WSI_checkbox = tk.Checkbutton(
-    window,
-    text="Word Sense Induction (WSI) (via BERT (English language model))",
-    variable=WSI_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
+WSI_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "Word Sense Induction (WSI) (via BERT (English language model))",
+    WSI_var,
+    command=lambda: activate_all_options(),  # noqa: PLW0108 (activate_all_options is defined later)
 )
-# y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.labels_x_coordinate,y_multiplier_integer,WSI_checkbox,True)
 
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -850,7 +856,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     WSI_checkbox,
-    True,
+    False,
     False,
     False,
     False,
@@ -859,79 +865,43 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Tick the checkbox to run the word sense induction (WSI) algorithm to automatically identify the different senses expressed by a word used in your corpus based on Lucy & Bamman, 2021, BERT model.\n\nThe model is bert-base-uncased (English); the Embedding model chosen in Setup > NLP package and language does not apply to WSI.\n\nAdjust the various options in the next line of widgets to control the model parameters.",
 )
 
-k_means_min_var = GUI_IO_util.Slider(window, 2, 9)
+# WSI's settings on their own row, each with its name (1.6.58: three unlabelled sliders and a menu spread over the
+# WSI row, the window 1300 px wide)
+WSI_settings_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+theme.label(WSI_settings_row, "K-means from").pack(side="left", padx=(0, 6))
+k_means_min_var = GUI_IO_util.Slider(WSI_settings_row, 2, 9, length=90)
 k_means_min_var.set(4)
-# place widget with hover-over info # memory_pos
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.open_reminders_x_coordinate,
-    y_multiplier_integer,
-    k_means_min_var,
-    True,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.open_reminders_x_coordinate,
-    "Use the slider widget to set the K-means MINIMUM value you wish to use for word sense induction",
-)
-
-k_means_max_var = GUI_IO_util.Slider(window, 3, 15)
+k_means_min_var.pack(side="left", padx=(0, 12))
+theme.label(WSI_settings_row, "to").pack(side="left", padx=(0, 6))
+k_means_max_var = GUI_IO_util.Slider(WSI_settings_row, 3, 15, length=90)
 k_means_max_var.set(6)
-# place widget with hover-over info # memory_pos
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.open_setup_x_coordinate - 40,
-    y_multiplier_integer,
-    k_means_max_var,
-    True,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.open_reminders_x_coordinate,
-    "Use the slider widget to set the K-means MAXIMUM value you wish to use for word sense induction",
-)
-
-ngrams_lb = tk.Label(window, text="N-grams")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.run_button_x_coordinate - 55, y_multiplier_integer, ngrams_lb, True
-)
+k_means_max_var.pack(side="left", padx=(0, 24))
+ngrams_lb = theme.label(WSI_settings_row, "Key terms")
+ngrams_lb.pack(side="left", padx=(0, 6))
 ngrams_menu_var = tk.StringVar()
-ngrams_menu_var.set("1-grams")
-ngrams_menu = tk.OptionMenu(
-    window, ngrams_menu_var, "1-grams (unigrams)", "2-grams (bigrams)", "3-grams (trigrams)", "4-grams (quadgrams)"
+ngrams_menu_var.set("1-grams (unigrams)")  # was "1-grams", not one of the menu's entries
+ngrams_menu = theme.menu_button(
+    WSI_settings_row,
+    ["1-grams (unigrams)", "2-grams (bigrams)", "3-grams (trigrams)", "4-grams (quadgrams)"],
+    ngrams_menu_var,
 )
-# place widget with hover-over info # memory_pos
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.run_button_x_coordinate + 25,
-    y_multiplier_integer,
-    ngrams_menu,
-    True,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.open_TIPS_x_coordinate,
-    "Use the dropdown menu to select the N-grams to be used in computing the highest scoring N-grams to return as cluster key terms ",
-)
-
-top_keywords_var = GUI_IO_util.Slider(window, 5, 20)
+ngrams_menu.pack(side="left", padx=(0, 24))
+theme.label(WSI_settings_row, "Top key terms").pack(side="left", padx=(0, 6))
+top_keywords_var = GUI_IO_util.Slider(WSI_settings_row, 5, 20, length=90)
 top_keywords_var.set(10)
-# place widget with hover-over info # memory_pos
+top_keywords_var.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.close_button_x_coordinate + 50,
+    GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
-    top_keywords_var,
+    WSI_settings_row,
     False,
     False,
     False,
     False,
     90,
-    GUI_IO_util.run_button_x_coordinate,
-    "Maximum number of keywords to be returned ",
+    GUI_IO_util.labels_x_indented_coordinate,
+    "The K-means range of senses to try for each keyword, the N-grams of the key terms that name each sense, and how many key terms to return",
 )
 
 WSI_keywords_var = tk.StringVar()
@@ -952,16 +922,16 @@ def get_dictionary_file(window, title, fileType):
         WSI_keywords_var.set(filePath)
 
 
-WSIdictionary_button = tk.Button(
-    window,
-    text="Select dictionary file ",
+WSIdictionary_button = theme.button(
+    GUI_IO_util.tool_parent(window),
+    "Select dictionary file",
     command=lambda: get_dictionary_file(window, "Select INPUT dictionary file", [("dictionary files", "*.csv")]),
 )
 # WSIdictionary_button.config(state='disabled')
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.labels_x_indented_coordinate + 100,
+    GUI_IO_util.IO_configuration_menu,
     y_multiplier_integer,
     WSIdictionary_button,
     True,
@@ -974,7 +944,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 # setup a button to open Windows Explorer on the selected input directory
-openInputFile_button = theme.open_button(
+WSI_openInputFile_button = theme.open_button(
     GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, WSI_keywords_var.get())
 )
 # openInputFile_button.configure(state='disabled')
@@ -982,24 +952,24 @@ openInputFile_button = theme.open_button(
 # the two x-coordinate and x-coordinate_hover_over must have the same values
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.labels_x_indented_coordinate + 250,
+    GUI_IO_util.IO_configuration_menu + 100,
     y_multiplier_integer,
-    openInputFile_button,
+    WSI_openInputFile_button,
     True,
     False,
     True,
     False,
     90,
-    GUI_IO_util.labels_x_indented_coordinate + 250,
+    GUI_IO_util.IO_configuration_menu + 100,
     "Open csv dictionary file",
 )
 
 WSI_keywords_entry = tk.Entry(window, textvariable=WSI_keywords_var)
-WSI_keywords_entry.configure(state="normal", width=GUI_IO_util.widget_width_extra_long)
+WSI_keywords_entry.configure(state="normal", width=GUI_IO_util.widget_width_medium)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.IO_configuration_menu + 100,
+    GUI_IO_util.IO_configuration_menu + 200,
     y_multiplier_integer,
     WSI_keywords_entry,
     False,
@@ -1012,26 +982,22 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 WSD_var.set(0)
-WSD_checkbox = tk.Checkbutton(
-    window,
-    text="Word Sense Disambiguation (WSD) (via CoNLL)",
-    variable=WSD_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
+WSD_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "Word Sense Disambiguation (WSD) (via CoNLL)",
+    WSD_var,
+    command=lambda: activate_all_options(),  # noqa: PLW0108 (activate_all_options is defined later)
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, WSD_checkbox, False
 )
 
 SRL_var.set(0)
-SRL_checkbox = tk.Checkbutton(
-    window,
-    text="Semantic Role Labelling (SRL) (Open GUI)",
-    variable=SRL_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
+SRL_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "Semantic Role Labelling (SRL) (Open GUI)",
+    SRL_var,
+    command=lambda: activate_all_options(),  # noqa: PLW0108 (activate_all_options is defined later)
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, SRL_checkbox, False
@@ -1041,32 +1007,28 @@ if IO_libraries_util.downloaded_build():
     SRL_checkbox.configure(state="disabled")
 
 SSC_var.set(0)
-SSC_checkbox = tk.Checkbutton(
-    window,
-    text="DOCUMENT embeddings: Semantic similarity & clustering (via SBERT)",
-    variable=SSC_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
+SSC_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "DOCUMENT embeddings: Semantic similarity & clustering (via SBERT)",
+    SSC_var,
+    command=lambda: activate_all_options(),  # noqa: PLW0108 (activate_all_options is defined later)
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, SSC_checkbox, False
 )
 
-classify_words_by_semantic_closeness_button = tk.Button(
-    window,
-    width=90,
-    text="WORD embeddings: Classify words by semantic proximity: Word2Vec & word embeddings (Open GUI)",
+classify_words_by_semantic_closeness_button = theme.button(
+    GUI_IO_util.tool_parent(window),
+    "WORD embeddings: Classify words by semantic proximity: Word2Vec & word embeddings (Open GUI)",
     command=lambda: run_script_util.run_script("word2vec_main.py"),
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, classify_words_by_semantic_closeness_button, False
 )
 
-semantic_aggregation_button = tk.Button(
-    window,
-    width=90,
-    text="Aggregate words by semantics (Open GUI)",
+semantic_aggregation_button = theme.button(
+    GUI_IO_util.tool_parent(window),
+    "Aggregate words by semantics (Open GUI)",
     command=lambda: run_script_util.run_script("semantic_aggregation_main.py"),
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -1075,13 +1037,11 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 
 
 vocabulary_analysis_var.set(0)
-vocabulary_analysis_checkbox = tk.Checkbutton(
-    window,
-    text="More semantic analyses",
-    variable=vocabulary_analysis_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
+vocabulary_analysis_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "More semantic analyses",
+    vocabulary_analysis_var,
+    command=lambda: activate_all_options(),  # noqa: PLW0108 (activate_all_options is defined later)
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, vocabulary_analysis_checkbox, True
@@ -1091,16 +1051,20 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 # # vocabulary_analysis_lb = tk.Label(window, text='Select the vocabulary analysis you wish to perform')
 # y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.IO_configuration_menu,y_multiplier_integer,vocabulary_analysis_lb,True)
 # place widget with hover-over info
-vocabulary_analysis_menu = tk.OptionMenu(
-    window,
+vocabulary_analysis_menu_var.set("All")
+vocabulary_analysis_menu = theme.menu_button(
+    GUI_IO_util.tool_parent(window),
+    [
+        "All",
+        "Coreference resolution (Open GUI)",
+        # Nominalization and Topic modelling did nothing on RUN: they open their tools now (1.6.58)
+        "Nominalization (Open GUI)",
+        "Abstract/concrete vocabulary",
+        # "Iconic vocabulary" is out of the menu, as in Style analysis: it only answered "not available yet" (#1723)
+        "Objectivity/subjectivity (via spaCy)",
+        "Topic modeling (Open GUI)",
+    ],
     vocabulary_analysis_menu_var,
-    "*",
-    "Coreference resolution (Open GUI)",
-    "Nominalization",
-    "Abstract/concrete vocabulary",
-    "Iconic vocabulary",
-    "Objectivity/subjectivity (via spaCy)",
-    "Topic modelling",
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -1113,7 +1077,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     False,
     90,
     GUI_IO_util.IO_configuration_menu,
-    "Select the vocabulary analysis you wish to perform (* for all); widget disabled until checkbox ticked,",
+    "Select the vocabulary analysis you wish to perform (All for every one); widget disabled until checkbox ticked,",
 )
 
 
@@ -1227,6 +1191,15 @@ def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
         help_button_x_coordinate,
         y_multiplier_integer,
         "NLP Suite Help",
+        "K-means from/to: the range of numbers of senses WSI tries for each keyword; it keeps the one that clusters "
+        "the keyword's uses best.\n\nKey terms: the N-grams that name each sense, taken from the sentences in its "
+        "cluster, and Top key terms: how many to return for each sense.",
+    )
+    y_multiplier_integer = GUI_IO_util.place_help_button(
+        window,
+        help_button_x_coordinate,
+        y_multiplier_integer,
+        "NLP Suite Help",
         "Please, select the csv dictionary file containing the words or enter the comma-separated words to be use to compute word sense induction via BERT.",
     )
 
@@ -1284,8 +1257,31 @@ y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate
 # change the value of the readMe_message
 readMe_message = "These Python 3 scripts bring together the NLP Suite's SEMANTIC analyses - the analysis of MEANING.\n\nYou can: discover a word's senses directly from your corpus (Word Sense Induction, WSI, via BERT & k-means) or assign each word its context-correct sense from WordNet (Word Sense Disambiguation, WSD, via a CoNLL table); label semantic roles - who did what to whom - with Semantic Role Labelling (SRL); aggregate words into WordNet, VerbNet and FrameNet categories (Aggregate words by semantics); measure word-level semantic proximity with Word2Vec & BERT word embeddings; and measure document-level semantic similarity & clustering with sentence embeddings (SBERT).\n\nUnder 'More semantic analyses' you can also run coreference resolution, nominalization, abstract/concrete and objective/subjective vocabulary, and topic modelling.\n\nSome options open a dedicated GUI; others run here and produce csv files and charts."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+# each analysis's settings show only while it is ticked (1.6.58, the pilot's rule)
+GUI_IO_util.show_when(
+    WSI_var.get,
+    [WSI_var],
+    WSI_settings_row,
+    WSI_keywords_lb,
+    WSIdictionary_button,
+    WSI_keywords_entry,
+)
+GUI_IO_util.show_when(vocabulary_analysis_var.get, [vocabulary_analysis_var], vocabulary_analysis_menu)
+
+
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement), or "" when it can start."""
+    if not (WSI_var.get() or WSD_var.get() or SRL_var.get() or SSC_var.get() or vocabulary_analysis_var.get()):
+        return "Tick an analysis"
+    if WSI_var.get() and not WSI_keywords_var.get().strip():
+        return "Enter the WSI keywords"
+    return ""
+
+
+GUI_util.run_requirement = run_reason
+
 # the file fields have their own ↗ (1.6.58)
-GUI_IO_util.hide(openInputFile_button)
+GUI_IO_util.hide(openInputFile_button, WSI_openInputFile_button)
 
 GUI_util.GUI_bottom(
     config_filename,

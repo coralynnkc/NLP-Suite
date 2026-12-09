@@ -105,7 +105,7 @@ TOOL_DESCRIPTIONS = {
     "Co-Occurrences VIEWER": "Chart how often words appear together, document by document or over time.",
     "Shape of stories": "Trace the emotional arc of each story and group stories with similar arcs.",
     "Similarities between documents (via TF-IDF)": "Score how alike documents are, to spot near-duplicates and outliers.",
-    "Topic modeling (via MALLET & Gensim)": "Find the topics running through a corpus, with an interactive HTML display.",
+    "Topic modeling (via MALLET & Gensim)": "Find the topics that run through a corpus, with BERTopic, MALLET or Gensim.",
     # Corpus / document
     "CORPUS PROFILER. WHAT'S IN YOUR CORPUS? A SWEEPING VIEW.": "Run a battery of analyses with sensible defaults; get an HTML report.",
     "Corpus/document(s) statistics (Sentences, words, lines)": "Count documents, sentences, words, lines and syllables.",

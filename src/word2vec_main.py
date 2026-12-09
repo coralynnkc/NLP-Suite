@@ -37,13 +37,15 @@ def run():
     BERT_var = globals()["BERT_var"].get()
     Gensim_var = globals()["Gensim_var"].get()
     sg_menu_var = globals()["sg_menu_var"].get()
-    vector_size_var = globals()["vector_size_var"].get()
-    window_var = globals()["window_var"].get()
-    min_count_var = globals()["min_count_var"].get()
+    vector_size_var = theme.step_value(
+        vector_size_entry.get(), 0, low=1
+    )  # an IntVar failed on anything typed but a number
+    window_var = theme.step_value(window_size_entry.get(), 0, low=1)  # an IntVar failed on anything typed but a number
+    min_count_var = theme.step_value(min_count_entry.get(), 0, low=1)  # an IntVar failed on anything typed but a number
     vis_menu_var = globals()["vis_menu_var"].get()
     dim_menu_var = globals()["dim_menu_var"].get()
     compute_distances_var = globals()["compute_distances_var"].get()
-    top_words_var = globals()["top_words_var"].get()
+    top_words_var = theme.step_value(top_words_entry.get(), 0, low=2)  # an IntVar failed on anything typed but a number
     keywords_var = globals()["keywords_var"].get()
 
     config_filename = GUI_util.config_filename_selected_config.get()
@@ -238,35 +240,38 @@ def clear(e):
 
 window.bind("<Escape>", clear)
 
-## option for stopwords
+## option for stopwords and Lemmatization, one frame so Lemmatize sits beside it (1.6.58: it was at the far right)
+stopwords_row = theme.row_frame(GUI_IO_util.tool_parent(window))
 remove_stopwords_var.set(1)
-remove_stopwords_checkbox = tk.Checkbutton(
-    window, text="Remove stopwords & punctuation", variable=remove_stopwords_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, remove_stopwords_checkbox, True
-)
-
-## option for Lemmatization
+remove_stopwords_checkbox = theme.checkbox(stopwords_row, "Remove stopwords & punctuation", remove_stopwords_var)
+remove_stopwords_checkbox.pack(side="left", padx=(0, 24))
 lemmatize_var.set(1)
-lemmatize_checkbox = tk.Checkbutton(window, text="Lemmatize", variable=lemmatize_var, onvalue=1, offvalue=0)
+lemmatize_checkbox = theme.checkbox(stopwords_row, "Lemmatize", lemmatize_var)
+lemmatize_checkbox.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.setup_pop_up_text_widget, y_multiplier_integer, lemmatize_checkbox
+    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, stopwords_row
 )
 
 vis_var_lb = tk.Label(window, text="Select visualization option")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, vis_var_lb, True
 )
+# the plot menu and its 2D/3D in one frame; 2D/3D shows only when there is a plot (1.6.58)
+vis_row = theme.row_frame(GUI_IO_util.tool_parent(window))
 vis_menu_var.set("Plot word vectors")
-vis_menu = tk.OptionMenu(window, vis_menu_var, "Do not plot word vectors", "Plot word vectors")
+vis_menu = theme.menu_button(vis_row, ["Do not plot word vectors", "Plot word vectors"], vis_menu_var)
+vis_menu.pack(side="left", padx=(0, 10))
+#### 2D or 3D plot
+dim_menu_var.set("2D")
+dim_menu = theme.menu_button(vis_row, ["2D", "3D"], dim_menu_var)
+dim_menu.pack(side="left")
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
     GUI_IO_util.IO_configuration_menu,
     y_multiplier_integer,
-    vis_menu,
-    True,
+    vis_row,
+    False,
     False,
     False,
     False,
@@ -275,21 +280,16 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "The visualizaton of an n-dimensional space in a 2 or 3 dimensional space is\n1. computationally very demanding (depending upon the number of words)\n2. somewhat misleading (you are better off looking at cosine similarities).",
 )
 
-#### 2D or 3D plot
-dim_menu_var.set("2D")
-dim_menu = tk.OptionMenu(window, dim_menu_var, "2D", "3D")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.setup_pop_up_text_widget, y_multiplier_integer, dim_menu
-)
-
 
 def activate_plot_options(*args):
     if "Do not" not in vis_menu_var.get():
-        dim_menu_var.set("2D")
-        dim_menu.configure(state="normal")
+        if not dim_menu_var.get():
+            dim_menu_var.set("2D")
+        if not dim_menu.winfo_manager():
+            dim_menu.pack(side="left")
     else:
         dim_menu_var.set("")
-        dim_menu.configure(state="disabled")
+        dim_menu.pack_forget()
 
 
 vis_menu_var.trace_add("write", activate_plot_options)
@@ -297,13 +297,11 @@ vis_menu_var.trace_add("write", activate_plot_options)
 
 ## option for BERT
 BERT_var.set(0)
-BERT_checkbox = tk.Checkbutton(
-    window,
-    text="Word embeddings (via BERT (English language model))",
-    variable=BERT_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
+BERT_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "Word embeddings (via BERT (English language model))",
+    BERT_var,
+    command=lambda: activate_all_options(),  # noqa: PLW0108 (activate_all_options is defined later)
 )
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -322,13 +320,11 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 
 ## option for Gensim
 Gensim_var.set(0)
-Gensim_checkbox = tk.Checkbutton(
-    window,
-    text="Word2Vec (via Gensim)",
-    variable=Gensim_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
+Gensim_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "Word2Vec (via Gensim)",
+    Gensim_var,
+    command=lambda: activate_all_options(),  # noqa: PLW0108 (activate_all_options is defined later)
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -345,55 +341,38 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 ## option for Gensim model architecture
-sg_lb = tk.Label(window, text="Training model architecture")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, sg_lb, True
-)
+sg_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+sg_lb = theme.label(sg_row, "Training model architecture")
+sg_lb.pack(side="left", padx=(0, 10))
 sg_menu_var.set("Skip-Gram")
-sg_menu = tk.OptionMenu(window, sg_menu_var, "Skip-Gram", "CBOW")
-y_multiplier_integer = GUI_IO_util.placeWidget(window, GUI_IO_util.IO_configuration_menu, y_multiplier_integer, sg_menu)
-
-## option for Gensim vector size
-vector_size_lb = tk.Label(window, text="Vector size")
+sg_menu = theme.menu_button(sg_row, ["Skip-Gram", "CBOW"], sg_menu_var)
+sg_menu.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, vector_size_lb, True
+    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, sg_row
 )
 
+## Gensim's vector size, window size and minimum count: whole numbers with ▲ ▼, in one frame (1.6.58: three
+## pairs spread over the window's columns)
+sizes_row = theme.row_frame(GUI_IO_util.tool_parent(window))
 vector_size_var.set(100)
-vector_size_entry = tk.Entry(window, width=5, textvariable=vector_size_var)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.Word2Vec_vector_size_entry_pos, y_multiplier_integer, vector_size_entry, True
-)
-
-## option for window size
-window_lb = tk.Label(window, text="Window size")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.IO_configuration_menu, y_multiplier_integer, window_lb, True
-)
-
 window_var.set(5)
-window_size_entry = tk.Entry(window, width=5, textvariable=window_var)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.Word2Vec_window_size_entry_pos, y_multiplier_integer, window_size_entry, True
-)
-
-## option for minimum count
-min_count_lb = tk.Label(window, text="Minimum count")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.Word2Vec_min_count_lb_pos, y_multiplier_integer, min_count_lb, True
-)
-
 min_count_var.set(5)
-min_count_entry = tk.Entry(window, width=5, textvariable=min_count_var)
+size_entries = []
+for _text, _var in (("Vector size", vector_size_var), ("Window size", window_var), ("Minimum count", min_count_var)):
+    theme.label(sizes_row, _text).pack(side="left", padx=(0, 8))
+    _entry = theme.stepper(sizes_row, _var, low=1)
+    _entry.pack(side="left", padx=(0, 24))
+    size_entries.append(_entry)
+vector_size_entry, window_size_entry, min_count_entry = size_entries
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.Word2Vec_min_count_entry_pos, y_multiplier_integer, min_count_entry
+    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, sizes_row
 )
 
 ## option for visualization method
 
 compute_distances_var.set(1)
-compute_distances_checkbox = tk.Checkbutton(
-    window, text="Compute word distances", variable=compute_distances_var, onvalue=1, offvalue=0
+compute_distances_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window), "Compute word distances", compute_distances_var
 )
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -410,20 +389,19 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Tick/untick the checkbox to (not)compute Eucledian 2-dimensional and n-dimensional distances and cosine similarity between words.\nComputing word similarities can be computationally demanding and time consuming, but VERY useful in locating words in a semantic space.\nYOU DO NOT NEED TO RE-RUN WORD2VC ON A SET OF TXT FILES. YOU CAN USE A CSV VECTOR FILE PREVIOUSLY COMPUTED.",
 )
 
-## option for number of words for Euclidean distance
-top_words_lb = tk.Label(window, text="Number of top words for Euclidean distance & cosine similarity combinations")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.IO_configuration_menu, y_multiplier_integer, top_words_lb, True
-)
-
+## option for number of words for Euclidean distance: label and number in one frame (1.6.58)
+top_words_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+top_words_lb = theme.label(top_words_row, "Number of top words for Euclidean distance & cosine similarity combinations")
+top_words_lb.pack(side="left", padx=(0, 10))
 top_words_var.set(200)
-top_words_entry = tk.Entry(window, width=5, textvariable=top_words_var)
+top_words_entry = theme.stepper(top_words_row, top_words_var, low=2)
+top_words_entry.pack(side="left")
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.Word2Vec_top_words_pos,
+    GUI_IO_util.IO_configuration_menu,
     y_multiplier_integer,
-    top_words_entry,
+    top_words_row,
     False,
     False,
     False,
@@ -443,9 +421,9 @@ def get_word_distance_file(window, title, fileType):
         word_distance_file_var.set(word_distance_filePath)
 
 
-word_distance_button = tk.Button(
-    window,
-    text="Select distance file ",
+word_distance_button = theme.button(
+    GUI_IO_util.tool_parent(window),
+    "Select distance file",
     command=lambda: get_word_distance_file(window, "Select INPUT distance file", [("distance files", "*.csv")]),
 )
 # place widget with hover-over info
@@ -490,7 +468,7 @@ word_distance_file.configure(state="disabled", width=GUI_IO_util.widget_width_ex
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.IO_configuration_menu + 100,
+    GUI_IO_util.IO_configuration_menu,
     y_multiplier_integer,
     word_distance_file,
     False,
@@ -509,7 +487,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 keywords_entry = tk.Entry(window, textvariable=keywords_var)
-keywords_entry.configure(state="normal", width=GUI_IO_util.widget_width_extra_long)
+keywords_entry.configure(state="normal", width=GUI_IO_util.widget_width_medium)  # 1.6.58: it set the window's width
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -695,6 +673,18 @@ readMe_message = "This Python 3 script analyzes a set of documents for Gensim Wo
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 # the file fields have their own ↗ (1.6.58)
 GUI_IO_util.hide(open_word_distance_file_button)
+# Gensim's own settings show only while Gensim is ticked (1.6.58, the pilot's rule)
+GUI_IO_util.show_when(Gensim_var.get, [Gensim_var], sg_row, sizes_row)
+
+
+def nothing_chosen():
+    """Why Run waits (GUI_util.run_requirement): a package to run, or a distance file to search."""
+    if word_distance_file_var.get() or BERT_var.get() or Gensim_var.get():
+        return ""
+    return "Tick BERT or Gensim"  # or select a distance file: the help says so
+
+
+GUI_util.run_requirement = nothing_chosen
 
 GUI_util.GUI_bottom(
     config_filename,
