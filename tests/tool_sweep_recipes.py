@@ -145,7 +145,12 @@ add(
 )
 
 # ------------------------------------------------------------------ coreference
-for key, label in (("BERT_fastcoref", "BERT"), ("Stanza", "Stanza"), ("CoreNLP", "Stanford CoreNLP")):
+for key, label in (
+    ("BERT_fastcoref", "BERT"),
+    ("Maverick", "Maverick"),
+    ("Stanza", "Stanza"),
+    ("CoreNLP", "Stanford CoreNLP"),
+):
     add(
         R(
             "coreference_" + key,

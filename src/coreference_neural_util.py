@@ -1,5 +1,6 @@
 # Neural coreference resolution engine for the Coreference GUI (coreference_main.py).
-#   - fastcoref (LingMess / F-coref, a BERT/SpanBERT-based neural model) -> the 'BERT' option
+#   - fastcoref (F-coref, a BERT/SpanBERT-based neural model) -> the 'BERT' option
+#   - Maverick (MES, DeBERTa-v3-large, LitBank weights: fiction) -> the 'Maverick' option (1.6.57)
 # (coreferee, the former 'spaCy' option, was removed: it pins spacy<3.6 and broke the installer build.)
 #
 # It mirrors the contract of Stanza_util.Stanza_coref: returns (corefed_files, errorFound)
@@ -131,26 +132,48 @@ def _write_outputs(engine, coref_rows, per_file_corefed, outputCorefedDir):
     return corefed_files
 
 
-# ======================================================================================
-#  BERT option  ->  fastcoref (LingMess / F-coref)
-# ======================================================================================
-def fastcoref_coref(
+def chunk_spans(sent_spans, text, max_words):
+    """Group consecutive sentences into (start_char, end_char) chunks of at most max_words words each (a longer
+    sentence is a chunk of its own). Maverick reads a chunk at once and its sentence mask grows with the square of
+    the length, so a novel is resolved chunk by chunk: a chain does not cross from one chunk into the next."""
+    chunks = []
+    start = end = None
+    words = 0
+    for s, e in sent_spans:
+        n = len(text[s:e].split())
+        if start is not None and words + n > max_words:
+            chunks.append((start, end))
+            start = None
+        if start is None:
+            start, words = s, 0
+        end = e
+        words += n
+    if start is not None:
+        chunks.append((start, end))
+    return chunks
+
+
+def _resolve(  # noqa: PLR0917 (the GUI's run() arguments, as fastcoref_coref)
+    engine,
+    display_name,
+    load_model,
+    clusters_of,
     config_filename,
     inputFilename,
     inputDir,
     outputDir,
-    openOutputFiles,
-    chartPackage,
-    dataTransformation,
     language_var,
     manual_Coref,
+    chunk_words=None,
 ):
-    """Coreference resolution with fastcoref (a BERT/SpanBERT-based neural model).
-    Returns (corefed_files, errorFound) to match coreference_main.run()."""
+    """Coreference resolution with a neural model: load_model() returns the model, clusters_of(model, text) its
+    clusters as lists of (start, end) character spans, end exclusive. With chunk_words, each document is resolved in
+    chunks of whole sentences of at most that many words (chunk_spans). Returns (corefed_files, errorFound) to match
+    coreference_main.run()."""
     if language_var != "English":
         mb.showwarning(
             title="Language",
-            message="The BERT (fastcoref) coreference model wired here is English only.\n\n"
+            message="The " + display_name + " coreference model is English only.\n\n"
             "The selected language is " + str(language_var) + ".",
         )
         return [], True
@@ -161,7 +184,7 @@ def fastcoref_coref(
     if len(inputDocs) == 0:
         return [], True
 
-    outputCorefedDir = _make_output_dir(inputFilename, inputDir, outputDir, "BERT")
+    outputCorefedDir = _make_output_dir(inputFilename, inputDir, outputDir, engine)
     if outputCorefedDir == "":
         return [], True
 
@@ -169,7 +192,7 @@ def fastcoref_coref(
         GUI_util.window,
         2000,
         "Analysis start",
-        "Started running BERT (fastcoref) coreference resolution at",
+        "Started running " + display_name + " coreference resolution at",
         True,
         "",
         True,
@@ -178,14 +201,13 @@ def fastcoref_coref(
     )
 
     try:
-        # fastcoref's F-coref model, vendored (fastcoref_vendored: the package is unmaintained since 2023)
-        from fastcoref_vendored import FCoref
-
-        model = FCoref()  # first call downloads the model (~500 MB)
+        model = load_model()  # the first call downloads the model
     except Exception as e:
         mb.showerror(
-            title="fastcoref model error",
-            message="Failed to load the fastcoref model.\n\n"
+            title=display_name + " model error",
+            message="Failed to load the "
+            + display_name
+            + " model.\n\n"
             + str(e)
             + "\n\nThe first run downloads the model and needs an internet connection.",
         )
@@ -204,16 +226,20 @@ def fastcoref_coref(
             print("  Skipping empty file: " + tail)
             continue
 
+        sent_spans = _sentence_spans(text)
+        chunks = chunk_spans(sent_spans, text, chunk_words) if chunk_words else [(0, len(text))]
         try:
-            preds = model.predict(texts=[text])
-            clusters = preds[0].get_clusters(as_strings=False)  # list of clusters of (start,end) char spans
+            clusters = []
+            for start, end in chunks:
+                clusters.extend(
+                    [(s + start, e + start) for s, e in cluster] for cluster in clusters_of(model, text[start:end])
+                )
         except Exception as e:
             print("  Error processing " + tail + ": " + str(e))
             errorFound = True
             per_file_corefed.append((tail, text))  # keep the original so no document is silently dropped
             continue
 
-        sent_spans = _sentence_spans(text)
         replacements = []  # (start, end, replacement)
 
         for cluster in clusters:
@@ -231,13 +257,13 @@ def fastcoref_coref(
         corefed_text = _apply_char_replacements(text, replacements)
         per_file_corefed.append((tail, corefed_text))
 
-    corefed_files = _write_outputs("BERT", coref_rows, per_file_corefed, outputCorefedDir)
+    corefed_files = _write_outputs(engine, coref_rows, per_file_corefed, outputCorefedDir)
 
     IO_user_interface_util.timed_alert(
         GUI_util.window,
         2000,
         "Analysis end",
-        "Finished running BERT (fastcoref) coreference resolution at",
+        "Finished running " + display_name + " coreference resolution at",
         True,
         "",
         True,
@@ -247,6 +273,92 @@ def fastcoref_coref(
 
     _maybe_manual(manual_Coref, inputDir, inputFilename, corefed_files)
     return corefed_files, errorFound
+
+
+# ======================================================================================
+#  BERT option  ->  fastcoref (F-coref)
+# ======================================================================================
+def _load_fastcoref():
+    # fastcoref's F-coref model, vendored (fastcoref_vendored: the package is unmaintained since 2023)
+    from fastcoref_vendored import FCoref
+
+    return FCoref()  # first call downloads the model (~500 MB)
+
+
+def _fastcoref_clusters(model, text):
+    preds = model.predict(texts=[text])
+    return preds[0].get_clusters(as_strings=False)  # list of clusters of (start,end) char spans
+
+
+def fastcoref_coref(
+    config_filename,
+    inputFilename,
+    inputDir,
+    outputDir,
+    openOutputFiles,
+    chartPackage,
+    dataTransformation,
+    language_var,
+    manual_Coref,
+):
+    """Coreference resolution with fastcoref (a BERT/SpanBERT-based neural model)."""
+    return _resolve(
+        "BERT",
+        "BERT (fastcoref)",
+        _load_fastcoref,
+        _fastcoref_clusters,
+        config_filename,
+        inputFilename,
+        inputDir,
+        outputDir,
+        language_var,
+        manual_Coref,
+    )
+
+
+# ======================================================================================
+#  Maverick option  ->  Maverick's MES model with its LitBank (fiction) weights (1.6.57)
+# ======================================================================================
+# Maverick reads each chunk at once: about 2,000 words, the length of the LitBank texts it was measured on (8 Dec)
+MAVERICK_CHUNK_WORDS = 2000
+
+
+def _load_maverick():
+    import maverick_vendored
+
+    return maverick_vendored.Maverick()  # first call downloads the model (about 2 GB)
+
+
+def _maverick_clusters(model, text):
+    # Maverick's character spans end on the last character; the NLP Suite's end after it
+    return [[(s, e + 1) for s, e in cluster] for cluster in model.predict(text)["clusters_char_offsets"]]
+
+
+def maverick_coref(  # noqa: PLR0917 (coreference_main.run() calls each engine the same way)
+    config_filename,
+    inputFilename,
+    inputDir,
+    outputDir,
+    openOutputFiles,
+    chartPackage,
+    dataTransformation,
+    language_var,
+    manual_Coref,
+):
+    """Coreference resolution with Maverick (maverick_vendored), trained on LitBank's novels."""
+    return _resolve(
+        "Maverick",
+        "Maverick",
+        _load_maverick,
+        _maverick_clusters,
+        config_filename,
+        inputFilename,
+        inputDir,
+        outputDir,
+        language_var,
+        manual_Coref,
+        chunk_words=MAVERICK_CHUNK_WORDS,
+    )
 
 
 def _maybe_manual(manual_Coref, inputDir, inputFilename, corefed_files):
