@@ -123,7 +123,13 @@ csv_file_button = theme.button(
     ),
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, csv_file_button, True
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    csv_file_button,
+    True,
+    row_help="Please, use the 'Select INPUT CSV file' button to choose the CoNLL table to analyze.\n\nThe button first LISTS all CoNLL tables found for your current corpus - searching the output directory, the input directory, and the default output directory - so you can pick one directly without hunting for the file (each is labelled by its parser/corpus subfolder, e.g. a Stanza dependency parse vs a CoreNLP parse). You can also choose 'Browse for another file' to select any other CoNLL csv. If no CoNLL table is found, a file dialog opens directly.\n\nA CoNLL table is a csv file produced by a parser (spaCy, Stanford CoreNLP, or Stanza) via the Parsers & annotators GUI, in which each token is labeled with a part-of-speech tag (POSTAG), a Dependency Relation tag (DEPREL), and other linguistic information.\n\nThe selected file is validated to ensure it is a properly formatted CoNLL table.\n\nWhen a CoNLL table is chosen, Nominalization reads its words and tags, from the parser that made it, in place of the INPUT files; the outputs are named after the table. Without one, it tags the INPUT files with the package set in Parser and language."
+    + GUI_IO_util.msg_openFile,
 )
 
 # setup a button to open Windows Explorer on the selected input directory
@@ -208,6 +214,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     "The checkbox, when ticked, checks nominalized verbs (i.e., nouns) for the typical ending of nominalized verbs (nment, ing, ion, ance, ence)\n"
     "and for the values listed in the nominalized-verbs-list.csv in the lib/wordList subdirectory that users can edit",
+    row_help="Please, untick the checkbox if you do not want to check nominalized verbs for their typical ending (e.g., ing, ion; see TIPS file).\n\nWhen the checkbox is ticked, nomanilized verbs will also be checked against the values listed in the nominalized-verbs-list.csv in the lib/wordLists subdirectory that users can edit.",
 )
 
 # y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.labels_x_coordinate,y_multiplier_integer,check_nom_verb_ending_checkbox)
@@ -223,56 +230,6 @@ TIPS_lookup = {
 }
 TIPS_options = "Nominalization", "Lexical databases (WordNet, VerbNet, FrameNet)", "Style analysis", "CoNLL Table"
 
-
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_txtFile
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_corpusData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            "Please, use the 'Select INPUT CSV file' button to choose the CoNLL table to analyze.\n\nThe button first LISTS all CoNLL tables found for your current corpus - searching the output directory, the input directory, and the default output directory - so you can pick one directly without hunting for the file (each is labelled by its parser/corpus subfolder, e.g. a Stanza dependency parse vs a CoreNLP parse). You can also choose 'Browse for another file' to select any other CoNLL csv. If no CoNLL table is found, a file dialog opens directly.\n\nA CoNLL table is a csv file produced by a parser (spaCy, Stanford CoreNLP, or Stanza) via the Parsers & annotators GUI, in which each token is labeled with a part-of-speech tag (POSTAG), a Dependency Relation tag (DEPREL), and other linguistic information.\n\nThe selected file is validated to ensure it is a properly formatted CoNLL table.\n\nWhen a CoNLL table is chosen, Nominalization reads its words and tags, from the parser that made it, in place of the INPUT files; the outputs are named after the table. Without one, it tags the INPUT files with the package set in Parser and language."
-            + GUI_IO_util.msg_openFile,
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            "Please, tick the 'GUIs available' checkbox if you wish to see and select the range of other available tools suitable for stylistic analysis.",
-        )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, untick the checkbox if you do not want to check nominalized verbs for their typical ending (e.g., ing, ion; see TIPS file).\n\nWhen the checkbox is ticked, nomanilized verbs will also be checked against the values listed in the nominalized-verbs-list.csv in the lib/wordLists subdirectory that users can edit.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
 
 # change the value of the readMe_message
 readMe_message = "These Python 3 scripts analyze a text file (or a directory of text files) for instances of nominalization, i.e., the use of a noun derived from a verb (a deverbal noun) instead of the verb itself, such as 'the lynching occurred' instead of 'they lynched'.\n\nNominalization, together with the passive voice, can be used to deny agency: in an expression such as 'the lynching occurred' there is no mention of an agent, of who did it.\n\nHOW IT WORKS. Each word is tagged for part of speech and lemmatized using the NLP Suite's configuration-aware basic NLP layer (spaCy or Stanza, according to your setup). Every noun is then tested against WordNet's derivational morphology (Fellbaum 1998): a noun is flagged as a nominalization when WordNet links it to a base VERB through a derivationally related form, with a derivation-direction (length) constraint so that only nouns DERIVED from verbs are kept (e.g., 'destruction' -> 'destroy'). The scripts no longer rely on pywsd. Optionally (checkbox) nominalized nouns are also filtered by their typical endings (-ing, -ion, -ent, -ance, -ence) and checked against an editable list, lib/wordLists/nominalized-verbs-list.csv, which you can extend with nominalizations that do not follow the standard endings.\n\nIN OUTPUT the scripts produce\n   1. a csv file listing each noun with its base verb and a TRUE/FALSE nominalization flag;\n   2. a csv file with the frequency distribution of the nominalized verbs;\n   3. a csv file with the frequency distribution of nominalizations by sentence index;\n   4. bar charts of these frequency distributions."

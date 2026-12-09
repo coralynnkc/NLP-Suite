@@ -109,3 +109,15 @@ def model_for(tool, config_dir=None):
 def cache_folder_name(model_id):
     """The folder Hugging Face caches a model in (~/.cache/huggingface/hub/<this>)."""
     return "models--" + model_id.replace("/", "--")
+
+
+def english_only(model_id):
+    """Whether a model knows English alone: every model of CHOICES for other languages says multilingual."""
+    return "multilingual" not in str(model_id).lower()
+
+
+def blocked_for_language(language, model_id):
+    """Whether a tool should grey its BERT option for this corpus language: an English-only model on a language
+    set and not English (batch 2 review question 7, Cora, 9 Dec)."""
+    language = str(language or "").strip().lower()
+    return bool(language) and language != "english" and english_only(model_id)

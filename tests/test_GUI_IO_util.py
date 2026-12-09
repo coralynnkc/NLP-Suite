@@ -119,3 +119,37 @@ def test_a_help_that_explains_adds(gui_io):
 
 def test_word_forms_count_as_shown(gui_io):
     assert not gui_io.help_adds("Please, tick to compute the computed counts.", "Computes counts")
+
+
+def test_row_help_puts_the_mark_on_the_widgets_row(gui_io, monkeypatch):
+    # the ⓘ goes with its row (batch 2 review question 8): placed at the row the widget is placed on
+    marks, placed = [], []
+    monkeypatch.setattr(gui_io, "place_help_button", lambda w, x, row, title, text: marks.append((row, text)) or row + 1)
+    monkeypatch.setattr(gui_io, "_place_widget", lambda w, x, row, widget, **settings: placed.append(row) or row + 1)
+    assert gui_io.placeWidget(None, 10, 4, "tick", row_help="What the tick does") == 5
+    assert gui_io.placeWidget(None, 10, 5, "menu") == 6
+    assert marks == [(4, "What the tick does")] and placed == [4, 5]
+
+
+def test_an_help_mark_alone_on_its_row_is_an_orphan(gui_io, monkeypatch):
+    class W:
+        def __init__(self, help_text=None):
+            self.help_text = help_text
+
+    rows = {5: [(50, W("help")), (90, W())], 6: [(50, W("help"))], 7: [(90, W())]}
+    monkeypatch.setattr(gui_io, "_grid_placements", rows)
+    assert gui_io.orphan_help_rows() == [6]
+
+
+def test_a_window_with_row_help_has_no_help_buttons():
+    """A window gives each row its ⓘ with placeWidget(row_help=...) or with help_buttons, never both: help_buttons
+    places marks by row order, so beside row_help it would put a second ⓘ on some rows and shift the rest."""
+    src = os.path.join(os.path.dirname(__file__), "..", "src")
+    both = []
+    for name in sorted(os.listdir(src)):
+        if name.endswith("_main.py"):
+            with open(os.path.join(src, name), encoding="utf-8") as f:
+                text = f.read()
+            if "row_help=" in text and "def help_buttons(" in text:
+                both.append(name)
+    assert both == []

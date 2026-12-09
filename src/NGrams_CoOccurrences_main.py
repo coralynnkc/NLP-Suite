@@ -626,7 +626,12 @@ Ngrams_compute_checkbox = theme.checkbox(
     command=lambda: activate_all_options(),  # noqa: PLW0108 (activate_all_options is defined later)
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, Ngrams_compute_checkbox, True
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    Ngrams_compute_checkbox,
+    True,
+    row_help="Please, tick the checkbox if you wish to compute N-grams.\n\nN-grams are computed for words (character N-grams are not available).\n\nN-grams frequencies are exported by document and by corpus in all case-sensitive variations (e.g., It is necessary, it Is necessary, It is Necessary,...).\n\nIn INPUT the script expects a single txt file or a directory containing a set of txt files.\n\nIn OUTPUT, the script generates a set of csv files each containing word N-grams between 1 and 3.\n\nWhen N-grams are computed by sentence index, the sentence displayed in output is always the first occurring sentence.",
 )
 
 ngrams_menu_var.set("Word")
@@ -652,7 +657,12 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 ngrams_size.set(3)
 ngrams_number_menu_lb = tk.Label(window, text="N-grams")
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, ngrams_number_menu_lb, True
+    window,
+    GUI_IO_util.labels_x_indented_coordinate,
+    y_multiplier_integer,
+    ngrams_number_menu_lb,
+    True,
+    row_help="Please, tick the N-grams options you want in the menu; the menu shows what is ticked, and its Reset goes back to the defaults.\n\nIn INPUT the script expects a single txt file or a directory containing a set of txt files.\n\nIn OUTPUT, the script generates the following three files:\n  1. csv file of frequencies of the twenty most frequent words;\n  2. csv file of the following statistics for each column in the previous csv file and for each document in the corpus: Count, Mean, Mode, Median, Standard deviation, Minimum, Maximum, Skewness, Kurtosis, 25% quantile, 50% quantile; 75% quantile;\n  3. Excel line chart of the number of sentences and words for each document.",
 )
 ngrams_number_menu = theme.menu_button(GUI_IO_util.tool_parent(window), [1, 2, 3, 4, 5, 6], ngrams_size)
 # place widget with hover-over info
@@ -727,7 +737,12 @@ theme.tick_refresh(ngrams_options_menu)
 search_words_var.set("")
 search_words_lb = tk.Label(window, text="Search word(s)")
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, search_words_lb, True
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    search_words_lb,
+    True,
+    row_help="Please, enter the comma-separated list of single words or collocations (multi-word expressions) (i.e., sets of words such as coming out, beautiful sunny day) for which you want to know N-Grams/Co-occurrences statistics (e.g., woman, man, job). Leave blank if you do not want NGrams data. Both NGrams and co-occurrences words can be entered.",
 )
 search_words_entry = tk.Entry(window, textvariable=search_words_var)
 search_words_entry.configure(width=GUI_IO_util.widget_width_long)
@@ -749,7 +764,12 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 viewer_menu_lb = tk.Label(window, text="Search options")
 viewer_options_menu_var.set("Case sensitive (default)")
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, viewer_menu_lb, True
+    window,
+    GUI_IO_util.labels_x_indented_coordinate,
+    y_multiplier_integer,
+    viewer_menu_lb,
+    True,
+    row_help="Please, tick the options that apply to the search and the VIEWERs in the menu; the menu shows what is ticked, and its Reset goes back to the defaults.\n\nYou can make your searches CASE SENSITIVE.\n\nYou can LEMMATIZE words for your searches (e.g., be instead of being, is, was). The routine relies on Stanza for lemmatizing words. WHEN LEMMATIZING THE INPUT TEXT, SEARCH WORDS WILL ALSO BE LEMMATIZED.\n\nFinally, you can select to display minimal information or full information.",
 )
 # a menu of ticks in place of a menu, +, Reset and Show (1.6.58); Normalize and Scale, never available, left out
 viewer_options_menu = theme.tick_menu(
@@ -804,6 +824,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     90,
     GUI_IO_util.labels_x_indented_coordinate,
     "Please, tick the checkbox to search for selected words in any output csv file produced by the 'Compute N-grams' algorithm.\nUpon clicking you will be prompted to select the N-grams csv file to be used.",
+    row_help='Please, tick the checkbox if you wish to search the output csv files created by the "Compute N-grams" algorithms.\n\nYou will be prompted to select the type of csv file to be used for the search (bigram, trigram,...)',
 )
 
 csv_file_var = tk.StringVar()
@@ -942,6 +963,14 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     90,
     GUI_IO_util.labels_x_coordinate,
     "The N-grams VIEWER option requires in input file(s) with a date embedded in the filename",
+    row_help="Please, tick the Ngram VIEWER checkbox if you wish to run the Ngram Viewer script."
+    "\n\nTick the Co-Occurrence VIEWER checkbox if you wish to run the Co-Occurrence Viewer script."
+    "\n\nYou can run both Viewers at the same time."
+    "\n\nThe NGrams part of the algorithm requires date metadata, i.e., a date embedded in the filename (e.g., The New York Time_2-18-1872). "
+    '\n\nYOU CAN SETUP DATES EMBEDDED IN FILENAMES BY CLICKING THE "Setup INPUT/OUTPUT configuration" WIDGET AT THE TOP OF THIS GUI AND THEN TICKING THE CHECKBOXES "Filename embeds multiple items" AND "Filename embeds date" WHEN THE NLP_setup_IO_main GUI OPENS.'
+    "\n\nFor both viewers, results will be visualized in Excel line plots."
+    "\n\nFor N-grams the routine will display the FREQUENCY OF NGRAMS (WORDS), NOT the frequency of documents where searched word(s) appear."
+    "For Word Co-Occurrences the routine will display the FREQUENCY OF SENTENCES or DOCUMENTS where searched word(s) appear, depending upon the selected search option (within sentence or within document).",
 )
 CoOcc_Viewer_var.set(0)
 CoOcc_viewer_checkbox = theme.checkbox(
@@ -989,7 +1018,17 @@ date_options_checkbox = theme.checkbox(
     GUI_IO_util.tool_parent(window), "Date options", date_options, command=date_processing
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_indented_coordinate, y_multiplier_integer, date_options_checkbox, True
+    window,
+    GUI_IO_util.labels_x_indented_indented_coordinate,
+    y_multiplier_integer,
+    date_options_checkbox,
+    True,
+    row_help="Please, tick the checkbox if the filenames embed a date (e.g., The New York Times_12-19-1899). The DATE OPTIONS are required for N-grams; optional for word co-occurrences. "
+    'YOU CAN SETUP DATES EMBEDDED IN FILENAMES BY CLICKING THE "Setup INPUT/OUTPUT configuration" WIDGET AT THE TOP OF THIS GUI AND THEN TICKING THE CHECKBOXS "Filename embeds multiple items" AND "Filename embeds date" WHEN THE NLP_setup_IO_main GUI OPENS.'
+    "\n\nPlease, using the dropdown menu, select the level of temporal aggregation you want to apply to your documents: group of years, year, quarter, month."
+    "\n\nFor both viewers, results will be visualized in Excel line plots."
+    "\n\nFor N-grams the routine will display the FREQUENCY OF NGRAMS (WORDS), NOT the frequency of documents where searched word(s) appear. "
+    "For Word Co-Occurrences the routine will display the FREQUENCY OF DOCUMENTS where searched word(s) appear.",
 )
 
 # date_options_checkbox.configure(state='disabled')
@@ -1197,99 +1236,6 @@ TIPS_options = (
     "Stopwords",
 )
 
-
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_corpusData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the 'GUIs available' checkbox if you wish to see and select the range of other available tools suitable for stylistic analysis.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to compute N-grams.\n\nN-grams are computed for words (character N-grams are not available).\n\nN-grams frequencies are exported by document and by corpus in all case-sensitive variations (e.g., It is necessary, it Is necessary, It is Necessary,...).\n\nIn INPUT the script expects a single txt file or a directory containing a set of txt files.\n\nIn OUTPUT, the script generates a set of csv files each containing word N-grams between 1 and 3.\n\nWhen N-grams are computed by sentence index, the sentence displayed in output is always the first occurring sentence.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the N-grams options you want in the menu; the menu shows what is ticked, and its Reset goes back to the defaults.\n\nIn INPUT the script expects a single txt file or a directory containing a set of txt files.\n\nIn OUTPUT, the script generates the following three files:\n  1. csv file of frequencies of the twenty most frequent words;\n  2. csv file of the following statistics for each column in the previous csv file and for each document in the corpus: Count, Mean, Mode, Median, Standard deviation, Minimum, Maximum, Skewness, Kurtosis, 25% quantile, 50% quantile; 75% quantile;\n  3. Excel line chart of the number of sentences and words for each document.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, enter the comma-separated list of single words or collocations (multi-word expressions) (i.e., sets of words such as coming out, beautiful sunny day) for which you want to know N-Grams/Co-occurrences statistics (e.g., woman, man, job). Leave blank if you do not want NGrams data. Both NGrams and co-occurrences words can be entered.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the options that apply to the search and the VIEWERs in the menu; the menu shows what is ticked, and its Reset goes back to the defaults.\n\nYou can make your searches CASE SENSITIVE.\n\nYou can LEMMATIZE words for your searches (e.g., be instead of being, is, was). The routine relies on Stanza for lemmatizing words. WHEN LEMMATIZING THE INPUT TEXT, SEARCH WORDS WILL ALSO BE LEMMATIZED.\n\nFinally, you can select to display minimal information or full information.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        'Please, tick the checkbox if you wish to search the output csv files created by the "Compute N-grams" algorithms.\n\nYou will be prompted to select the type of csv file to be used for the search (bigram, trigram,...)',
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the Ngram VIEWER checkbox if you wish to run the Ngram Viewer script."
-        "\n\nTick the Co-Occurrence VIEWER checkbox if you wish to run the Co-Occurrence Viewer script."
-        "\n\nYou can run both Viewers at the same time."
-        "\n\nThe NGrams part of the algorithm requires date metadata, i.e., a date embedded in the filename (e.g., The New York Time_2-18-1872). "
-        '\n\nYOU CAN SETUP DATES EMBEDDED IN FILENAMES BY CLICKING THE "Setup INPUT/OUTPUT configuration" WIDGET AT THE TOP OF THIS GUI AND THEN TICKING THE CHECKBOXES "Filename embeds multiple items" AND "Filename embeds date" WHEN THE NLP_setup_IO_main GUI OPENS.'
-        "\n\nFor both viewers, results will be visualized in Excel line plots."
-        "\n\nFor N-grams the routine will display the FREQUENCY OF NGRAMS (WORDS), NOT the frequency of documents where searched word(s) appear."
-        "For Word Co-Occurrences the routine will display the FREQUENCY OF SENTENCES or DOCUMENTS where searched word(s) appear, depending upon the selected search option (within sentence or within document).",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if the filenames embed a date (e.g., The New York Times_12-19-1899). The DATE OPTIONS are required for N-grams; optional for word co-occurrences. "
-        'YOU CAN SETUP DATES EMBEDDED IN FILENAMES BY CLICKING THE "Setup INPUT/OUTPUT configuration" WIDGET AT THE TOP OF THIS GUI AND THEN TICKING THE CHECKBOXS "Filename embeds multiple items" AND "Filename embeds date" WHEN THE NLP_setup_IO_main GUI OPENS.'
-        "\n\nPlease, using the dropdown menu, select the level of temporal aggregation you want to apply to your documents: group of years, year, quarter, month."
-        "\n\nFor both viewers, results will be visualized in Excel line plots."
-        "\n\nFor N-grams the routine will display the FREQUENCY OF NGRAMS (WORDS), NOT the frequency of documents where searched word(s) appear. "
-        "For Word Co-Occurrences the routine will display the FREQUENCY OF DOCUMENTS where searched word(s) appear.",
-    )
-    # y_multiplier_integer = GUI_IO_util.place_help_button(window,help_button_x_coordinate,y_multiplier_integer,"NLP Suite Help",
-    #     'Please, click on the button to open the GUI where you can compute N-grams.')
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
 
 # change the value of the readMe_message
 readMe_message = """

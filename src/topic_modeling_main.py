@@ -198,6 +198,7 @@ if current_process().name == "MainProcess":
     GUI_util.GUI_top(config_input_output_numeric_options, config_filename, IO_setup_display_brief, scriptName)
 
     num_topics_var = tk.IntVar()
+    method_var = tk.StringVar()
     BERT_var = tk.IntVar()
     split_docs_var = tk.IntVar()
     Gensim_var = tk.IntVar()
@@ -207,185 +208,122 @@ if current_process().name == "MainProcess":
     nounsOnly_var = tk.IntVar()
     optimize_intervals_var = tk.IntVar()
 
+    # one Method menu in place of three ticks that excluded one another (1.6.58, batch 2 review question 4); it sets
+    # BERT_var, MALLET_var and Gensim_var, which run() reads
+    METHODS = {"BERTopic": BERT_var, "MALLET (LDA)": MALLET_var, "Gensim (LDA)": Gensim_var}
+
+    def method_chosen(*_):
+        for name, var in METHODS.items():
+            var.set(1 if method_var.get() == name else 0)
+
+    method_var.trace_add("write", method_chosen)
+    method_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+    theme.label(method_row, "Method").pack(side="left", padx=(0, 10))
+    method_menu = theme.menu_button(method_row, list(METHODS), method_var)
+    method_menu.pack(side="left")
+    y_multiplier_integer = GUI_IO_util.placeWidget(
+        window,
+        GUI_IO_util.labels_x_coordinate,
+        y_multiplier_integer,
+        method_row,
+        row_help="Choose the topic modeling method.\n\n"
+        "BERTopic (Maarten Grootendorst, 2022) clusters BERT embeddings of the documents and names each cluster by its "
+        "most distinctive words; it finds its own number of topics.\n\n"
+        "MALLET (Andrew McCallum, University of Massachusetts Amherst, 2002) is the Java LDA (Latent Dirichlet "
+        "Allocation) topic model; it has no visual display of its own.\n\n"
+        "Gensim runs its own LDA in Python and shows the topics in an interactive html display (pyLDAvis).",
+    )
+
+    # the label and its number in one frame, so the grid keeps them together
     num_topics_var.set(20)
-    # the label and its number in one frame, so the grid keeps them together (1.6.58: the number sat in a column
-    # past the longest tick, far from its label)
     num_topics_row = theme.row_frame(GUI_IO_util.tool_parent(window))
     num_topics_lb = theme.label(num_topics_row, "Number of topics")
     num_topics_lb.pack(side="left", padx=(0, 10))
+    # a whole number with ▲ ▼ (1.6.58), in place of a 5-character entry
     num_topics_entry = theme.stepper(num_topics_row, num_topics_var, low=2)
     num_topics_entry.pack(side="left")
-    # place widget with hover-over info
     y_multiplier_integer = GUI_IO_util.placeWidget(
         window,
-        GUI_IO_util.labels_x_coordinate,
+        GUI_IO_util.labels_x_indented_coordinate,
         y_multiplier_integer,
         num_topics_row,
-        False,
-        False,
-        True,
-        False,
-        90,
-        GUI_IO_util.labels_x_coordinate,
-        "Enter the number of topics to be used. Try different number of topics for better results (e.g., 70, 5).",
+        row_help="Enter the number of topics to be used (recommended default = 20).\n\n"
+        "Varying the number of topics may provide better results: try, say, 5 and 70 too.",
     )
-    BERT_var.set(0)
-    BERT_checkbox = theme.checkbox(
-        GUI_IO_util.tool_parent(window),
-        "Topic modeling (via BERTopic)",
-        BERT_var,
-        command=lambda: activate_options(),  # noqa: PLW0108 (activate_options is defined later)
-    )
-    # place widget with hover-over info
-    y_multiplier_integer = GUI_IO_util.placeWidget(
-        window,
-        GUI_IO_util.labels_x_coordinate,
-        y_multiplier_integer,
-        BERT_checkbox,
-        False,
-        False,
-        True,
-        False,
-        90,
-        GUI_IO_util.labels_x_coordinate,
-        "Tick/untick the checkbox to run the BERtopic LLM (Large Language Model) topic modeling.\nBERTopic was developed by Maarten Grootendorst in 2022.\nBERTopic is based on BERT, released by Google in October 2018.",
-    )
+
     split_docs_var.set(0)
     split_docs_checkbox = theme.checkbox(
         GUI_IO_util.tool_parent(window),
         "Split documents into sentences (recommended for datasets consisting of a small number of long documents)",
         split_docs_var,
-        command=lambda: activate_options(),  # noqa: PLW0108 (activate_options is defined later)
     )
-    # place widget with hover-over info
-    y_multiplier_integer = GUI_IO_util.placeWidget(
-        window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, split_docs_checkbox
-    )
-
-    MALLET_var.set(0)
-    MALLET_checkbox = theme.checkbox(
-        GUI_IO_util.tool_parent(window),
-        "Topic modeling (via MALLET)",
-        MALLET_var,
-        command=lambda: activate_options(),  # noqa: PLW0108 (activate_options is defined later)
-    )
-    # place widget with hover-over info
     y_multiplier_integer = GUI_IO_util.placeWidget(
         window,
-        GUI_IO_util.labels_x_coordinate,
+        GUI_IO_util.labels_x_indented_coordinate,
         y_multiplier_integer,
-        MALLET_checkbox,
-        False,
-        False,
-        True,
-        False,
-        90,
-        GUI_IO_util.labels_x_coordinate,
-        "Tick/untick the checkbox to run the java-based MALLET LDA (Latent Dirichlet Allocation) topic modeling algorithm, first released in 2002.\nMALLET was developed by Andrew McCallum of the University of Massachusetts Amherst.\nMALLET does not come with any visual displays of its own.",
+        split_docs_checkbox,
+        row_help="Tick the checkbox to split long documents into sentences, which BERTopic then models one by one: "
+        "better topics for a corpus of a few long documents.",
     )
 
     optimize_intervals_var.set(1)
     optimize_intervals_checkbox = theme.checkbox(
-        GUI_IO_util.tool_parent(window),
-        "Optimize topic intervals",
-        optimize_intervals_var,
+        GUI_IO_util.tool_parent(window), "Optimize topic intervals", optimize_intervals_var
     )
-    y_multiplier_integer = GUI_IO_util.placeWidget(
-        window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, optimize_intervals_checkbox
-    )
-
-    Gensim_var.set(0)
-    Gensim_checkbox = theme.checkbox(
-        GUI_IO_util.tool_parent(window),
-        "Topic modeling (via Gensim)",
-        Gensim_var,
-        command=lambda: activate_options(),  # noqa: PLW0108 (activate_options is defined later)
-    )
-    # place widget with hover-over info
     y_multiplier_integer = GUI_IO_util.placeWidget(
         window,
-        GUI_IO_util.labels_x_coordinate,
+        GUI_IO_util.labels_x_indented_coordinate,
         y_multiplier_integer,
-        Gensim_checkbox,
-        False,
-        False,
-        True,
-        False,
-        90,
-        GUI_IO_util.labels_x_coordinate,
-        "Tick/untick the checkbox to run the Gensim LDA (Latent Dirichlet Allocation) topic modeling algorithm.\nGensim runs its own LDA (not MALLET) and displays the results in interactive visuals.",
+        optimize_intervals_checkbox,
+        row_help="Untick the checkbox if you do NOT wish to optimize intervals.\n\n"
+        "Optimization, however, seems to lead to better results "
+        "(https://programminghistorian.org/lessons/topic-modeling-and-mallet).",
     )
+
     remove_stopwords_var.set(1)
     remove_stopwords_checkbox = theme.checkbox(
-        GUI_IO_util.tool_parent(window),
-        "Remove stopwords",
-        remove_stopwords_var,
+        GUI_IO_util.tool_parent(window), "Remove stopwords", remove_stopwords_var
     )
     y_multiplier_integer = GUI_IO_util.placeWidget(
-        window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, remove_stopwords_checkbox
+        window,
+        GUI_IO_util.labels_x_indented_coordinate,
+        y_multiplier_integer,
+        remove_stopwords_checkbox,
+        row_help="Tick the checkbox to remove stopwords (the, of, and...) before modeling.\n\n"
+        "Removing stopwords may provide better results.",
     )
 
     lemmatize_var.set(1)
     lemmatize_checkbox = theme.checkbox(
-        GUI_IO_util.tool_parent(window),
-        "Lemmatize words (Nouns, verbs, adverbs, adjectives)",
-        lemmatize_var,
+        GUI_IO_util.tool_parent(window), "Lemmatize words (Nouns, verbs, adverbs, adjectives)", lemmatize_var
     )
     y_multiplier_integer = GUI_IO_util.placeWidget(
-        window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, lemmatize_checkbox
+        window,
+        GUI_IO_util.labels_x_indented_coordinate,
+        y_multiplier_integer,
+        lemmatize_checkbox,
+        row_help="Tick the checkbox to model lemmas (child for children, go for went) of nouns, verbs, adjectives and "
+        "adverbs.\n\nLemmatizing words may provide better results.",
     )
 
     nounsOnly_var.set(0)
-    nounsOnly_checkbox = theme.checkbox(
-        GUI_IO_util.tool_parent(window),
-        "Use nouns only (lemmatized)",
-        nounsOnly_var,
-    )
+    nounsOnly_checkbox = theme.checkbox(GUI_IO_util.tool_parent(window), "Use nouns only (lemmatized)", nounsOnly_var)
     y_multiplier_integer = GUI_IO_util.placeWidget(
-        window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, nounsOnly_checkbox
+        window,
+        GUI_IO_util.labels_x_indented_coordinate,
+        y_multiplier_integer,
+        nounsOnly_checkbox,
+        row_help="Tick the checkbox to model lemmatized nouns only.\n\nFocusing on nouns only may provide better "
+        "results.\n\nhttps://msaxton.github.io/topic-model-best-practices/compare_noun_and_regular.html\n\n"
+        "Martin, Fiona and Mark Johnson. 2015. “More Efficient Topic Modelling Through a Noun Only Approach.” "
+        "Proceedings of the Australasian Language Technology Association Workshop, pp. 111−115.",
     )
 
-    def nothing_ticked():
-        """Why Run waits (GUI_util.run_requirement), or "" once a topic model is ticked."""
-        return "" if BERT_var.get() or MALLET_var.get() or Gensim_var.get() else "Tick a topic model"
+    def nothing_chosen():
+        """Why Run waits (GUI_util.run_requirement), or "" once a method is chosen."""
+        return "" if method_var.get() else "Choose a method"
 
-    GUI_util.run_requirement = nothing_ticked
-
-    def activate_options():
-        # BERTopic finds its own number of topics
-        num_topics_entry.configure(state="disabled" if BERT_var.get() else "normal")
-        if BERT_var.get():
-            BERT_checkbox.configure(state="normal")
-            MALLET_checkbox.configure(state="disabled")
-            optimize_intervals_checkbox.configure(state="disabled")
-            Gensim_checkbox.configure(state="disabled")
-            remove_stopwords_checkbox.configure(state="disabled")
-            lemmatize_checkbox.configure(state="disabled")
-            nounsOnly_checkbox.configure(state="disabled")
-        elif MALLET_var.get():
-            MALLET_checkbox.configure(state="normal")
-            optimize_intervals_checkbox.configure(state="normal")
-            Gensim_checkbox.configure(state="disabled")
-            remove_stopwords_checkbox.configure(state="disabled")
-            lemmatize_checkbox.configure(state="disabled")
-            nounsOnly_checkbox.configure(state="disabled")
-            BERT_checkbox.configure(state="disabled")
-        elif Gensim_var.get():
-            Gensim_checkbox.configure(state="normal")
-            remove_stopwords_checkbox.configure(state="normal")
-            lemmatize_checkbox.configure(state="normal")
-            nounsOnly_checkbox.configure(state="normal")
-            MALLET_checkbox.configure(state="disabled")
-            optimize_intervals_checkbox.configure(state="disabled")
-            BERT_checkbox.configure(state="disabled")
-        else:
-            MALLET_checkbox.configure(state="normal")
-            optimize_intervals_checkbox.configure(state="normal")
-            Gensim_checkbox.configure(state="normal")
-            remove_stopwords_checkbox.configure(state="normal")
-            lemmatize_checkbox.configure(state="normal")
-            nounsOnly_checkbox.configure(state="normal")
-            BERT_checkbox.configure(state="normal")
+    GUI_util.run_requirement = nothing_chosen
 
     videos_lookup = {"No videos available": ""}
     videos_options = "No videos available"
@@ -411,108 +349,17 @@ if current_process().name == "MainProcess":
         "Stopwords",
     )
 
-    # add all the lines to the end to every special GUI
-    # change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-    # any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-    def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-        if not IO_setup_display_brief:
-            y_multiplier_integer = GUI_IO_util.place_help_button(
-                window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_corpusData
-            )
-            y_multiplier_integer = GUI_IO_util.place_help_button(
-                window,
-                help_button_x_coordinate,
-                y_multiplier_integer,
-                "NLP Suite Help",
-                GUI_IO_util.msg_outputDirectory,
-            )
-        else:
-            y_multiplier_integer = GUI_IO_util.place_help_button(
-                window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-            )
-
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            "Please, enter the number of topics to be used (recommended default = 20).\n\nVarying the number of topics may provide better results.",
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            "Please, tick the checkbox if you wish to run BERtopic LLM (Large Language Model) topic modeling.\nBERTopic was developed by Maarten Grootendorst in 2022.\n\nBERTopic is based on BERT released by Google in October 2018.",
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            "Please, tick the checkbox to split long documents to improve the effiency of BERtopic topic modeling algorithms.",
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            "Please, tick the checkbox if you wish to run the java-based MALLET LDA (Latent Dirichlet Allocation) topic modeling algorithm, first released in 2002.\n\nMALLET was developed by Andrew McCallum, of the University of Massachusetts Amherst.",
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            "Please, tick the checkbox if you do NOT wish to optimize intervals.\n\n"
-            "Optimization, however, seems to lead to better reults "
-            "(https://programminghistorian.org/lessons/topic-modeling-and-mallet).",
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            "Please, tick the checkbox if you wish to run Gensim LDA (Latent Dirichlet Allocation) topic modeling algorithm.\nGensim runs its own LDA (not MALLET) and displays the results in interactive visuals.",
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            "Please, tick the checkbox if you wish to run Gensim LDA topic modeling removing stopwords first.\n\nRemoving stopwords may provide better results.",
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            "Please, tick the checkbox if you wish to run Gensim LDA topic modeling using lemmatized words. Nouns, verbs, adjectives, and advervbs will be lemmatized.\n\nLemmatizing words may provide better results.",
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            "Please, tick the checkbox if you wish to run Gensim LDA topic modeling using lemmatized nouns only.\n\nFocusing on nouns only may provide better results.\n\nhttps://msaxton.github.io/topic-model-best-practices/compare_noun_and_regular.html\n\nMartin, Fiona and Mark Johnson. 2015. “More Efficient Topic Modelling Through a Noun Only Approach.” Proceedings of the Australasian Language Technology Association Workshop, pp. 111−115.",
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-        )
-        return y_multiplier_integer - 1
-
-    y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
-
     # change the value of the readMe_message
     readMe_message = "This Python 3 script analyzes a set of documents for topic modeling with BERTopic, MALLET or Gensim.\n\nIn INPUT the script expects a set of text files stored in a directory.\n\nIn OUTPUT, the script creates an html file with graphical displays of topic information.\n\nGensim topic modelling requires internet connection to run."
     readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
-    # each method's options show only while it is ticked (1.6.58, the pilot's rule)
-    GUI_IO_util.show_when(BERT_var.get, [BERT_var], split_docs_checkbox)
-    GUI_IO_util.show_when(MALLET_var.get, [MALLET_var], optimize_intervals_checkbox)
-    GUI_IO_util.show_when(Gensim_var.get, [Gensim_var], remove_stopwords_checkbox, lemmatize_checkbox)
+    # only the chosen method's options show (1.6.58, the pilot's rule); BERTopic finds its own number of topics
+    GUI_IO_util.show_when(lambda: MALLET_var.get() or Gensim_var.get(), [method_var], num_topics_row)
+    GUI_IO_util.show_when(BERT_var.get, [method_var], split_docs_checkbox)
+    GUI_IO_util.show_when(MALLET_var.get, [method_var], optimize_intervals_checkbox)
+    GUI_IO_util.show_when(Gensim_var.get, [method_var], remove_stopwords_checkbox, lemmatize_checkbox)
     # nouns only works on the lemmas: unlemmatized, it was ignored (topic_modeling_gensim_util)
     GUI_IO_util.show_when(
-        lambda: Gensim_var.get() and lemmatize_var.get(), [Gensim_var, lemmatize_var], nounsOnly_checkbox
+        lambda: Gensim_var.get() and lemmatize_var.get(), [method_var, lemmatize_var], nounsOnly_checkbox
     )
     GUI_util.GUI_bottom(
         config_filename,

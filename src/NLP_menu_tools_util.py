@@ -192,7 +192,7 @@ TOOL_DESCRIPTIONS = {
     "Treemap (Plotly)": "Nested rectangles sized by value.",
     "Sentence visualization: Dependency tree viewer (png graphs)": "Draw the grammatical tree of a sentence as an image.",
     # Other tools (search only)
-    "Semantic analysis": "Word senses, semantic roles, document similarity and clustering.",
+    "Semantic analysis": "Word senses, document similarity and clustering, and the other semantic tools.",
     "HTML annotator extractor": "Extract the annotated words from HTML-annotated files.",
     "Statistics (txt files): Number of documents, words, syllables": "Count documents, sentences, words, lines and syllables.",
     "Statistics (txt files): Number of nouns, verbs, adjectives, pronouns, ...": "Count nouns, verbs, adjectives, pronouns and other parts of speech.",

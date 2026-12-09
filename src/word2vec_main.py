@@ -15,6 +15,8 @@ import os
 import tkinter as tk
 import tkinter.messagebox as mb
 
+import config_util
+import embedding_model_util
 import GUI_IO_util
 import GUI_theme_util as theme
 import IO_files_util
@@ -52,7 +54,7 @@ def run():
 
     import word2vec_distances_util
 
-    if word_distance_file_var.get():
+    if search_distances_var.get():
         # a previously computed distance file: search it for the keywords, no Word2Vec run (#1535, #1536)
         filesToOpen = word2vec_distances_util.search_distance_file(
             word_distance_file_var.get(), keywords_var, outputDir
@@ -68,13 +70,6 @@ def run():
 
     filesToOpen = []
 
-    if "Do not" not in vis_menu_var and word_distance_file_var.get() == "":
-        result = mb.askyesno(
-            "Visualization via t-SNE",
-            'You have selected to run Word2Vec with the t-SNE visualization option ("Plot word vectors"). Depending upon the total number of words in your corpus, this option is computationally VERY demanding (it can take many hours on a standard laptop, particularly with BERT). Compressing an n-dimensional space into a a 2D or 3D graph can also be somewhat misleading (cosine similarities provide a better alternative).\n\nAre you sure you want to continue?',
-        )
-        if not result:
-            return
     if "Do not" not in vis_menu_var:  # at RUN, when there will be a plot (it was shown when the GUI opened)
         reminders_util.checkReminder(
             scriptName, reminders_util.title_options_Word2Vec, reminders_util.message_Word2Vec, True
@@ -205,6 +200,7 @@ outputDir = GUI_util.output_dir_path
 
 GUI_util.GUI_top(config_input_output_numeric_options, config_filename, IO_setup_display_brief, scriptName)
 
+
 remove_stopwords_var = tk.IntVar()
 lemmatize_var = tk.IntVar()
 
@@ -214,6 +210,8 @@ Gensim_var = tk.IntVar()
 compute_distances_var = tk.IntVar()
 top_words_var = tk.IntVar()
 
+method_var = tk.StringVar()
+search_distances_var = tk.IntVar()
 sg_menu_var = tk.StringVar()
 vector_size_var = tk.IntVar()
 window_var = tk.IntVar()
@@ -221,26 +219,178 @@ min_count_var = tk.IntVar()
 vis_menu_var = tk.StringVar()
 dim_menu_var = tk.StringVar()
 keywords_var = tk.StringVar()
+word_distance_var = tk.StringVar()  # word-distance
+word_distance_file_var = tk.StringVar()  # word-distance csv file
+
+METHOD_BERT = "BERT"
+METHOD_GENSIM = "Gensim Word2Vec"
 
 
 def clear(e):
+    search_distances_var.set(0)
+    word_distance_file_var.set("")
+    method_var.set("")
     remove_stopwords_var.set(1)
     lemmatize_var.set(1)
-    vis_menu_var.set("Plot word vectors")
-    dim_menu_var.set("2D")
+    vis_menu_var.set("Do not plot word vectors")
     sg_menu_var.set("Skip-Gram")
     vector_size_var.set(100)
     window_var.set(5)
     min_count_var.set(5)
+    compute_distances_var.set(1)
     top_words_var.set(200)
     keywords_var.set("")
-    activate_all_options()
     GUI_util.clear("Escape")
 
 
 window.bind("<Escape>", clear)
 
-## option for stopwords and Lemmatization, one frame so Lemmatize sits beside it (1.6.58: it was at the far right)
+# searching an earlier run's distances is its own tick, first, and hides the training options below while it is
+# ticked: a chosen distance file used to switch the window to that search silently (batch 2 review question 6)
+search_distances_var.set(0)
+search_distances_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window), "Search the distances of an earlier run", search_distances_var
+)
+y_multiplier_integer = GUI_IO_util.placeWidget(
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    search_distances_checkbox,
+    row_help="Tick the checkbox to search a word-distance csv file computed by an earlier run "
+    "(..._Cos_Similarity.csv or ..._Euclidean_dist.csv) for the Keywords below, closest pairs first, "
+    "without running BERT or Word2Vec again.",
+)
+
+
+def get_word_distance_file(window, title, fileType):
+    word_distance_filePath = tk.filedialog.askopenfilename(title=title, initialdir=outputDir.get(), filetypes=fileType)
+    if len(word_distance_filePath) > 0:
+        word_distance_file_var.set(word_distance_filePath)
+
+
+distance_file_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+word_distance_button = theme.button(
+    distance_file_row,
+    "Select distance file",
+    command=lambda: get_word_distance_file(window, "Select INPUT distance file", [("distance files", "*.csv")]),
+)
+word_distance_button.pack(side="left", padx=(0, 10))
+word_distance_file = theme.file_field(distance_file_row, word_distance_file_var)
+word_distance_file.pack(side="left")
+y_multiplier_integer = GUI_IO_util.placeWidget(
+    window,
+    GUI_IO_util.labels_x_indented_coordinate,
+    y_multiplier_integer,
+    distance_file_row,
+    row_help="Select the word-distance csv file of an earlier run. Its name shows beside the button; point at it "
+    "for the whole path, and its ↗ opens it.",
+)
+
+# one Method menu in place of two ticks that excluded one another (batch 2 review question 4); it sets BERT_var and
+# Gensim_var, which run() reads
+method_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+theme.label(method_row, "Method").pack(side="left", padx=(0, 10))
+method_menu = theme.menu_button(method_row, [METHOD_BERT, METHOD_GENSIM], method_var)
+method_menu.pack(side="left", padx=(0, 12))
+# what BERT encodes with, and "English only" when the corpus language is not English and the model is
+method_note = theme.label(method_row, "", muted=True, size=12)
+method_note.pack(side="left")
+y_multiplier_integer = GUI_IO_util.placeWidget(
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    method_row,
+    row_help="BERT encodes each distinct word of your corpus ON ITS OWN, as a one-word sentence, with the "
+    "Embedding model chosen in Setup > Parser and language (all-distilroberta-v1, English, unless you chose "
+    "another): the vector of 'bank' is the same whatever your corpus and however your corpus uses the word. Your "
+    "corpus decides only WHICH words get a vector, not where they sit (GitHub issue #1671). With an English model, "
+    "BERT is greyed for a corpus in another language: choose a 50+ language model in Setup for it.\n\n"
+    "Gensim Word2Vec (Tomas Mikolov and his team at Google, 2013) is trained on your corpus, so its vectors "
+    "describe how YOUR corpus uses each word. Comparing the two compares general language with your corpus.",
+)
+
+
+def method_chosen(*_):
+    BERT_var.set(1 if method_var.get() == METHOD_BERT else 0)
+    Gensim_var.set(1 if method_var.get() == METHOD_GENSIM else 0)
+
+
+method_var.trace_add("write", method_chosen)
+
+
+def bert_blocked():
+    """Whether BERT is greyed: an English-only Embedding model on a corpus in another language (question 7)."""
+    try:
+        language = config_util.read_NLP_package_language_config()[4]
+    except Exception:  # noqa: BLE001 (an unreadable setting: Run says so)
+        return False
+    return embedding_model_util.blocked_for_language(language, embedding_model_util.model_for("word embeddings"))
+
+
+def language_fit(_event=None):
+    """Grey BERT in the Method menu, and say why, when bert_blocked(); asked again when the window gets the focus
+    back, as after the Parser and language setup closes."""
+    blocked = bert_blocked()
+    try:
+        method_menu.menu.entryconfigure(0, state="disabled" if blocked else "normal")
+        model = embedding_model_util.model_for("word embeddings").split("/")[-1]
+        if blocked:
+            method_note.configure(text="BERT: English only (" + model + ")")
+        elif method_var.get() == METHOD_BERT:
+            method_note.configure(text="with " + model)
+        else:
+            method_note.configure(text="")
+    except tk.TclError:
+        return  # the window was closed
+    if blocked and method_var.get() == METHOD_BERT:
+        method_var.set("")
+
+
+method_var.trace_add("write", lambda *_: language_fit())
+window.bind("<FocusIn>", language_fit, add="+")
+
+## option for Gensim model architecture
+sg_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+sg_lb = theme.label(sg_row, "Training model architecture")
+sg_lb.pack(side="left", padx=(0, 10))
+sg_menu_var.set("Skip-Gram")
+sg_menu = theme.menu_button(sg_row, ["Skip-Gram", "CBOW"], sg_menu_var)
+sg_menu.pack(side="left")
+y_multiplier_integer = GUI_IO_util.placeWidget(
+    window,
+    GUI_IO_util.labels_x_indented_coordinate,
+    y_multiplier_integer,
+    sg_row,
+    row_help="The model architecture for training Word2Vec: Skip-Gram or CBOW (Continuous Bag of Words).\n\n"
+    "According to Mikolov et al. (2013), Skip-Gram works well with small datasets and better represents less "
+    "frequent words; CBOW trains faster and better represents more frequent words.\n\nMikolov, Tomas, Kai Chen, Greg "
+    "Corrado, and Jeffrey Dean. 2013. 'Efficient Estimation of Word Representations in Vector Space' arXiv:1301.3781.",
+)
+
+## Gensim's vector size, window size and minimum count: whole numbers with ▲ ▼, in one frame
+sizes_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+vector_size_var.set(100)
+window_var.set(5)
+min_count_var.set(5)
+size_entries = []
+for _text, _var in (("Vector size", vector_size_var), ("Window size", window_var), ("Minimum count", min_count_var)):
+    theme.label(sizes_row, _text).pack(side="left", padx=(0, 8))
+    _entry = theme.stepper(sizes_row, _var, low=1)
+    _entry.pack(side="left", padx=(0, 24))
+    size_entries.append(_entry)
+vector_size_entry, window_size_entry, min_count_entry = size_entries
+y_multiplier_integer = GUI_IO_util.placeWidget(
+    window,
+    GUI_IO_util.labels_x_indented_coordinate,
+    y_multiplier_integer,
+    sizes_row,
+    row_help="'Vector size' is the number of dimensions of the word vectors: up to 100-300 for a large corpus "
+    "(billions of tokens); more dimensions generally give better results.\n\n'Window size' is the largest distance "
+    "between the current and the predicted word within a sentence: how many words before and after it.\n\n"
+    "'Minimum count' is the frequency threshold: words less frequent are ignored.",
+)
+
+## stopwords and Lemmatization, one frame so Lemmatize sits beside it
 stopwords_row = theme.row_frame(GUI_IO_util.tool_parent(window))
 remove_stopwords_var.set(1)
 remove_stopwords_checkbox = theme.checkbox(stopwords_row, "Remove stopwords & punctuation", remove_stopwords_var)
@@ -249,35 +399,33 @@ lemmatize_var.set(1)
 lemmatize_checkbox = theme.checkbox(stopwords_row, "Lemmatize", lemmatize_var)
 lemmatize_checkbox.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, stopwords_row
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    stopwords_row,
+    row_help="Tick 'Remove stopwords & punctuation' to leave out determiners, personal and possessive pronouns, "
+    "auxiliaries and the like.\nTick 'Lemmatize' to use lemmas: the singular of nouns (ox for oxen, child for "
+    "children) and the infinitive of verbs (go for going, went, goes).",
 )
 
-vis_var_lb = tk.Label(window, text="Select visualization option")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, vis_var_lb, True
-)
-# the plot menu and its 2D/3D in one frame; 2D/3D shows only when there is a plot (1.6.58)
+# the plot menu and its 2D/3D in one frame; 2D/3D shows only when there is a plot. No plot by default, and no
+# "are you sure" popup on Run: the ⓘ says what a plot costs (batch 2 review question 5)
 vis_row = theme.row_frame(GUI_IO_util.tool_parent(window))
-vis_menu_var.set("Plot word vectors")
+theme.label(vis_row, "Visualization").pack(side="left", padx=(0, 10))
+vis_menu_var.set("Do not plot word vectors")
 vis_menu = theme.menu_button(vis_row, ["Do not plot word vectors", "Plot word vectors"], vis_menu_var)
 vis_menu.pack(side="left", padx=(0, 10))
-#### 2D or 3D plot
-dim_menu_var.set("2D")
+dim_menu_var.set("")
 dim_menu = theme.menu_button(vis_row, ["2D", "3D"], dim_menu_var)
-dim_menu.pack(side="left")
-# place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.IO_configuration_menu,
+    GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     vis_row,
-    False,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "The visualizaton of an n-dimensional space in a 2 or 3 dimensional space is\n1. computationally very demanding (depending upon the number of words)\n2. somewhat misleading (you are better off looking at cosine similarities).",
+    row_help="Plot the word vectors in 2 or 3 dimensions (t-SNE), in an interactive html file.\n\nDepending upon the "
+    "number of words in your corpus, a plot is computationally VERY demanding: it can take many hours on a standard "
+    "laptop, particularly with BERT. Compressing an n-dimensional space into 2 or 3 dimensions can also mislead: "
+    "cosine similarities are a better guide.",
 )
 
 
@@ -294,245 +442,43 @@ def activate_plot_options(*args):
 
 vis_menu_var.trace_add("write", activate_plot_options)
 
-
-## option for BERT
-BERT_var.set(0)
-BERT_checkbox = theme.checkbox(
-    GUI_IO_util.tool_parent(window),
-    "Word embeddings (via BERT (English language model))",
-    BERT_var,
-    command=lambda: activate_all_options(),  # noqa: PLW0108 (activate_all_options is defined later)
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    BERT_checkbox,
-    False,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Word embeddings are vector values corresponding to specific words.\nWords are converted into such vectors so that they can be plotted easily on XY or XYZ axes, and we can analyze words with close relations to one another in a semantic space.\nThere are many different models that can construct these vector values (BERT models, Word2Vec, etc.).",
-)
-
-## option for Gensim
-Gensim_var.set(0)
-Gensim_checkbox = theme.checkbox(
-    GUI_IO_util.tool_parent(window),
-    "Word2Vec (via Gensim)",
-    Gensim_var,
-    command=lambda: activate_all_options(),  # noqa: PLW0108 (activate_all_options is defined later)
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    Gensim_checkbox,
-    False,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Word2Vec is one of the word embedding techniques in the Natural Language Processing. Word2Vec turns text into a numerical form, the vectors of similar words clustered together in vector space.\nThe vectors used to represent words are called neural word embeddings.\nWord2Vec was developed at Google by Tomas Mikolov and his team in 2013.",
-)
-
-## option for Gensim model architecture
-sg_row = theme.row_frame(GUI_IO_util.tool_parent(window))
-sg_lb = theme.label(sg_row, "Training model architecture")
-sg_lb.pack(side="left", padx=(0, 10))
-sg_menu_var.set("Skip-Gram")
-sg_menu = theme.menu_button(sg_row, ["Skip-Gram", "CBOW"], sg_menu_var)
-sg_menu.pack(side="left")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, sg_row
-)
-
-## Gensim's vector size, window size and minimum count: whole numbers with ▲ ▼, in one frame (1.6.58: three
-## pairs spread over the window's columns)
-sizes_row = theme.row_frame(GUI_IO_util.tool_parent(window))
-vector_size_var.set(100)
-window_var.set(5)
-min_count_var.set(5)
-size_entries = []
-for _text, _var in (("Vector size", vector_size_var), ("Window size", window_var), ("Minimum count", min_count_var)):
-    theme.label(sizes_row, _text).pack(side="left", padx=(0, 8))
-    _entry = theme.stepper(sizes_row, _var, low=1)
-    _entry.pack(side="left", padx=(0, 24))
-    size_entries.append(_entry)
-vector_size_entry, window_size_entry, min_count_entry = size_entries
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, sizes_row
-)
-
-## option for visualization method
-
 compute_distances_var.set(1)
-compute_distances_checkbox = theme.checkbox(
-    GUI_IO_util.tool_parent(window), "Compute word distances", compute_distances_var
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    compute_distances_checkbox,
-    True,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Tick/untick the checkbox to (not)compute Eucledian 2-dimensional and n-dimensional distances and cosine similarity between words.\nComputing word similarities can be computationally demanding and time consuming, but VERY useful in locating words in a semantic space.\nYOU DO NOT NEED TO RE-RUN WORD2VC ON A SET OF TXT FILES. YOU CAN USE A CSV VECTOR FILE PREVIOUSLY COMPUTED.",
-)
-
-## option for number of words for Euclidean distance: label and number in one frame (1.6.58)
-top_words_row = theme.row_frame(GUI_IO_util.tool_parent(window))
-top_words_lb = theme.label(top_words_row, "Number of top words for Euclidean distance & cosine similarity combinations")
+distances_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+compute_distances_checkbox = theme.checkbox(distances_row, "Compute word distances", compute_distances_var)
+compute_distances_checkbox.pack(side="left", padx=(0, 24))
+# a short label (batch 2 review question 6): the long one set the window's width
+top_words_lb = theme.label(distances_row, "Top words for distances")
 top_words_lb.pack(side="left", padx=(0, 10))
 top_words_var.set(200)
-top_words_entry = theme.stepper(top_words_row, top_words_var, low=2)
+top_words_entry = theme.stepper(distances_row, top_words_var, low=2)
 top_words_entry.pack(side="left")
-# place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.IO_configuration_menu,
-    y_multiplier_integer,
-    top_words_row,
-    False,
-    False,
-    False,
-    False,
-    90,
     GUI_IO_util.labels_x_coordinate,
-    "Enter the number of top words to be used in computing distances (the more words, the longer it takes to compute distances)",
-)
-
-word_distance_var = tk.StringVar()  # word-distance
-word_distance_file_var = tk.StringVar()  # word-distance csv file
-
-
-def get_word_distance_file(window, title, fileType):
-    word_distance_filePath = tk.filedialog.askopenfilename(title=title, initialdir=outputDir.get(), filetypes=fileType)
-    if len(word_distance_filePath) > 0:
-        word_distance_file_var.set(word_distance_filePath)
-
-
-word_distance_button = theme.button(
-    GUI_IO_util.tool_parent(window),
-    "Select distance file",
-    command=lambda: get_word_distance_file(window, "Select INPUT distance file", [("distance files", "*.csv")]),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
-    word_distance_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Select a word-distance csv file computed by an earlier run (..._Cos_Similarity.csv or ..._Euclidean_dist.csv). RUN then searches it for the keywords below, closest pairs first, without running Word2Vec again.",
-)
-
-# setup a button to open Windows Explorer on the selected input directory
-open_word_distance_file_button = theme.open_button(
-    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, word_distance_file_var.get())
-)
-# openInputFile_button.configure(state='disabled')
-# the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info
-# the two x-coordinate and x-coordinate_hover_over must have the same values
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
-    y_multiplier_integer,
-    open_word_distance_file_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Open word_distance csv file",
-)
-
-# word_distance_entry_var = tk.StringVar()
-word_distance_file = theme.file_field(GUI_IO_util.tool_parent(window), word_distance_file_var)
-word_distance_file.configure(state="disabled", width=GUI_IO_util.widget_width_extra_long)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
-    y_multiplier_integer,
-    word_distance_file,
-    False,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Previously-computed word distance csv file ",
+    distances_row,
+    row_help="Tick 'Compute word distances' to compute the Euclidean distances (in the 2-dimensional plot and in the "
+    "n-dimensional space) and the cosine similarity between pairs of the top words: VERY useful to locate words in a "
+    "semantic space, but slow for many words. Untick it and only the cosine similarities are computed.\n\n"
+    "'Top words for distances' is how many of the corpus's most frequent words are paired: the more words, the longer "
+    "it takes.\n\nCosine similarity varies between 0 (words far apart in the semantic space) and 1 (words close).",
 )
 
 keywords_var.set("")
-keywords_lb = tk.Label(window, text="Keywords")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, keywords_lb, True
-)
-
-keywords_entry = tk.Entry(window, textvariable=keywords_var)
-keywords_entry.configure(state="normal", width=GUI_IO_util.widget_width_medium)  # 1.6.58: it set the window's width
-# place widget with hover-over info
+keywords_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+keywords_lb = theme.label(keywords_row, "Keywords")
+keywords_lb.pack(side="left", padx=(0, 10))
+keywords_entry = tk.Entry(keywords_row, textvariable=keywords_var, width=GUI_IO_util.widget_width_short)
+keywords_entry.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.IO_configuration_menu,
+    GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
-    keywords_entry,
-    False,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Enter the comma-separated, case-sensitive words to be used to visualize Euclidean distances and cosine similarity between selected words.\nKEYWORDS MUST BE IN YOUR CORPUS.\nCosine similarity will always be computed for the top selected n words whether the checkbox 'Compute word distances' is ticked or not.",
+    keywords_row,
+    row_help="Enter comma-separated, case-sensitive keywords to focus on: their distances and cosine similarities "
+    "with every other word. The words MUST be in the file(s) being analyzed, as lemma or as the original word; "
+    "words not present are skipped.",
 )
-
-
-def activate_all_options():
-    # WSI moved out of Word2Vec: WSI_checkbox was never created, so referencing it here crashed the GUI
-    # on open (NameError). WSI_var (defined below, defaults off) is left intact for the run logic.
-    BERT_checkbox.configure(state="normal")
-    Gensim_checkbox.configure(state="normal")
-    sg_menu.configure(state="normal")
-    vector_size_entry.configure(state="normal")
-    window_size_entry.configure(state="normal")
-    min_count_entry.configure(state="normal")
-    if WSI_var.get():
-        Gensim_checkbox.configure(state="disabled")
-        BERT_checkbox.configure(state="disabled")
-        sg_menu.configure(state="disabled")
-        vector_size_entry.configure(state="disabled")
-        window_size_entry.configure(state="disabled")
-        min_count_entry.configure(state="disabled")
-    if BERT_var.get():
-        Gensim_checkbox.configure(state="disabled")
-        sg_menu.configure(state="disabled")
-        vector_size_entry.configure(state="disabled")
-        window_size_entry.configure(state="disabled")
-        min_count_entry.configure(state="disabled")
-    if Gensim_var.get():
-        BERT_checkbox.configure(state="disabled")
-        sg_menu.configure(state="normal")
-        vector_size_entry.configure(state="normal")
-        window_size_entry.configure(state="normal")
-        min_count_entry.configure(state="normal")
-
 
 videos_lookup = {"Word2Vec": "https://www.youtube.com/watch?v=Yjj50_l9sd8"}
 videos_options = "Word2Vec"
@@ -560,110 +506,13 @@ TIPS_options = (
 )
 
 
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_csv_txtFile
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_corpusData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to exclude stopwords from the analyzes (e.g, determiners, personal and possessive pronouns, auxiliaries).\nTick the Lemmatize checkbox to lemmatize nouns (using the singular version instead of plural, e.g., ox iinstead of oxen, child instead of children) and verbs (using the infinitive form instead of any verb forms, e.g., go gor going, went, goes).",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, using the dropdown menus, select the types of preferred display.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to run word embeddings via BERT.\n\nWord embeddings are vector values corresponding to specific words.\n\nWords are converted into such vectors so that they can be plotted easily on XY or XYZ axes, and we can analyze words with close relations to one another in a semantic space.\n\nThere are many different models that can construct these vector values (BERT models, Word2Vec, etc.).\n\nHOW THE TWO DIFFER. BERT encodes each distinct word of your corpus ON ITS OWN, as a one-word sentence, with a model pretrained on general English: the vector of 'bank' is the same whatever your corpus and however your corpus uses the word. Your corpus decides only WHICH words get a vector, not where they sit, so the BERT similarities and map describe the model's general English. Gensim Word2Vec is trained on your corpus, so its vectors describe how YOUR corpus uses each word. Comparing the two compares general English with your corpus, not two ways of embedding the same data (GitHub issue #1671).\n\nFor the same reason, case and inflection variants (The/the, run/running) get separate, nearby BERT vectors and can appear as near-duplicates on the map.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to run Word2Vec via Gensim. Word2Vec is one of the word embedding techniques in the Natural Language Processing. It was developed at Google by Tomas Mikolov and his team in 2013.\n\nWord2Vec turns text into a numerical form, the vectors of similar words clustered together in vector space. The vectors used to represent words are called neural word embeddings.",
-    )
-    # Word2Vec is one of the word embedding techniques in the Natural Language Processing. It was developed at Google by Tomas Mikolov and his team [Mikolov et al., 2013].
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, using the dropdown menu, select the preferred model architecture for training Word2Vec: Skip-Gram and CBOW (Continuous Bag of Words).\n\nWhich model is better?\n\nAccording to the original paper by Mikolov et al. (2013) Skip-Gram works well with small datasets, and can better represent less frequent words. However, CBOW is found to train faster than Skip-Gram, and can better represent more frequent words.\n\nMikolov, Tomas, Kai Chen, Greg Corrado, and Jeffrey Dean. 2013. 'Efficient Estimation of Word Representations in Vector Space' arXiv:1301.3781.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "'Vector size' refers to the dimensionality of the word vectors. If you have a large corpus (> billions of tokens), you can go up to 100-300 dimensions. Generally word vectors with more dimensions give better results."
-        "\n\n'Window size' refers to the maximum distance between the current and predicted word within a sentence. In other words, how many words come before and after your given word."
-        "\n\n'Minimum count' refers to the minimum frequency threshold. The words with total frequency lower than this will be ignored.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to compute Euclidean distances and cosine similarity between words. Cosine similarity measure will be computed whether the checkbox 'Compute word distances' is ticked or not.\n\n2-dimentional distances reflect the position of words in the two-dimentional html graph. But... it may not reflect the 'true' semantic distance between words, more accurately measured by the n-dimenional distance (which, of course, you cannot see).\n\nCosine similarity varies betwteen 0 and 1 (a value 0 indicates that the words are orthgonal to each other, i.e., they are distant in the semantic space; a value of 1 indicates the opposite.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Select the previously-computed csv file of word distances.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Enter comma-separated, case-sensitive keywords you want to focus on for semantic similarity. The words MUST be in the file(s) being analyzed, either as lemma or as the original word. Words not present in the document(s) will be skipped silently.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
-
 error = False
 
 
 def changed_filename(tracedInputFile):
+    # a new INPUT keeps the options chosen (batch 2 review question 5): only Escape resets them
     global error
-    if os.path.isfile(tracedInputFile):
-        if not tracedInputFile.endswith(".csv") and not tracedInputFile.endswith(".txt"):
-            error = True
-            return
-        else:
-            error = False
-    clear("<Escape>")
+    error = os.path.isfile(tracedInputFile) and not tracedInputFile.endswith((".csv", ".txt"))
 
 
 GUI_util.inputFilename.trace_add("write", lambda x, y, z: changed_filename(GUI_util.inputFilename.get()))
@@ -671,20 +520,36 @@ GUI_util.inputFilename.trace_add("write", lambda x, y, z: changed_filename(GUI_u
 # change the value of the readMe_message
 readMe_message = "This Python 3 script analyzes a set of documents for Gensim Word2Vec word embeddings (trained on your corpus) or BERT word embeddings (each word encoded on its own by a model pretrained on general English; see the BERT help).\n\nIn INPUT the algorithms expect either a single txt file or a set of txt files in a directory or a csv file containing each word, their n-dimensional vectors, sentence, document, the output of a previous Word2Vec run with txt file(s) in input.\n\nIn OUTPUT, the algorithms display the multi-dimensional output vectors in an html interactive file in either a 2- or 3-dimensional space. To facilitate the search for words in the vsual output, the algorithms also produce a csv file with the Eucledian distances of every word with every other word for the 10 most-frequent words."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
-# the file fields have their own ↗ (1.6.58)
-GUI_IO_util.hide(open_word_distance_file_button)
-# Gensim's own settings show only while Gensim is ticked (1.6.58, the pilot's rule)
-GUI_IO_util.show_when(Gensim_var.get, [Gensim_var], sg_row, sizes_row)
+# only what applies shows (1.6.58, the pilot's rule): the search's file while searching, the training options
+# while not, and Gensim's own settings only for Gensim
+GUI_IO_util.show_when(search_distances_var.get, [search_distances_var], distance_file_row)
+GUI_IO_util.show_when(
+    lambda: not search_distances_var.get(),
+    [search_distances_var],
+    method_row,
+    stopwords_row,
+    vis_row,
+    distances_row,
+)
+GUI_IO_util.show_when(
+    lambda: not search_distances_var.get() and method_var.get() == METHOD_GENSIM,
+    [search_distances_var, method_var],
+    sg_row,
+    sizes_row,
+)
 
 
-def nothing_chosen():
-    """Why Run waits (GUI_util.run_requirement): a package to run, or a distance file to search."""
-    if word_distance_file_var.get() or BERT_var.get() or Gensim_var.get():
-        return ""
-    return "Tick BERT or Gensim"  # or select a distance file: the help says so
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement), or "" when it can start."""
+    if search_distances_var.get():
+        return "" if word_distance_file_var.get() else "Select a distance file"
+    if not method_var.get():
+        return "Choose a method"
+    return ""
 
 
-GUI_util.run_requirement = nothing_chosen
+GUI_util.run_requirement = run_reason
+language_fit()
 
 GUI_util.GUI_bottom(
     config_filename,

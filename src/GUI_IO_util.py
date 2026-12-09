@@ -324,6 +324,17 @@ def help_adds(help_text, row_text, enough=5):
     return len(novel) >= enough
 
 
+def orphan_help_rows():
+    """The grid rows holding an ⓘ and nothing else: a help_buttons line with no row of its own, which moves every ⓘ
+    below it one row off its widgets (batch 2 review question 8). The layout gate fails on any."""
+    rows = []
+    for row, items in sorted(_grid_placements.items()):
+        marks = [w for _x, w in items if getattr(w, "help_text", None) is not None]
+        if marks and len(marks) == len(items):
+            rows.append(row)
+    return rows
+
+
 def prune_help_marks():
     """Drop the ⓘ of each grid row whose help adds nothing to its widgets' text (help_adds), and of the "Open
     another tool" row, whose help still describes the tick it replaced. The widgets keep their hover help."""
@@ -677,7 +688,16 @@ def show_when(condition, variables, *widgets):
     entry = (condition, widgets)
     _shown_when.append(entry)
     for variable in variables:
-        variable.trace_add("write", lambda *_: _apply_shown(condition, widgets))
+        variable.trace_add("write", lambda *_: _apply_shown_later(condition, widgets))
+
+
+def _apply_shown_later(condition, widgets):
+    """_apply_shown once Tk is idle: Tcl runs a variable's newest trace first, so a condition on a variable that
+    another trace sets from this one (Topic modeling's Method menu sets MALLET_var) was asked before it was set."""
+    try:
+        widgets[0].after_idle(lambda: _apply_shown(condition, widgets))
+    except (tk.TclError, AttributeError, IndexError):  # no widget to schedule on: apply now
+        _apply_shown(condition, widgets)
 
 
 def keep_together(first, *rest, gap=8, column_of=None):
@@ -1078,6 +1098,45 @@ def placeWidget(
     basic_y_coordinate=90,
     x_coordinate_hover_over=90,
     text_info="",
+    *,
+    row_help=None,
+):
+    """Place widget_name at x_coordinate on row y_multiplier_integer; returns the next row (the same row with sameY).
+
+    row_help (1.6.58): the row's ⓘ help, placed on the row this widget is placed on, so it moves with the row. It
+    replaces a window's help_buttons, which placed one ⓘ per row in order apart from the widgets: a row added or
+    removed without its help line moved every ⓘ below it by one (Cora, 9 Dec, batch 2 review question 8). Give it
+    on one widget of each row; a window that uses it has no help_buttons."""
+    if row_help:
+        place_help_button(window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", row_help)
+    return _place_widget(
+        window,
+        x_coordinate,
+        y_multiplier_integer,
+        widget_name,
+        sameY=sameY,
+        no_hover_over_widget=no_hover_over_widget,
+        whole_widget_red=whole_widget_red,
+        centerX=centerX,
+        basic_y_coordinate=basic_y_coordinate,
+        x_coordinate_hover_over=x_coordinate_hover_over,
+        text_info=text_info,
+    )
+
+
+def _place_widget(
+    window,
+    x_coordinate,
+    y_multiplier_integer,
+    widget_name,
+    *,
+    sameY,
+    no_hover_over_widget,
+    whole_widget_red,
+    centerX,
+    basic_y_coordinate,
+    x_coordinate_hover_over,
+    text_info,
 ):
     # A GUI can opt out of the grid layout (GUI_util sets grid_layout_enabled = False for it) and keep
     # the original absolute .place layout. The dense PC-ACE tools do: their legacy layout deliberately

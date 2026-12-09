@@ -356,7 +356,12 @@ corpus_statistics_checkbox = theme.checkbox(
     command=lambda: activate_all_options(),
 )  # noqa: PLW0108 (activate_all_options is defined later)
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, corpus_statistics_checkbox, True
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    corpus_statistics_checkbox,
+    True,
+    row_help="Please, tick the checkbox if you wish to compute basic statistics on your corpus.\n\nUse the dropdown menu to select the desired option. Use the Text options dropdown menu to lemmatize words or exclude stopwords/punctuation.\n\nIn INPUT the script expects a single txt file or a directory containing a set of txt files.\n\nIn OUTPUT, the script generates a set of csv files each containing word n-grams between 1 and 3.\n\nWhen n-grams are computed by sentence index, the sentence displayed in output is always the first occurring sentence.\n\nREADABILITY SCORES\n\nThe readability formulas (Flesch Reading Ease, Flesch-Kincaid Grade, Gunning Fog, Coleman-Liau, ARI) were calibrated in the 1940s-1970s for typical English prose. Edge cases can produce unexpected values:\n\n• Flesch Reading Ease uses 206.835 - 1.015*(words/sentences) - 84.6*(syllables/words). Very long sentences with many polysyllabic words push the score below zero. Academic and legal texts routinely produce low or negative raw scores.\n\n• Flesch-Kincaid Grade can go negative for extremely short, simple texts (e.g., one-word sentences).\n\n• Gunning Fog penalizes polysyllabic words (3+ syllables); scientific writing with technical vocabulary produces very high scores.\n\nThe NLP Suite clamps all scores to sensible ranges (Flesch Reading Ease: 0-121; grade-level indices: 0-30). If you see a score of 0 it may indicate the raw formula produced a negative value that was clamped.\n\nTF-IDF (Term Frequency-Inverse Document Frequency) identifies the most distinctive words per document: words that are frequent in one document but rare across the corpus.\n\nLEXICAL DIVERSITY measures vocabulary richness: TTR (type-token ratio), Root TTR (Guiraud), Log TTR (Herdan), MTLD (sequential TTR factoring), and vocd-D (random-sampling curve fitting).\n\nWORD FREQUENCY DISTRIBUTION plots rank vs. frequency on a log-log scale to test Zipf's Law compliance, and shows how many unique words cover 50% and 90% of all tokens.",
 )
 
 corpus_statistics_options_menu_var.set("All")
@@ -438,6 +443,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     90,
     GUI_IO_util.labels_x_coordinate,
     "Tick the checkbox if you wish to compute document statistics by POS (Part of Speech) tag (e.g., nouns, verbs, adjectives)\nThe algorith relies on Stanza POS annotator",
+    row_help="Please, tick the checkbox if you wish to compute statistics on your corpus by POS (Part of Speech) tag (e.g., nouns, verbs, adjectives).\n\nThe scripts relies on the Stanza POS annotator to export all tokens in the corpus with their POS value.\n\nIn INPUT the script expects a single txt file or a directory containing a set of txt files.\n\nIn OUTPUT, the script generates a set of csv files each containing the words in our corpus by POS value and their frequencies. Charts will also be visualized.",
 )
 
 
@@ -484,54 +490,6 @@ TIPS_options = (
     "Stopwords",
 )
 
-
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_csv_txtFile
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_corpusData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the 'GUIs available' checkbox if you wish to see and select the range of other available tools suitable for searches and style analysis.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to compute basic statistics on your corpus.\n\nUse the dropdown menu to select the desired option. Use the Text options dropdown menu to lemmatize words or exclude stopwords/punctuation.\n\nIn INPUT the script expects a single txt file or a directory containing a set of txt files.\n\nIn OUTPUT, the script generates a set of csv files each containing word n-grams between 1 and 3.\n\nWhen n-grams are computed by sentence index, the sentence displayed in output is always the first occurring sentence.\n\nREADABILITY SCORES\n\nThe readability formulas (Flesch Reading Ease, Flesch-Kincaid Grade, Gunning Fog, Coleman-Liau, ARI) were calibrated in the 1940s-1970s for typical English prose. Edge cases can produce unexpected values:\n\n• Flesch Reading Ease uses 206.835 - 1.015*(words/sentences) - 84.6*(syllables/words). Very long sentences with many polysyllabic words push the score below zero. Academic and legal texts routinely produce low or negative raw scores.\n\n• Flesch-Kincaid Grade can go negative for extremely short, simple texts (e.g., one-word sentences).\n\n• Gunning Fog penalizes polysyllabic words (3+ syllables); scientific writing with technical vocabulary produces very high scores.\n\nThe NLP Suite clamps all scores to sensible ranges (Flesch Reading Ease: 0-121; grade-level indices: 0-30). If you see a score of 0 it may indicate the raw formula produced a negative value that was clamped.\n\nTF-IDF (Term Frequency-Inverse Document Frequency) identifies the most distinctive words per document: words that are frequent in one document but rare across the corpus.\n\nLEXICAL DIVERSITY measures vocabulary richness: TTR (type-token ratio), Root TTR (Guiraud), Log TTR (Herdan), MTLD (sequential TTR factoring), and vocd-D (random-sampling curve fitting).\n\nWORD FREQUENCY DISTRIBUTION plots rank vs. frequency on a log-log scale to test Zipf's Law compliance, and shows how many unique words cover 50% and 90% of all tokens.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to compute statistics on your corpus by POS (Part of Speech) tag (e.g., nouns, verbs, adjectives).\n\nThe scripts relies on the Stanza POS annotator to export all tokens in the corpus with their POS value.\n\nIn INPUT the script expects a single txt file or a directory containing a set of txt files.\n\nIn OUTPUT, the script generates a set of csv files each containing the words in our corpus by POS value and their frequencies. Charts will also be visualized.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
 
 # change the value of the readMe_message
 readMe_message = "The Python 3 scripts provides a quick link to various NLP Suite GUIs for obtaining basic statistics about the corpus (e.g., n-grams, sentence lenght)."

@@ -140,8 +140,10 @@ for i in range(len(S)):
             if not worst:
                 worst = "%s@%d..%d / %s@%d..%d row~%d" % (a[4], a[0], a[2], b[4], b[0], b[2], a[1])
 opted = 0 if GUI_IO_util.grid_layout_enabled else 1
-print("VERDICT overflow=%d max_right=%d win=%d overlaps=%d opted=%d %s"
-      % (overflow, max_right, win_w, overlaps, opted, ("| " + worst) if worst else ""))
+# an ⓘ alone on its row: a help line with no row, so the ⓘs below it are one row off (batch 2 review, question 8)
+orphans = len(GUI_IO_util.orphan_help_rows()) if not opted else 0
+print("VERDICT overflow=%d max_right=%d win=%d overlaps=%d opted=%d orphans=%d %s"
+      % (overflow, max_right, win_w, overlaps, opted, orphans, ("| " + worst) if worst else ""))
 """.replace("{src}", _SRC)
 
 # Answer every dialog and start nothing a GUI launches while it opens, so the run needs no one at the
@@ -190,7 +192,8 @@ def main():
         # launcher hubs after the font pin). Flag overlaps only where the GUI is tight/over-wide, or on
         # any multi-pair (>=2) collision.
         overlap_noise = overflow < -40 and overlaps <= 1
-        bad = overflow > 4 or (overlaps > 0 and not opted and not overlap_noise)
+        orphans = int(d.get("orphans", 0))  # an ⓘ on a row of its own: the ⓘs below it are one row off
+        bad = overflow > 4 or (overlaps > 0 and not opted and not overlap_noise) or orphans > 0
         tag = "FAIL  " if bad else "ok    "
         detail = line[len("VERDICT ") :]
         print("%s %-46s %s" % (tag, f, detail))

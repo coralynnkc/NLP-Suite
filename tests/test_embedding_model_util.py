@@ -56,3 +56,17 @@ def test_hugging_face_cache_folder_name():
 def test_without_a_known_config_folder_each_tool_keeps_its_own_model(monkeypatch):
     monkeypatch.setattr(em, "_config_dir", lambda: None)
     assert em.model_for("BERTopic") == "sentence-transformers/all-MiniLM-L6-v2"
+
+
+def test_only_a_multilingual_model_knows_other_languages():
+    assert em.english_only("sentence-transformers/all-distilroberta-v1")
+    assert not em.english_only("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
+
+
+def test_bert_is_greyed_only_for_an_english_model_on_another_language():
+    english = "sentence-transformers/all-distilroberta-v1"
+    many = "sentence-transformers/paraphrase-multilingual-mpnet-base-v2"
+    assert em.blocked_for_language("French", english)
+    assert not em.blocked_for_language("English", english)
+    assert not em.blocked_for_language("French", many)
+    assert not em.blocked_for_language("", english)  # no language set: the tool says so at Run

@@ -44,7 +44,7 @@ def test_document_embeddings_button_follows_word_embeddings():
     doc = "DOCUMENT embeddings (via SBERT) (Open GUI)"
     assert labels.index(doc) == labels.index("Word embeddings: Gensim Word2Vec, BERT (Open GUI)") + 1
     assert semantic_guis()[doc] == "semantic_analysis_main.py"
-    assert "'DOCUMENT embeddings: Semantic similarity & clustering (via SBERT)'" in (
+    assert "DOCUMENT embeddings: Semantic similarity & clustering (via SBERT)" in (
         SRC / "semantic_analysis_main.py"
     ).read_text(encoding="utf-8")
 
