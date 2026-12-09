@@ -22,7 +22,7 @@ Coreference resolution is an important first step for the accuracy of other NLP 
 
 ## Coreference Resolution in the NLP Suite
 
-The NLP Suite offers three packages for coreference resolution: Stanza (the default; Stanford CoreNLP for Chinese, the only other language with coreference) and Stanford CoreNLP, both based on neural networks, and BERT (fastcoref, English only; its first run downloads a model of about 500 MB), based on a large language model. Stanford CoreNLP itself offers three different approaches to coreference:
+The NLP Suite offers four packages for coreference resolution: Stanza (the default; Stanford CoreNLP for Chinese, the only other language with coreference) and Stanford CoreNLP, both based on neural networks, and two based on large language models, both English only: BERT (fastcoref; fast, and its first run downloads a model of about 500 MB) and Maverick (trained on novels, and the most accurate on fiction: on ten novels of the LitBank corpus it scored 75 CoNLL F1, against 71 for Stanza and 61 for BERT; about as slow as Stanza, and its first run downloads a model of about 2 GB). Maverick reads a long text in chunks of about 2,000 words, so a pronoun is linked only to a name in its own chunk. Maverick is free for non-commercial use only. Stanford CoreNLP itself offers three different approaches to coreference:
 
 1. Deterministic (fast rule based)
 

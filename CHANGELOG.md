@@ -5,6 +5,7 @@ on the corresponding GitHub Release page (the top section is added automatically
 release workflow). Keep the newest version's section at the very top and update it before tagging.
 
 ## v1.6.57
+- **Coreference: Maverick, the most accurate on fiction.** A fourth package beside Stanford CoreNLP, Stanza and BERT (fastcoref): Maverick (ACL 2024) with its weights trained on LitBank's novels. On LitBank's ten held-out novels it scores 75.0 CoNLL F1, against 71.4 for Stanza and 60.6 for BERT. English only, and as slow as Stanza (about 30 seconds per 2,000 words on a laptop); a long text is read in chunks of about 2,000 words, so a chain does not run from one chunk into the next. The first run downloads its model (about 2 GB). Maverick is free for non-commercial use only (CC BY-NC-SA 4.0); it comes with the NLP Suite, without the PyPI package, which no longer runs on current torch and transformers.
 - **N-grams: Normalize N-grams works.** It was never read. Each n-gram now also gets its share of its document's n-grams ("Relative Frequency in Document").
 - **N-grams keep numbers and accented words.** The word splitter kept only the letters A to Z, so 1861 was dropped and "café" became "caf". It now keeps letters of any language and digits, and so the hapax of once-occurring unigrams (numbers and symbols too) differs from that of words, as its option says.
 - **N-grams: the two Repetition options are gone.** They did nothing; the repetition finder of the CoNLL Table Analyzer does that analysis.
