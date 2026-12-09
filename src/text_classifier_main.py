@@ -202,7 +202,7 @@ def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
         "table lists, for each label, the words that weigh most for it, so you can check what the classifier "
         "learned against your own reading.\n\n"
         "Meaning (sentence embeddings): each document becomes a vector from a sentence-embedding model (the "
-        "Embedding model of the Parser & language setup, else all-MiniLM-L6-v2, about 80 MB, downloaded on first "
+        "Embedding model of the Parser & language setup, else bge-small-en-v1.5, about 130 MB, downloaded on first "
         "use). Documents about the same thing get similar vectors even when they use different words, so it "
         "needs fewer labeled documents: on four newsgroup topics with 5 labeled documents each, its F1 was 0.94 "
         "against 0.65 for TF-IDF. But a vector's dimensions are not words, so there is no top words table.",

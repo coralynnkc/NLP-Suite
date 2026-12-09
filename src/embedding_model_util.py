@@ -18,15 +18,17 @@ import os
 CONFIG_FILE = "NLP_embedding_model_config.csv"
 HEADER = "Embedding model"
 
-# the model each tool used before the setting existed
+# each tool's model when none is chosen. bge-small replaced all-MiniLM-L6-v2 in 1.6.57 (Cora, 9 Dec): better on
+# sentence similarity, topic clustering and classification, at about twice the time (docs/future-work.md, Embeddings
+# and topics); word embeddings keep all-distilroberta-v1
 TOOL_DEFAULTS = {
-    "BERTopic": "sentence-transformers/all-MiniLM-L6-v2",
-    "semantic similarity": "sentence-transformers/all-MiniLM-L6-v2",
+    "BERTopic": "BAAI/bge-small-en-v1.5",
+    "semantic similarity": "BAAI/bge-small-en-v1.5",
     "word embeddings": "sentence-transformers/all-distilroberta-v1",
-    "text classifier": "sentence-transformers/all-MiniLM-L6-v2",
+    "text classifier": "BAAI/bge-small-en-v1.5",
 }
 
-DEFAULT_LABEL = "Each tool's own model (as before)"
+DEFAULT_LABEL = "Each tool's own model"
 
 # (Hugging Face ID, what it is). All open (no sign-in), Apache 2.0 or MIT, checked 3 Dec 2026.
 CHOICES = [

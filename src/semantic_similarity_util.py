@@ -51,7 +51,7 @@ def document_similarity_clustering(
     # --- SBERT embeddings ---
     import embedding_model_util
 
-    # the model chosen in the Parser & language setup, or all-MiniLM-L6-v2 (small, fast; ~80 MB, downloaded once)
+    # the model chosen in the Parser & language setup, or bge-small-en-v1.5 (small; ~130 MB, downloaded once)
     model_id = embedding_model_util.model_for("semantic similarity")
     try:
         from sentence_transformers import SentenceTransformer
