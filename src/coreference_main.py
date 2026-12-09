@@ -135,11 +135,14 @@ def run():
             if len(files_to_open) > 0:
                 outputCorefedDir = os.path.dirname(files_to_open[0])
 
-        elif "BERT" in Coref:
-            # ── neural coreference path: BERT (fastcoref) ──
+        elif "BERT" in Coref or "Maverick" in Coref:
+            # ── neural coreference path: BERT (fastcoref) or Maverick (1.6.57) ──
             import coreference_neural_util
 
-            engine_fn = coreference_neural_util.fastcoref_coref
+            if "Maverick" in Coref:
+                engine_fn = coreference_neural_util.maverick_coref
+            else:
+                engine_fn = coreference_neural_util.fastcoref_coref
             files_to_open, error_indicator = engine_fn(
                 config_filename,
                 inputFilename,
@@ -370,13 +373,13 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "without resolving the corpus again.",
 )
 
-COREF_PACKAGES = ["Stanford CoreNLP", "Stanza", "BERT"]
+COREF_PACKAGES = ["Stanford CoreNLP", "Stanza", "BERT", "Maverick"]
 coref_row = theme.row_frame(GUI_IO_util.tool_parent(window))
 theme.label(coref_row, "Coreference resolution").pack(side="left", padx=(0, 10))
 CoRef_var.set(config_util.default_coref_package(config_util.read_NLP_package_language_config()[4]))
 CoRef_var_menu = theme.menu_button(coref_row, COREF_PACKAGES, CoRef_var)
 CoRef_var_menu.pack(side="left", padx=(0, 12))
-# the languages greyed packages lack, and the download BERT's first run makes (a note in place of a popup)
+# the languages greyed packages lack, and the download BERT's or Maverick's first run makes (a note in place of a popup)
 coref_note = theme.label(coref_row, "", muted=True, size=12)
 coref_note.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -387,7 +390,11 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     row_help="Select the NLP package for coreference resolution.\n\nStanford CoreNLP: requires Java and CoreNLP "
     "installed; supports English and Chinese.\nStanza: pure Python, no Java needed; a large model, accurate but slow "
     "(minutes per document on a laptop); English only.\nBERT (fastcoref, the default for English): English only, and "
-    "much faster than Stanza; the first run downloads its model (about 500 MB).\n\nA package that does not resolve "
+    "much faster than Stanza; the first run downloads its model (about 500 MB).\nMaverick (ACL 2024, trained on "
+    "LitBank's novels): English only, the most accurate on fiction (75 CoNLL F1 on LitBank's held-out novels, against "
+    "61 for BERT and 71 for Stanza), and as slow as Stanza (about 30 seconds per 2,000 words on a laptop); a long "
+    "text is read in chunks of about 2,000 words, so a chain does not cross from one chunk into the next. The first "
+    "run downloads its model (about 2 GB). Maverick is for non-commercial use only (licence CC BY-NC-SA 4.0).\n\nA package that does not resolve "
     "the corpus language set in Setup > Parser and language is greyed.\n\nOnly pronominal, and not nominal, "
     "coreference resolution is implemented, for four types of PRONOUNS:\n   nominative: I, you, he/she, it, we, they;"
     "\n   possessive: my, mine, our(s), his/her(s), their, its, yours;\n   objective: me, you, him, her, it, them;\n"
@@ -401,6 +408,13 @@ def _fastcoref_downloaded():
     import fastcoref_vendored
 
     model = "models--" + fastcoref_vendored.MODEL_ID.replace("/", "--")
+    return os.path.isdir(os.path.join(os.path.expanduser("~"), ".cache", "huggingface", "hub", model))
+
+
+def _maverick_downloaded():
+    import maverick_vendored
+
+    model = "models--" + maverick_vendored.MODEL_ID.replace("/", "--")
     return os.path.isdir(os.path.join(os.path.expanduser("~"), ".cache", "huggingface", "hub", model))
 
 
@@ -425,9 +439,11 @@ def language_fit(_event=None):
         if not config_util.coref_resolves(CoRef_var.get(), language):
             coref_note.configure(text="No package resolves " + language)
         elif language and language != "English":
-            coref_note.configure(text="Stanza and BERT: English only")
+            coref_note.configure(text="Stanza, BERT and Maverick: English only")
         elif CoRef_var.get() == "BERT" and not _fastcoref_downloaded():
             coref_note.configure(text="the first run downloads its model (about 500 MB)")
+        elif CoRef_var.get() == "Maverick" and not _maverick_downloaded():
+            coref_note.configure(text="non-commercial use only; the first run downloads its model (about 2 GB)")
         else:
             coref_note.configure(text="")
     except tk.TclError:
@@ -593,7 +609,7 @@ TIPS_options = (
 
 
 # change the value of the readMe_message
-readMe_message = "This set of Python 3 scripts implement different options to carry out coreference resolution, with one of three packages: Stanford CoreNLP, Stanza or BERT (fastcoref). All three use neural networks; the NLP Suite resolves four different types of PRONOUNS:\n   nominative: I, you, he/she, it, we, they;\n   possessive: my, mine, our(s), his/her(s), their, its, yours;\n   objective: me, you, him, her, it, them;\n   reflexive: myself, yourself, himself, herself, oneself, itself, ourselves, yourselves, themselves.\n\nThe NLP Suite implements only PRONOMINAL coreference but NOT NOMINAL.\n\nIn INPUT the scripts expect either a single txt file or a set of txt files in a directory.\n\nIn OUTPUT, the scripts will produce\n   1. coreferenced txt file(s);\n   2. a csv file coref_table with each pronoun (antecedent) and its referent;\n   3. bar charts of frequency distributions of antecedents and referents;\n   4. a Sankey flowchart of pronouns (antecedents) and their referents.\n\nIf manual edit is selected, the script will also display a split-screen file for manual editing. On the left-hand side, pronouns resolved by the selected package are tagged in YELLOW; pronouns NOT resolved are tagged in BLUE. On the right-hand side, resolved pronouns are tagged in RED, with the pronouns replaced by the referenced nouns.\n\nThe user can edit any unresolved or wrongly resolved pronominal cases directly on the right panel, as if it were any text editor and then save the changes."
+readMe_message = "This set of Python 3 scripts implement different options to carry out coreference resolution, with one of four packages: Stanford CoreNLP, Stanza, BERT (fastcoref) or Maverick. All four use neural networks; the NLP Suite resolves four different types of PRONOUNS:\n   nominative: I, you, he/she, it, we, they;\n   possessive: my, mine, our(s), his/her(s), their, its, yours;\n   objective: me, you, him, her, it, them;\n   reflexive: myself, yourself, himself, herself, oneself, itself, ourselves, yourselves, themselves.\n\nThe NLP Suite implements only PRONOMINAL coreference but NOT NOMINAL.\n\nIn INPUT the scripts expect either a single txt file or a set of txt files in a directory.\n\nIn OUTPUT, the scripts will produce\n   1. coreferenced txt file(s);\n   2. a csv file coref_table with each pronoun (antecedent) and its referent;\n   3. bar charts of frequency distributions of antecedents and referents;\n   4. a Sankey flowchart of pronouns (antecedents) and their referents.\n\nIf manual edit is selected, the script will also display a split-screen file for manual editing. On the left-hand side, pronouns resolved by the selected package are tagged in YELLOW; pronouns NOT resolved are tagged in BLUE. On the right-hand side, resolved pronouns are tagged in RED, with the pronouns replaced by the referenced nouns.\n\nThe user can edit any unresolved or wrongly resolved pronominal cases directly on the right panel, as if it were any text editor and then save the changes."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 
 GUI_util.GUI_bottom(

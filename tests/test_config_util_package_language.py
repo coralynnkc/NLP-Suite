@@ -124,6 +124,8 @@ def test_default_coref_package(config_util, language, package):
     [
         ("BERT", "English", True),
         ("BERT", "Italian", False),
+        ("Maverick", "English", True),
+        ("Maverick", "French", False),
         ("Stanza", "Chinese", False),
         ("Stanford CoreNLP", "Chinese", True),
         ("Stanford CoreNLP", "Italian", False),

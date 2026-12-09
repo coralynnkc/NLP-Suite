@@ -197,7 +197,12 @@ def default_coref_package(language):
     return "Stanford CoreNLP" if language == "Chinese" else "Stanza"
 
 
-COREF_LANGUAGES = {"Stanford CoreNLP": ("English", "Chinese"), "Stanza": ("English",), "BERT": ("English",)}
+COREF_LANGUAGES = {
+    "Stanford CoreNLP": ("English", "Chinese"),
+    "Stanza": ("English",),
+    "BERT": ("English",),
+    "Maverick": ("English",),
+}
 
 
 def coref_resolves(package, language):

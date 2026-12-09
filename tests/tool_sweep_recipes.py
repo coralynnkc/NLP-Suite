@@ -148,7 +148,12 @@ add(
 add(R("NER_timeline_only", "NER_main", set=dict(NER_packages_var="Entity timeline only (Stanza)")))
 
 # ------------------------------------------------------------------ coreference
-for key, label in (("BERT_fastcoref", "BERT"), ("Stanza", "Stanza"), ("CoreNLP", "Stanford CoreNLP")):
+for key, label in (
+    ("BERT_fastcoref", "BERT"),
+    ("Maverick", "Maverick"),
+    ("Stanza", "Stanza"),
+    ("CoreNLP", "Stanford CoreNLP"),
+):
     add(
         R(
             "coreference_" + key,
