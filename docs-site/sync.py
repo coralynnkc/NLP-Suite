@@ -25,6 +25,11 @@ OUT = os.path.join(HERE, "docs")
 # group inside a section, listed after the section's own pages.
 CATEGORIES = [
     ("getting-started", "Getting started", "Install the NLP Suite, set it up, and find your way around it."),
+    (
+        "getting-started/optional-software",
+        "Optional software",
+        "Programs the NLP Suite can use but does not need: Stanford CoreNLP, Gephi, WordNet.",
+    ),
     ("getting-started/troubleshooting", "Troubleshooting", "When a file, an encoding or a program gets in the way."),
     (
         "ideas",
@@ -65,10 +70,19 @@ CATEGORIES = [
         "Tag sets, ontology classes and benchmark scores to look things up in.",
     ),
     ("about", "About", "Who makes the NLP Suite, and how to cite it."),
+    (
+        "about/running-from-source",
+        "Running from source",
+        "For developers: Python, Java and the NLP environment. The downloaded NLP Suite needs none of this.",
+    ),
 ]
 
 # Each TIPS file goes in the folder of the first rule its title (the file name without TIPS_NLP_ and .md) matches.
 SECTIONS = [
+    ("about/running-from-source", r"^(Java |Python |Anaconda)"),
+    ("getting-started/optional-software", r"^(Setup external software|Stanford CoreNLP download)"),
+    ("about", r"^(NLP Suite (Package description|General tools|Tools of linguistic analysis))"),
+    ("reference", r"^NLP software options"),
     ("getting-started/troubleshooting", r"^(csv files|Text encoding|Excel Enabling|Stanford CoreNLP memory)"),
     ("about", r"^Acknowledgments"),
     (
@@ -111,20 +125,20 @@ WIKI_SECTIONS = {
     "getting-started": [
         "Home",
         "What-the-NLP-Suite-Does",
-        "Supported-Systems-Languages",
         "Installation-of-the-NLP-Suite",
-        "Install-External-Software",
-        "Troubleshooting",
-        "Watch-YouTube-Videos",
+        "Supported-Systems-Languages",
     ],
+    "getting-started/optional-software": ["Install-External-Software"],
+    "getting-started/troubleshooting": ["Troubleshooting"],
     "about": [
         "About",
         "A-Brief-History-of-the-NLP-Suite",
         "The-NLP-Suite-Team",
         "How-to-Cite-the-NLP-Suite",
         "License",
-        "NLP-Suite-Architecture",
+        "Watch-YouTube-Videos",
     ],
+    "about/running-from-source": ["NLP-Suite-Architecture"],
 }
 
 # the wiki's page names in sentence case, as the Suite's windows write names (docs/copy-style.md)
@@ -218,7 +232,7 @@ def main():
     for name, (folder, s) in where.items():
         md = drop_banner(open(os.path.join(WIKI, name + ".md"), encoding="utf-8").read())
         md = re.sub(
-            r"\]\(([A-Z][\w-]*)(#[\w-]+)?\)",
+            r"\]\((?:https://github\.com/NLP-Suite/NLP-Suite/wiki/)?([A-Z][\w-]*)(#[\w-]+)?\)",
             lambda m, src=folder: (
                 link(src, *where[m.group(1)], m.group(2) or "") if m.group(1) in where else m.group(0)
             ),
