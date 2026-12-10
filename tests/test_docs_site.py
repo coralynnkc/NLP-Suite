@@ -32,6 +32,7 @@ def test_every_wiki_page_has_a_section():
 def test_a_merged_wiki_page_goes_to_a_tips_page_that_exists():
     sync = _sync()
     tips = {sync.slug(f[:-3].removeprefix("TIPS_NLP_")) for f in os.listdir(sync.TIPS) if f.endswith(".md")}
+    tips |= {page for page, _ in sync.TIPS_PLACES.values()}
     for name, (_, page) in sync.WIKI_MERGED.items():
         assert name not in {n for names in sync.WIKI_SECTIONS.values() for n in names}
         assert page in tips, name + " is merged into " + page + ", which is no TIPS page"

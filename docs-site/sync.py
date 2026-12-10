@@ -76,7 +76,7 @@ CATEGORIES = [
 SECTIONS = [
     ("about/running-from-source", r"^Running from source"),
     ("getting-started", r"^Setup external software"),
-    ("about", r"^(NLP Suite (Package description|General tools|Tools of linguistic analysis))"),
+    ("getting-started", r"^NLP Suite Package description"),
     ("reference", r"^NLP software options"),
     ("getting-started/troubleshooting", r"^(csv files|Text encoding|Excel Enabling|Stanford CoreNLP memory)"),
     ("about", r"^Acknowledgments"),
@@ -119,7 +119,6 @@ SECTIONS = [
 WIKI_SECTIONS = {
     "getting-started": [
         "Home",
-        "What-the-NLP-Suite-Does",
         "Installation-of-the-NLP-Suite",
         "Supported-Systems-Languages",
     ],
@@ -137,12 +136,18 @@ WIKI_SECTIONS = {
 
 # wiki pages merged into a TIPS page: kept on the wiki until it points to the site, left off the site, and links to
 # them go to the TIPS page (its section and slug)
-WIKI_MERGED = {"Install-External-Software": ("getting-started", "setup-external-software")}
+WIKI_MERGED = {
+    "Install-External-Software": ("getting-started", "setup-external-software"),
+    "What-the-NLP-Suite-Does": ("getting-started", "what-the-nlp-suite-does"),
+}
+
+# TIPS pages whose address (slug) and place in their section are not those of their file name: the package description
+# is the page the menu's About opens and the site's "What the NLP Suite does", second in Getting started
+TIPS_PLACES = {"TIPS_NLP_NLP Suite Package description": ("what-the-nlp-suite-does", 1.5)}
 
 # the wiki's page names in sentence case, as the Suite's windows write names (docs/copy-style.md)
 WIKI_TITLES = {
     "Home": "Welcome",
-    "What-the-NLP-Suite-Does": "What the NLP Suite does",
     "Supported-Systems-Languages": "Supported systems & languages",
     "Installation-of-the-NLP-Suite": "Installing the NLP Suite",
     "Install-External-Software": "Installing external software",
@@ -269,7 +274,7 @@ def main():
         if folder is None:
             unplaced.append(name)
         else:
-            placed[name] = (folder, slug(short.replace("_", ": ")))
+            placed[name] = (folder, TIPS_PLACES.get(name, (slug(short.replace("_", ": ")), 0))[0])
     if unplaced:
         sys.exit("TIPS with no section (add a rule to SECTIONS): " + ", ".join(unplaced))
 
@@ -322,6 +327,14 @@ def main():
 
         md = re.sub(r"\]\(<(?:\.\./TIPS/)?(TIPS_NLP_[^>]+?)\.pdf>\)", tips_link, md)
         md = re.sub(r"\]\((?:\.\./TIPS/)?(TIPS_NLP_[^)\s]+?)\.pdf\)", tips_link, md)
+        # a link to a wiki page goes to its page on the site
+        md = re.sub(
+            r"\]\(https://github\.com/NLP-Suite/NLP-Suite/wiki/([A-Z][\w-]*)(#[\w-]+)?\)",
+            lambda m, src=folder: (
+                link(src, *where[m.group(1)], m.group(2) or "") if m.group(1) in where else m.group(0)
+            ),
+            md,
+        )
         meta, md = split_front(md)
         page_title = meta.get("title") or re.sub(r"^TIPS_NLP_", "", name).replace("_", ": ")
         pages.append((folder, page_title.lower(), page_title, s, headings_down(first_heading(page_title, md)), name))
@@ -329,7 +342,8 @@ def main():
     for folder, _, page_title, s, md, name in sorted(pages):
         counts[folder] = counts.get(folder, 0) + 1
         with open(os.path.join(OUT, path(folder), s + ".md"), "w", encoding="utf-8") as f:
-            f.write(front(page_title, 100 + counts[folder], source=os.path.join(TIPS, name + ".md")) + md)
+            position = TIPS_PLACES[name][1] if name in TIPS_PLACES else 100 + counts[folder]
+            f.write(front(page_title, position, source=os.path.join(TIPS, name + ".md")) + md)
     summary = ", ".join(f"{folder} {n}" for folder, n in counts.items())
     sys.stdout.write(f"{sum(counts.values())} TIPS and {len(pages_written)} wiki pages: {summary}\n")
 
