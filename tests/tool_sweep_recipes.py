@@ -257,7 +257,8 @@ for package in ("Stanza", "spaCy", "Stanford CoreNLP"):
         )
     )
 
-# SVO after CoreNLP coreference: the option #1589 reported broken (its coref_CoreNLP output folder was not found)
+# SVO after coreference: the option #1589 reported broken (its coref_CoreNLP output folder was not found). Since
+# 1.6.57 it resolves with the Coreference GUI's default package (BERT for the English sample), then parses with CoreNLP
 add(
     R(
         "SVO_CoreNLP_coref",
