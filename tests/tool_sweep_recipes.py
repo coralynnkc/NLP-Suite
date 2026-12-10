@@ -652,6 +652,20 @@ for key, option in (
         )
     )
 add(
+    R(  # Sentiment score against Sentence ID, in the bottom menu's chart package (Excel unless a run sets another)
+        "dataviz_numeric_Excel_Plotly",
+        "data_visualization_main",
+        call="run_command",
+        tab=3,
+        input=VADER,
+        set=dict(
+            visualizations_menu_var="Excel/Plotly charts",
+            csv_field_visualization_var="Sentiment score",
+            X_axis_var="Sentence ID",
+        ),
+    )
+)
+add(
     R(
         "dataviz_temporal_time_mapper",
         "data_visualization_main",

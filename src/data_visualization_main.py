@@ -559,10 +559,8 @@ def run_numeric(
                 filesToOpen.extend(outputFiles)
 
     elif "Excel" in visualizations_menu_var or "Plotly" in visualizations_menu_var:
-        if X_axis_var == "" and len(csv_file_field_Y_axis_list) < 1:
-            mb.showwarning(
-                "Warning", "No X-axis or Y-axis variable has been selected.\n\nPlease, select a variable and try again."
-            )
+        if X_axis_var == "":
+            mb.showwarning("Warning", "No X-axis variable has been selected.\n\nPlease, select one and try again.")
             return
         if len(csv_file_field_Y_axis_list) < 1:
             mb.showwarning(
@@ -570,24 +568,26 @@ def run_numeric(
                 "No Y-axis variable has been selected.\n\nPlease, select at least one Y-axis variable and try again.",
             )
             return
-        if len(csv_file_field_Y_axis_list) < 3:
-            outputFiles = charts_util.visualize_chart(
-                GUI_util.window,
-                inputFilename,
-                outputDir,
-                complete_sid=False,
-                csv_field_Y_axis_list=csv_file_field_Y_axis_list,
-                X_axis_var=X_axis_var,
-            )
-        else:
-            outputFiles = charts_util.visualize_chart(
-                GUI_util.window,
-                inputFilename,
-                outputDir,
-                complete_sid=False,
-                csv_field_Y_axis_list=csv_file_field_Y_axis_list,
-                X_axis_var=X_axis_var,
-            )
+        # each Y-axis's values against the X-axis, in the chart package and type of the window's bottom menus; this
+        # called visualize_chart with run_all's keywords, a TypeError on RUN since 2023
+        columns = charts_util.x_y_column_pairs(
+            IO_csv_util.get_csvfile_headers_pandas(inputFilename), X_axis_var, csv_file_field_Y_axis_list
+        )
+        outputFiles = charts_util.run_all(
+            columns,
+            inputFilename,
+            outputDir,
+            outputFileLabel="chart",
+            chartPackage=GUI_util.charts_package_options_widget.get(),
+            dataTransformation=GUI_util.data_transformation_options_widget.get(),
+            chart_type_list=["bar"],
+            chart_title=", ".join(csv_file_field_Y_axis_list) + " by " + X_axis_var,
+            column_xAxis_label_var=X_axis_var,
+            count_var=0,
+            column_yAxis_label_var=", ".join(csv_file_field_Y_axis_list),
+            csv_field_Y_axis_list=csv_file_field_Y_axis_list,
+            X_axis_var=X_axis_var,
+        )
         if outputFiles != None:
             if isinstance(outputFiles, str):
                 filesToOpen.append(outputFiles)

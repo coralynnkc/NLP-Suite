@@ -388,3 +388,65 @@ def test_every_chart_warning_is_also_reported():
     assert warned >= 5
     assert appended == warned
     assert "report_not_produced" in ast.unparse(funcs["auto_chart_cross_complex"])
+
+
+# --- Excel/Plotly charts: run_numeric called visualize_chart with run_all's keywords (TypeError on RUN) ---------
+
+
+def test_x_y_column_pairs_pairs_the_X_axis_with_each_Y_axis():
+    pairs = _function("charts_util.py", "x_y_column_pairs", {})
+    headers = ["Document ID", "Document", "Sentence ID", "Sentiment score", "Compound"]
+    assert pairs(headers, "Sentence ID", ["Sentiment score", "Compound"]) == [[2, 3], [2, 4]]
+
+
+def test_x_y_column_pairs_skips_a_field_the_file_does_not_have():
+    pairs = _function("charts_util.py", "x_y_column_pairs", {})
+    assert pairs(["Date", "Score"], "Date", ["Score", "Gone"]) == [[0, 1]]
+    assert pairs(["Date", "Score"], "Gone", ["Score"]) == []
+
+
+def _run_excel_chart(X_axis="Sentence ID", Y_axes=("Sentiment score",)):
+    real_run_all = _function("charts_util.py", "run_all", {})
+    real_pairs = _function("charts_util.py", "x_y_column_pairs", {})
+    charts_util = MagicMock()
+    charts_util.run_all = create_autospec(real_run_all, return_value=["/out/chart.xlsx"])
+    charts_util.x_y_column_pairs = real_pairs
+    io_csv = MagicMock()
+    io_csv.get_csvfile_headers_pandas.return_value = ["Document ID", "Sentence ID", "Sentiment score", "Compound"]
+    gui_util = MagicMock()
+    gui_util.charts_package_options_widget.get.return_value = "Excel"
+    gui_util.data_transformation_options_widget.get.return_value = "No transformation"
+    mb = MagicMock()
+    namespace = {
+        "os": os,
+        "mb": mb,
+        "charts_util": charts_util,
+        "IO_files_util": MagicMock(),
+        "IO_csv_util": io_csv,
+        "GUI_util": gui_util,
+    }
+    run_numeric = _function("data_visualization_main.py", "run_numeric", namespace)
+    run_numeric(
+        "/corpus/NLP_VADER.csv", "/out", False, "Excel/Plotly charts", Y_axes[0] if Y_axes else "", X_axis,
+        list(Y_axes), "", 0, "", "", "", "", "", "", "", "all", "",
+    )  # fmt: skip
+    return charts_util.run_all, mb
+
+
+def test_excel_plotly_chart_runs_run_all_with_the_columns_chosen():
+    run_all, mb = _run_excel_chart(Y_axes=("Sentiment score", "Compound"))
+    assert mb.showwarning.call_count == 0
+    assert run_all.call_count == 1
+    call = run_all.call_args
+    assert call.args[0] == [[1, 2], [1, 3]]  # Sentence ID against each Y-axis
+    assert call.args[1] == "/corpus/NLP_VADER.csv"
+    assert call.kwargs["chartPackage"] == "Excel"
+    assert call.kwargs["count_var"] == 0  # the values themselves, not their frequencies
+    assert call.kwargs["csv_field_Y_axis_list"] == ["Sentiment score", "Compound"]
+    assert call.kwargs["X_axis_var"] == "Sentence ID"
+
+
+def test_excel_plotly_chart_without_an_X_axis_warns_instead_of_running():
+    run_all, mb = _run_excel_chart(X_axis="")
+    assert run_all.call_count == 0
+    assert mb.showwarning.call_count == 1
