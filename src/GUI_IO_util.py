@@ -879,6 +879,41 @@ def more_tools(window, y_multiplier_integer, values, menu_var, flag_var, *, text
     return menu, y_multiplier_integer
 
 
+HUB_BUTTON_PAD = 32
+
+
+def hub_button_width(labels, measure):
+    """A hub's buttons share the widest label's width, so the descriptions beside them line up."""
+    return max((int(measure(label)) for label in labels), default=0) + HUB_BUTTON_PAD
+
+
+def hub_rows(window, y_multiplier_integer, tools, help_window):
+    """A hub's rows (1.6.58, batch 7): a button that opens a tool, and what the tool does beside it in grey, in
+    place of a column of "(Open GUI)" buttons whose ⓘ said "click on the button to open the GUI". tools: (key,
+    button label, script, description); the row's ⓘ is lib/help_text.json's help_window/key, where there is one.
+    Returns the next row."""
+    import GUI_theme_util as theme
+    import run_script_util
+
+    parent = tool_parent(window)
+    width = hub_button_width([tool[1] for tool in tools], theme.font(13).measure)
+    texts = help_texts().get(help_window, {})
+    for key, label, script, description in tools:
+        row = theme.row_frame(parent)
+        b = theme.button(row, label, lambda script=script: run_script_util.run_script(script), width=width)
+        b.configure(anchor="w")
+        b.pack(side="left", padx=(0, 16))
+        theme.label(row, description, muted=True).pack(side="left")
+        y_multiplier_integer = placeWidget(
+            window,
+            labels_x_coordinate,
+            y_multiplier_integer,
+            row,
+            row_help=help_text(help_window, key) if key in texts else None,
+        )
+    return y_multiplier_integer
+
+
 def tool_parent(window):
     """The parent a tool makes its CTk widgets in: the options card, so their corners take its white; the window
     in a GUI still laid out by pixel. (A Tk widget can keep the window as parent: grid's in_ puts it in the card.)"""

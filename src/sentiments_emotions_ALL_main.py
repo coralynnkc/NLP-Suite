@@ -1,29 +1,24 @@
 # written by Roberto Franzosi October 2019, edited Spring 2020
 
 import os
-import tkinter as tk
 
 import GUI_IO_util
 import GUI_util
-import run_script_util
 
 # RUN section ______________________________________________________________________________________________________________________________________________________
 
 
 def run():
-    print()
+    """A hub runs nothing: its Run waits, saying "Open a tool above" (run_reason)."""
 
 
-# the values of the GUI widgets MUST be entered in the command otherwise they will not be updated
 GUI_util.run_button.configure(command=run)
 
 # GUI section ______________________________________________________________________________________________________________________________________________________
 
 # the GUIs are all setup to run with a brief I/O display or full display (with filename, inputDir, outputDir)
 #   just change the next statement to True or False IO_setup_display_brief=True
-GUI_label = (
-    "Graphical User Interface (GUI) for ALL Options Available in the NLP Suite to Analyze Emotions and Sentiments"
-)
+GUI_label = "Graphical User Interface (GUI) for Sentiments and Emotions (ALL)"
 head, scriptName = os.path.split(os.path.basename(__file__))
 IO_setup_display_brief = True
 config_filename = ""
@@ -59,6 +54,25 @@ config_filename = GUI_util.config_filename
 
 GUI_util.GUI_top(config_input_output_numeric_options, config_filename, IO_setup_display_brief, scriptName)
 
+TOOLS = [
+    ("style", "Style analysis", "style_analysis_main.py", "Punctuation of pathos (! and ?) and repetition"),
+    (
+        "wordnet",
+        "WordNet, VerbNet, FrameNet",
+        "semantic_aggregation_main.py",
+        "Every word of feeling (NOUN) or emotion (VERB)",
+    ),
+    ("search", "File search hub", "file_search_ALL_main.py", "Every search of the corpus for words of emotion"),
+    ("yago", "Knowledge graphs", "knowledge_graphs_main.py", "Annotate words of YAGO's Emotion class"),
+    (
+        "sentiment",
+        "Sentiment analysis",
+        "sentiment_analysis_main.py",
+        "BERT, dictionaries (ANEW, NRC, VADER) and older models",
+    ),
+    ("shape", "Shape of stories", "shape_of_stories_main.py", "The common shapes of the stories in your corpus"),
+]
+
 
 def clear(e):
     GUI_util.clear("Escape")
@@ -66,136 +80,16 @@ def clear(e):
 
 window.bind("<Escape>", clear)
 
+y_multiplier_integer = GUI_IO_util.hub_rows(window, y_multiplier_integer, TOOLS, "sentiments_emotions_ALL")
 
-# setup GUI widgets
+# a hub runs nothing: Run waits, saying so, in place of a run() that printed "Exit" or warned
 
-y_multiplier_integer = 0
 
-open_rhetoric_GUI_button = tk.Button(
-    window,
-    text="Vocabulary Analysis (punctuation and repetition) (Open GUI)",
-    width=GUI_IO_util.widget_width_long,
-    command=lambda: run_script_util.run_script("style_analysis_main.py"),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    open_rhetoric_GUI_button,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Click on the button to open the GUI",
-)
+def run_reason():
+    return "Open a tool above"
 
-open_WordNet_GUI_button = tk.Button(
-    window,
-    text="WordNet searches (NOUN: feeling; VERB: emotion) (Open GUI)",
-    width=GUI_IO_util.widget_width_long,
-    command=lambda: run_script_util.run_script("semantic_aggregation_main.py"),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    open_WordNet_GUI_button,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Click on the button to open the GUI",
-)
 
-search_GUI_button = tk.Button(
-    window,
-    text="Search corpus for words of emotions/sentiment; ALL search options (Open GUI)",
-    width=GUI_IO_util.widget_width_long,
-    command=lambda: run_script_util.run_script("file_search_ALL_main.py"),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    search_GUI_button,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Click on the button to open the GUI",
-)
-
-open_YAGO_GUI_button = tk.Button(
-    window,
-    text="YAGO searches (Emotion ontology class) (Open GUI)",
-    width=GUI_IO_util.widget_width_long,
-    command=lambda: run_script_util.run_script("knowledge_graphs_main.py"),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    open_YAGO_GUI_button,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Click on the button to open the GUI",
-)
-
-open_sentiment_analysis_GUI_button = tk.Button(
-    window,
-    text="Sentiment Analysis (Open GUI)",
-    width=GUI_IO_util.widget_width_long,
-    command=lambda: run_script_util.run_script("sentiment_analysis_main.py"),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    open_sentiment_analysis_GUI_button,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Click on the button to open the GUI",
-)
-
-open_shape_of_stories_GUI_button = tk.Button(
-    window,
-    text="Shape of Stories (Open GUI)",
-    width=GUI_IO_util.widget_width_long,
-    command=lambda: run_script_util.run_script("shape_of_stories_main.py"),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    open_shape_of_stories_GUI_button,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Click on the button to open the GUI",
-)
+GUI_util.run_requirement = run_reason
 
 videos_lookup = {"No videos available": ""}
 videos_options = "No videos available"
@@ -210,59 +104,17 @@ TIPS_options = "The world of emotions and sentiments", "Sentiment Analysis"
 # add all the lines to the end to every special GUI
 # change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
 # any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click on the button to open the GUI for analyzing puntuation symbols of pathos/emotions (exclamation and question marks ! and ?) and repetions.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click on the button to open the GUI for WordNet DOWN searches for all terms of feelings and emotions (NOUN: feeling; VERB: emotion).",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click on the button to open the GUI for all searches available in the NLP Suite for expressions of emotions and sentiments in your corpus.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click on the button to open the GUI for YAGO knowledge-graph to annotate words of emotion via the YAGO Emotion ontology class..",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click on the button to open the GUI for all options for sentiment analysis available in the NLP Suite.\n   Large language models: BERT.\n   Dictionary based algorithms: ANEW, hedonometer, NRC, VADER.\n   Legacy (older models, kept for comparison): Stanford CoreNLP, Stanza, spaCy (TextBlob), SentiWordNet.\n\nBERT is far better but slower, since it takes context into account. Since meaning for many words is in context, dictionary-based approaches, developed for restricted domains (e.g., media-based texts, such as tweeter/X), are less accurate for texts from wider domains.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click on the button to open the GUI for computing and visualizing common shapes of stories in your corpus.",
-    )
-    return y_multiplier_integer
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
 
 # change the value of the readMe_message
 readMe_message = (
     "The GUI allows you to access all options available in the NLP Suite to analyze emotions and sentiments."
 )
-readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+
+
+def readMe_command():
+    GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+
+
 GUI_util.GUI_bottom(
     config_filename,
     config_input_output_numeric_options,

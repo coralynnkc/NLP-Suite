@@ -15,178 +15,61 @@ if (
 
 import os
 import tkinter as tk
-import tkinter.messagebox as mb
 
 import GUI_IO_util
+import GUI_theme_util as theme
 import reminders_util
 import run_script_util
 
 # RUN section ______________________________________________________________________________________________________________________________________________________
 
 
+# the tool RUN opens for each tick, in the order run() opened them; a tool opens once however many ticks name it
+SCRIPTS = {
+    "characters_NER_var": "NER_main.py",
+    "time_NER_var": "NER_main.py",
+    "space_NER_var": "NER_main.py",
+    "characters_WordNet_var": "semantic_aggregation_main.py",
+    "space_WordNet_var": "semantic_aggregation_main.py",
+    "action_WordNet_var": "semantic_aggregation_main.py",
+    "action_VerbNet_var": "semantic_aggregation_main.py",
+    "action_FrameNet_var": "semantic_aggregation_main.py",
+    "characters_DBpedia_YAGO_var": "knowledge_graphs_main.py",
+    "space_DBpedia_YAGO_var": "knowledge_graphs_main.py",
+    "action_DBpedia_YAGO_var": "knowledge_graphs_main.py",
+    "characters_byGender_CoreNLP_var": "html_annotator_gender_main.py",
+    "characters_byGender_dict_var": "html_annotator_gender_main.py",
+    "characters_sentiment_arcs_var": "sentiment_analysis_main.py",
+    "characters_movement_var": "GIS_main.py",
+    "dialogue_quotes_var": "parsers_annotators_main.py",
+    "dialogue_coref_var": "coreference_main.py",
+    "characters_semantic_space_var": "word2vec_main.py",
+    "story_plot_var": "parsers_annotators_main.py",
+    "action_POS_var": "parsers_annotators_main.py",
+    "space_GIS_var": "GIS_main.py",
+    "SVO_var": "SVO_main.py",
+    "shape_stories_var": "shape_of_stories_main.py",
+}
+
+
+def scripts_to_open(ticked):
+    """The tools to open for the ticked variables' names, each once, in SCRIPTS' order. (Characters via
+    DBpedia/YAGO opened the gender annotator too, from a slip in the gender condition.)"""
+    scripts = []
+    for name, script in SCRIPTS.items():
+        if name in ticked and script not in scripts:
+            scripts.append(script)
+    return scripts
+
+
 def run():
-    # widget values read here at RUN time (was: run_script_command lambda + run() params)
-    inputFilename = GUI_util.inputFilename.get()
-    inputdirname = GUI_util.input_main_dir_path.get()
-    outdirname = GUI_util.output_dir_path.get()
-    open_csv_output_checkbox = GUI_util.open_csv_output_checkbox.get()
-    create_chart_output_checkbox = GUI_util.charts_package_options_widget.get()
-    charts_package_options_widget = GUI_util.data_transformation_options_widget.get()
-    characters_NER_var = globals()["characters_NER_var"].get()
-    characters_WordNet_var = globals()["characters_WordNet_var"].get()
-    characters_DBpedia_YAGO_var = globals()["characters_DBpedia_YAGO_var"].get()
-    characters_byGender_var = globals()["characters_byGender_var"].get()
-    characters_byGender_CoreNLP_var = globals()["characters_byGender_CoreNLP_var"].get()
-    characters_byGender_dict_var = globals()["characters_byGender_dict_var"].get()
-    characters_sentiment_arcs_var = globals()["characters_sentiment_arcs_var"].get()
-    characters_movement_var = globals()["characters_movement_var"].get()
-    dialogue_quotes_var = globals()["dialogue_quotes_var"].get()
-    dialogue_coref_var = globals()["dialogue_coref_var"].get()
-    characters_semantic_space_var = globals()["characters_semantic_space_var"].get()
-    time_NER_var = globals()["time_NER_var"].get()
-    story_plot_var = globals()["story_plot_var"].get()
-    space_NER_var = globals()["space_NER_var"].get()
-    space_GIS_var = globals()["space_GIS_var"].get()
-    space_WordNet_var = globals()["space_WordNet_var"].get()
-    space_DBpedia_YAGO_var = globals()["space_DBpedia_YAGO_var"].get()
-    action_var = globals()["action_var"].get()
-    action_POS_var = globals()["action_POS_var"].get()
-    action_WordNet_var = globals()["action_WordNet_var"].get()
-    action_VerbNet_var = globals()["action_VerbNet_var"].get()
-    action_FrameNet_var = globals()["action_FrameNet_var"].get()
-    action_DBpedia_YAGO_var = globals()["action_DBpedia_YAGO_var"].get()
-    SVO_var = globals()["SVO_var"].get()
-    shape_stories_var = globals()["shape_stories_var"].get()
-    story_parts_var = globals()["story_parts_var"].get()
-    extra_GUIs_var = globals()["extra_GUIs_var"].get()
-
-    if (
-        extra_GUIs_var == False
-        and characters_NER_var == False
-        and characters_WordNet_var == False
-        and characters_DBpedia_YAGO_var == False
-        and characters_byGender_var == False
-        and characters_byGender_CoreNLP_var == False
-        and characters_byGender_dict_var == False
-        and characters_sentiment_arcs_var == False
-        and characters_movement_var == False
-        and dialogue_quotes_var == False
-        and dialogue_coref_var == False
-        and characters_semantic_space_var == False
-        and time_NER_var == False
-        and story_plot_var == False
-        and space_NER_var == False
-        and space_GIS_var == False
-        and space_WordNet_var == False
-        and space_DBpedia_YAGO_var == False
-        and action_var == False
-        and action_POS_var == False
-        and action_WordNet_var == False
-        and action_VerbNet_var == False
-        and action_FrameNet_var == False
-        and action_DBpedia_YAGO_var == False
-        and SVO_var == False
-        and shape_stories_var == False
-        and story_parts_var == False
-    ):
-        mb.showwarning(
-            title="No options selected",
-            message="No options have been selected.\n\nPlease, select an option and try again.",
-        )
-        return
-
-    config_filename = GUI_util.config_filename_selected_config.get()
-
-    # if IO_libraries_util.check_inputPythonJavaProgramFile('parsers_annotators_main.py')==False:
-    #     return
-    #     run_script_util.run_script("parsers_annotators_main.py")
-
-    if characters_NER_var == True or time_NER_var == True or space_NER_var == True:
-        if IO_libraries_util.check_inputPythonJavaProgramFile("NER_main.py") == False:
+    ticked = {name for name in SCRIPTS if globals()[name].get()}
+    for script in scripts_to_open(ticked):
+        if not IO_libraries_util.check_inputPythonJavaProgramFile(script):
             return
-        run_script_util.run_script("NER_main.py")
-
-    # WordNet / VerbNet / FrameNet for characters, space, and action all open the semantic
-    # aggregation GUI, which aggregates nouns/verbs via any of the three lexical databases.
-    if (
-        characters_WordNet_var == True
-        or space_WordNet_var == True
-        or action_WordNet_var == True
-        or action_VerbNet_var == True
-        or action_FrameNet_var == True
-    ):
-        if IO_libraries_util.check_inputPythonJavaProgramFile("semantic_aggregation_main.py") == False:
-            return
-        run_script_util.run_script("semantic_aggregation_main.py")
-
-    if (
-        characters_DBpedia_YAGO_var == True
-        or characters_DBpedia_YAGO_var == True
-        or space_DBpedia_YAGO_var == True
-        or action_DBpedia_YAGO_var == True
-    ):
-        if IO_libraries_util.check_inputPythonJavaProgramFile("knowledge_graphs_main.py") == False:
-            return
-        run_script_util.run_script("knowledge_graphs_main.py")
-
-    if (
-        characters_byGender_CoreNLP_var == True
-        or characters_DBpedia_YAGO_var == True
-        or characters_byGender_dict_var == True
-    ):
-        if IO_libraries_util.check_inputPythonJavaProgramFile("html_annotator_gender_main.py") == False:
-            return
-        run_script_util.run_script("html_annotator_gender_main.py")
-
-    if characters_sentiment_arcs_var == True:
-        if IO_libraries_util.check_inputPythonJavaProgramFile("sentiment_analysis_main.py") == False:
-            return
-        run_script_util.run_script("sentiment_analysis_main.py")
-
-    if characters_movement_var == True:
-        # the character-movement map lives in GIS_main (its "MAP characters moving in time and
-        # space" option); open that GUI so this stays a launcher option like every other checkbox.
-        if IO_libraries_util.check_inputPythonJavaProgramFile("GIS_main.py") == False:
-            return
-        run_script_util.run_script("GIS_main.py")
-
-    if dialogue_quotes_var == True:
-        if IO_libraries_util.check_inputPythonJavaProgramFile("parsers_annotators_main.py") == False:
-            return
-        run_script_util.run_script("parsers_annotators_main.py")
-
-    if dialogue_coref_var == True:
-        if IO_libraries_util.check_inputPythonJavaProgramFile("coreference_main.py") == False:
-            return
-        run_script_util.run_script("coreference_main.py")
-
-    if characters_semantic_space_var == True:
-        if IO_libraries_util.check_inputPythonJavaProgramFile("word2vec_main.py") == False:
-            return
-        run_script_util.run_script("word2vec_main.py")
-
-    if story_plot_var == True or action_POS_var == True:
-        if IO_libraries_util.check_inputPythonJavaProgramFile("parsers_annotators_main.py") == False:
-            return
-        run_script_util.run_script("parsers_annotators_main.py")
-
-    if space_GIS_var == True:
-        if IO_libraries_util.check_inputPythonJavaProgramFile("GIS_main.py") == False:
-            return
-        run_script_util.run_script("GIS_main.py")
-
-    if SVO_var == True:
-        if IO_libraries_util.check_inputPythonJavaProgramFile("SVO_main.py") == False:
-            return
-        run_script_util.run_script("SVO_main.py")
-
-    if shape_stories_var == True:
-        if IO_libraries_util.check_inputPythonJavaProgramFile("shape_of_stories_main.py") == False:
-            return
-        run_script_util.run_script("shape_of_stories_main.py")
+        run_script_util.run_script(script)
 
 
-# the values of the GUI widgets MUST be entered in the command otherwise they will not be updated
 GUI_util.run_button.configure(command=run)
 
 # GUI section ______________________________________________________________________________________________________________________________________________________
@@ -286,8 +169,7 @@ extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     ],
     extra_GUIs_menu_var,
     extra_GUIs_var,
-    text_info="Select other related types of analysis you wish to perform"
-    "\nThe selected GUI will open without having to press RUN",
+    text_info=GUI_IO_util.help_text("narrative_analysis_ALL", "other_tools"),
 )
 
 
@@ -313,500 +195,132 @@ extra_GUIs_menu_var.trace_add("write", open_extra_GUI)
 
 # ── 1. Characters: Who & Whom ──
 
-characters_lb = tk.Label(window, text="Characters: Who & Whom", font=GUI_IO_util.heading_font())
-# Section title on its own grid row (it used to .place-float at an absolute y, which the grid layout no
-# longer matches -- it landed on the checkboxes). help_buttons() skips a row to keep ? HELP aligned.
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, characters_lb, False, True
-)
+P = GUI_IO_util.tool_parent(window)
+section_menus = []
 
-characters_NER_var.set(0)
-characters_NER_checkbox = tk.Checkbutton(window, text="Via NER", variable=characters_NER_var, onvalue=1, offvalue=0)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_indented_coordinate,
-    y_multiplier_integer,
-    characters_NER_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Extract character names using Named Entity Recognition (NER). Identifies PERSON entities in your texts.",
-)
 
-characters_WordNet_var.set(0)
-characters_WordNet_checkbox = tk.Checkbutton(
-    window, text="Via WordNet", variable=characters_WordNet_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.narrative_analysis_2nd_column,
-    y_multiplier_integer,
-    characters_WordNet_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.narrative_analysis_2nd_column,
-    "Look up character names in the WordNet lexical database for semantic relations (e.g., hypernyms, synonyms).",
-)
+def place_row(row, key, x=GUI_IO_util.labels_x_coordinate):
+    global y_multiplier_integer
+    y_multiplier_integer = GUI_IO_util.placeWidget(
+        window, x, y_multiplier_integer, row, row_help=GUI_IO_util.help_text("narrative_analysis_ALL", key)
+    )
+    return row
 
-characters_DBpedia_YAGO_var.set(0)
-characters_DBpedia_YAGO_checkbox = tk.Checkbutton(
-    window, text="Via DBpedia/YAGO", variable=characters_DBpedia_YAGO_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.narrative_analysis_3rd_column,
-    y_multiplier_integer,
-    characters_DBpedia_YAGO_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.narrative_analysis_3rd_column,
-    "Annotate character names using the DBpedia/YAGO knowledge bases for encyclopedic information.",
-)
 
-characters_byGender_CoreNLP_var.set(0)
-characters_byGender_CoreNLP_checkbox = tk.Checkbutton(
-    window, text="By gender - Via CoreNLP", variable=characters_byGender_CoreNLP_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.narrative_analysis_4th_column,
-    y_multiplier_integer,
-    characters_byGender_CoreNLP_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.narrative_analysis_4th_column,
-    "Classify characters by gender using CoreNLP's statistical gender annotator.",
-)
+def pack(widget, gap=16):
+    widget.pack(side="left", padx=(0, gap))
+    return widget
 
-characters_byGender_dict_var.set(0)
-characters_byGender_dict_checkbox = tk.Checkbutton(
-    window, text="By gender - Via dictionaries", variable=characters_byGender_dict_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.narrative_analysis_5th_column,
-    y_multiplier_integer,
-    characters_byGender_dict_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.narrative_analysis_5th_column,
-    "Classify characters by gender using name-gender dictionaries (no CoreNLP required).",
-)
 
-dialogue_coref_var.set(0)
-dialogue_coref_checkbox = tk.Checkbutton(
-    window,
-    text="Who are all those he/she? Coreference resolution",
-    variable=dialogue_coref_var,
-    onvalue=1,
-    offvalue=0,
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_indented_coordinate,
-    y_multiplier_integer,
-    dialogue_coref_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Resolve pronouns (he, she, they) to the characters they refer to: opens the Coreference GUI (Stanford CoreNLP, Stanza or BERT).",
-)
+# Each heading is one row: the heading and a menu of its ticks (1.6.58, batch 7), in place of 24 ticks placed by
+# pixel. A tick only names the tool RUN opens for it (SCRIPTS); "Narrative elements" (Labov) had no tool behind it
+# and opened nothing, so it is not offered.
+SECTIONS = [
+    (
+        "characters",
+        "Characters: Who & Whom",
+        [
+            ("Via NER", "characters_NER_var"),
+            ("Via WordNet", "characters_WordNet_var"),
+            ("Via DBpedia/YAGO", "characters_DBpedia_YAGO_var"),
+            ("By gender, via CoreNLP", "characters_byGender_CoreNLP_var"),
+            ("By gender, via dictionaries", "characters_byGender_dict_var"),
+            ("Who are all those he/she? (coreference)", "dialogue_coref_var"),
+            ("In their semantic space (BERT)", "characters_semantic_space_var"),
+        ],
+    ),
+    (
+        "action",
+        "Action: What",
+        [
+            ("Via POS verb tags", "action_POS_var"),
+            ("Via WordNet", "action_WordNet_var"),
+            ("Via VerbNet", "action_VerbNet_var"),
+            ("Via FrameNet", "action_FrameNet_var"),
+            ("Via DBpedia/YAGO", "action_DBpedia_YAGO_var"),
+        ],
+    ),
+    (
+        "in_action",
+        "Characters in action: Who does/says What",
+        [
+            ("SVOs (Who, What, Whom)", "SVO_var"),
+            ("Dialogues (CoreNLP)", "dialogue_quotes_var"),
+        ],
+    ),
+    (
+        "scenes",
+        "Scenes/settings: When & Where",
+        [
+            ("Time (NER)", "time_NER_var"),
+            ("Story & plot (CoreNLP)", "story_plot_var"),
+            ("Space (NER)", "space_NER_var"),
+            ("Space on a map (GIS)", "space_GIS_var"),
+            ("Space via WordNet", "space_WordNet_var"),
+            ("Space via DBpedia/YAGO", "space_DBpedia_YAGO_var"),
+            ("Characters moving in time and space", "characters_movement_var"),
+        ],
+    ),
+    (
+        "emotions",
+        "Characters & emotions: How they feel",
+        [
+            ("Sentiment arcs by character", "characters_sentiment_arcs_var"),
+            ("Shape of stories", "shape_stories_var"),
+        ],
+    ),
+]
 
-characters_semantic_space_var.set(0)
-characters_semantic_space_checkbox = tk.Checkbutton(
-    window,
-    text="Characters in their semantic space (BERT)",
-    variable=characters_semantic_space_var,
-    onvalue=1,
-    offvalue=0,
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.narrative_analysis_4th_column,
-    y_multiplier_integer,
-    characters_semantic_space_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.narrative_analysis_4th_column,
-    "Explore how close characters are to other words (actions, places, concepts) in semantic space using BERT embeddings. Opens the Word2Vec/BERT GUI.",
-)
+heading_width = max(int(theme.font(13, "bold").measure(title)) for _key, title, _ticks in SECTIONS) + 16
+chosen_by_section = {}
 
-# ── 2. Action: What ──
 
-action_lb = tk.Label(window, text="Action: What", font=GUI_IO_util.heading_font())
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, action_lb, False, True
-)
+def tick_menu_command(ticks):
+    """A section's menu writes its ticks back to the variables run() reads."""
 
-action_POS_var.set(0)
-action_POS_checkbox = tk.Checkbutton(window, text="Via POS verb tags", variable=action_POS_var, onvalue=1, offvalue=0)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_indented_coordinate,
-    y_multiplier_integer,
-    action_POS_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Extract action verbs using Part-of-Speech tagging. Identifies what characters DO in the narrative.",
-)
+    def write(chosen):
+        for label, name in ticks:
+            globals()[name].set(1 if label in chosen else 0)
 
-action_WordNet_var.set(0)
-action_WordNet_checkbox = tk.Checkbutton(window, text="Via WordNet", variable=action_WordNet_var, onvalue=1, offvalue=0)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.narrative_analysis_2nd_column,
-    y_multiplier_integer,
-    action_WordNet_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.narrative_analysis_2nd_column,
-    "Look up action verbs in WordNet for semantic relations (hypernyms, synonyms, verb frames). Opens the semantic aggregation GUI.",
-)
+    return write
 
-action_VerbNet_var.set(0)
-action_VerbNet_checkbox = tk.Checkbutton(window, text="Via VerbNet", variable=action_VerbNet_var, onvalue=1, offvalue=0)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.narrative_analysis_3rd_column,
-    y_multiplier_integer,
-    action_VerbNet_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.narrative_analysis_3rd_column,
-    "Aggregate action verbs into VerbNet classes (thematic-role verb classes, e.g. murder-42.1). Opens the semantic aggregation GUI.",
-)
 
-action_FrameNet_var.set(0)
-action_FrameNet_checkbox = tk.Checkbutton(
-    window, text="Via FrameNet", variable=action_FrameNet_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.narrative_analysis_4th_column,
-    y_multiplier_integer,
-    action_FrameNet_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.narrative_analysis_4th_column,
-    "Aggregate action verbs into FrameNet frames (event/scene frames such as Motion, Killing, Cause_harm). Opens the semantic aggregation GUI.",
-)
-
-action_DBpedia_YAGO_var.set(0)
-action_DBpedia_YAGO_checkbox = tk.Checkbutton(
-    window, text="Via DBpedia/YAGO", variable=action_DBpedia_YAGO_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.narrative_analysis_5th_column,
-    y_multiplier_integer,
-    action_DBpedia_YAGO_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.narrative_analysis_5th_column,
-    "Annotate action verbs using DBpedia/YAGO knowledge bases for encyclopedic information.",
-)
-
-# ── 3. Characters in action: Who does/says What ──
-
-character_action_lb = tk.Label(window, text="Characters in action: Who does/says What", font=GUI_IO_util.heading_font())
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, character_action_lb, False, True
-)
-
-SVO_var.set(0)
-SVO_checkbox = tk.Checkbutton(window, text="SVOs (Who, What, Whom)", variable=SVO_var, onvalue=1, offvalue=0)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_indented_coordinate,
-    y_multiplier_integer,
-    SVO_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Extract Subject-Verb-Object triplets: who does what to whom. The basic building block of narrative action.",
-)
-
-dialogue_quotes_var.set(0)
-dialogue_quotes_checkbox = tk.Checkbutton(
-    window, text="Dialogues (CoreNLP)", variable=dialogue_quotes_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.narrative_analysis_2nd_column,
-    y_multiplier_integer,
-    dialogue_quotes_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.narrative_analysis_2nd_column,
-    "Extract dialogue and direct speech: who says what. Uses CoreNLP quote annotator to attribute quotes to speakers.",
-)
-
-story_parts_var.set(0)
-story_parts_checkbox = tk.Checkbutton(
-    window, text="Narrative elements", variable=story_parts_var, onvalue=1, offvalue=0
-)
-story_parts_checkbox.config(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.narrative_analysis_3rd_column,
-    y_multiplier_integer,
-    story_parts_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.narrative_analysis_3rd_column,
-    "Narrative elements from Labov: abstract, orientation, complicating action, evaluation, resolution, coda",
-)
-
-# ── 4. Scenes/settings: When & Where ──
-
-scene_lb = tk.Label(window, text="Scenes/settings: When & Where", font=GUI_IO_util.heading_font())
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, scene_lb, False, True
-)
-
-time_NER_var.set(0)
-time_NER_checkbox = tk.Checkbutton(window, text="Time (NER)", variable=time_NER_var, onvalue=1, offvalue=0)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_indented_coordinate,
-    y_multiplier_integer,
-    time_NER_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Extract temporal expressions (dates, times, durations) using NER. When does the story happen?",
-)
-
-story_plot_var.set(0)
-story_plot_checkbox = tk.Checkbutton(
-    window, text="Story & plot (CoreNLP)", variable=story_plot_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.narrative_analysis_2nd_column,
-    y_multiplier_integer,
-    story_plot_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.narrative_analysis_2nd_column,
-    "Analyze narrative structure via CoreNLP deep parsing: temporal sequences, plot progression, and discourse patterns.",
-)
-
-space_NER_var.set(0)
-space_NER_checkbox = tk.Checkbutton(window, text="Space (NER)", variable=space_NER_var, onvalue=1, offvalue=0)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.narrative_analysis_3rd_column,
-    y_multiplier_integer,
-    space_NER_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.narrative_analysis_3rd_column,
-    "Extract place names (cities, countries, locations) using NER. Where does the story take place?",
-)
-
-space_GIS_var.set(0)
-space_GIS_checkbox = tk.Checkbutton(window, text="GIS", variable=space_GIS_var, onvalue=1, offvalue=0)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.narrative_analysis_4th_column,
-    y_multiplier_integer,
-    space_GIS_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.narrative_analysis_4th_column,
-    "Map extracted locations on an interactive GIS map using geocoding.",
-)
-
-space_WordNet_var.set(0)
-space_WordNet_checkbox = tk.Checkbutton(window, text="WordNet", variable=space_WordNet_var, onvalue=1, offvalue=0)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.narrative_analysis_5th_column,
-    y_multiplier_integer,
-    space_WordNet_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.narrative_analysis_5th_column,
-    "Look up place names in WordNet for semantic relations.",
-)
-
-space_DBpedia_YAGO_var.set(0)
-space_DBpedia_YAGO_checkbox = tk.Checkbutton(
-    window, text="DBpedia/YAGO", variable=space_DBpedia_YAGO_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_indented_coordinate,
-    y_multiplier_integer,
-    space_DBpedia_YAGO_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Annotate place names using DBpedia/YAGO knowledge bases for encyclopedic information.",
-)
-
-characters_movement_var.set(0)
-characters_movement_checkbox = tk.Checkbutton(
-    window, text="MAP characters moving in time and space", variable=characters_movement_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.narrative_analysis_2nd_column,
-    y_multiplier_integer,
-    characters_movement_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.narrative_analysis_2nd_column,
-    "Track how characters move across locations over time. Uses Stanza NER to pair every PERSON with every LOCATION in the same sentence, producing a CSV ready for the animated movement map.",
-)
-
-# ── 5. Characters & emotions: How they feel ──
-
-emotions_lb = tk.Label(window, text="Characters & emotions: How they feel", font=GUI_IO_util.heading_font())
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, emotions_lb, False, True
-)
-
-characters_sentiment_arcs_var.set(0)
-characters_sentiment_arcs_checkbox = tk.Checkbutton(
-    window,
-    text="Sentiment arcs by character (Stanza NER + NRC)",
-    variable=characters_sentiment_arcs_var,
-    onvalue=1,
-    offvalue=0,
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_indented_coordinate,
-    y_multiplier_integer,
-    characters_sentiment_arcs_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Chart how each character's emotional arc changes across the narrative, using Stanza NER to identify characters and NRC to score sentiment.",
-)
-
-shape_stories_var.set(0)
-shape_stories_checkbox = tk.Checkbutton(
-    window, text="Shape of stories", variable=shape_stories_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.narrative_analysis_3rd_column,
-    y_multiplier_integer,
-    shape_stories_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.narrative_analysis_3rd_column,
-    "Compute the overall emotional shape of the story (rise, fall, rise-fall, etc.) following Kurt Vonnegut's shapes of stories idea.",
-)
+for key, title, ticks in SECTIONS:
+    chosen = chosen_by_section[key] = []
+    row = theme.row_frame(P)
+    pack(theme.label(row, title, bold=True), 10).configure(width=heading_width)
+    menu = pack(
+        theme.tick_menu(
+            row, [label for label, _name in ticks], chosen, defaults=[], empty="None", command=tick_menu_command(ticks)
+        ),
+        0,
+    )
+    place_row(row, key)
+    section_menus.append((ticks, chosen, menu))
 
 
 def clear(e):
     extra_GUIs_var.set(0)
     extra_GUIs_menu_var.set("")
-    characters_NER_var.set(0)
-    characters_WordNet_var.set(0)
-    characters_DBpedia_YAGO_var.set(0)
-    characters_byGender_CoreNLP_var.set(0)
-    characters_byGender_dict_var.set(0)
-    dialogue_coref_var.set(0)
-    characters_semantic_space_var.set(0)
-    characters_sentiment_arcs_var.set(0)
-    characters_movement_var.set(0)
-    action_POS_var.set(0)
-    action_WordNet_var.set(0)
-    action_VerbNet_var.set(0)
-    action_FrameNet_var.set(0)
-    action_DBpedia_YAGO_var.set(0)
-    SVO_var.set(0)
-    dialogue_quotes_var.set(0)
+    for name in SCRIPTS:
+        globals()[name].set(0)
     story_parts_var.set(0)
-    time_NER_var.set(0)
-    story_plot_var.set(0)
-    space_NER_var.set(0)
-    space_GIS_var.set(0)
-    space_WordNet_var.set(0)
-    space_DBpedia_YAGO_var.set(0)
-    shape_stories_var.set(0)
+    for _ticks, chosen, menu in section_menus:
+        chosen.clear()
+        menu.refresh()
     GUI_util.clear("Escape")
 
 
 window.bind("<Escape>", clear)
+
+
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement): the "No options have been selected" popup of old."""
+    return "" if any(globals()[name].get() for name in SCRIPTS) else "Tick an option"
+
+
+GUI_util.run_requirement = run_reason
+
 
 videos_lookup = {"No videos available": ""}
 videos_options = "No videos available"
@@ -852,98 +366,6 @@ TIPS_options = (
 # add all the lines to the end to every special GUI
 # change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
 # any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if IO_setup_display_brief == False:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_txtFile
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_corpusData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-    # 0. GUIs available for narrative analysis
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the 'GUIs available' checkbox to see and select other available tools suitable for narrative analysis (e.g., topic modeling, style analysis, sentiment analysis). The selected GUI will open without having to press RUN.",
-    )
-    # 1. Characters: Who & Whom -- the section title now takes its own grid row, so skip a ? HELP slot
-    y_multiplier_integer = y_multiplier_integer + 1  # Characters section-title row
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick any of the checkboxes to extract the story characters using different NLP tools.",
-    )
-    # 1. Characters: Who & Whom (coreference + semantic space row)
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to resolve coreferences: who do all those 'he', 'she', 'they' refer to? (opens the Coreference GUI: Stanford CoreNLP, Stanza or BERT). Or tick 'Characters in their semantic space' to explore how close characters are to other words (actions, places, concepts) using BERT embeddings.",
-    )
-    # 2. Action: What (section title takes its own grid row)
-    y_multiplier_integer = y_multiplier_integer + 1  # Action section-title row
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkboxes to extract action via the POS annotator (Part of Speech) with verb tags, one of the three lexical databases WordNet, VerbNet or FrameNet (which aggregate the action verbs into semantic categories - WordNet senses, VerbNet classes, or FrameNet frames - via the semantic aggregation GUI), or the knowledge bases DBpedia/YAGO.",
-    )
-    # 3. Characters in action: Who does/says What (section title takes its own grid row)
-    y_multiplier_integer = y_multiplier_integer + 1  # Characters-in-action section-title row
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkboxes to extract SVO triplets (Subject-Verb-Object), dialogue (who says what, via CoreNLP quote annotator), or narrative elements.",
-    )
-    # 4. Scenes/settings: When & Where (section title takes its own grid row; then time + space row)
-    y_multiplier_integer = y_multiplier_integer + 1  # Scenes/settings section-title row
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkboxes to analyze the TEMPORAL and/or SPATIAL dimensions of stories via NER, CoreNLP, GIS, WordNet, and/or DBpedia/YAGO.",
-    )
-    # 4. Scenes/settings: When & Where (DBpedia + movement tracking row)
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkboxes to analyze space via DBpedia/YAGO or to track how characters move across geographic locations over time (entity-location co-occurrence via Stanza NER).",
-    )
-    # 5. Characters & emotions: How they feel (section title takes its own grid row)
-    y_multiplier_integer = y_multiplier_integer + 1  # Characters & emotions section-title row
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkboxes to analyze characters' emotional trajectories: sentiment arcs by character (via Stanza NER + NRC) or the overall shape of stories.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
 
 # change the value of the readMe_message
 readMe_message = "The GUI brings together various Python 3 scripts to buil a pipeline for the analysis of stories, automatically extracting the Who, What, Whom, When, and Where from texts and visualiziing the results.\n\nEach tool performs all required computations then saves results as csv files and visualizes them in various ways (word clouds, network graphs, geographic maps, Excel charts)."

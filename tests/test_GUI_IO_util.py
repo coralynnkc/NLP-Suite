@@ -172,3 +172,9 @@ def test_pad_total_reads_grid_info_padding(gui_io):
     assert gui_io._pad_total("4") == 8  # one number pads both sides
     assert gui_io._pad_total("0 12") == 12
     assert gui_io._pad_total((3, 5)) == 8
+
+
+def test_a_hubs_buttons_are_as_wide_as_its_widest_label(gui_io):
+    width = gui_io.hub_button_width(["Topic modeling", "Word embeddings"], len)
+    assert width == len("Word embeddings") + gui_io.HUB_BUTTON_PAD
+    assert gui_io.hub_button_width([], len) == gui_io.HUB_BUTTON_PAD

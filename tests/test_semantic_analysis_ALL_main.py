@@ -1,6 +1,7 @@
 """The Semantic analysis (ALL) GUI and its place in the NLP menu.
 
-The GUI builds a Tk window at import, so its button list is read from the source (SEMANTIC_GUIS is a literal),
+The GUI builds a Tk window at import, so its button list is read from the source (TOOLS is a literal: key, button
+label, script, description),
 and the menu files are read as text: NLP_menu_main cannot be imported under the test stubs either.
 """
 
@@ -16,9 +17,18 @@ LABEL = "Semantic analysis (ALL)"
 def semantic_guis():
     tree = ast.parse((SRC / GUI).read_text(encoding="utf-8"))
     for node in tree.body:
-        if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "SEMANTIC_GUIS" for t in node.targets):
-            return ast.literal_eval(node.value)
-    raise AssertionError("SEMANTIC_GUIS not found")
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "TOOLS" for t in node.targets):
+            return {label: script for _key, label, script, _description in ast.literal_eval(node.value)}
+    raise AssertionError("TOOLS not found")
+
+
+def tools():
+    tree = ast.parse((SRC / GUI).read_text(encoding="utf-8"))
+    return next(
+        ast.literal_eval(n.value)
+        for n in tree.body
+        if isinstance(n, ast.Assign) and any(getattr(t, "id", "") == "TOOLS" for t in n.targets)
+    )
 
 
 def test_every_button_opens_a_GUI_that_exists():
@@ -41,18 +51,19 @@ def test_document_embeddings_button_follows_word_embeddings():
     # Roberto, 21 Oct 2026: a separate DOCUMENT embeddings button, AFTER Word embeddings, opening the Semantic analysis
     # GUI, whose checkbox reads "DOCUMENT embeddings: Semantic similarity & clustering (via SBERT)"
     labels = list(semantic_guis())
-    doc = "DOCUMENT embeddings (via SBERT) (Open GUI)"
-    assert labels.index(doc) == labels.index("Word embeddings: Gensim Word2Vec, BERT (Open GUI)") + 1
+    doc = "Document embeddings"
+    assert labels.index(doc) == labels.index("Word embeddings") + 1
     assert semantic_guis()[doc] == "semantic_analysis_main.py"
     assert "DOCUMENT embeddings: Semantic similarity & clustering (via SBERT)" in (
         SRC / "semantic_analysis_main.py"
     ).read_text(encoding="utf-8")
 
 
-def test_each_button_has_its_help_text():
-    source = (SRC / GUI).read_text(encoding="utf-8")
-    for label in semantic_guis():
-        assert f"Click on the '{label}' button" in source, label
+def test_each_button_says_what_its_tool_does():
+    # 1.6.58 (batch 7): the description beside each button, in place of a help that said "Click on the button"
+    for _key, label, _script, description in tools():
+        assert description and description != label, label
+    assert "SBERT" in dict((t[1], t[3]) for t in tools())["Document embeddings"]
 
 
 def test_listed_in_the_menu_before_Syntactic_ALL_and_mapped_to_the_GUI():

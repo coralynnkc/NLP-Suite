@@ -1,27 +1,24 @@
 # written by Roberto Franzosi October 2019, edited Spring 2020
 
 import os
-import tkinter as tk
 
 import GUI_IO_util
 import GUI_util
-import run_script_util
 
 # RUN section ______________________________________________________________________________________________________________________________________________________
 
 
 def run():
-    print("Exit")
+    """A hub runs nothing: its Run waits, saying "Open a tool above" (run_reason)."""
 
 
-# the values of the GUI widgets MUST be entered in the command otherwise they will not be updated
 GUI_util.run_button.configure(command=run)
 
 # GUI section ______________________________________________________________________________________________________________________________________________________
 
 # the GUIs are all setup to run with a brief I/O display or full display (with filename, inputDir, outputDir)
 #   just change the next statement to True or False IO_setup_display_brief=True
-GUI_label = "Graphical User Interface (GUI) for ALL File-handling Tools Available in the NLP Suite"
+GUI_label = "Graphical User Interface (GUI) for File Handling (ALL)"
 head, scriptName = os.path.split(os.path.basename(__file__))
 IO_setup_display_brief = True
 config_filename = ""
@@ -57,135 +54,40 @@ config_filename = GUI_util.config_filename
 
 GUI_util.GUI_top(config_input_output_numeric_options, config_filename, IO_setup_display_brief, scriptName)
 
-# setup GUI widgets
+TOOLS = [
+    ("file_manager", "File manager", "file_manager_main.py", "List, rename, copy, move, delete and count files"),
+    (
+        "file_checker",
+        "File checker/converter/cleaner",
+        "file_checker_converter_cleaner_main.py",
+        "Check utf-8, convert pdf or docx to txt, clean characters",
+    ),
+    (
+        "file_classifier",
+        "File classifier",
+        "file_classifier_main.py",
+        "Sort unsorted files into folders by their dates or names",
+    ),
+    (
+        "file_matcher",
+        "File matcher",
+        "file_matcher_main.py",
+        "Match files with the same name and another type (pdf, docx)",
+    ),
+    ("file_merger", "File merger", "file_merger_main.py", "Merge several txt files into one"),
+    ("file_splitter", "File splitter", "file_splitter_main.py", "Split txt files, e.g. by their table of contents"),
+]
 
-y_multiplier_integer = 0
+y_multiplier_integer = GUI_IO_util.hub_rows(window, y_multiplier_integer, TOOLS, "file_handler_ALL")
 
-open_CoNLL_search_GUI_button = tk.Button(
-    window,
-    text="General file manager (Open GUI)",
-    width=GUI_IO_util.widget_width_short,
-    command=lambda: run_script_util.run_script("file_manager_main.py"),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    open_CoNLL_search_GUI_button,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Click on the button to open the GUI",
-)
+# a hub runs nothing: Run waits, saying so, in place of a run() that printed "Exit" or warned
 
-open_file_search_GUI_button = tk.Button(
-    window,
-    text="File checker/converter/cleaner (Open GUI)",
-    width=GUI_IO_util.widget_width_short,
-    command=lambda: run_script_util.run_script("file_checker_converter_cleaner_main.py"),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    open_file_search_GUI_button,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Click on the button to open the GUI",
-)
 
-open_file_search_GUI_button = tk.Button(
-    window,
-    text="File classifier (Open GUI)",
-    width=GUI_IO_util.widget_width_short,
-    command=lambda: run_script_util.run_script("file_classifier_main.py"),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    open_file_search_GUI_button,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Click on the button to open the GUI",
-)
+def run_reason():
+    return "Open a tool above"
 
-open_word_search_GUI_button = tk.Button(
-    window,
-    text="File matcher (Open GUI)",
-    width=GUI_IO_util.widget_width_short,
-    command=lambda: run_script_util.run_script("file_matcher_main.py"),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    open_word_search_GUI_button,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Click on the button to open the GUI",
-)
 
-open_nGram_VIEWER_search_GUI_button = tk.Button(
-    window,
-    text="File merger (Open GUI)",
-    width=GUI_IO_util.widget_width_short,
-    command=lambda: run_script_util.run_script("file_merger_main.py"),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    open_nGram_VIEWER_search_GUI_button,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Click on the button to open the GUI",
-)
-
-open_WordNet_search_GUI_button = tk.Button(
-    window,
-    text="File splitter (Open GUI)",
-    width=GUI_IO_util.widget_width_short,
-    command=lambda: run_script_util.run_script("file_splitter_main.py"),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    open_WordNet_search_GUI_button,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Click on the button to open the GUI",
-)
+GUI_util.run_requirement = run_reason
 
 videos_lookup = {"No videos available": ""}
 videos_options = "No videos available"
@@ -197,60 +99,17 @@ TIPS_options = "No TIPS available"
 # add all the lines to the end to every special GUI
 # change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
 # any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click on the button to open the GUI for a general file manager (e.g., copy, delete, list files).",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click on the button to open the GUI for checking (e.g., for utf-8 compliance), converting (e.g., from pdf to txt), and cleaning files (e.g., removing non ASCII "
-        ").",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click on the button to open the GUI for classifying files.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click on the button to open the GUI for general ways of matching files with equal/similar filenames, perhaps with different extensions (e.g., pdf, txt, doc).",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click on the button to open the GUI for merging several txt files into a single file with various output options.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click on the button to open the GUI for splitting files by various options (e.g., Table of Contents).",
-    )
-    return y_multiplier_integer
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
 
 # change the value of the readMe_message
 readMe_message = (
     "The GUI allows you to access all the specialized functions available in the NLP Suite for handling files."
 )
-readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+
+
+def readMe_command():
+    GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+
+
 GUI_util.GUI_bottom(
     config_filename,
     config_input_output_numeric_options,

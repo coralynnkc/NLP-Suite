@@ -712,43 +712,26 @@ vocabulary_analysis_var = tk.IntVar()
 vocabulary_analysis_menu_var = tk.StringVar()
 
 
-csv_file_button = tk.Button(
-    window,
-    width=GUI_IO_util.select_file_directory_button_width,
-    text="Select INPUT CSV file",
-    command=lambda: IO_files_util.get_corpus_CoNLL_csv(
+P = GUI_IO_util.tool_parent(window)
+
+input_row = theme.row_frame(P)
+theme.button(
+    input_row,
+    "Select INPUT csv file",
+    lambda: IO_files_util.get_corpus_CoNLL_csv(
         window, csv_file_var, "Select INPUT csv CoNLL table file", [("csv files", "*.csv")], True
     ),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, csv_file_button, True
-)
-
-# setup a button to open Windows Explorer on the selected input directory
-openInputFile_button = theme.open_button(
-    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, csv_file_var.get())
-)
-# place widget with hover-over info
+).pack(side="left", padx=(0, 10))
+csv_file = theme.file_field(input_row, csv_file_var)
+csv_file.config(state="disabled")
+csv_file.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.IO_configuration_menu,
+    GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
-    openInputFile_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Open INPUT csv CoNLL table file",
+    input_row,
+    row_help=GUI_IO_util.help_text("syntactic_analysis_ALL", "input_csv"),
 )
-
-csv_file = theme.file_field(GUI_IO_util.tool_parent(window), csv_file_var)
-csv_file.config(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, csv_file
-)
-
 
 extra_GUIs_var.set(0)
 extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
@@ -757,8 +740,7 @@ extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     ["Corpus statistics (Open GUI)", "N-grams & Co-Occurrences (Open GUI)", "Corpus Profiler (Open GUI)"],
     extra_GUIs_menu_var,
     extra_GUIs_var,
-    text_info="Select other related types of analysis you wish to perform"
-    "\nThe selected GUI will open without having to press RUN",
+    text_info=GUI_IO_util.help_text("syntactic_analysis_ALL", "other_tools"),
 )
 
 
@@ -770,95 +752,27 @@ def open_GUI(*args):
 
 extra_GUIs_menu_var.trace_add("write", open_GUI)
 
-
-parsers_annotators_button = tk.Button(
-    window,
-    width=42,
-    text="Parsers & annotators (Open GUI)",
-    command=lambda: run_script_util.run_script("parsers_annotators_main.py"),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, parsers_annotators_button, False
-)
-
-CoNLL_table_button = tk.Button(
-    window,
-    width=42,
-    text="CoNLL table analyzer (Open GUI)",
-    command=lambda: run_script_util.run_script("CoNLL_table_analyzer_main.py"),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, CoNLL_table_button, False
-)
-
-SVO_button = tk.Button(
-    window,
-    width=42,
-    text="Subject-Verb-Object (SVO) (Open GUI)",
-    command=lambda: run_script_util.run_script("SVO_main.py"),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, SVO_button, False
-)
+TOOLS = [
+    (
+        "parsers",
+        "Parsers & annotators",
+        "parsers_annotators_main.py",
+        "Parse the corpus into a CoNLL table (POS, lemma, NER)",
+    ),
+    ("conll", "CoNLL table analyzer", "CoNLL_table_analyzer_main.py", "POS and dependency counts, clauses, searches"),
+    ("svo", "Subject-Verb-Object (SVO)", "SVO_main.py", "Who did what to whom, with maps of the actors"),
+    ("sentence", "Sentence structure", "sentence_analysis_main.py", "Sentence length, complexity, readability, trees"),
+    ("style", "Style analysis", "style_analysis_main.py", "Stylistic features for stylometry and authorship"),
+]
+y_multiplier_integer = GUI_IO_util.hub_rows(window, y_multiplier_integer, TOOLS, "syntactic_analysis_ALL")
 
 
-sentence_structure_button = tk.Button(
-    window,
-    width=42,
-    text="Sentence structure (Open GUI)",
-    command=lambda: run_script_util.run_script("sentence_analysis_main.py"),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, sentence_structure_button, False
-)
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement): every tool here opens from its own button."""
+    return "Open a tool above"
 
-style_analysis_button = tk.Button(
-    window,
-    width=42,
-    text="Style analysis (Open GUI)",
-    command=lambda: run_script_util.run_script("style_analysis_main.py"),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, style_analysis_button, False
-)
 
-# vocabulary_analysis_var.set(0)
-# vocabulary_analysis_checkbox = tk.Checkbutton(window, text='More syntactic analyses', variable=vocabulary_analysis_var, onvalue=1, offvalue=0, command=lambda: activate_all_options())
-# y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.labels_x_coordinate,y_multiplier_integer,vocabulary_analysis_checkbox,True)
-
-# # vocabulary_analysis_menu_var.set('*')
-# # vocabulary_analysis_lb = tk.Label(window, text='Select the vocabulary analysis you wish to perform')
-# y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.IO_configuration_menu,y_multiplier_integer,vocabulary_analysis_lb,True)
-# place widget with hover-over info
-# vocabulary_analysis_menu = tk.OptionMenu(window,vocabulary_analysis_menu_var,'*',
-#                                          'Style analysis (Open GUI)',
-#                                          'Nominalization',
-#                                          'Abstract/concrete vocabulary',
-#                                          'Iconic vocabulary',
-#                                          'Objectivity/subjectivity (via spaCy)',
-#                                          'Topic modelling')
-# y_multiplier_integer = GUI_IO_util.placeWidget(window,GUI_IO_util.IO_configuration_menu, y_multiplier_integer,
-#                                    vocabulary_analysis_menu,
-#                                    False, False, True, False, 90, GUI_IO_util.IO_configuration_menu,
-#                                    "Select the vocabulary analysis you wish to perform (* for all); widget disabled until checkbox ticked,")
-#
-# def activate_all_options(*args):
-#     extra_GUIs_checkbox.configure(state='normal')
-#     extra_GUIs_menu.configure(state='disabled')
-#     vocabulary_analysis_checkbox.configure(state='normal')
-#     vocabulary_analysis_menu.configure(state='disabled')
-#     if extra_GUIs_var.get():
-#         # extra_GUIs_checkbox.configure(state='normal')
-#         extra_GUIs_menu.configure(state='normal')
-#         vocabulary_analysis_checkbox.configure(state='disabled')
-#         vocabulary_analysis_menu.configure(state='disabled')
-#     # place widget with hover-over info
-#     if vocabulary_analysis_var.get()==True:
-#         vocabulary_analysis_menu.configure(state='normal')
-#         extra_GUIs_checkbox.configure(state='disabled')
-#         extra_GUIs_menu.configure(state='disabled')
-#
-# activate_all_options()
+GUI_util.run_requirement = run_reason
 
 videos_lookup = {"No videos available": ""}
 videos_options = "No videos available"
@@ -891,90 +805,14 @@ TIPS_options = (
 # add all the lines to the end to every special GUI
 # change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
 # any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_csv_txtFile
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_corpusData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, use the 'Select INPUT CSV file' button to choose the CoNLL table to analyze.\n\nThe button first LISTS all CoNLL tables found for your current corpus - searching the output directory, the input directory, and the default output directory - so you can pick one directly without hunting for the file (each is labelled by its parser/corpus subfolder, e.g. a Stanza dependency parse vs a CoreNLP parse). You can also choose 'Browse for another file' to select any other CoNLL csv. If no CoNLL table is found, a file dialog opens directly.\n\nA CoNLL table is a csv file produced by a parser (spaCy, Stanford CoreNLP, or Stanza) via the Parsers & annotators GUI, in which each token is labeled with a part-of-speech tag (POSTAG), a Dependency Relation tag (DEPREL), and other linguistic information.\n\nThe selected file is validated to ensure it is a properly formatted CoNLL table."
-        + GUI_IO_util.msg_openFile,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the 'GUIs available' checkbox if you wish to see and select the range of other available tools suitable for stylistic analysis.",
-    )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Click on the 'Parsers & annotators (Open GUI)' button to parse your corpus with the NLP package you selected in Setup (Stanford CoreNLP, Stanza, or spaCy).\n\nThe parser produces a CoNLL table: a csv file in which each token (word) is tagged with its part of speech (POSTAG), dependency relation (DEPREL), lemma, and named entity (NER). You can also run individual annotators (POS, lemma, sentence splitter, constituency parser, NER).\n\nThe CoNLL table produced here is the required input for most of the other syntactic analyses (CoNLL table analyzer, SVO).",
-    )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Click on the 'CoNLL table analyzer (Open GUI)' button to analyze a CoNLL table produced by a parser (Stanford CoreNLP, Stanza, or spaCy).\n\nThe analyzer computes part-of-speech (POSTAG) and dependency-relation (DEPREL) distributions, clause analysis, and detailed statistics for nouns, verbs, adjectives, adverbs, and function words (pronouns, prepositions, articles, conjunctions, auxiliaries). You can also search the table by word, POS tag, or dependency relation.\n\nIn input, use the 'Select INPUT CSV file' button to pick a CoNLL table found for your corpus.",
-    )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Click on the 'Subject-Verb-Object (SVO) (Open GUI)' button to extract Subject-Verb-Object triplets (who did what to whom) from your corpus via dependency parsing.\n\nSVO works with Stanford CoreNLP, Stanza, and spaCy, and can optionally add Semantic Role Labelling (SRL). It produces csv files and visualizations, and can map the locations and movements of the social actors (subjects) it finds.",
-    )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Click on the 'Sentence structure (Open GUI)' button to measure the syntactic structure of sentences: sentence length, sentence complexity, and readability (via textstat), and to visualize a sentence's structure as a dependency tree.",
-    )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Click on the 'Style analysis (Open GUI)' button to profile the writing style of your corpus: sentence-level stylistic features useful for stylometry and authorship analysis.",
-    )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
 
 # change the value of the readMe_message
-readMe_message = "These Python 3 scripts bring together the NLP Suite's SYNTACTIC analyses - the analysis of grammatical FORM and STRUCTURE (as opposed to MEANING, handled by the Semantic analysis GUI).\n\nYou can: parse your corpus with Stanford CoreNLP, Stanza, or spaCy to produce a CoNLL table - each token tagged with its part of speech (POSTAG), dependency relation (DEPREL), lemma, and named entity (Parsers & annotators); analyze that CoNLL table for POS and dependency-relation distributions, clause structure, and noun/verb/adjective/adverb/function-word statistics (CoNLL table analyzer); extract Subject-Verb-Object triplets - who did what to whom - via dependency parsing, optionally with Semantic Role Labelling (SVO); measure sentence length, complexity and readability and visualize sentence structure as a dependency tree (Sentence structure); and profile writing style (Style analysis).\n\nUnder 'GUIs available for more analyses' you can also open Corpus statistics, N-grams & Co-Occurrences, and the Corpus Profiler.\n\nMost syntactic analyses take a CoNLL table in input, produced by the Parsers & annotators GUI. Each button opens a dedicated GUI."
-readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
-# the file fields have their own ↗ (1.6.58)
-GUI_IO_util.hide(openInputFile_button)
+readMe_message = "These Python 3 scripts bring together the NLP Suite's SYNTACTIC analyses - the analysis of grammatical FORM and STRUCTURE (as opposed to MEANING, handled by the Semantic analysis GUI).\n\nYou can: parse your corpus with Stanford CoreNLP, Stanza, or spaCy to produce a CoNLL table - each token tagged with its part of speech (POSTAG), dependency relation (DEPREL), lemma, and named entity (Parsers & annotators); analyze that CoNLL table for POS and dependency-relation distributions, clause structure, and noun/verb/adjective/adverb/function-word statistics (CoNLL table analyzer); extract Subject-Verb-Object triplets - who did what to whom - via dependency parsing, optionally with Semantic Role Labelling (SVO); measure sentence length, complexity and readability and visualize sentence structure as a dependency tree (Sentence structure); and profile writing style (Style analysis).\n\nUnder 'Open another tool' you can also open Corpus statistics, N-grams & Co-Occurrences, and the Corpus Profiler.\n\nMost syntactic analyses take a CoNLL table in input, produced by the Parsers & annotators GUI. Each button opens a dedicated GUI."
+
+
+def readMe_command():
+    GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+
 
 GUI_util.GUI_bottom(
     config_filename,

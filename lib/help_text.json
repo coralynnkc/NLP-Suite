@@ -823,5 +823,42 @@
    "Classifies the nouns or verbs (as chosen in Words) of your txt corpus into the categories of the Knowledge base.",
    "The words come from the newest CoNLL table of the corpus, parsed with the package set in the setup; if there is none, you are offered Parsers and annotators. In OUTPUT, the lemma list and each lemma with its category, its frequencies and a chart."
   ]
+ },
+ "file_search_ALL": {
+  "ngrams": "A viewer like the Google Ngrams Viewer (books.google.com/ngrams), on your own corpus: how often words and word sequences occur, by document and over time.",
+  "word2vec": "BERT or Gensim computes each word's embedding, then the cosine similarity and Euclidean distance of every pair of words: how closely the corpus uses them.",
+  "word_senses": "Word Sense Induction: BERT finds the different meanings a word has in your corpus, from how it is used.",
+  "export": "For instance, export every sentence a search found to a txt file, for further analysis."
+ },
+ "sentiments_emotions_ALL": {
+  "sentiment": [
+   "Large language models: BERT. Dictionaries: ANEW, hedonometer, NRC, VADER. Older models, kept for comparison: Stanford CoreNLP, Stanza, spaCy (TextBlob), SentiWordNet.",
+   "BERT is far better but slower, since it takes context into account."
+  ]
+ },
+ "semantic_analysis_ALL": {
+  "semantic": "Word Sense Induction (WSI: the senses of keywords, from how your corpus uses them, via BERT and K-means), Word Sense Disambiguation (WSD: WordNet senses), and the semantic similarity and clustering of documents.",
+  "word2vec": "Word embeddings represent each word as a vector, so that words used in similar contexts are close together. The window computes the distances between words and maps them in 2 or 3 dimensions (t-SNE).",
+  "sbert": "Opens Semantic analysis: there, tick DOCUMENT embeddings. Each document is embedded with SBERT; you get a document-by-document similarity matrix (csv and an interactive heatmap) and the documents clustered by meaning. It needs at least 2 txt documents.",
+  "wordnet": "Zoom OUT/UP from words to their higher-level categories ('walk', 'run', 'flee' under the verb category 'motion'), or zoom IN/DOWN from a category to its words ('person' to 'police', 'woman').",
+  "srl": "The semantic roles of the arguments of each verb: agent, patient, instrument, location, time. SRL is an optional install that runs in its own Python.",
+  "topics": "Topics are groups of words that tend to occur in the same documents. Topic modeling needs a corpus (a folder of documents), not a single document."
+ },
+ "narrative_analysis_ALL": {
+  "other_tools": "Open a related tool: Topic modeling, Style analysis, N-grams, Sentiment analysis, Word2Vec/BERT, WordNet or the Corpus profiler. It opens at once, without Run.",
+  "characters": [
+   "Who the characters are. Each tick names the tool RUN opens: NER (PERSON names), WordNet (kinds of person), DBpedia/YAGO (encyclopedic classes), the gender annotator (by CoreNLP's statistical annotator, or by name-gender dictionaries), Coreference (who each he, she or they is: Stanford CoreNLP, Stanza or BERT), and Word2Vec/BERT (how close characters are to actions, places and ideas)."
+  ],
+  "action": "What the characters do. Parsers & annotators (the verbs, by their POS tags), WordNet, VerbNet or FrameNet (the verbs grouped into categories, classes such as murder-42.1, or frames such as Killing), and DBpedia/YAGO.",
+  "in_action": "Who does or says what: SVO (Subject-Verb-Object triples: who does what to whom, the building block of narrative action) and Parsers & annotators (CoreNLP's quote annotator: dialogue attributed to its speakers).",
+  "scenes": "When and where the story happens: NER (dates, times and durations; places), Parsers & annotators (story and plot via CoreNLP: temporal sequences and discourse), GIS (the places on a map), WordNet and DBpedia/YAGO (kinds of place), and the movement map (Stanza NER pairs every PERSON with every LOCATION of a sentence, for an animated map of characters moving).",
+  "emotions": "How the characters feel: Sentiment analysis (each character's emotional arc, by Stanza NER and NRC) and Shape of stories (the story's overall shape, rise, fall or rise-fall, after Kurt Vonnegut)."
+ },
+ "syntactic_analysis_ALL": {
+  "input_csv": "The CoNLL table to analyze. The button first lists the CoNLL tables found for your corpus (in the output directory, the input directory and the default output directory), each labelled by its parser and corpus, so you can pick one without hunting for the file; or Browse for another csv.",
+  "other_tools": "Open a related tool: Corpus statistics, N-grams & Co-Occurrences or the Corpus profiler. It opens at once, without Run.",
+  "parsers": "Parse your corpus with the NLP package chosen in Setup (Stanford CoreNLP, Stanza or spaCy). The CoNLL table it writes, a csv with each word's part of speech (POSTAG), dependency relation (DEPREL), lemma and named entity, is the input most syntactic tools need. You can also run single annotators.",
+  "conll": "Count parts of speech and dependency relations, analyze clauses, and report on nouns, verbs, adjectives, adverbs and function words (pronouns, prepositions, articles, conjunctions, auxiliaries). You can also search the table by word, POS tag or dependency relation.",
+  "svo": "Extract Subject-Verb-Object triples via dependency parsing, with CoreNLP, Stanza or spaCy, optionally adding Semantic Role Labelling. It writes csv files and charts, and can map the places and movements of the actors it finds."
  }
 }
