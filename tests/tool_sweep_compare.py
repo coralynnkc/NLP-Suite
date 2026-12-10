@@ -115,12 +115,24 @@ REMOVED = [
     ("semantic_WSI_*", "*.pickle", "1.6.53", "WSI working files"),
     ("semantic_WSI_*", "*.npy", "1.6.53", "WSI working files"),
     ("semantic_WSI_*", "senses", "1.6.53", "WSI working files"),
+    # A pattern with a "/" is matched against the file's path in the recipe's folder, not only its name.
+    # 1.6.58: "Entity timeline only" draws the timeline and no longer runs NER first
+    ("NER_timeline_only", "NER_Stanza_articles/*", "1.6.58", "the timeline alone no longer runs NER"),
+    # 1.6.58: SVO's coreference runs the Coreference window's package (BERT for English), not CoreNLP
+    ("SVO_CoreNLP_coref", "*coref_CoreNLP_articles/*", "1.6.58", "BERT coref"),
+    # 1.6.58: Maverick is new; 1.6.56's Coreference window ran CoreNLP for it
+    ("coreference_Maverick", "coref_CoreNLP_articles/*", "1.6.58", "Maverick is new"),
+    # 1.6.58: file names say csv, not CSV (docs/copy-style.md)
+    ("statistics_csv_field_frequency", "NLP_CSV_*", "1.6.58", "csv in lower case"),
 ]
 
 
 def removed_on_purpose(recipe, rel):
-    name = os.path.basename(rel).lower()
-    return any(fnmatch.fnmatch(recipe, r) and fnmatch.fnmatch(name, f.lower()) for r, f, _, _ in REMOVED)
+    path = rel.replace("\\", "/").lower()
+    name = path.rsplit("/", 1)[-1]
+    return any(
+        fnmatch.fnmatch(recipe, r) and fnmatch.fnmatch(path if "/" in f else name, f.lower()) for r, f, _, _ in REMOVED
+    )
 
 
 def rule_for(recipe, rel):

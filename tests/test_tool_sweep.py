@@ -130,6 +130,20 @@ def test_files_removed_on_purpose_are_not_lost(tmp_path):
     assert not tc.removed_on_purpose("parser_spaCy", "x/book.npy")
 
 
+def test_a_folder_moved_on_purpose_is_not_lost(tmp_path):
+    # 1.6.58: SVO's coreference runs the Coreference window's package (BERT), so its output folder moved
+    rec = [{"recipe": "SVO_CoreNLP_coref", "status": "ok"}]
+    old = "SVO_CoreNLP_coref/SVO_coref_CoreNLP_articles/SVO_CoreNLP_coref_CoreNLP_articles/NLP_CoreNLP_SVO.csv"
+    base = _sweep(tmp_path, "base", rec, {old: "a\n"})
+    cand = _sweep(tmp_path, "cand", rec, {old.replace("coref_CoreNLP_articles/NLP", "coref_BERT_articles/NLP"): "a\n"})
+    results = {name: problems for name, problems, _ in tc.compare_sweeps(base, cand)}
+    assert results["SVO_CoreNLP_coref"] == []
+    # Windows paths match too, and only in that recipe and folder
+    assert tc.removed_on_purpose("SVO_CoreNLP_coref", old.split("/", 1)[1].replace("/", "\\"))
+    assert not tc.removed_on_purpose("SVO_CoreNLP", old.split("/", 1)[1])
+    assert not tc.removed_on_purpose("SVO_CoreNLP_coref", "SVO_coref_BERT_articles/NLP_CoreNLP_SVO.csv")
+
+
 def test_slower_only_when_both_ratio_and_seconds_are_crossed():
     assert tc.timing({"status": "ok", "secs": 10}, {"status": "ok", "secs": 40}) == "10s -> 40s (4.0x)"
     assert tc.timing({"status": "ok", "secs": 2}, {"status": "ok", "secs": 8}) == ""  # 4x but only 6 s more
