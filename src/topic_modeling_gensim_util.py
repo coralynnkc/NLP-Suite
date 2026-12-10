@@ -92,6 +92,7 @@ except Exception:
 # corpus_size_advice moved to topic_modeling_corpus_size_util so MALLET can share it without importing
 # gensim/spaCy; re-exported here for existing callers.
 from topic_modeling_corpus_size_util import _FEW_DOCUMENTS, corpus_size_advice  # noqa: E402,F401
+from topic_modeling_mallet_ldavis_util import js_mmds  # noqa: E402
 
 
 def document_topic_rows(documents, doc_topics, topic_keywords):
@@ -306,10 +307,11 @@ def run_Gensim(
     # visualize and generate html
     # step 15 in website
     # https://stackoverflow.com/questions/46379763/typeerror-object-of-type-complex-is-not-json-serializable-while-using-pyldavi
-    # Roberto added , mds='mmds' to avoid the error described above
+    # Roberto added , mds='mmds' to avoid the error described above; js_mmds is that mmds, built so that it runs on
+    # the newer scikit-learn too (topic_modeling_mallet_ldavis_util.mds_precomputed_kwargs)
     # sort_topics=False: pyLDAvis otherwise renumbers topics by size, so its "Topic 1" was not topic 1 in
     # NLP_Gensim_topic_keywords.csv (or in the document-topics csv)
-    vis = pyLDAvis.gensim.prepare(lda_model, corpus, id2word, mds="mmds", sort_topics=False)
+    vis = pyLDAvis.gensim.prepare(lda_model, corpus, id2word, mds=js_mmds, sort_topics=False)
     pyLDAvis.prepared_data_to_html(vis)
     try:
         pyLDAvis.save_html(vis, outputFilename)

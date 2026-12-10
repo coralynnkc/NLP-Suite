@@ -3,6 +3,7 @@
 import glob
 import json
 import os
+import re
 
 import tool_sweep_compare as tc
 import tool_sweep_recipes as tr
@@ -258,3 +259,20 @@ def test_dialogs_are_recorded_never_shown(monkeypatch):
     assert mb.askquestion(title="Continue?", message="Go on?") == "no"
     assert record["dialogs_error"] == ["error | Bad file | It is empty"]
     assert len(record["dialogs"]) == 4
+
+
+# ---- recipes against the GUIs they drive ----
+def test_every_variable_a_recipe_sets_is_in_its_gui():
+    # a renamed or removed widget variable made the recipe fail on the zip with an AttributeError (search by
+    # word's search_options_menu_var, 1.6.58); catch it here, from the source, before a 1.5-hour run
+    missing = []
+    for r in tr.RECIPES:
+        with open(os.path.join(SRC, r.module + ".py"), encoding="utf-8") as f:
+            names = set(re.findall(r"\b([A-Za-z_]\w*)\s*=", f.read()))
+        missing += [(r.name, v) for v in r.set if v not in names]
+    assert missing == []
+
+
+def test_a_yes_key_matches_whatever_the_case():
+    assert tool_sweep.answers_yes(("ENTIRE",), "This may take a while", "runs over your entire corpus")
+    assert not tool_sweep.answers_yes(("ENTIRE",), "Warning", "a part of the corpus")

@@ -783,7 +783,6 @@ add(
             coOccurring_keywords_var=0,
             create_subcorpus_var=0,
             search_options_list=["Search within document"],
-            search_options_menu_var="",
         ),
     ),
     # the sentence-search csv has the same columns whatever the -K/+K words around the search word (#1403)
