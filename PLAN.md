@@ -18,6 +18,7 @@ Decided by Cora on 7 Dec: two releases and the documentation site are the goal; 
 
 ## Later, or not at all
 
+- **INPUT and OUTPUT in sentence case**, after 1.6.58, on its own branch (Cora, 10 Dec) [INPUT and OUTPUT in capitals].
 - **SRL** (#129) [SRL, SVO, OpenIE].
 - **A non-CoreNLP path** for OpenIE, dates and the gender annotator: little gain, since the zip bundles Java and clauses, quote attribution and SVO's enhanced dependencies already run on Stanza [Outdated NLP tools and models, Proposed order].
 - **The updater's other limit:** no resume of a broken download [The updater].

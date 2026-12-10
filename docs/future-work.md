@@ -12,7 +12,7 @@ It has two parts. **Open work** is the to-do pool: delete an item, or the fixed 
 - [Documentation site](#documentation-site)
 - [Performance](#performance)
 - [Python 3.14 and gensim](#python-314-and-gensim)
-- [Outdated flows and copy](#outdated-flows-and-copy) (Google Earth Pro, TIPS)
+- [Outdated flows and copy](#outdated-flows-and-copy) (Google Earth Pro, INPUT and OUTPUT in capitals, TIPS)
 - [Open issues](#open-issues)
 - [Tech debt](#tech-debt)
 - [Bundle size](#bundle-size)
@@ -190,6 +190,12 @@ Keep until June 2027, then remove (Cora, 3 Dec), on its own branch, swept: the G
 
 - **What it touches:** about 45 files mention it or its KML output: `GIS_Google_Earth_main`, `GIS_Google_pin_util`, the KML steps of `GIS_pipeline_util`, `GIS_geocode_util` (`geocode`, `process_geocoded_data_for_kml`, `convertToGEP`) and `GIS_main`, the GIS options of SVO, NER, PC-ACE data analysis and the corpus profiler, the external-software setup, the menu, reminders, `simplekml`, the Pillow `ImageTk` icon preview, the TIPS on Google Earth, and the wiki.
 - **Why it is easy:** the pipeline already falls back to the folium HTML maps when Google Earth Pro is missing, and `GIS_main` takes a csv of locations, so the menu's "From csv file to maps" can point there. QGIS users, told today to import the KML, get the geocoded csv instead (Layer > Add Delimited Text Layer, Latitude/Longitude).
+
+### INPUT and OUTPUT in capitals
+
+Cora, 10 Dec: write them in sentence case after 1.6.58 ("Select input files directory", "Setup input/output configuration"), on its own branch, not in 1.6.58, where every window's screenshot would then differ from the baseline. The copy pass of 10 Dec kept them as the one exception to "no capitals for emphasis" (`docs/copy-style.md`), but the app already mixes the two (about 268 lines in `src/` in capitals, about 299 in lower case), and the I/O rows stand apart by their place, not their letters.
+
+- **What it touches:** about 70 files in `src/`, 164 places in `lib/help_text.json`, the GOLDEN labels in `tests/gui_smoke.py` ("Select INPUT csv file"), the TIPS and wiki pages that quote the labels, `docs/copy-style.md` (drop the exception) and `tests/test_copy_style.py` (then fail on INPUT/OUTPUT in labels). A CHANGELOG line, as every window changes.
 
 ### TIPS files
 
