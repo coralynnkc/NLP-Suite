@@ -311,6 +311,17 @@ def prune_help_marks():
 _help_texts_cache = {}
 
 
+# what a window leaves free under it: the title bar, and Windows' taskbar (about 40-48 px at any scale)
+SCREEN_HEIGHT_RESERVE = 80
+
+
+def fit_height(height, screen_height):
+    """A window's height, no taller than the screen leaves room for (10 Dec): at 150 % on a 1080p laptop
+    Windows gives the DPI-unaware Suite a 1280x720 screen, and the menu's 670 px put its bottom row (Read Me
+    .. Close) behind the taskbar."""
+    return max(1, min(height, screen_height - SCREEN_HEIGHT_RESERVE))
+
+
 def help_texts(path=None):
     """lib/help_text.json (1.6.58): every window's row help, keyed window -> row. Read once."""
     import json

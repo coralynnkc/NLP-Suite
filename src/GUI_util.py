@@ -2802,7 +2802,8 @@ def GUI_bottom(
         # an opted-out GUI keeps its hand-tuned size, measured without the RUN/CLOSE row: one row (40 px) more
         try:
             tuned_width, tuned_height = (int(v) for v in GUI_size.split("+")[0].split("x"))
-            window.geometry("%dx%d" % (tuned_width, tuned_height + 40))
+            height = GUI_IO_util.fit_height(tuned_height + 40, window.winfo_screenheight())
+            window.geometry("%dx%d" % (tuned_width, height))
         except (ValueError, tk.TclError):
             pass  # keep the hand-tuned geometry
 
@@ -2836,7 +2837,7 @@ def GUI_bottom(
             # 0 with the cards (1.6.58): the footer has its own margin, and the reason sits beside Run
             in_cards = footer is not None and footer.winfo_exists()
             _BOTTOM_MARGIN = 0 if in_cards else 30
-            height = min(window.winfo_reqheight() + _BOTTOM_MARGIN, window.winfo_screenheight() - 80)
+            height = GUI_IO_util.fit_height(window.winfo_reqheight() + _BOTTOM_MARGIN, window.winfo_screenheight())
             if in_cards:
                 # as wide as its widest row, not the old hand-tuned width (it was a bit wide, Cora 7 Dec), and left
                 # to follow its content: an option that shows more rows grows the window instead of clipping them
