@@ -25,6 +25,7 @@ import tkinter.messagebox as mb
 
 import config_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_csv_util
 import IO_files_util
 import IO_user_interface_util
@@ -52,7 +53,6 @@ def run():
     dataTransformation = GUI_util.data_transformation_options_widget.get()
     sentimentAnalysis = sentiment_analysis_var.get()
     sentimentAnalysisMethod = sentiment_analysis_menu_var.get()
-    memory_var = globals()["memory_var"].get()
     corpus_analysis = corpus_analysis_var.get()
     hierarchical_clustering = hierarchical_clustering_var.get()
     SVD = SVD_var.get()
@@ -553,7 +553,8 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=2,
 )  # to be added for full display
 
-GUI_label = 'Graphical User Interface (GUI) for "Shape of Stories" Extraction and Visualization Pipeline'
+# the long title set the window's width and spread its columns; the subtitle says the rest (as Coreference, batch 3)
+GUI_label = "Graphical User Interface (GUI) for the Shape of Stories"
 config_filename = "NLP_default_IO_config.csv"
 head, scriptName = os.path.split(os.path.basename(__file__))
 
@@ -580,134 +581,152 @@ GUI_util.GUI_top(config_input_output_numeric_options, config_filename, IO_setup_
 
 sentiment_analysis_var = tk.IntVar()
 sentiment_analysis_menu_var = tk.StringVar()
-memory_var = tk.IntVar()
 
 corpus_analysis_var = tk.IntVar()
-# sentence_window_entry_var=tk.StringVar()
-# sliding_window_entry_var=tk.StringVar()
 hierarchical_clustering_var = tk.IntVar()
-# hierarchical_default_entry_var=tk.StringVar()
 SVD_var = tk.IntVar()
-# SVD_default_entry_var=tk.StringVar()
 NMF_var = tk.IntVar()
-# NMF_default_entry_var=tk.StringVar()
 best_topic_estimation_var = tk.IntVar()
 
+IO_widget = (
+    "\n\nPlease, use the 'Select INPUT/OUTPUT configuration' button to select the appropriate input/output options."
+)
+inputDirTXTMsg = "\n\nIn INPUT the algorithms expect a directory with a LARGE set of TXT files."
+inputDirCSVMsg = "\n\nIn INPUT the algorithms expect a csv file containing sentiment scores for a LARGE set of documents or a directory containing a LARGE set of csv files of sentiment scores."
+outputDirMsg = (
+    "\n\nIn OUTPUT all results of the analyses will be saved in a double subdirectory of the output directory - Shape of Stories/Last part of input directory name/sentiment_analysis_results_last part of input directory name."
+    + IO_widget
+)
+
 sentiment_analysis_var.set(0)
-sentiment_analysis_checkbox = tk.Checkbutton(
-    window,
-    text="Sentiment Analysis",
-    variable=sentiment_analysis_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: check_IO_requirements(GUI_util.inputFilename.get(), GUI_util.input_main_dir_path.get()),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, sentiment_analysis_checkbox, True
-)
-
-sentiment_analysis_lb = tk.Label(window, text="Select the Sentiment Analysis algorithm")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.shape_of_stories_sentiment_analysis_lb_pos, y_multiplier_integer, sentiment_analysis_lb, True
-)
-
-sentiment_analysis_menu_var.set("BERT (English model)")
-sentiment_analysis_menu = tk.OptionMenu(
-    window,
-    sentiment_analysis_menu_var,
-    "Large Language Models (LLM):",
-    "   BERT (English model)",
-    "   BERT (Multilingual model)",
-    "Legacy (older models, kept for comparison):",
-    "   Stanford CoreNLP",
-    "   Stanza",
-    "   spaCy",
-    # the dictionary methods (ANEW, hedonometer, SentiWordNet, VADER) are in the Sentiment analysis GUI only:
-    # Shape of Stories never computed them, and went on to read the txt folder as a csv (#1722)
+sentiment_analysis_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "Compute the sentiment scores first (from a folder of txt files)",
+    sentiment_analysis_var,
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.shape_of_stories_sentiment_analysis_menu_pos,
+    GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
-    sentiment_analysis_menu,
-    True,
+    sentiment_analysis_checkbox,
+    row_help="Please, tick the checkbox if you wish to run sentiment analysis on the txt files of the INPUT folder "
+    "before the data reduction. Without it, the data reduction reads the sentiment scores of an earlier run (a csv "
+    "file, or a folder of csv files)." + inputDirTXTMsg + outputDirMsg,
 )
 
-# memory options
-
-memory_var_lb = tk.Label(window, text="Memory ")
+# the dictionary methods (ANEW, hedonometer, SentiWordNet, VADER) are in the Sentiment analysis GUI only: Shape of
+# Stories never computed them, and went on to read the txt folder as a csv (#1722). Headings greyed in the menu (a
+# pick warned the method was deprecated) (1.6.58)
+SOS_HEADINGS = ("Large Language Models (LLM):", "Legacy (older models, kept for comparison):")
+SOS_ALGORITHMS = [
+    SOS_HEADINGS[0],
+    "BERT (English model)",
+    "BERT (Multilingual model)",
+    None,
+    SOS_HEADINGS[1],
+    "Stanford CoreNLP",
+    "Stanza",
+    "spaCy",
+]
+sentiment_analysis_menu_var.set("BERT (English model)")
+sentiment_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+# indented inside its frame, not at the indented x: a narrow row alone at that x let the wide rows above and below
+# spread their width over the columns before it, which pushed every row right
+theme.label(sentiment_row, "Algorithm").pack(side="left", padx=(28, 10))
+sentiment_analysis_menu = theme.menu_button(sentiment_row, SOS_ALGORITHMS, sentiment_analysis_menu_var)
+sentiment_analysis_menu.pack(side="left")
+for _i, _value in enumerate(SOS_ALGORITHMS):
+    if _value in SOS_HEADINGS:
+        sentiment_analysis_menu.menu.entryconfigure(_i, state="disabled")
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.shape_of_stories_memory_lb_pos, y_multiplier_integer, memory_var_lb, True
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    sentiment_row,
+    row_help="Please, using the dropdown menu, select the Sentiment Analysis algorithm (BERT or another neural "
+    "network approach recommended; spaCy uses the TextBlob dictionary).\n\nStanford CoreNLP takes the memory set in "
+    "Setup > Parser and language.",
 )
-
-memory_var = GUI_IO_util.Slider(window, 1, 16)
-memory_var.set(6)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.shape_of_stories_memory_pos, y_multiplier_integer, memory_var
-)
-
-
-def activate_warning(*args):
-    if (
-        "CoreNLP" not in sentiment_analysis_menu_var.get()
-        and "BERT (English model)" not in sentiment_analysis_menu_var.get()
-        and "BERT (Multilingual model)" not in sentiment_analysis_menu_var.get()
-        and "spaCy" not in sentiment_analysis_menu_var.get()
-        and "Stanza" not in sentiment_analysis_menu_var.get()
-    ):
-        mb.showwarning(
-            title="Sentiment Analysis option deprecated",
-            message="The selected sentiment analysis dictionary-based option '"
-            + (sentiment_analysis_menu_var.get()).lstrip()
-            + "' is deprecated.\n\nPlease, use one of the neural network approaches, slower perhaps, but far more accurate.",
-        )
-
-
-sentiment_analysis_menu_var.trace_add("write", activate_warning)
 
 corpus_analysis_var.set(0)
-corpus_analysis_checkbox = tk.Checkbutton(
-    window, text="Compute & visualize corpus statistics", variable=corpus_analysis_var, onvalue=1, offvalue=0
+corpus_analysis_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window), "Compute & visualize corpus statistics", corpus_analysis_var
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, corpus_analysis_checkbox
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    corpus_analysis_checkbox,
+    row_help="Please, tick the checkbox if you wish to compute & visualize corpus statistics. This will help you "
+    "identify any document outlier in terms of number of words and, particularly relevant for the analysis of the "
+    "shape of stories, number of sentences." + inputDirTXTMsg + outputDirMsg,
 )
 
+# the three data reduction methods were three ticks, one row each: ticks in one menu, as N-grams' options (1.6.58).
+# Their IntVars stay, for run() and the tool sweep
+REDUCTION = {
+    "Hierarchical Clustering (HC)": hierarchical_clustering_var,
+    "Singular Value Decomposition (SVD)": SVD_var,
+    "Non-Negative Matrix Factorization (NMF)": NMF_var,
+}
+reduction_chosen = list(REDUCTION)
+for _var in REDUCTION.values():
+    _var.set(1)
 
-hierarchical_clustering_var.set(1)
-hierarchical_clustering_checkbox = tk.Checkbutton(
-    window, text="Hierarchical Clustering (HC)", variable=hierarchical_clustering_var, onvalue=1, offvalue=0
+
+def set_reduction(chosen):
+    for option, var in REDUCTION.items():
+        var.set(1 if option in chosen else 0)
+
+
+reduction_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+theme.label(reduction_row, "Data reduction").pack(side="left", padx=(0, 10))
+reduction_menu = theme.tick_menu(
+    reduction_row, list(REDUCTION), reduction_chosen, defaults=list(REDUCTION), command=set_reduction
 )
+reduction_menu.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, hierarchical_clustering_checkbox
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    reduction_row,
+    row_help="Please, tick in the menu the algorithms of data reduction to run on the sentiment scores (all three by "
+    "default): Hierarchical Clustering (HC), Singular Value Decomposition (SVD), Non-Negative Matrix Factorization "
+    "(NMF). None ticked runs none." + inputDirCSVMsg + outputDirMsg,
 )
 
-
-SVD_var.set(1)
-SVD_checkbox = tk.Checkbutton(
-    window, text="Singular Value Decomposition (SVD)", variable=SVD_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, SVD_checkbox
-)
-
-
-NMF_var.set(1)
-NMF_checkbox = tk.Checkbutton(
-    window, text="Non-Negative Matrix Factorization (NMF)", variable=NMF_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, NMF_checkbox
-)
-
-# RF
 best_topic_estimation_var.set(0)
-best_topic_estimation_checkbox = tk.Checkbutton(
-    window, text="Best topic estimation", variable=best_topic_estimation_var, onvalue=1, offvalue=0
-)
+best_topic_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+best_topic_estimation_checkbox = theme.checkbox(best_topic_row, "Best topic estimation", best_topic_estimation_var)
+best_topic_estimation_checkbox.pack(side="left", padx=(0, 12))
+# the reminder that popped up on the tick, as a line beside it (UI overhaul #9)
+theme.label(best_topic_row, "very slow: an hour or longer", muted=True, size=12).pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, best_topic_estimation_checkbox
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    best_topic_row,
+    row_help="Please, tick the checkbox if you wish to estimate the best number of topics providing graphical "
+    "visualization.\n\nWARNING! This function is very slow and make take an hour or longer. You can follow its "
+    "progress in command line." + inputDirCSVMsg + outputDirMsg,
 )
+
+# only what applies shows (1.6.58)
+GUI_IO_util.show_when(sentiment_analysis_var.get, [sentiment_analysis_var], sentiment_row)
+
+
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement), or "" when it can start; run() still checks the files."""
+    reduction = any(var.get() for var in REDUCTION.values()) or best_topic_estimation_var.get()
+    txt = sentiment_analysis_var.get() or corpus_analysis_var.get()
+    if not (txt or reduction):
+        return "Tick an option"
+    if txt and not GUI_util.input_main_dir_path.get():
+        return "Select a folder of txt files"
+    return ""
+
+
+GUI_util.run_requirement = run_reason
 
 
 def check_IO_requirements(inputFilename, inputDir):
@@ -915,15 +934,6 @@ def check_IO_requirements(inputFilename, inputDir):
     return Error
 
 
-# sentiment_analysis_var.trace_add('write',lambda x, y, z: check_IO_requirements(GUI_util.inputFilename.get(),GUI_util.input_main_dir_path.get()))
-# corpus_analysis_var.trace_add('write',lambda x, y, z: check_IO_requirements(GUI_util.inputFilename.get(),GUI_util.input_main_dir_path.get()))
-# hierarchical_clustering_var.trace_add('write',lambda x, y, z: check_IO_requirements(GUI_util.inputFilename.get(),GUI_util.input_main_dir_path.get()))
-# SVD_var.trace_add('write',lambda x, y, z: check_IO_requirements(GUI_util.inputFilename.get(),GUI_util.input_main_dir_path.get()))
-# NMF_var.trace_add('write',lambda x, y, z: check_IO_requirements(GUI_util.inputFilename.get(),GUI_util.input_main_dir_path.get()))
-#
-# GUI_util.inputFilename.trace_add('write',lambda x, y, z: check_IO_requirements(GUI_util.inputFilename.get(),GUI_util.input_main_dir_path.get()))
-# GUI_util.input_main_dir_path.trace_add('write',lambda x, y, z: check_IO_requirements(GUI_util.inputFilename.get(),GUI_util.input_main_dir_path.get()))
-
 videos_lookup = {"No videos available": ""}
 videos_options = "No videos available"
 
@@ -953,120 +963,6 @@ TIPS_options = (
     "Statistical measures",
 )
 
-
-def display_reminder(*args):
-    if best_topic_estimation_var.get():
-        reminders_util.checkReminder(
-            scriptName,
-            reminders_util.title_options_shape_of_stories_best_topic,
-            reminders_util.message_shape_of_stories_best_topic,
-            True,
-        )
-
-
-best_topic_estimation_var.trace_add("write", display_reminder)
-
-
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    IO_widget = (
-        "\n\nPlease, use the 'Select INPUT/OUTPUT configuration' button to select the appropriate input/output options."
-    )
-    inputFileMsg = "Please, select the csv file of merged sentiment scores to be analyzed by the data reduction algorithms to visualize the shape of stories."
-    inputDirTXTCSVMsg = "Please, select the directory where you store your TXT corpus to be analyzed or the csv files of sentiment scores.\n\nIn INPUT the algorithms expect a LARGE set of TXT files or a LARGE set of csv files of sentiment scores."
-    inputDirTXTMsg = "Please, select the directory where you store your TXT corpus to be analyzed or the csv files of sentiment scores.\n\nIn INPUT the algorithms expect a LARGE set of TXT files."
-    inputDirCSVMsg = "\n\nIn INPUT the algorithms expect a csv file containing sentiment scores for a LARGE set of documents or a directory containing a LARGE set of csv files of sentiment scores."
-    outputDirMsg = (
-        "\n\nIn OUTPUT all results of the analyses will be saved in a double subdirectory of the output directory - Shape of Stories/Last part of input directory name/sentiment_analysis_results_last part of input directory name."
-        + IO_widget
-    )
-
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            inputFileMsg + GUI_IO_util.msg_openFile,
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            inputDirTXTCSVMsg + GUI_IO_util.msg_openExplorer,
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox 'Sentiment Analysis' if you wish to run the Sentiment Analysis algorithm.\n\nIf you do want to run the algorithm, using the dropdown menu, please select the type of Sentiment Analysis algorithm you wish to use (BERT or another neural network approach recommended; spaCy uses the TextBlob dictionary)."
-        + inputDirTXTMsg
-        + outputDirMsg,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to compute & visualize corpus statistics. This will help you identify any document outlier in terms of number of words and, particularly relevant for the analysis of the shape of stories, number of sentences."
-        + inputDirTXTMsg
-        + outputDirMsg,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to run the Hierarchical Clustering algorithm of data reduction."
-        + inputDirCSVMsg
-        + outputDirMsg,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to run the SVD (Singular Value Decomposition) algorithm of data reduction."
-        + inputDirCSVMsg
-        + outputDirMsg,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to run the NMF (Non-Negative Matrix Factorization) algorithm of data reduction."
-        + inputDirCSVMsg
-        + outputDirMsg,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to estimate the best number of topics providing graphical visualization.\n\nWARNING! This function is very slow and make take an hour or longer. You can follow its progress in command line."
-        + inputDirCSVMsg
-        + outputDirMsg,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
 
 # change the value of the readMe_message
 readMe_message = (

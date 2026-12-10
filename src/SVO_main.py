@@ -16,6 +16,7 @@ if IO_libraries_util.install_all_Python_packages(GUI_util.window, "SVO main", ["
 
 import os
 import tkinter as tk
+import tkinter.filedialog
 import tkinter.messagebox as mb
 
 # to install stanfordnlp, first install
@@ -75,6 +76,8 @@ def run(package=None):
     coref_var = globals()["coref_var"].get()
     manual_coref_var = globals()["manual_coref_var"].get()
     package_var = package or globals()["package_var"].get()
+    if package_var == SVO_ALL:
+        package_var = "*"  # the code below tests for "*"
     gender_var = globals()["gender_var"].get()
     quote_var = globals()["quote_var"].get()
     filter_subjects = filter_subjects_var.get()
@@ -1145,7 +1148,8 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
 )  # to be added for full display
 
 
-GUI_label = "Graphical User Interface (GUI) for Subject-Verb-Object (SVO) Extraction & Visualization Pipeline - Extracting 4 of the 5 Ws of Narrative: Who, What, When, Where"
+# the long title set the window's width (1,330 px); the subtitle says the rest (as Coreference, batch 3)
+GUI_label = "Graphical User Interface (GUI) for Subject-Verb-Object (SVO) Extraction"
 
 # The 4 values of config_option refer to:
 #   input file
@@ -1183,35 +1187,19 @@ object_filePath = GUI_IO_util.wordLists_libPath + os.sep + "social-actor-list.cs
 
 def clear(e):
     coref_var.set(0)
-    manual_coref_checkbox.configure(state="disabled")
     manual_coref_var.set(0)
-    subjects_checkbox.configure(state="normal")
-    verbs_checkbox.configure(state="normal")
-    objects_checkbox.configure(state="normal")
-    filter_subjects_var.set(1)
-    filter_verbs_var.set(1)
-    filter_objects_var.set(0)
-    lemmatize_subjects_checkbox.configure(state="normal")
-    lemmatize_verbs_checkbox.configure(state="normal")
-    lemmatize_objects_checkbox.configure(state="normal")
-    lemmatize_subjects_var.set(0)
-    lemmatize_verbs_var.set(1)
-    lemmatize_objects_var.set(0)
+    for role, (f_var, _path, l_var) in filter_dicts.items():
+        l_var.set(1)
+        f_var.set(0 if role == "Object" else 1)
+        set_dict_path(role, os.path.join(GUI_IO_util.wordLists_libPath, DEFAULT_DICT[role]))
+    filter_fit()
     gephi_var.set(1)
     wordcloud_var.set(1)
-    google_earth_var.set(1)
-    gephi_checkbox.configure(state="normal")
-    google_earth_checkbox.configure(state="normal")
+    check_NER(True)
     compare_svo_var.set(0)
     map_characters_var.set(0)
-
-    global subject_filePath, verb_filePath, object_filePath
-
-    subject_filePath = GUI_IO_util.wordLists_libPath + os.sep + "social-actor-list.csv"
-    verb_filePath = GUI_IO_util.wordLists_libPath + os.sep + "social-action-list.csv"
-    object_filePath = GUI_IO_util.wordLists_libPath + os.sep + "social-actor-list.csv"
-    # activate_filter_dictionaries()
-
+    gender_var.set(0)
+    quote_var.set(0)
     GUI_util.clear("Escape")
 
 
@@ -1244,604 +1232,298 @@ google_earth_var = tk.IntVar()
 language = ""
 
 
-def open_GUI():
-    run_script_util.run_script("file_checker_converter_cleaner_main.py")
+# the file checker was a full-width button, and SRL a tick that only opened its window on Run (it ran no SVO): both in
+# "Open another tool", with Coreference and GIS (1.6.58, as in Parsers & annotators and NER)
+OTHER_TOOLS = {
+    "File checking & cleaning": "file_checker_converter_cleaner_main.py",
+    "Coreference Resolution": "coreference_main.py",
+    "GIS (maps of locations)": "GIS_main.py",
+}
+# the downloaded NLP Suite cannot set up SRL (it needs its own conda Python 3.8 environment)
+if not IO_libraries_util.downloaded_build():
+    OTHER_TOOLS["Semantic Role Labeling (SRL)"] = "SRL_main.py"
+other_tool_var = tk.StringVar()
+other_tool_flag = tk.IntVar()
 
 
-pre_processing_button = tk.Button(
-    window, text="Pre-processing tools (Open file checking & cleaning GUI) ", command=lambda: open_GUI()
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
+def open_other_tool(*_):
+    script = OTHER_TOOLS.get(other_tool_var.get())
+    if script:
+        run_script_util.run_script(script)
+
+
+other_tool_var.trace_add("write", open_other_tool)
+_, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
-    GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
-    pre_processing_button,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Click on the button to open the GUI",
+    list(OTHER_TOOLS),
+    other_tool_var,
+    other_tool_flag,
+    text_info="Open another tool of the NLP Suite. It opens at once, without Run.\n\nFile checking & cleaning: "
+    "utf-8 compliance of your corpus, sentence length, non-ASCII apostrophes & quotes and % to percent; non utf-8 "
+    "compliant texts are likely to lead to code breakdown.\n\nSemantic Role Labeling (SRL) identifies, for every "
+    "verb (predicate) in a sentence, WHO did WHAT to WHOM (ARG0 the Agent, ARG1 the Patient, ARG2 the Recipient, "
+    "plus Where, When, How and Why): the richer successor to SVO. It runs in its own Python 3.8 engine, set up once "
+    "per machine by running  python setup_SRL.py; the downloaded NLP Suite cannot set it up, so it is not listed "
+    "there.",
 )
+SRL_var.set(0)  # read by run(); SRL is opened from "Open another tool" now
 
-# NLP packages & languages ------------------------------------------------------------------------------------------------------
+# NLP packages & languages ------------------------------------------------------------------------------------------
 
 coref_var.set(0)
-CoRef_checkbox = tk.Checkbutton(
-    window,
-    text="Coreference Resolution, PRONOMINAL (via Stanford CoreNLP - Neural Network)",
-    variable=coref_var,
-    onvalue=1,
-    offvalue=0,
+CoRef_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "Coreference resolution first (pronominal, via Stanford CoreNLP)",
+    coref_var,
 )
-# place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     CoRef_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Tick the checkbox to run the pronominal coreference resolution and run the SVO extractor on coreferenced files",
+    row_help="Please, tick the checkbox to run the Stanford CoreNLP coreference resolution annotator (Neural Network) "
+    "and run the SVO extractor on the coreferenced files.\n\nOnly pronominal, and not nominal, coreference resolution "
+    "is implemented for four different types of PRONOUNS:\n   nominative: I, you, he/she, it, we, they;\n   "
+    "possessive: my, mine, our(s), his/her(s), their, its, yours;\n   objective: me, you, him, her, it, them;\n   "
+    "reflexive: myself, yourself, himself, herself, oneself, itself, ourselves, yourselves, themselves.\n\nFor more "
+    "packages (Stanza, BERT) use Coreference Resolution in Open another tool.",
 )
-
-# CoRef_menu_var.set("Neural Network")
-# CoRef_menu = tk.OptionMenu(window, CoRef_menu_var, 'Deterministic', 'Statistical', 'Neural Network')
-# y_multiplier_integer = GUI_IO_util.placeWidget(window,GUI_IO_util.SVO_2nd_column, y_multiplier_integer, CoRef_menu)
 
 manual_coref_var.set(0)
-manual_coref_checkbox = tk.Checkbutton(
-    window, text="Manually edit coreferenced document ", variable=manual_coref_var, onvalue=1, offvalue=0
-)
+# indented inside its frame, not at the indented x: a narrow row alone at that x let the wide rows spread their width
+# over the columns before it, which pushed every row right
+manual_coref_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+manual_coref_checkbox = theme.checkbox(manual_coref_row, "Manually edit the coreferenced document", manual_coref_var)
+manual_coref_checkbox.pack(side="left", padx=(28, 0))
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.labels_x_indented_coordinate,
+    GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
-    manual_coref_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Tick the checkbox to manually edit a coreferenced file fixing missed (or wrongly) coreferenced pronouns\nManual coreference is available only when coreferencing a single input document",
+    manual_coref_row,
+    row_help="Please, tick the checkbox if you wish to resolve manually cases of unresolved or wrongly resolved "
+    "coreferences.\n\nThe row shows for a single INPUT file, not a directory. You can always use the Coreference "
+    "Resolution GUI to\n   1. open a merged coreferenced file;\n   2. split merged coreferenced files.",
 )
 
 
 def activateCoRefOptions(*args):
-    if coref_var.get() == 1:
-        # CoRef_menu.configure(state='normal')
-        if input_main_dir_path.get() != "":
-            reminders_util.checkReminder(
-                scriptName, reminders_util.title_options_CoreNLP_coref, reminders_util.message_CoreNLP_coref, True
-            )
-            manual_coref_var.set(0)
-            manual_coref_checkbox.configure(state="disabled")
-        else:
-            manual_coref_checkbox.configure(state="normal")
-            manual_coref_var.set(1)
-        # manual_Coref_checkbox.configure(state='disabled')
+    # manual editing only for a single file: ticked with coreference, as before; hidden for a corpus (1.6.58)
+    if coref_var.get() == 1 and input_main_dir_path.get() == "":
+        manual_coref_var.set(1)
     else:
-        manual_coref_checkbox.configure(state="disabled")
         manual_coref_var.set(0)
+    if coref_var.get() == 1 and input_main_dir_path.get() != "":
+        reminders_util.checkReminder(
+            scriptName, reminders_util.title_options_CoreNLP_coref, reminders_util.message_CoreNLP_coref, True
+        )
 
 
 coref_var.trace_add("write", activateCoRefOptions)
-
-activateCoRefOptions()
-
-
-def changed_filename(tracedInputFile):
-    activateCoRefOptions()
-
-
-GUI_util.input_main_dir_path.trace_add("write", lambda x, y, z: changed_filename(GUI_util.input_main_dir_path.get()))
+GUI_util.input_main_dir_path.trace_add(
+    "write", lambda *_: manual_coref_var.set(0) if input_main_dir_path.get() else None
+)
 # must trace on input_main_dir_path, rather than inputFilename,
 #   because inputFilename is set BEFORE input_main_dir_path in GUI_util and it is not up-to-date
+GUI_IO_util.show_when(
+    lambda: coref_var.get() and not input_main_dir_path.get(), [coref_var, input_main_dir_path], manual_coref_row
+)
 
+# "*" read "All three parsers": run() still reads "*" (1.6.58)
+SVO_ALL = "All three parsers (and compare them)"
+SVO_PACKAGES = [SVO_ALL, "spaCy", "Stanford CoreNLP", "Stanza", "OpenIE (via Stanford CoreNLP)"]
 package_var.set("Stanford CoreNLP")
-package_lb = tk.Label(window, text="SVO package")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, package_lb, True
-)
-
-package_menu = tk.OptionMenu(
-    window, package_var, "*", "spaCy", "Stanford CoreNLP", "Stanza", "OpenIE (via Stanford CoreNLP)"
-)
-# place widget with hover-over info
+package_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+theme.label(package_row, "SVO package").pack(side="left", padx=(0, 10))
+package_menu = theme.menu_button(package_row, SVO_PACKAGES, package_var)
+package_menu.pack(side="left", padx=(0, 12))
+# what the popups said (all parsers: very slow; a language other than English), as a line beside the menu
+package_note = theme.label(package_row, "", muted=True, size=12)
+package_note.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.open_S_dictionary,
+    GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
-    package_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_S_dictionary,
-    "Use the dropdown menu to select the NLP package you wish to use to extract SVO information from your corpus.\nYour package selection is independent of the NLP package currently selected in Setup.\n\nSelecting * will run all three main parsers (spaCy, Stanford CoreNLP, Stanza) on your corpus and automatically compare the SVO results across parsers. This may take a long time.",
+    package_row,
+    row_help="Please, using the dropdown menu, select the NLP package to be used to extract SVOs from your corpus.\n"
+    "Your package selection is independent of the NLP package currently selected in Setup.\n\nAll three parsers "
+    "runs spaCy, Stanford CoreNLP and Stanza on your corpus and automatically compares the SVO results across all "
+    "pairs of parsers. This may take a very long time depending on corpus size.\n\nThe SVO extraction is rule "
+    "based, on the Part-Of-Speech values of the English language: use it with caution for other languages.",
 )
 
-
-def activate_filter_dictionaries(lemmatize_var, filter_var, dict_path_var, filter_object):
-    if not lemmatize_var.get():
-        if filter_var.get():
-            mb.showwarning(
-                title="Warning",
-                message="The 'Filter "
-                + filter_object
-                + "' checkbox will be ticked off since the filter algorithms require lemmatized words in input.",
-            )
-            filter_var.set(0)
-            dict_path_var.set("")
-    elif filter_var.get():
-        if "Subject" in filter_object or "Object" in filter_object:
-            dict_path_var.set("social-actor-list.csv")
-        else:  # verbs
-            dict_path_var.set("social-action-list.csv")
+# Subjects, Verbs, Objects: one row each, with its Lemmatize and Filter ticks and its dictionary, in place of a 3 x 3
+# grid of ticks and file fields under three headers (1.6.58)
+filter_dicts = {
+    "Subject": [filter_subjects_var, subjects_dict_path_var, lemmatize_subjects_var],
+    "Verb": [filter_verbs_var, verbs_dict_path_var, lemmatize_verbs_var],
+    "Object": [filter_objects_var, objects_dict_path_var, lemmatize_objects_var],
+}
+DEFAULT_DICT = {"Subject": "social-actor-list.csv", "Verb": "social-action-list.csv", "Object": "social-actor-list.csv"}
 
 
-def getDictFile(lemma_checkbox_var, filter_checkbox_var, dict_path_var, checkbox_value, dictFile):
+def set_dict_path(role, path):
     global subject_filePath, verb_filePath, object_filePath
-    error = False
-
-    if "English" not in str(language_list):
-        mb.showwarning(
-            title="Warning",
-            message="The filter functions are available only for the English language. Words in MWE, except entitymentions, are _ separated."
-            "\n\nYour current language list is: "
-            + str(language_list)
-            + "\n\nYou can use the Setup dropdown menu at the bottom of this GUI to select a different language.",
-        )
-        filter_checkbox_var.set(0)
-        return
-    if not lemma_checkbox_var:
-        mb.showwarning(
-            title="Warning",
-            message='You must first tick the "Lemmatize '
-            + dictFile
-            + '" checkbox, since filter algorithms are based on lemmatized words.',
-        )
-        error = True
-    filePath = ""
-    if checkbox_value:
-        if not error:
-            if dictFile == "Subject" or dictFile == "Object":
-                filePath = "social-actor-list.csv"
-            elif dictFile == "Verb":
-                filePath = "social-action-list.csv"
-        else:
-            if dictFile == "Subject":
-                filter_subjects_var.set(0)
-            elif dictFile == "Verb":
-                filter_verbs_var.set(0)
-            if dictFile == "Object":
-                filter_objects_var.set(0)
-            return
-        # elif dictFile == 'Subject' or dictFile == 'Object':
-        #     filePath = 'social-actor-list.csv'
-        initialFolder = GUI_IO_util.wordLists_libPath
-        filePath = tk.filedialog.askopenfilename(
-            title="Select INPUT csv " + dictFile + " dictionary filter file",
-            initialdir=initialFolder,
-            filetypes=[("csv files", "*.csv")],
-        )
-    if len(filePath) == 0:
-        if dictFile == "Subject":
-            filter_subjects_var.set(0)
-        elif dictFile == "Verb":
-            filter_verbs_var.set(0)
-        if dictFile == "Object":
-            filter_objects_var.set(0)
+    if role == "Subject":
+        subject_filePath = path
+    elif role == "Verb":
+        verb_filePath = path
     else:
-        filePath = os.path.basename(os.path.normpath(filePath))
-    if dictFile == "Subject":
-        subject_filePath = GUI_IO_util.wordLists_libPath + os.sep + filePath
-    elif dictFile == "Verb":
-        verb_filePath = GUI_IO_util.wordLists_libPath + os.sep + filePath
-    elif dictFile == "Object":
-        object_filePath = GUI_IO_util.wordLists_libPath + os.sep + filePath
-    dict_path_var.set(filePath)
+        object_filePath = path
+    filter_dicts[role][1].set(path)
 
 
-# a header over each of the three Lemmatize/Filter groups, which did not say what they were for (future-work, UI
-# overhaul #12)
-for header_text, header_x in (
-    ("Subjects", GUI_IO_util.labels_x_coordinate),
-    ("Verbs", GUI_IO_util.open_reminders_x_coordinate),
-    ("Objects", GUI_IO_util.run_button_x_coordinate),
-):
-    header_lb = tk.Label(window, text=header_text, font=GUI_IO_util.heading_font())
-    GUI_IO_util.placeWidget(
-        window, header_x, y_multiplier_integer, header_lb, True, True, False, False, 90, header_x, ""
+def choose_dict(role):
+    """Another dictionary for a role's filter (it took ticking its Filter twice)."""
+    path = tk.filedialog.askopenfilename(
+        title="Select INPUT csv " + role + " dictionary filter file",
+        initialdir=GUI_IO_util.wordLists_libPath,
+        filetypes=[("csv files", "*.csv")],
     )
-y_multiplier_integer = y_multiplier_integer + 1
+    if path:
+        set_dict_path(role, path)
+        filter_dicts[role][0].set(1)
 
-lemmatize_subjects_var.set(1)
-lemmatize_subjects_checkbox = tk.Checkbutton(
-    window,
-    text="Lemmatize",
-    variable=lemmatize_subjects_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_filter_dictionaries(
-        lemmatize_subjects_var, filter_subjects_var, subjects_dict_path_var, "Subject"
-    ),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    lemmatize_subjects_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "When lemmatizing subjects, WordNet will be used to aggregate subjects into top synsets noun categories",
-)
 
-filter_subjects_var.set(1)
-subjects_checkbox = tk.Checkbutton(
-    window,
-    text="Filter",
-    variable=filter_subjects_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: getDictFile(
-        lemmatize_subjects_var.get(), filter_subjects_var, subjects_dict_path_var, filter_subjects_var.get(), "Subject"
-    ),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.filter_S,
-    y_multiplier_integer,
-    subjects_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Filter subjects list EXCLUDING subjects that are not social actors. When S and V and O filters are selected all conditions must be met.\nThe option for filtering subjects via WordNet for social actors is available only for the English language. Words in MWE, except entitymentions, are _ separated.\nBut you can choose a different special-purpose file. Just tick the checkbox twice.",
-)
+role_rows = {}
+filter_checkboxes = {}
+lemmatize_checkboxes = {}
+ROLE_HELP = {
+    "Subject": "When lemmatizing subjects, WordNet will be used to aggregate subjects into top synsets noun categories."
+    "\n\nFilter subjects list EXCLUDING subjects that are not social actors. When S and V and O filters are selected "
+    "all conditions must be met. By default the filter is social-actor-list.csv, created via WordNet with the "
+    "keywords act, group, person and saved in the 'lib/wordLists' subfolder.",
+    "Verb": "When lemmatizing verbs, WordNet will be used to aggregate verbs into top synsets verb categories.\n\n"
+    "Filter verbs list EXCLUDING verbs that are not social actions. When S and V and O filters are selected all "
+    "conditions must be met. By default the filter is social-action-list.csv, in the 'lib/wordLists' subfolder.",
+    "Object": "When lemmatizing objects, WordNet will be used to aggregate objects into top synsets noun categories."
+    "\n\nFilter objects list EXCLUDING objects that are not social actors. When S and V and O filters are selected "
+    "all conditions must be met. Objects share the subjects' dictionary, social-actor-list.csv, by default; the "
+    "filter is off by default.",
+}
+for _role, _lemma_default, _filter_default in (("Subject", 1, 1), ("Verb", 1, 1), ("Object", 1, 0)):
+    _filter_var, _path_var, _lemma_var = filter_dicts[_role]
+    _lemma_var.set(_lemma_default)
+    _filter_var.set(_filter_default)
+    set_dict_path(_role, os.path.join(GUI_IO_util.wordLists_libPath, DEFAULT_DICT[_role]))
+    _row = theme.row_frame(GUI_IO_util.tool_parent(window))
+    _name = theme.label(_row, _role + "s")
+    _name.configure(width=70, anchor="w")
+    _name.pack(side="left", padx=(0, 6))
+    lemmatize_checkboxes[_role] = theme.checkbox(_row, "Lemmatize", _lemma_var)
+    lemmatize_checkboxes[_role].pack(side="left", padx=(0, 12))
+    filter_checkboxes[_role] = theme.checkbox(_row, "Filter with", _filter_var)
+    filter_checkboxes[_role].pack(side="left", padx=(0, 8))
+    _field = theme.file_field(_row, _path_var)
+    # the name only: every dictionary is in lib/wordLists, and "in ~/…/lib/wordLists" made the window 971 px wide;
+    # the whole path shows on pointing at it
+    _field.where.pack_forget()
+    _field.pack(side="left", padx=(0, 8))
+    theme.button(_row, "Other…", command=lambda r=_role: choose_dict(r)).pack(side="left")
+    role_rows[_role] = _row
+    y_multiplier_integer = GUI_IO_util.placeWidget(
+        window,
+        GUI_IO_util.labels_x_coordinate,
+        y_multiplier_integer,
+        _row,
+        row_help=ROLE_HELP[_role] + "\n\nThe filter needs lemmatized words: Filter is greyed while Lemmatize is "
+        "unticked. The filters are available only for the English language. Words in MWE, except entitymentions, are "
+        "_ separated.\n\nThe dictionary's name shows beside Filter; point at it for the whole path, and its ↗ opens "
+        "it. Other… chooses another dictionary." + GUI_IO_util.msg_Esc,
+    )
 
-# setup a button to open Windows Explorer on the subjects file
-openInputFile_subjects_button = theme.open_button(
-    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, subject_filePath)
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.open_S_dictionary,
-    y_multiplier_integer,
-    openInputFile_subjects_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate + 140,
-    "Open csv file containing SUBJECT filters",
-)
 
-lemmatize_verbs_var.set(1)
-lemmatize_verbs_checkbox = tk.Checkbutton(
-    window,
-    text="Lemmatize",
-    variable=lemmatize_verbs_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_filter_dictionaries(lemmatize_verbs_var, filter_verbs_var, verbs_dict_path_var, "Verb"),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.open_reminders_x_coordinate,
-    y_multiplier_integer,
-    lemmatize_verbs_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_reminders_x_coordinate,
-    "When lemmatizing verbs, WordNet will be used to aggregate verbs into top synsets verb categories",
-)
+def filter_fit(*_):
+    """Filter needs Lemmatize and English: greyed and unticked otherwise (it warned in a popup)."""
+    english = "English" in str(language_list) or not language_list
+    for role, (f_var, _p, l_var) in filter_dicts.items():
+        ok = bool(l_var.get()) and english
+        try:
+            filter_checkboxes[role].configure(state="normal" if ok else "disabled")
+        except tk.TclError:
+            return
+        if not ok and f_var.get():
+            f_var.set(0)
 
-filter_verbs_var.set(1)
-verbs_checkbox = tk.Checkbutton(
-    window,
-    text="Filter",
-    variable=filter_verbs_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: getDictFile(
-        lemmatize_verbs_var.get(), filter_verbs_var, verbs_dict_path_var, filter_verbs_var.get(), "Verb"
-    ),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.filter_V,
-    y_multiplier_integer,
-    verbs_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_TIPS_x_coordinate,
-    "Filter verbs list EXCLUDING verbs that are not social actions. When S and V and O filters are selected all conditions must be met.\nThe option for filtering verbs for social actions via WordNet is available only for the English language. Words in MWE are _ separated.\nBut you can choose a different special-purpose file. Just tick the checkbox twice.",
-)
 
-# setup a button to open Windows Explorer on the verbs file
-openInputFile_verbs_button = theme.open_button(
-    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, verb_filePath)
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.open_V_dictionary,
-    y_multiplier_integer,
-    openInputFile_verbs_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate + 520,
-    "Open csv file containing VERB filters",
-)
+for _f_var, _p, _l_var in filter_dicts.values():
+    _l_var.trace_add("write", filter_fit)
 
-lemmatize_objects_var.set(1)
-lemmatize_objects_checkbox = tk.Checkbutton(
-    window,
-    text="Lemmatize",
-    variable=lemmatize_objects_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_filter_dictionaries(
-        lemmatize_objects_var, filter_objects_var, objects_dict_path_var, "Object"
-    ),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.run_button_x_coordinate,
-    y_multiplier_integer,
-    lemmatize_objects_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_TIPS_x_coordinate,
-    "When lemmatizing objects, WordNet will be used to aggregate objects into top synsets noun categories",
-)
-
-filter_objects_var.set(0)
-objects_checkbox = tk.Checkbutton(
-    window,
-    text="Filter",
-    variable=filter_objects_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: getDictFile(
-        lemmatize_objects_var.get(), filter_objects_var, objects_dict_path_var, filter_objects_var.get(), "Object"
-    ),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.filter_O,
-    y_multiplier_integer,
-    objects_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_TIPS_x_coordinate,
-    "Filter objects list EXCLUDING objects that are not social actors. When S and V and O filters are selected all conditions must be met.\nThe option for filtering objects for social actors via WordNet is available only for the English language. Words in MWE, except entitymentions, are _ separated.\nBut you can choose a different special-purpose file. Just tick the checkbox twice.",
-)
-
-# setup a button to open Windows Explorer on the objects file
-openInputFile_objects_button = theme.open_button(
-    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, object_filePath)
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.open_O_dictionary,
-    y_multiplier_integer,
-    openInputFile_objects_button,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.run_button_x_coordinate,
-    "Open csv file containing OBJECT filters",
-)
-
-# subjects_dict_path_var.set(os.path.join(GUI_IO_util.wordLists_libPath, 'social-actor-list.csv'))
-subjects_dict_path_var.set("social-actor-list.csv")
-subjects_dict_entry = theme.file_field(GUI_IO_util.tool_parent(window), subjects_dict_path_var)
-
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    subjects_dict_entry,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "The complete path of the subject social actor list is "
-    + subject_filePath
-    + "\nTick twice the checkbox 'Filter Subject' to select a different file.",
-)
-
-# verbs_dict_path_var.set(os.path.join(GUI_IO_util.wordLists_libPath, 'social-action-list.csv'))
-verbs_dict_path_var.set("social-action-list.csv")
-verbs_dict_entry = theme.file_field(GUI_IO_util.tool_parent(window), verbs_dict_path_var)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.open_reminders_x_coordinate,
-    y_multiplier_integer,
-    verbs_dict_entry,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_reminders_x_coordinate,
-    "The complete path of the verb social action list is "
-    + verb_filePath
-    + "\nTick twice the checkbox 'Filter Verb' to select a different file.",
-)
-
-objects_dict_path_var.set("")
-objects_dict_entry = theme.file_field(GUI_IO_util.tool_parent(window), objects_dict_path_var)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.run_button_x_coordinate,
-    y_multiplier_integer,
-    objects_dict_entry,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_reminders_x_coordinate,
-    "The complete path of the object social actor list is "
-    + object_filePath
-    + "\nTick twice the checkbox 'Filter Object' to select a different file.",
-)
-
+# gender and quote/speaker: CoreNLP and English only (popups said so; a pick of either switched the package)
+annotators_row = theme.row_frame(GUI_IO_util.tool_parent(window))
 gender_var.set(0)
-gender_checkbox = tk.Checkbutton(
-    window,
-    text="S & O gender (via CoreNLP)",
-    variable=gender_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_annotator("gender"),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    gender_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "The neural network gender annotator is available only via Stanford CoreNLP and for the English language only",
-)
-
+gender_checkbox = theme.checkbox(annotators_row, "S & O gender (via CoreNLP)", gender_var)
+gender_checkbox.pack(side="left", padx=(0, 18))
 quote_var.set(0)
-quote_checkbox = tk.Checkbutton(
-    window,
-    text="S & O quote/speaker (via CoreNLP)",
-    variable=quote_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_annotator("quote"),
-)
-# place widget with hover-over info
+quote_checkbox = theme.checkbox(annotators_row, "S & O quote/speaker (via CoreNLP)", quote_var)
+quote_checkbox.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.open_reminders_x_coordinate,
+    GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
-    quote_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.SVO_2nd_column,
-    "The neural network quote annotator is available only via Stanford CoreNLP",
+    annotators_row,
+    row_help="Please, tick the S & O gender checkbox if you wish to run Stanford CoreNLP neural network gender "
+    "annotator to extract the gender (female, male) for every Subject and Object extracted by the SVO script.\n\n"
+    "Tick the S & O quote/speaker checkbox if you wish to run Stanford CoreNLP neural network quote annotator to "
+    "extract the speaker involved in direct discourse for every Subject and Object extracted by the SVO script.\n\n"
+    "THE GENDER AND QUOTE/SPEAKER ANNOTATORS ARE AVAILABLE FOR STANFORD CORENLP AND ENGLISH LANGUAGE ONLY: ticking "
+    "either sets the SVO package to Stanford CoreNLP, and both are greyed for another language.",
 )
 
 
-def activate_annotator(annotator_type):
-    # gender/quote are byproducts of the Stanford CoreNLP parse (English only).
-    if "English" not in str(language_list):
-        mb.showwarning(
-            title="Warning", message="The " + annotator_type + " annotator is only available for the English language."
-        )
-        if annotator_type == "gender":
-            gender_var.set(0)
-        elif annotator_type == "quote":
-            quote_var.set(0)
-        return
-    if package_var.get() != "Stanford CoreNLP":
-        # Instead of forcing the user to change the package in Setup and retry, switch the SVO package to
-        # Stanford CoreNLP right here (visible in the dropdown). gender/quote need the CoreNLP parse; the
-        # run's CoreNLP path warns if CoreNLP itself is not installed.
-        # Use a modal dialog (not a timed_alert): if the user clicks RUN within the countdown, the blocking
-        # run freezes the Tkinter event loop and the timed alert can never auto-close (it lingers at 0).
-        mb.showinfo(
-            title="Using Stanford CoreNLP",
-            message="The "
-            + annotator_type
-            + " annotator runs only via Stanford CoreNLP.\n\nThe SVO package has been switched to Stanford CoreNLP for this run.",
-        )
+def activate_annotator(*_):
+    # gender/quote are byproducts of the Stanford CoreNLP parse: the package follows (it said so in a popup)
+    if (gender_var.get() or quote_var.get()) and package_var.get() != "Stanford CoreNLP":
         package_var.set("Stanford CoreNLP")
 
 
-SRL_var.set(0)
-SRL_checkbox = tk.Checkbutton(
-    window, text="Semantic Role Labeling (SRL) (Open GUI)", variable=SRL_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.run_button_x_coordinate, y_multiplier_integer, SRL_checkbox
-)
-# the downloaded NLP Suite cannot set up SRL (it needs its own conda Python 3.8 environment)
-SRL_checkbox.configure(state="disabled" if IO_libraries_util.downloaded_build() else "normal")
+gender_var.trace_add("write", activate_annotator)
+quote_var.trace_add("write", activate_annotator)
+
+# Visualizations -----------------------------------------------------------------------------------------------------
 
 gephi_var.set(1)
-gephi_checkbox = tk.Checkbutton(window, text="Visualize SVO relations ", variable=gephi_var, onvalue=1, offvalue=0)
-# place widget with hover-over info
+gephi_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window), "Visualize SVO relations (networks, charts and a wordcloud)", gephi_var
+)
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     gephi_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "When filtering subjects/verbs/objects, Gephi network graphs will be produced for both unfiltered and filtered SVOs and saved respectively in the SVO and SVO_filtered subdirectories.\nSankey graphs display only top 10 Subject (S), 20 Verb (V), 20 Object (O). Sunburst and Treemap charts display top 15 values. To change these default values, use the Data visualization GUI.\n"
-    "When lemmatizing, network graphs will also be produced for lemmatized unfiltered and filtered SVOs and saved in the WordNet subdirectory.",
+    row_help="Please, tick the checkbox to visualize SVO relations in Gephi and Sankey network graphs, Sunburst and "
+    "Treemap charts, and a wordcloud (Subjects in red; Verbs in blue; Objects in green).\n\nSankey graphs display "
+    "only top 10 Subject (S), 20 Verb (V), 20 Object (O); Sunburst and Treemap charts display only top 15 values. To "
+    "change these default values, use the Data visualization GUI.\n\nWhen filtering subjects/verbs/objects, Gephi "
+    "network graphs will be produced for both unfiltered and filtered SVOs and saved respectively in the SVO and "
+    "SVO_filtered subdirectories. When lemmatizing, network graphs will also be produced for lemmatized unfiltered and "
+    "filtered SVOs and saved in the WordNet subdirectory.",
 )
-
 # 'Visualize SVO relations in wordcloud' checkbox removed: conflated into the single 'Visualize SVO
 # relations' checkbox above, which now drives both the network graphs and the wordcloud (see run()).
 wordcloud_var.set(1)
 
+google_earth_var.set(0)
+where_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+google_earth_checkbox = theme.checkbox(where_row, "Visualize Where (maps of the locations)", google_earth_var)
+google_earth_checkbox.pack(side="left", padx=(0, 12))
+where_note = theme.label(where_row, "", muted=True, size=12)
+where_note.pack(side="left")
+y_multiplier_integer = GUI_IO_util.placeWidget(
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    where_row,
+    row_help="Visualize GIS maps as pin and heat maps. Google Earth Pro and Google Maps will be used as mapping "
+    "software if you have obtained a free Google API key. Otherwise, Python folium will be used.\nRead the TIPS file "
+    "'Google API Key' on how to get the API key.\nMaps are exported to the SVO subdirectory only, whether filtering "
+    "or lemmatizing to avoid missing locations.\n\nThe maps need the NER annotator: the checkbox is greyed when the "
+    "package has none for the corpus language.",
+)
+
 
 def check_NER(first_time=False):
+    """Grey the maps when the package has no NER for the language (a popup said so on the tick)."""
     import Stanza_util
 
     NER_available = True
@@ -1855,133 +1537,70 @@ def check_NER(first_time=False):
             # a language Stanza does not have, or its language list could not be downloaded (a new install
             # without internet): the window used to crash as it opened. RUN says which (Stanza_annotate).
             NER_available = False
-    # in spaCy all annotators ara always available
-    # if package_var.get() == 'spaCy':
-    #     import spaCy_util
-    #     NER_available = spaCy_util.check_spaCy_annotator_availability(['NER'], [language], silent=True)
+    # in spaCy all annotators are always available
+    try:
+        google_earth_checkbox.configure(state="normal" if NER_available else "disabled")
+        where_note.configure(text="" if NER_available else "no NER for " + package_var.get() + " in " + str(language))
+    except tk.TclError:
+        return
     if not NER_available:
         google_earth_var.set(0)
-        if not first_time:
-            mb.showwarning(
-                title="Warning",
-                message="The visualization of locations in Google Earth Pro and Google Maps requires the NER annotator."
-                "\n\nThe NER annotator is not available for "
-                + package_var.get()
-                + " and the "
-                + str(language)
-                + " language."
-                "\n\nLocations cannot be extracted from your input document(s) and visualized as maps.",
-            )
     elif first_time:
         google_earth_var.set(1)
 
 
-google_earth_var.set(0)
-google_earth_checkbox = tk.Checkbutton(
-    window,
-    text="Visualize Where (via Google Earth Pro & Google Maps)",
-    variable=google_earth_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: check_NER(),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.open_reminders_x_coordinate,
-    y_multiplier_integer,
-    google_earth_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Visualize GIS maps as pin and heat maps. Google Earth Pro and Google Maps will be used as mapping software if you have obtained a free Google API key. Otherwise, Python folium will be used.\n"
-    "Read the TIPS file 'Google API Key' on how to get the API key.\nMaps are exported to the SVO subdirectory only, whether filtering or lemmatizing to avoid missing locations.",
-)
 map_characters_var = tk.IntVar()
-map_characters_checkbox = tk.Checkbutton(
-    window, text="MAP S(ubjects) moving in time and space", variable=map_characters_var, onvalue=1, offvalue=0
+map_characters_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window), "Map S(ubjects) moving in time and space", map_characters_var
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     map_characters_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Produce an animated map showing how SVO subjects (social actors) move across locations over the course of the narrative.\n"
-    "Uses the Subject (S) column as the moving entity and the Location column from the SVO output to track movement.\n"
-    "Unlike the GIS NER approach, this captures common-noun actors (e.g., 'the mob', 'soldiers') not just proper names.",
+    row_help="Produce an animated map showing how SVO subjects (social actors) move across locations over the course "
+    "of the narrative.\nUses the Subject (S) column as the moving entity and the Location column from the SVO output "
+    "to track movement.\nUnlike the GIS NER approach, this captures common-noun actors (e.g., 'the mob', 'soldiers') "
+    "not just proper names." + GUI_IO_util.msg_Esc,
 )
 compare_svo_var = tk.IntVar()
-compare_svo_checkbox = tk.Checkbutton(
-    window, text="Compare SVO results across parsers", variable=compare_svo_var, onvalue=1, offvalue=0
+compare_svo_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window), "Compare the SVO results of two parsers (two csv files)", compare_svo_var
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     compare_svo_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Compare two SVO csv files produced by different parsers (e.g., CoreNLP vs Stanza). Produces a summary of triple overlap and a list of differences.",
+    row_help="Please, tick the checkbox to compare two existing SVO csv files produced by different NLP packages "
+    "(e.g., CoreNLP vs Stanza vs spaCy).\n\nWhen you click RUN with this option checked, two file dialogs will "
+    "prompt you to select the first SVO csv file (e.g., from CoreNLP) and the second SVO csv file (e.g., from "
+    "Stanza).\n\nThe comparison produces a summary csv of triple overlap and a list of differences."
+    + GUI_IO_util.msg_Esc,
 )
 
 
-def activateFilters(*args):
-    if package_var.get() == "*":
-        answer = mb.askyesno(
-            title="Run all parsers",
-            message="Selecting * will run all three main parsers (spaCy, Stanford CoreNLP, Stanza) on your corpus and automatically compare the SVO results.\n\nThis may take a very long time depending on corpus size.\n\nAre you sure you want to continue?",
-            default="no",
-        )
-        if not answer:
-            package_var.set("Stanford CoreNLP")
-            return
-
-    if language != "English":
-        filter_subjects_var.set(0)
-        filter_verbs_var.set(0)
-        filter_objects_var.set(0)
-        # subjects_checkbox.configure(state='disabled')
-        # verbs_checkbox.configure(state='disabled')
-        # objects_checkbox.configure(state='disabled')
+def package_fit(*_):
+    """The note beside the package menu, the maps' NER, and what CoreNLP-only options keep (1.6.58)."""
+    english = language in ("", "English")
+    if package_var.get() == SVO_ALL:
+        note = "very slow: runs the three parsers"
+    elif not english:
+        note = "rule based, for English: use with caution"
+    else:
+        note = ""
+    try:
+        package_note.configure(text=note)
+    except tk.TclError:
         return
-
-    if package_var.get() != "":
-        subjects_checkbox.configure(state="normal")
-        verbs_checkbox.configure(state="normal")
-        objects_checkbox.configure(state="normal")
-    if package_var.get() == "":
-        filter_subjects_var.set(0)
-        filter_verbs_var.set(0)
-        filter_objects_var.set(0)
-
-        activate_filter_dictionaries()
-
-        subjects_checkbox.configure(state="disabled")
-        verbs_checkbox.configure(state="disabled")
-        objects_checkbox.configure(state="disabled")
-        gephi_var.set(0)
-        wordcloud_var.set(0)
-        google_earth_var.set(0)
-        gephi_checkbox.configure(state="disabled")
-        google_earth_checkbox.configure(state="disabled")
+    # leaving CoreNLP turns gender and quote off: they come from its parse
+    if package_var.get() != "Stanford CoreNLP":
+        gender_var.set(0)
+        quote_var.set(0)
+    check_NER()
 
 
-package_var.trace_add("write", activateFilters)
-
-activateFilters()
+package_var.trace_add("write", package_fit)
 
 videos_lookup = {"SVO": "https://www.youtube.com/watch?v=QsMD6Kqpjas"}
 videos_options = "SVO"
@@ -2042,145 +1661,6 @@ TIPS_options = (
 )  # , 'Java download install run'
 
 
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if IO_setup_display_brief == False:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            "Please, select either a txt file to be analyzed and extract SVO triplets from it, or a csv file of previously extracted SVOs if all you want to do is to visualize the previously computed results."
-            + GUI_IO_util.msg_openFile,
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_corpusData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click on the 'Pre-processing tools' button to open the GUI where you will be able to perform a variety of\n   file checking options (e.g., utf-8 encoding compliance of your corpus or sentence length);\n   file cleaning options (e.g., convert non-ASCII apostrophes & quotes and % to percent).\n\nNon utf-8 compliant texts are likely to lead to code breakdown in various algorithms.\n\nASCII apostrophes & quotes (the slanted punctuation symbols of Microsoft Word), will not break any code but they will display in a csv document as weird characters.\n\n% signs will lead to code breakdon of Stanford CoreNLP.\n\nSentences without an end-of-sentence marker (. ! ?) in Stanford CoreNLP will be processed together with the next sentence, potentially leading to very long sentences.\n\nSentences longer than 70 or 100 words may pose problems to Stanford CoreNLP (the average sentence length of modern English is 20 words). Please, read carefully the TIPS_NLP_Stanford CoreNLP memory issues.pdf."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to run the Stanford CoreNLP coreference resolution annotator using the Neural Network approach.\n\nOnly pronominal, and not nominal, coreference resolution is implemented for four different types of PRONOUNS:\n   nominative: I, you, he/she, it, we, they;\n   possessive: my, mine, our(s), his/her(s), their, its, yours;\n   objective: me, you, him, her, it, them;\n   reflexive: myself, yourself, himself, herself, oneself, itself, ourselves, yourselves, themselves.\n\nPlease, BE PATIENT. Depending upon size and number of documents to be coreferenced the algorithm may take a long a time.\n\nIn INPUT the algorithm expects a single txt file or a directory of txt files.\n\nIn OUTPUT the algorithm will produce txt-format copies of the same input txt files but co-referenced."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to resolve manually cases of unresolved or wrongly resolved coreferences.\n\nThe option is not available when processing a directory of files. You can always use the 'coreference_main' GUI to\n   1. open a merged coreferenced file;\n   2. split merged coreferenced files.\n\nIf manual edit is selected, the script will also display a split-screen file for manual editing. On the left-hand side, pronouns cross-referenced by CoreNLP are tagged in YELLOW; pronouns NOT cross-referenced by CoreNLP are tagged in BLUE. On the right-hand side, pronouns cross-referenced by CoreNLP are tagged in RED, with the pronouns replaced by the referenced nouns.\n\nMANUAL EDITING REQUIRES A LOT OF MEMORY SINCE BOTH ORIGINAL AND CO-REFERENCED FILE ARE BROUGHT IN MEMORY. DEPENDING UPON FILE SIZES, YOU MAY NOT HAVE ENOUGH MEMORY FOR THIS STEP."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, using the dropdown menu, select the NLP package to be used to extract SVOs from your corpus.\nYour package selection is independent of the NLP package currently selected in Setup.\n\nSelecting * will run all three main parsers (spaCy, Stanford CoreNLP, Stanza) on your corpus and automatically compare the SVO results across all pairs of parsers. This may take a very long time depending on corpus size.\n\nThe comparison produces:\n  1. A summary csv with triple overlap percentage (Jaccard), unique triple counts, and recall rates.\n  2. A differences csv listing all (S, V, O) triples found by one parser but not the other.\n  3. A shared csv listing all triples found by both parsers.\n\nIMPORTANT: Do not expect a perfect match across parsers. Different NLP packages build different dependency trees from the same sentence, so they will naturally extract different SVO triples. A low overlap rate does not necessarily mean one parser is wrong; it reflects genuine differences in how each parser analyzes syntax. The comparison is meant to highlight the differences for manual review, not to produce a pass/fail score.\n\nYou can also compare any two existing SVO csv files using the 'Compare SVO results' checkbox below. When you tick that checkbox and click RUN, two file dialogs will prompt you to select the first and second SVO csv files to compare."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "The three groups of options below are for the Subjects, the Verbs and the Objects of the SVO triplets: "
-        "lemmatize each and filter it with a dictionary." + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the 'Lemmatize' checkboxes to produce lemmatized subjects, verbs, or objects. When SVOs are lemmatized, the algorithm will aggregate the Subjects and Objects (nouns) and Verbs (verbs) into WordNet top synset categories (e.g., 'run' into 'motion').\n\nTick the 'Filter' checkboxes to filter all SVO extracted triplets for Subjects, Verbs, and Objects via dictionary filter files.\n\nDictionary filter files can be created via WordNet and saved in the 'lib/wordLists' subfolder.\n\nFor instance, you can filter SVO by social actors and social action. In fact, the file 'social-actor-list.csv', created via WordNet with multiple keywords (act, group, person) and saved in the 'lib/wordLists' subfolder, will be automatically loaded as the DEFAULT dictionary file (Press ESCape to clear selection); the file 'social-action-list.csv' is similarly created via WordNet using multiple keywords (change, cognition, communication, contact, emotion, motion, social), saved in the 'lib/wordLists' subfolder, and automatically loaded as the DEFAULT dictionary file for verbs.\n\nWhen working on folktales, animals, or even plants, may also act and speak. You may use the animal_list.csv filter file, based on the multiple multiple keywords (act, group, person, animal) or (act, group, person, animal, plants) and saved in the 'lib/wordLists' subfolder.\n\nYou can edit these lists, adding and deleting entries at any time, using any text editor.\n\nWordNet produces thousands of entries for nouns and verbs. For more limited domains, you way want to pair down the number to a few hundred entries.\n\nFILTER FILES BASED ON WordNet MUST CONTAIN LEMMATIZED ENTRIES, SINCE WordNet IS BASED ON LEMMATIZED ENTRIES.\n\nA NOTE ON CONTRACTED FORMS: CoreNLP tokenizes contractions, so a contracted auxiliary or copula verb (e.g., 'It's in the area' → It / 's / area) is extracted with its original contracted surface form ('s, 've, 're, 'll, 'd). The Suite leaves these AS IN THE ORIGINAL text and does not normalize them; ticking the 'Lemmatize' Verb checkbox maps them to their base form ('s → be, 've → have, 'll → will). The Saxon (possessive) genitive 's, as in 'Claude's book', is tagged as a possessive ending, not a verb, so it is NEVER extracted as a Verb (V); it can only appear glued to a Subject or Object noun phrase."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "The three widgets display the currently selected dictionary filter files for Subjects, Verbs, and Objects (Objects share the same file as Subjects and you may wish to change that).\n\nThe filter file social-actor-list, created via WordNet with the multiple keywords act, group, person and saved in the 'lib/wordLists' subfolder, will be automatically set as the DEFAULT filter for subjects (Press ESCape to clear selection); the file 'social-action-list.csv' is similarly created via WordNet using multiple keywords (change, cognition, communication, contact, emotion, motion, social), saved in the 'lib/wordLists' subfolder, and automatically loaded as the DEFAULT dictionary file for verbs.\n\nThe widgets are disabled because you are not allowed to tamper with these values. If you wish to change a selected file, please tick the appropriate checkbox in the line above (e.g., Filter Subject) and you will be prompted to select a new file."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the S & O gender checkbox if you wish to run Stanford CoreNLP neural network gender annotator to extract the gender (female, male) for every Subject and Object extracted by the SVO script.\n\n"
-        "Tick the S & O quote/speaker checkbox if you wish to run Stanford CoreNLP neural network quote annotator to extract the speaker involved in direct discourse for every Subject and Object extracted by the SVO script.\n\n"
-        "THE GENDER AND QUOTE/SPEAKER ANNOTATORS ARE AVAILABLE FOR STANFORD CORENLP AND ENGLISH LANGUAGE ONLY.\n\n"
-        "Tick the SRL (Semantic Role Labeling) checkbox to identify, for every verb (predicate) in a sentence, WHO did WHAT to WHOM:\n"
-        "   ARG0 = the Agent (the doer);\n"
-        "   ARG1 = the Patient (the one acted upon/affected);\n"
-        "   ARG2 = the Recipient or Beneficiary;\n"
-        "   plus modifiers Where (ARGM-LOC), When (ARGM-TMP), How (ARGM-MNR), and Why (ARGM-CAU).\n\n"
-        "SRL is the richer successor to Subject-Verb-Object (SVO) analysis. In INPUT it expects a txt file or a directory of txt files (ENGLISH ONLY). In OUTPUT it produces a csv file with one row per sentence-and-predicate (a sentence with several verbs yields several rows).\n\n"
-        "Beyond the raw PropBank arguments, SRL enriches each predicate via SemLink (Palmer's PropBank-VerbNet-FrameNet linking):\n"
-        "   Refined roles = fairly-accurate VerbNet thematic roles (Agent, Patient/Theme, Experiencer, Stimulus, Recipient, Goal, Result...), keeping the preposition cue alongside when it differs (e.g. 'Destination / Source');\n"
-        "   VerbNet class = the sense-disambiguated VerbNet class of the predicate (e.g. murder.01 = murder-42.1) - a backbone for grouping verbs into categories such as 'violence';\n"
-        "   FrameNet frame = the disambiguated FrameNet frame (Killing, Destroying, Execution, Attack, Cause_harm...) - interpretable action categories for content analysis (e.g. lynch = Killing).\n\n"
-        "Visualizations include a 'who did what to whom' network and Sankey flow (both entity-level and VerbNet-role-level), plus frequency charts of the refined roles, VerbNet classes, and FrameNet frames.\n\n"
-        "SRL runs in a separate, isolated Python 3.8 engine (it cannot share the Suite's packages) that is set up once per machine by running  python setup_SRL.py  - this creates the environment, downloads the BERT model, and fetches the SemLink maps. The VerbNet class and FrameNet frame columns need those maps; without them SRL still runs with heuristic refined roles.\n\n"
-        "Note: lemmatization inside the SRL engine uses spaCy (already present in that isolated environment), not the Suite's default Stanza, which is not installed there.\n\n"
-        "The first run loads the BERT-based model and may take 30-60 seconds; the GUI will appear frozen (Not Responding) while SRL runs. This is normal - please be patient."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkboxes:\n\n  1. to visualize SVO relations in Gephi and Sankey network graphs, and Sunburst, Treemap charts (Sankey graphs display only top 10 Subject (S), 20 Verb (V), 20 Object (O)); Sunburst and Treemap charts display only top 15 values; to change these default values, open the Data visualization GUI and change the parameters;\n\n  2. to visualize SVO relations in a wordcloud (Subjects in red; Verbs in blue; Objects in green);\n\n  3. to use the NER location values to extract the WHERE part of the 5 Ws of narrative (Who, What, When, Where, Why); locations will be automatically geocoded (i.e., assigned latitude and longitude values) and visualized as maps via Google Earth Pro (as point map) and Google Maps (as heat map). ONLY THE LOCATIONS FOUND IN THE EXTRACTED SVO WILL BE DISPLAYED, NOT ALL THE LOCATIONS PRESENT IN THE TEXT.\n\nThe GIS algorithm uses Google or Nominatim to geocode locations. If the Google-geocode-API_config.csv file is present in the config subdirectory, Google will be used to geocode, as perhaps more accurate than Nominatim. Otherwise, Nominatim will be used. If you wish to chose between Google and Nominatim, for geocoding, please, use the GIS_main script.\n\nTo improve the geocoding of those locations that can take multiple names (e.g., 'United States', 'US', 'USA'), the NLP Suite Stanford CoreNLP algorithm uses the entries of the multi_name_locations.csv file stored in the lib\\wordLists subdirectory of the NLP Suite installation folder. Locations known under different names can be all geocoded under a single name (e.g., 'United States'). You can edit the multi_name_locations.csv file to suit your specific needs and improve geocoding."
-        + GUI_IO_util.msg_Esc,
-    )
-    # "Please, tick the checkboxes:\n\n  1. to visualize SVO relations in network graphs via Gephi;\n\n  2. to visualize SVO relations in a wordcloud (Subjects in red; Verbs in blue; Objects in green);\n\n  3. to use the NER location values to extract the WHERE part of the 5 Ws of narrative (Who, What, When, Where, Why); locations will be automatically geocoded (i.e., assigned latitude and longitude values) and visualized as maps via Google Earth Pro (as point map) and Google Maps (as heat map). ONLY THE LOCATIONS FOUND IN THE EXTRACTED SVO WILL BE DISPLAYED, NOT ALL THE LOCATIONS PRESENT IN THE TEXT.\n\nThe GIS algorithm uses Nominatim, rather than Google, as the default geocoder tool. If you wish to use Google for geocoding, please, use the GIS_main script.\n\nThe GIS mapping option is not available for CoreNLP OpenIE." + GUI_IO_util.msg_Esc)
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Produce an animated map showing how SVO subjects (social actors) move across locations over the course of the narrative.\n"
-        "Uses the Subject (S) column as the moving entity and the Location column from the SVO output to track movement.\n"
-        "Unlike the GIS NER approach, this captures common-noun actors (e.g., 'the mob', 'soldiers') not just proper names."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to compare two existing SVO csv files produced by different NLP packages (e.g., CoreNLP vs Stanza vs spaCy).\n\nWhen you click RUN with this option checked, two file dialogs will prompt you to select the first SVO csv file (e.g., from CoreNLP) and the second SVO csv file (e.g., from Stanza).\n\nThe comparison produces:\n  1. A summary csv with triple overlap percentage (Jaccard), unique triple counts, and recall rates.\n  2. A differences csv listing all (S, V, O) triples found by one parser but not the other.\n  3. A shared csv listing all triples found by both parsers.\n\nTriples are normalized (lowercase, trimmed) before comparison.\n\nIMPORTANT: Do not expect a perfect match. Different parsers build different dependency trees, so they will naturally extract different SVO triples. A low overlap rate does not mean one parser is wrong; it reflects genuine differences in syntactic analysis. Use the differences file to review the most significant discrepancies manually."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
-
 # change the value of the readMe_message
 readMe_message = (
     "This set of Python 3 scripts extract automatically most of the elements of a story grammar and visualize the results in network graphs and GIS maps. "
@@ -2237,19 +1717,9 @@ reminders_util.checkReminder(
 
 warnUser()
 
-do_not_repeat_language_warning = False
-
 
 def activate_NLP_options(*args):
-    global \
-        error, \
-        package_basics, \
-        package, \
-        language, \
-        language_var, \
-        language_list, \
-        y_multiplier_integer, \
-        do_not_repeat_language_warning
+    global error, package_basics, package, language, language_var, language_list, y_multiplier_integer
     # after update no display
     (
         error,
@@ -2267,27 +1737,18 @@ def activate_NLP_options(*args):
     ) = GUI_util.setup_parsers_annotators(y_multiplier_integer, scriptName)
     language_list = [language]
     package_var.set(package)
-    if language != "English":
-        if language != "English" and not do_not_repeat_language_warning:
-            mb.showwarning(
-                title="Warning",
-                message="The current SVO extraction algorithm is rule based, dependent upon specific POS values developed for the English language."
-                "\n\nChinese, for instance, has different sets of Part-Of-Speech tags and SVO results would be unreliable. Use with caution for languages other than English.",
-            )
-        do_not_repeat_language_warning = True
-
-        filter_subjects_var.set(0)
-        filter_verbs_var.set(0)
-        filter_objects_var.set(0)
-        subjects_dict_path_var.set("")
-        verbs_dict_path_var.set("")
-        objects_dict_path_var.set("")
-    else:
-        do_not_repeat_language_warning = False
+    # a language other than English: a line beside the package menu in place of a popup, the filters and the
+    # CoreNLP-English annotators greyed (1.6.58)
+    english = language == "English"
+    if english and not filter_subjects_var.get() and not filter_verbs_var.get():
         filter_subjects_var.set(1)
         filter_verbs_var.set(1)
-        filter_objects_var.set(0)
-        # activate_filter_dictionaries()
+    filter_fit()
+    for _checkbox, _var in ((gender_checkbox, gender_var), (quote_checkbox, quote_var)):
+        _checkbox.configure(state="normal" if english else "disabled")
+        if not english:
+            _var.set(0)
+    package_fit()
 
 
 GUI_util.setup_menu.trace_add("write", activate_NLP_options)

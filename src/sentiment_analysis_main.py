@@ -16,6 +16,7 @@ import tkinter.messagebox as mb
 
 import config_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_files_util
 import IO_user_interface_util
 import lib_util
@@ -709,10 +710,8 @@ mean_var = tk.IntVar()
 median_var = tk.IntVar()
 SA_algorithm_var = tk.StringVar()
 
-sentence_index_var = tk.IntVar()
 shape_of_stories_var = tk.IntVar()
 
-# doNotCreateIntermediateFiles_var = tk.IntVar() #when an entire directory is processed; could lead to an enourmus number of output files
 
 mean_var.set(1)
 median_var.set(1)
@@ -722,8 +721,8 @@ def clear(e):
     extra_GUIs_var.set(0)
     extra_GUIs_menu_var.set("")
     SA_algorithm_var.set(sentiment_analysis_util.ALL_LABEL)
-    # activate_all_options()
-    activate_SOS()
+    score_var.set("Mean and median")
+    character_arcs_checkbox_var.set(0)
     GUI_util.clear("Escape")
 
 
@@ -731,216 +730,236 @@ window.bind("<Escape>", clear)
 
 # setup GUI widgets
 
+# the ALL options hub, the file checker and statistics in "Open another tool" (batch 2's Semantic analysis); the
+# hub was a full-width button of its own (1.6.58)
+OTHER_TOOLS = {
+    "Sentiments & emotions (all their tools)": "sentiments_emotions_ALL_main.py",
+    "Shape of stories": "shape_of_stories_main.py",
+    "File pre-processing tools": "file_checker_pre_processing_pipeline_main.py",
+    "Compute document statistics": "statistics_txt_main.py",
+}
+
 extra_GUIs_var.set(0)
 extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
     y_multiplier_integer,
-    ["File pre-processing tools", "Compute document statistics"],
+    list(OTHER_TOOLS),
     extra_GUIs_menu_var,
     extra_GUIs_var,
-    text_info="Select other related types of analysis you wish to perform"
-    "\nThe selected GUI will open without having to press RUN",
+    text_info="Open another tool of the NLP Suite: all the tools for sentiments and emotions, the Shape of stories "
+    "on an earlier run's scores, file checking & cleaning, or document statistics. It opens at once, without Run.",
 )
 
 
 def open_GUI(*args):
-    if not (extra_GUIs_var.get()):
-        return
-    if extra_GUIs_var.get():
-        if "statistics" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("statistics_txt_main.py")
-        if "pre-processing" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("file_checker_pre_processing_pipeline_main.py")
+    script = OTHER_TOOLS.get(extra_GUIs_menu_var.get())
+    if extra_GUIs_var.get() and script:
+        run_script_util.run_script(script)
 
 
 extra_GUIs_menu_var.trace_add("write", open_GUI)
 
-mean_checkbox = tk.Checkbutton(window, text="Calculate sentence mean", variable=mean_var, onvalue=1, offvalue=0)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, mean_checkbox, True
+# Legacy entries last; headings greyed in the menu (picking one only warned "only a label"), and the blank spacer
+# lines are separators (1.6.58)
+SA_HEADINGS = (
+    "Large Language Models (LLM):",
+    "Dictionary approaches:",
+    "Character-level:",
+    "Legacy (older models, kept for comparison):",
 )
-
-median_checkbox = tk.Checkbutton(window, text="Calculate sentence median", variable=median_var, onvalue=1, offvalue=0)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.sentiment_analysis_median_checkbox_pos, y_multiplier_integer, median_checkbox
-)
-
-
-def display_reminder(*args):
-    if SA_algorithm_var.get().strip() and sentiment_analysis_util.is_heading(SA_algorithm_var.get()):
-        mb.showwarning(
-            "Warning",
-            SA_algorithm_var.get()
-            + " is only a label. Please, select one of the indented sentiment analysis options and try again.",
-        )
-        return
-    if SA_algorithm_var.get() == "":
-        mb.showwarning(
-            "Warning",
-            "The selected option is only a spacer. Please, select one of the indented sentiment analysis options and try again.",
-        )
-        return
-    if "Stanford CoreNLP" in SA_algorithm_var.get():
-        reminders_util.checkReminder(
-            scriptName,
-            reminders_util.title_options_SA_CoreNLP_system_requirements,
-            reminders_util.message_SA_CoreNLP_system_requirements,
-            True,
-        )
-    elif "VADER" in SA_algorithm_var.get():
-        reminders_util.checkReminder(
-            scriptName, reminders_util.title_options_SA_VADER, reminders_util.message_SA_VADER, True
-        )
-        if mean_var.get() or median_var.get() == True:
-            reminders_util.checkReminder(
-                scriptName, reminders_util.title_options_VADER_MeanMedian, reminders_util.message_VADER_MeanMedian, True
-            )
-    elif "SentiWordNet" in SA_algorithm_var.get():
-        reminders_util.checkReminder(
-            scriptName, reminders_util.title_options_SA_SentiWordNet, reminders_util.message_SA_SentiWordNet, True
-        )
-    elif "spaCy" in SA_algorithm_var.get():
-        mb.showinfo(
-            "spaCy (TextBlob) Sentiment",
-            "spaCy sentiment analysis uses TextBlob under the hood, which is a pattern-based dictionary approach (not a neural network).\n\n"
-            "It computes polarity scores on a scale of -1.0 (most negative) to +1.0 (most positive).\n\n"
-            "For more accurate sentiment analysis, consider BERT.\n\n"
-            "For dictionary-based sentiment analysis, VADER generally outperforms TextBlob on most benchmarks.",
-        )
-
-    else:
-        return
-
-
-SA_algorithm_var.trace_add("write", display_reminder)
-
 SA_algorithms = [
     sentiment_analysis_util.ALL_LABEL,
-    "Large Language Models (LLM):",
-    "   BERT (English model)",
-    "   BERT (Multilingual model)",
-    "",
-    "Dictionary approaches:",
-    "   ANEW",
-    "   hedonometer",
-    "   NRC (emotion wheel)",
-    "   VADER",
-    "",
-    "Character-level:",
-    "   Character Emotion Arcs (NER + NRC)",
-    "",
+    None,
+    SA_HEADINGS[0],
+    "BERT (English model)",
+    "BERT (Multilingual model)",
+    None,
+    SA_HEADINGS[1],
+    "ANEW",
+    "hedonometer",
+    "NRC (emotion wheel)",
+    "VADER",
+    None,
+    SA_HEADINGS[2],
+    "Character Emotion Arcs (NER + NRC)",
+    None,
     # older models, kept so earlier results can be reproduced and compared ("All algorithms" still runs them all)
-    "Legacy (older models, kept for comparison):",
-    "   Stanford CoreNLP",
-    "   Stanza",
-    "   spaCy (TextBlob)",
-    "   SentiWordNet",
+    SA_HEADINGS[3],
+    "Stanford CoreNLP",
+    "Stanza",
+    "spaCy (TextBlob)",
+    "SentiWordNet",
 ]
 
 SA_algorithm_var.set(sentiment_analysis_util.ALL_LABEL)
-SA_algorithm_lb = tk.Label(window, text="Select sentiment analysis algorithm")
+SA_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+theme.label(SA_row, "Algorithm").pack(side="left", padx=(0, 10))
+SA_algorithm_menu = theme.menu_button(SA_row, SA_algorithms, SA_algorithm_var)
+SA_algorithm_menu.pack(side="left", padx=(0, 12))
+_entry = 0
+for _value in SA_algorithms:  # a separator is an entry of the Tk menu too
+    if _value in SA_HEADINGS:
+        SA_algorithm_menu.menu.entryconfigure(_entry, state="disabled")
+    _entry += 1
+# what the popups said when an algorithm was picked, now a line beside the menu (UI overhaul #9)
+SA_note = theme.label(SA_row, "", muted=True, size=12)
+SA_note.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, SA_algorithm_lb, True
-)
-
-SA_algorithm_menu = tk.OptionMenu(window, SA_algorithm_var, *SA_algorithms)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.sentiment_analysis_SA_algorithm_menu_pos, y_multiplier_integer, SA_algorithm_menu
-)
-
-y_multiplier_integerSV = y_multiplier_integer - 1
-
-sentence_index_var.set(0)
-sentence_index_checkbox = tk.Checkbutton(
     window,
-    state="disabled",
-    text="Do sentiments fluctuate across a document (Sentiment scores by sentence index)",
-    variable=sentence_index_var,
-    onvalue=1,
-    offvalue=0,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    SA_row,
+    row_help="Please, using the dropdown menu, select the algorithm to be used for computing sentiment analysis.\n\nSelect “All algorithms” to run every algorithm (all but Character Emotion Arcs).\n\nThe neural network approaches (BERT, Stanford CoreNLP, Stanza) typically achieve better results than the dictionary-based ones (ANEW, hedonometer, NRC, SentiWordNet, spaCy with TextBlob, VADER).\n\nBERT, spaCy, Stanford CoreNLP, and Stanza compute mean values only for each sentence on a scale 0-4 (minimum-maximum).\n\nANEW (Affective Norms for English Words) computes sentiment/arousal/dominance mean/median values for each sentence using ratings of SENTIMENT (VALENCE), AROUSAL, and DOMINANCE (CONTROL) for 13,915 English lemmas: the norms that extended Bradley & Lang's ANEW (about 1,000 words) on the same 1-9 scales, by Warriner, A.B., Kuperman, V. & Brysbaert, M. (2013). Norms of valence, arousal, and dominance for 13,915 English lemmas. Behavior Research Methods 45(4): 1191-1207.\n\nContrary to all other approaches, the ANEW script computes three different measures, for SENTIMENT, AROUSAL, and DOMINANCE:\nSENTIMENT or VALENCE measures how pleasant/unpleasant a word makes us feel;\nAROUSAL measures how calm/excited a word makes us feel;\nDOMINANCE or CONTROL measures how dominated/in control a word makes us feel.\n\nTHE SCRIPT EXPECTS TO FIND THE FILE EnglishShortenedANEW.csv IN A "
+    "lib"
+    "/sentimentLib SUBFOLDER OF THE NLP Suite FOLDER.\n\nIn OUTPUT, the script creates a csv file containing the calculated mean/median sentiment values for each sentence, where each rating can have a total of maximum 9 points.\n\nValues for sentiment, arousal, and dominance are classified on a scale 0-9, grouped in 5 categories: <3, >=3 and < 5, 5 (neutral), >5 and <8, >=8 and <=9.\n\nThe hedonometer algorithm uses the hedonometer.org rated dictionary to compute sentiment mean/median values for each sentence.\n\nThe script has been shown to work best with social media texts (e.g., Twitter), New York Times editorials, movie reviews, and product reviews.\n\nTHE SCRIPT EXPECTS TO FIND THE FILE hedonometer.json IN A "
+    "lib"
+    "/sentimentLib SUBFOLDER OF THE NLP Suite FOLDER.\n\nIn OUTPUT, the script creates a csv file containing the calculated mean/median sentiment values for each sentence.\n\nSentiment values are classified on a scale 0-10, grouped in 3 categories: negative (>=0 and <4), neutral (>=4 and <=6), and positive (>6 and <=10).\n\nThe NLTK VADER (VADER, Valence Aware Dictionary and sEntiment Reasoner) uses the NLTK rated dictionary to compute sentiment mean/median values for each sentence.\n\nThe script has been shown to work best with social media texts (e.g., Twitter).\n\nIn INPUT the script expects either a single text file or a set of text files stored in a directory. THE SCRIPT ALSO EXPECTS TO FIND THE VADER RATED DICTIONARY FILE vader_lexicon.txt IN A "
+    "lib"
+    "/sentimentLib SUBFOLDER OF THE NLP Suite FOLDER.\n\nIn OUTPUT, the script creates a csv file containing the calculated 'compound' sentiment values for each sentence.\n\nMean and Median calculations are not available for VADER; VADER computes 'compound' values for each sentence.\n\nSentiment values are classified on a scale -1 (most negative) to 1 as (most positive) grouped in 3 categories: negative (<-0.05), neutral (>=-0.05 and <=0.05), and positive (>0.05 and <=1).\n\nVADER heavily relies on a number of NLTK libraries. If VADER fails to run, make sure that in command line you run\n   python -m nltk.downloader all\n\nSpaCy sentiment analysis uses TextBlob, a pattern-based dictionary approach (not a neural network), with polarity scores from -1.0 (most negative) to +1.0 (most positive). VADER generally outperforms it.\n\nStanford CoreNLP needs Java 17 or later, which the downloaded NLP Suite includes.",
 )
+
+# mean and median were two ticks; with both unticked, ANEW, hedonometer, SentiWordNet, VADER, spaCy or Stanza picked
+# alone ran nothing, without a word. One menu, shown for the algorithms that compute both (1.6.58); mean_var and
+# median_var stay, for run()
+SCORES = {"Mean and median": (1, 1), "Mean": (1, 0), "Median": (0, 1)}
+score_var = tk.StringVar(value="Mean and median")
+
+
+def set_scores(*_):
+    mean, median = SCORES.get(score_var.get(), (1, 1))
+    mean_var.set(mean)
+    median_var.set(median)
+
+
+score_var.trace_add("write", set_scores)
+score_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+theme.label(score_row, "Sentence value").pack(side="left", padx=(0, 10))
+score_menu = theme.menu_button(score_row, list(SCORES), score_var)
+score_menu.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, sentence_index_checkbox
+    window,
+    GUI_IO_util.labels_x_indented_coordinate,
+    y_multiplier_integer,
+    score_row,
+    row_help="Please, select whether the output csv files give each sentence the mean or the median of its words' "
+    "values, or both (the default).\n\nThe row shows for ANEW and the hedonometer, which compute both. BERT, spaCy, "
+    "Stanford CoreNLP, and Stanza compute one value for each sentence, rather than for each word; VADER computes a "
+    "single 'compound' value for each sentence; SentiWordNet computes no sentence mean or median.",
 )
 
 shape_of_stories_var.set(0)
-shape_of_stories_checkbox = tk.Checkbutton(
-    window,
-    text="Do sentiments fluctuate across documents (Open 'Shape of stories' GUI)",
-    variable=shape_of_stories_var,
-    onvalue=1,
-    offvalue=0,
+shape_of_stories_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "Do sentiments fluctuate across documents? (Open the Shape of stories on the scores)",
+    shape_of_stories_var,
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, shape_of_stories_checkbox
+    window,
+    GUI_IO_util.labels_x_indented_coordinate,
+    y_multiplier_integer,
+    shape_of_stories_checkbox,
+    row_help="Please, tick the checkbox to open the 'Shape of stories' GUI on the new sentiment scores once the run "
+    "is done. The 'Shape of stories' algorithms will compute and visualize the 'shape of stories' of a set of "
+    "sentiment scores across different documents using different data reduction methods: Hierarchical Clustering, "
+    "Singular Value Decomposition, Non-Negative Matrix Factorization.\n\nThe row shows for a corpus of txt files in "
+    "an input directory, with BERT, spaCy, Stanford CoreNLP, Stanza or All algorithms.",
 )
 
 character_arcs_checkbox_var = tk.IntVar()
 character_arcs_checkbox_var.set(0)
-character_arcs_checkbox = tk.Checkbutton(
-    window,
-    text="Do sentiments fluctuate across actors and/or locations? (Sentiment scores by NER values)",
-    variable=character_arcs_checkbox_var,
-    onvalue=1,
-    offvalue=0,
+character_arcs_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "Do sentiments fluctuate across actors and/or locations? (Character Emotion Arcs, by NER values)",
+    character_arcs_checkbox_var,
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, character_arcs_checkbox
-)
-
-ALL_options_button = tk.Button(
     window,
-    text="Sentiments/emotions (ALL options GUI)",
-    command=lambda: run_script_util.run_script("sentiments_emotions_ALL_main.py"),
+    GUI_IO_util.labels_x_indented_coordinate,
+    y_multiplier_integer,
+    character_arcs_checkbox,
+    row_help="Please, tick the checkbox to analyze, besides the algorithm chosen above, how sentiments fluctuate "
+    "across actors (people, organizations) and/or locations mentioned in your corpus.\n\nThe algorithm uses Stanza "
+    "NER to identify named entities, then computes NRC emotion scores associated with each entity across your "
+    "documents.\n\nAvailable only for the English language: the checkbox is greyed for a corpus in another language.",
 )
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, ALL_options_button
-)
+
+# BERT, spaCy, CoreNLP and Stanza scores feed the Shape of stories (run() opens it only for them)
+SOS_ALGORITHMS = {"BERT", "spaCy", "CoreNLP", "Stanza"}
+SCORE_ALGORITHMS = {"ANEW", "hedonometer"}
 
 
-def activate_all_options(*args):
-    # the Shape of Stories is only available when processing a directory and using CoreNLP
-    pass
+def corpus_language():
+    try:
+        return config_util.read_NLP_package_language_config()[4]
+    except Exception:  # noqa: BLE001 (an unreadable setting: the setup window opens)
+        return ""
 
 
-def activate_SOS(*args):
-    # the Shape of Stories is only available when processing a directory and using CoreNLP
-    if input_main_dir_path.get() == "" or (
-        "BERT" not in SA_algorithm_var.get().strip()
-        and "spaCy" not in SA_algorithm_var.get().strip()
-        and SA_algorithm_var.get().strip() != "Stanza"
-        and SA_algorithm_var.get().strip() != "Stanford CoreNLP"
-    ):
-        shape_of_stories_checkbox.config(state="disabled")
+def SA_fit(_event=None):
+    """The note beside the menu and the Character Emotion Arcs tick, for the algorithm and the corpus language;
+    asked again when the window gets the focus back, as after the Parser and language setup closes."""
+    chosen = SA_algorithm_var.get()
+    language = corpus_language()
+    english = language in ("", "English")
+    if "spaCy" in chosen:
+        note = "a dictionary approach (TextBlob), not neural"
+    elif "VADER" in chosen:
+        note = "one compound value per sentence"
+    elif "SentiWordNet" in chosen:
+        note = "no sentence mean or median, no word list"
+    elif "Stanford CoreNLP" in chosen:
+        note = "slow: needs Java and much memory"
+    elif "Character Emotion Arcs" in chosen and not english:
+        note = "English only"
     else:
-        shape_of_stories_checkbox.config(state="normal")
+        note = ""
+    try:
+        SA_note.configure(text=note)
+        character_arcs_checkbox.configure(state="normal" if english else "disabled")
+        if not english:
+            character_arcs_checkbox_var.set(0)
+    except tk.TclError:
+        return  # the window was closed
 
 
-shape_of_stories_var.trace_add("write", activate_SOS)
-inputFilename.trace_add("write", activate_SOS)
-input_main_dir_path.trace_add("write", activate_SOS)
-SA_algorithm_var.trace_add("write", activate_SOS)
+SA_algorithm_var.trace_add("write", lambda *_: SA_fit())
+window.bind("<FocusIn>", SA_fit, add="+")
+SA_fit()
 
-activate_SOS()
 
-# doNotCreateIntermediateFiles_var.set(1)
-# doNotCreateIntermediateFiles_checkbox = tk.Checkbutton(window, variable=doNotCreateIntermediateFiles_var, onvalue=1, offvalue=0)
-# doNotCreateIntermediateFiles_checkbox.config(text="Do NOT produce intermediate csv files when processing all txt files in a directory")
-# y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.labels_x_coordinate,y_multiplier_integer,doNotCreateIntermediateFiles_checkbox)
+def shows_shape_of_stories():
+    return bool(input_main_dir_path.get()) and bool(
+        sentiment_analysis_util.selected_algorithms(SA_algorithm_var.get()) & SOS_ALGORITHMS
+    )
 
-# def changeLabel(*args):
-# 	if doNotCreateIntermediateFiles_var.get()==1:
-# 		doNotCreateIntermediateFiles_checkbox.config(text="Do NOT produce intermediate csv files when processing all txt files in a directory")
-# 	else:
-# 		doNotCreateIntermediateFiles_checkbox.config(text="Produce intermediate csv files when processing all txt files in a directory")
-# doNotCreateIntermediateFiles_var.trace_add('write',changeLabel)
-#
-# def turnOff_doNotCreateIntermediateFiles_checkbox(*args):
-# 	if len(input_main_dir_path.get())>0:
-# 		doNotCreateIntermediateFiles_checkbox.config(state='normal')
-# 	else:
-# 		doNotCreateIntermediateFiles_checkbox.config(state='disabled')
-# input_main_dir_path.trace_add('write',turnOff_doNotCreateIntermediateFiles_checkbox)
+
+def shows_score():
+    return bool(sentiment_analysis_util.selected_algorithms(SA_algorithm_var.get()) & SCORE_ALGORITHMS)
+
+
+# only what applies shows (1.6.58): the Shape of stories tick was greyed in place, and the mean/median ticks showed
+# for algorithms that ignore them
+GUI_IO_util.show_when(shows_score, [SA_algorithm_var], score_row)
+GUI_IO_util.show_when(shows_shape_of_stories, [SA_algorithm_var, input_main_dir_path], shape_of_stories_checkbox)
+
+
+def clear_hidden_SOS(*_):
+    if not shows_shape_of_stories():
+        shape_of_stories_var.set(0)
+
+
+SA_algorithm_var.trace_add("write", clear_hidden_SOS)
+input_main_dir_path.trace_add("write", clear_hidden_SOS)
+
+
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement), or "" when it can start."""
+    if "Character Emotion Arcs" in SA_algorithm_var.get() and corpus_language() not in ("", "English"):
+        return "Character Emotion Arcs: English only"
+    return ""
+
+
+GUI_util.run_requirement = run_reason
 
 videos_lookup = {"No videos available": ""}
 videos_options = "No videos available"
@@ -971,88 +990,6 @@ TIPS_options = (
     "SEANCE (Sentiment Analysis and Cognition Engine)",
 )
 
-
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_txtFile
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_corpusData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the 'GUIs available' checkbox if you wish to see and select the range of other available tools suitable for sentiment analysis.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkboxes for either Mean or Median in output csv files. BY DEFAULT, BOTH VALUES ARE COMPUTED.\n\nBERT, spaCy, Stanford CoreNLP, and Stanza Sentiment Analysis algorithms only compute mean values for each sentence, rather than each word.\n\nVADER only computes 'compound' values for each sentence.\n\nSentiWordNet as well does not provide sentence mean/median values.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, using the dropdown menu, select the algorithm to be used for computing sentiment analysis.\n\nSelect “All algorithms” to run every algorithm (all but Character Emotion Arcs).\n\nThe neural network approaches (BERT, Stanford CoreNLP, Stanza) typically achieve better results than the dictionary-based ones (ANEW, hedonometer, NRC, SentiWordNet, spaCy with TextBlob, VADER).\n\nBERT, spaCy, Stanford CoreNLP, and Stanza compute mean values only for each sentence on a scale 0-4 (minimum-maximum).\n\nANEW (Affective Norms for English Words) computes sentiment/arousal/dominance mean/median values for each sentence using ratings of SENTIMENT (VALENCE), AROUSAL, and DOMINANCE (CONTROL) for 13,915 English lemmas: the norms that extended Bradley & Lang's ANEW (about 1,000 words) on the same 1-9 scales, by Warriner, A.B., Kuperman, V. & Brysbaert, M. (2013). Norms of valence, arousal, and dominance for 13,915 English lemmas. Behavior Research Methods 45(4): 1191-1207.\n\nContrary to all other approaches, the ANEW script computes three different measures, for SENTIMENT, AROUSAL, and DOMINANCE:\nSENTIMENT or VALENCE measures how pleasant/unpleasant a word makes us feel;\nAROUSAL measures how calm/excited a word makes us feel;\nDOMINANCE or CONTROL measures how dominated/in control a word makes us feel.\n\nTHE SCRIPT EXPECTS TO FIND THE FILE EnglishShortenedANEW.csv IN A "
-        "lib"
-        "/sentimentLib SUBFOLDER OF THE NLP Suite FOLDER.\n\nIn OUTPUT, the script creates a csv file containing the calculated mean/median sentiment values for each sentence, where each rating can have a total of maximum 9 points.\n\nValues for sentiment, arousal, and dominance are classified on a scale 0-9, grouped in 5 categories: <3, >=3 and < 5, 5 (neutral), >5 and <8, >=8 and <=9.\n\nThe hedonometer algorithm uses the hedonometer.org rated dictionary to compute sentiment mean/median values for each sentence.\n\nThe script has been shown to work best with social media texts (e.g., Twitter), New York Times editorials, movie reviews, and product reviews.\n\nTHE SCRIPT EXPECTS TO FIND THE FILE hedonometer.json IN A "
-        "lib"
-        "/sentimentLib SUBFOLDER OF THE NLP Suite FOLDER.\n\nIn OUTPUT, the script creates a csv file containing the calculated mean/median sentiment values for each sentence.\n\nSentiment values are classified on a scale 0-10, grouped in 3 categories: negative (>=0 and <4), neutral (>=4 and <=6), and positive (>6 and <=10).\n\nThe NLTK VADER (VADER, Valence Aware Dictionary and sEntiment Reasoner) uses the NLTK rated dictionary to compute sentiment mean/median values for each sentence.\n\nThe script has been shown to work best with social media texts (e.g., Twitter).\n\nIn INPUT the script expects either a single text file or a set of text files stored in a directory. THE SCRIPT ALSO EXPECTS TO FIND THE VADER RATED DICTIONARY FILE vader_lexicon.txt IN A "
-        "lib"
-        "/sentimentLib SUBFOLDER OF THE NLP Suite FOLDER.\n\nIn OUTPUT, the script creates a csv file containing the calculated 'compound' sentiment values for each sentence.\n\nMean and Median calculations are not available for VADER; VADER computes 'compound' values for each sentence.\n\nSentiment values are classified on a scale -1 (most negative) to 1 as (most positive) grouped in 3 categories: negative (<-0.05), neutral (>=-0.05 and <=0.05), and positive (>0.05 and <=1).\n\nVADER heavily relies on a number of NLTK libraries. If VADER fails to run, make sure that in command line you run\n   python -m nltk.downloader all",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to display a line plot of sentiment scores by sentence index across a specific document.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to open the 'Shape of stories' GUI. The 'Shape of stories' algorithms will compute and visualize the 'shape of stories' of a set of sentiment scores across different documents using different data reduction methods: Hiererchical Clustering, Singular Value Decomposition, Non-Negative Matrix Factorization.\n\nThe 'Shape of stories' GUI is only available when computing sentiment scores via BERT, spaCy, Stanford CoreNLP, or Stanza on a corpus of txt files in an input directory.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to analyze how sentiments fluctuate across actors (people, organizations) and/or locations mentioned in your corpus.\n\nThe algorithm uses Stanza NER to identify named entities, then computes NRC emotion scores associated with each entity across your documents.\n\nAvailable only for the English language.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click on the button to open the GUI for ALL options to analyze emotions/sentiments available in the NLP Suite.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
 
 # change the value of the readMe_message
 readMe_message = (
@@ -1117,14 +1054,5 @@ if error:
         limit_sentence_length_var,
     ) = config_util.read_NLP_package_language_config()
 
-title = ["NLP setup options"]
-message = (
-    "Some of the algorithms behind this GUI rely on a specific NLP package to carry out basic NLP functions (e.g., sentence splitting, tokenizing, lemmatizing) for a specific language your corpus is written in.\n\nYour selected corpus language is "
-    + str(language)
-    + ".\nYour selected NLP package for basic functions (e.g., sentence splitting, tokenizing, lemmatizing) is "
-    + str(package_basics)
-    + ".\n\nYou can always view your default selection saved in the config file NLP_default_package_language_config.csv by hovering over the Setup widget at the bottom of this GUI and change your default options by selecting Setup NLP package (parsers & annotators) and corpus language."
-)
-reminders_util.checkReminder(scriptName, title, message)
 
 GUI_util.window.mainloop()

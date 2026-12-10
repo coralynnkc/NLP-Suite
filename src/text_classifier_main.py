@@ -99,73 +99,78 @@ features_var = tk.StringVar(value=next(iter(FEATURES)))
 def _select_labels():
     path = tk.filedialog.askopenfilename(
         title="Select the csv file of labeled documents",
-        initialdir=GUI_util.output_dir_path.get() or os.getcwd(),
+        initialdir=os.path.dirname(labels_csv_var.get()) or GUI_util.output_dir_path.get() or os.getcwd(),
         filetypes=[("csv files", "*.csv")],
     )
     if path:
         labels_csv_var.set(path)
 
 
-labels_button = tk.Button(
-    window, width=GUI_IO_util.select_file_directory_button_width, text="Select labels csv file", command=_select_labels
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    labels_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "A csv file with a Document column (file paths, as the NLP Suite writes them) and a Label column.\n"
-    "Rows with a label train the classifier; rows without one are labeled by it.",
-)
-labels_csv = theme.file_field(GUI_IO_util.tool_parent(window), labels_csv_var)
-labels_csv.config(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, labels_csv
-)
-
-features_label = tk.Label(window, text="Features")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, features_label, True
-)
-features_menu = tk.OptionMenu(window, features_var, *FEATURES)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.entry_box_x_coordinate,
-    y_multiplier_integer,
-    features_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Words: TF-IDF, with a table of the words that weigh most for each label.\n"
-    "Meaning: sentence embeddings; usually more accurate with few labeled documents, but no words to show.",
-)
-
-template_checkbox = tk.Checkbutton(
-    window, text="Write a label template (the corpus's documents, Label column empty)", variable=template_var
+# writing the template is its own tick, as Coreference's earlier file (batch 3): the labels file and the features
+# are not read while it is on, so they hide (1.6.58)
+template_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window), "Write a label template (the corpus's documents, Label column empty)", template_var
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     template_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Tick to write a csv of the INPUT folder's .txt files with an empty Label column.\n"
-    "Fill in labels for some of them, then select it above and RUN without this box ticked.",
+    row_help="Tick the checkbox to write a csv of the INPUT folder's .txt files with an empty Label column, to fill "
+    "in.\n\nGive a label to some of them, then untick the checkbox, select the csv file and RUN.",
 )
+
+labels_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+labels_button = theme.button(labels_row, "Select labels csv file", command=_select_labels)
+labels_button.pack(side="left", padx=(0, 10))
+labels_csv = theme.file_field(labels_row, labels_csv_var)
+labels_csv.pack(side="left")
+y_multiplier_integer = GUI_IO_util.placeWidget(
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    labels_row,
+    row_help="Please, select the csv file of labeled documents: a Document column with the documents' paths (a path "
+    "relative to the INPUT folder or to the csv file's folder works too) and a Label column. Give a label to "
+    "the documents you have read and classified yourself (at least two labels, at least two documents each; "
+    "the more the better) and leave it empty for the documents you want the classifier to label.\n\n"
+    "lib/sampleData/classifier_labels_sample.csv is an example: 4 book reviews and 4 stories labeled, one of "
+    "each left for the classifier.\n\nThe file's name shows beside the button; point at it for the whole path, "
+    "and its ↗ opens it.",
+)
+
+features_row = theme.row_frame(GUI_IO_util.tool_parent(window))
+theme.label(features_row, "Features").pack(side="left", padx=(0, 10))
+features_menu = theme.menu_button(features_row, list(FEATURES), features_var)
+features_menu.pack(side="left")
+y_multiplier_integer = GUI_IO_util.placeWidget(
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    features_row,
+    row_help="Please, using the dropdown menu, select what the classifier learns from.\n\n"
+    "Words (TF-IDF, the default): each document is counted as words and two-word phrases. The top words "
+    "table lists, for each label, the words that weigh most for it, so you can check what the classifier "
+    "learned against your own reading.\n\n"
+    "Meaning (sentence embeddings): each document becomes a vector from a sentence-embedding model (the "
+    "Embedding model of the Parser & language setup, else bge-small-en-v1.5, about 130 MB, downloaded on first "
+    "use). Documents about the same thing get similar vectors even when they use different words, so it "
+    "needs fewer labeled documents: on four newsgroup topics with 5 labeled documents each, its F1 was 0.94 "
+    "against 0.65 for TF-IDF. But a vector's dimensions are not words, so there is no top words table.",
+)
+
+# only what applies shows (1.6.58)
+GUI_IO_util.show_when(lambda: not template_var.get(), [template_var], labels_row, features_row)
+
+
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement), or "" when it can start."""
+    if not template_var.get() and not labels_csv_var.get():
+        return "Select a labels csv file"
+    return ""
+
+
+GUI_util.run_requirement = run_reason
 
 videos_lookup = {"No videos available": ""}
 videos_options = "No videos available"
@@ -175,54 +180,6 @@ TIPS_lookup = {
     "Statistical measures": "TIPS_NLP_Statistical measures.pdf",
 }
 TIPS_options = "Text classifier", "Stopwords", "Statistical measures"
-
-
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, select the csv file of labeled documents: a Document column with the documents' paths (a path "
-        "relative to the INPUT folder or to the csv file's folder works too) and a Label column. Give a label to "
-        "the documents you have read and classified yourself (at least two labels, at least two documents each; "
-        "the more the better) and leave it empty for the documents you want the classifier to label.\n\n"
-        "lib/sampleData/classifier_labels_sample.csv is an example: 4 book reviews and 4 stories labeled, one of "
-        "each left for the classifier.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, using the dropdown menu, select what the classifier learns from.\n\n"
-        "Words (TF-IDF, the default): each document is counted as words and two-word phrases. The top words "
-        "table lists, for each label, the words that weigh most for it, so you can check what the classifier "
-        "learned against your own reading.\n\n"
-        "Meaning (sentence embeddings): each document becomes a vector from a sentence-embedding model (the "
-        "Embedding model of the Parser & language setup, else bge-small-en-v1.5, about 130 MB, downloaded on first "
-        "use). Documents about the same thing get similar vectors even when they use different words, so it "
-        "needs fewer labeled documents: on four newsgroup topics with 5 labeled documents each, its F1 was 0.94 "
-        "against 0.65 for TF-IDF. But a vector's dimensions are not words, so there is no top words table.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to write a label template: a csv of the INPUT folder's .txt files with an empty "
-        "Label column, to fill in.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
 
 readMe_message = (
     "This Python 3 script trains a text classifier on documents you have labeled and labels the others.\n\n"
