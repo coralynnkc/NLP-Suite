@@ -21,9 +21,9 @@ In the NLP Suite menu, click **Set up** beside **External software**. The window
 2. Download and install or unzip it.
 3. With **Install on this computer**, point the NLP Suite to its folder. On a Mac, Gephi and Google Earth Pro are installed in Applications.
 
-Click **Save** to keep the locations, in `NLP_setup_external_software_config.csv`; **Close** does not save them for you. If you later move a program's folder, the NLP Suite says so and asks for the new place.
+Click **Save** to keep the locations, in `NLP_setup_external_software_config.csv`, and close the window; **Close** asks first if there are changes you have not saved. If you later move a program's folder, the NLP Suite says so and asks for the new place.
 
-The window also lists **WordNet**, but no tool reads an installed copy: they all use the one that downloads itself. Running from source rather than from the download, the window also offers **Java (JDK)**, which Stanford CoreNLP needs (see [Running from source](<TIPS_NLP_Running from source.pdf>)).
+Running from source rather than from the download, the window also offers **Java (JDK)**, which Stanford CoreNLP needs (see [Running from source](<TIPS_NLP_Running from source.pdf>)).
 
 # Stanford CoreNLP
 

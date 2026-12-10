@@ -14,7 +14,7 @@ You will run most tools on the same corpus, so you set it up once. In the NLP Su
 
 ![](media/TIPS_NLP_Setup_INPUT-OUTPUT_options/setup-window-1.6.58.png)
 
-Click **Save** to keep the choices, in `config/NLP_default_IO_config.csv`; it is red while there is something to save, and **Close** does not save them for you. Every tool then opens on them, shown at the top of its window. Until there is an INPUT and an OUTPUT, a tool's **RUN** stays greyed.
+Click **Save** to keep the choices, in `config/NLP_default_IO_config.csv`, and close the window; it is red while there is something to save. **Close** asks first if there are changes you have not saved. Every tool then opens on them, shown at the top of its window. Until there is an INPUT and an OUTPUT, a tool's **RUN** stays greyed.
 
 # A different INPUT for one tool
 
