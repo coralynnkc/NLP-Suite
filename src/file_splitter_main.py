@@ -583,7 +583,7 @@ TIPS_options = (
 
 
 # change the value of the readMe_message
-readMe_message = "These Python 3 scripts split txt files into separate txt files with a number of processing options."
+readMe_message = GUI_IO_util.help_text("read_me", "file_splitter")
 
 
 def readMe_command():

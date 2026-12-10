@@ -363,7 +363,7 @@ TIPS_options = "No TIPS available"
 
 
 # change the value of the readMe_message
-readMe_message = "The GUI allows you to access various functions for sampling your corpus."
+readMe_message = GUI_IO_util.help_text("read_me", "sample_corpus")
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 GUI_util.GUI_bottom(
     config_filename,

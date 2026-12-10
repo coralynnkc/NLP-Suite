@@ -871,7 +871,7 @@ TIPS_options = (
 
 
 # change the value of the readMe_message
-readMe_message = "The Python 3 scripts analyze different aspects of style, from the analysis of CoNLL table tags (POSTAG, DEPREL, NER), to sentence complexity and readability, vocabulary analysis (word length and vowel words, abstract/concrete words, unusual words, vocabulary richness (Yule's K))."
+readMe_message = GUI_IO_util.help_text("read_me", "style_analysis")
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 # each tick's options show only while it is ticked (1.6.58, the pilot's rule)
 GUI_IO_util.show_when(

@@ -1,4 +1,4 @@
-"""lib/help_text.json, the GUIs' row help (1.6.58): every key the code asks for is there, every key there is used,
+"""lib/help_text.json, the GUIs' row help, Read Me texts and shared help strings (1.6.58): every key the code asks for is there, every key there is used,
 every placeholder can be filled, and no help is longer than a tooltip can show comfortably."""
 
 import ast
@@ -40,7 +40,8 @@ def _calls():
         tree = ast.parse(open(path, encoding="utf-8").read())
         literals = {n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
         for n in ast.walk(tree):
-            if isinstance(n, ast.Call) and ast.unparse(n.func) == "GUI_IO_util.help_text":
+            # GUI_IO_util fills its own shared strings with a bare help_text("shared", ...)
+            if isinstance(n, ast.Call) and ast.unparse(n.func) in ("GUI_IO_util.help_text", "help_text"):
                 window = n.args[0].value  # type: ignore[attr-defined]
                 row = n.args[1]
                 where = f"{os.path.basename(path)}:{n.lineno}"
@@ -111,6 +112,8 @@ def test_no_help_is_too_long():
     texts = _texts()
     too_long = []
     for window, rows in texts.items():
+        if window == "read_me":  # a window's Read Me opens in a dialog that scrolls, not in a tooltip
+            continue
         for row, entry in rows.items():
             values = {name: "" for name in _placeholders(entry) if not name.startswith("msg_")}
             n = len(gui_io.help_text(window, row, texts=texts, **values))

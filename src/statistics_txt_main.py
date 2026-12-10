@@ -486,7 +486,7 @@ TIPS_options = (
 
 
 # change the value of the readMe_message
-readMe_message = "The Python 3 scripts provides a quick link to various NLP Suite GUIs for obtaining basic statistics about the corpus (e.g., n-grams, sentence lenght)."
+readMe_message = GUI_IO_util.help_text("read_me", "statistics_txt")
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 # each tick's options show only while it is ticked (1.6.58, the pilot's rule)
 GUI_IO_util.show_when(

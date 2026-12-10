@@ -480,7 +480,7 @@ TIPS_options = "Geocoding", "Geographic distances", "Statistical measures"
 # any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
 
 # change the value of the readMe_message
-readMe_message = "This Python 3 script computes geographic distances between locations, in both kilometers and miles, by either geodesic or great circle distance.\n\nIn INPUT the script expects a single GEOCODED csv (as produced by the GIS mapping/geocoding tool) with a Location column and Latitude/Longitude columns. Locations, coordinates and (optionally) Document/Sentence are read by column name; you do NOT need to prepare a file with two location columns.\n\nThree distance options are available:\n   1. PAIRWISE distances: the distance between every combination of two of the distinct locations, either within each document (per-document) or across the whole file (whole-corpus).\n   2. BASELINE distances: the distance from a location you type (e.g., New York) to each location in the file.\n   3. MOVEMENT distances: the distance between each location and the next one within a document (how far characters move across a story).\n\nAll options compute both GEODESIC and GREAT CIRCLE distances (miles and Km) and produce a distance-distribution chart."
+readMe_message = GUI_IO_util.help_text("read_me", "GIS_distance")
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 # the file fields have their own ↗ (1.6.58)
 

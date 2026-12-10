@@ -2149,7 +2149,7 @@ y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate
 y_multiplier_integer = max(y_multiplier_integer, content_y_multiplier_integer)
 
 # change the value of the readMe_message
-readMe_message = "This Python 3 script can construct an SQLite relational database from a set of input csv files characterized by the presence of overlapping relational fields.\n\nThe script allows to perform SQL queries on any sqlite databases thus constructed."
+readMe_message = GUI_IO_util.help_text("read_me", "DB_SQL")
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 # the file fields have their own ↗ (1.6.58)
 GUI_IO_util.hide(openInputFile_button)

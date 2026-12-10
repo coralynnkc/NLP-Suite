@@ -106,9 +106,7 @@ TIPS_options = "The world of emotions and sentiments", "Sentiment Analysis"
 # any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
 
 # change the value of the readMe_message
-readMe_message = (
-    "The GUI allows you to access all options available in the NLP Suite to analyze emotions and sentiments."
-)
+readMe_message = GUI_IO_util.help_text("read_me", "sentiments_emotions_ALL")
 
 
 def readMe_command():

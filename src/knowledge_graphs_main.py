@@ -454,7 +454,7 @@ TIPS_options = (
 
 
 # change the value of the readMe_message
-readMe_message = "The Python 3 scripts provide ways of annotating text files for matching terms found in the knowledge graphs DBpedia or YAGO.\n\nDBpedia and YAGO tags can be selected from the class dropdown menu containing the DBpedia and YAGO ontology. The menu only includes the main classes in the ontology. For specific sub-classes, please, get the values from the TIPS_NLP_Annotator DBpedia ontology classes.pdf or TIPS_NLP_Annotator YAGO (schema.org) ontology classes.pdf and enter them in the Ontology sub-class field.\n\nIn INPUT the algorithms expect a txt file or a set of txt files in a directory.\n\nIn OUTPUT, the algorithms produce a csv file with a list of words annottate for a specific ontology class and document."
+readMe_message = GUI_IO_util.help_text("read_me", "knowledge_graphs")
 
 
 def readMe_command():

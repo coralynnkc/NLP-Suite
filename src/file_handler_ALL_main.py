@@ -101,9 +101,7 @@ TIPS_options = "No TIPS available"
 # any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
 
 # change the value of the readMe_message
-readMe_message = (
-    "The GUI allows you to access all the specialized functions available in the NLP Suite for handling files."
-)
+readMe_message = GUI_IO_util.help_text("read_me", "file_handler_ALL")
 
 
 def readMe_command():

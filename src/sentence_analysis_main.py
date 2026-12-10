@@ -365,7 +365,7 @@ TIPS_options = (
 
 
 # change the value of the readMe_message
-readMe_message = "The Python 3 scripts provide a variety of tools for fine-grained analyses of texts, visualizing the ebb and flow of writing, the tempo of writing."
+readMe_message = GUI_IO_util.help_text("read_me", "sentence_analysis")
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 GUI_util.GUI_bottom(
     config_filename,

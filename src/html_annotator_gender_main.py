@@ -546,7 +546,7 @@ TIPS_options = (
 
 
 # change the value of the readMe_message
-readMe_message = "The Python 3 scripts provide ways of annotating text files for the gender (female/male) of first names found in the text.\n\nTwo different types of gender annotation are applied.\n\n  1. Stanford CoreNLP gender annotator. This annotator requires Coref annotator which only has about 60% accuracy.\n\n  2. A second approach is based on a variety of first name lists (e.g., US Census name lists, Social Security lists, Carnegie Mellon lists). As a point of warning, it should be noted that many first names may be both male or female first names (e.g., Jamie in the US), sometimes depending upon the country (e.g., Andrea is a male name in Italy and a female name in the US)."
+readMe_message = GUI_IO_util.help_text("read_me", "html_annotator_gender")
 
 
 def readMe_command():

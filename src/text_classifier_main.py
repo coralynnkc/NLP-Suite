@@ -166,20 +166,7 @@ TIPS_lookup = {
 }
 TIPS_options = "Text classifier", "Stopwords", "Statistical measures"
 
-readMe_message = (
-    "This Python 3 script trains a text classifier on documents you have labeled and labels the others.\n\n"
-    "HOW IT WORKS. Each document becomes a vector of TF-IDF weights of its words and two-word phrases (stopwords of "
-    "the corpus language removed). A logistic regression learns from the labeled documents which words point to "
-    "which label. How well it does is measured by cross validation: the labeled documents are split in up to 5 "
-    "parts, and each part is labeled by a model trained on the others, so every labeled document is predicted by a "
-    "model that never saw it. A model trained on all labeled documents then labels the rest.\n\n"
-    "IN OUTPUT\n"
-    "   1. predictions: every document, its label, the predicted label and, for the unlabeled ones, the probability;\n"
-    "   2. report: precision, recall and F1 for each label, and the accuracy;\n"
-    "   3. confusion matrix: for each true label, how its documents were labeled;\n"
-    "   4. top words: the words that weigh most for each label. Read them: they show what the classifier learned, "
-    "and whether it learned the topic or something accidental such as a name that recurs in one group."
-)
+readMe_message = GUI_IO_util.help_text("read_me", "text_classifier")
 
 
 def readMe_command():

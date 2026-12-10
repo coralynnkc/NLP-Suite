@@ -606,7 +606,7 @@ TIPS_options = (
 
 
 # change the value of the readMe_message
-readMe_message = "These Python 3 scripts bring together the NLP Suite's SEMANTIC analyses - the analysis of MEANING.\n\nHere you can: discover a word's senses directly from your corpus (Word Sense Induction, WSI, via BERT & k-means) or give each word its sense in context from WordNet (Word Sense Disambiguation, WSD, via a CoNLL table); measure document-level semantic similarity & clustering with sentence embeddings (SBERT); and, under 'More semantic analyses', abstract/concrete and objective/subjective vocabulary.\n\n'Open another tool' opens the semantic tools that have their own window: Word2Vec & BERT word embeddings, aggregation into WordNet, VerbNet and FrameNet categories, Semantic role labeling (SRL), coreference resolution, nominalization and topic modeling."
+readMe_message = GUI_IO_util.help_text("read_me", "semantic_analysis")
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 # each analysis's settings show only while it is ticked (1.6.58, the pilot's rule)
 GUI_IO_util.show_when(WSI_var.get, [WSI_var], WSI_settings_row, WSI_keywords_row, WSIdictionary_row)

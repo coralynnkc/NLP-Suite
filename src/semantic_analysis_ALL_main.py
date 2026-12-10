@@ -130,7 +130,7 @@ TIPS_options = tuple(TIPS_lookup)
 # any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
 
 # change the value of the readMe_message
-readMe_message = "These Python 3 scripts bring together the NLP Suite's SEMANTIC analyses - the analysis of MEANING (as opposed to grammatical FORM and STRUCTURE, handled by the Syntactic analysis (ALL) GUI).\n\nYou can: induce and disambiguate word senses, label semantic roles and compute the semantic similarity of documents (Semantic analysis, where Word Sense Induction now lives); compute word embeddings with Gensim Word2Vec or BERT (Word embeddings); embed whole documents with SBERT and cluster them by meaning (DOCUMENT embeddings);aggregate words into the semantic categories of WordNet, VerbNet and FrameNet; label who did what to whom (Semantic Role Labeling); find the topics of a corpus (Topic modeling); and annotate documents with the knowledge graphs DBpedia and YAGO (Knowledge graphs).\n\nEach button opens a dedicated GUI, where you then click RUN. This GUI runs no analysis of its own."
+readMe_message = GUI_IO_util.help_text("read_me", "semantic_analysis_ALL")
 
 
 def readMe_command():

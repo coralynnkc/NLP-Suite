@@ -240,7 +240,7 @@ TIPS_options = (
 
 
 # change the value of the readMe_message
-readMe_message = "This Python 3 script merges txt files into a single txt file with a number of processing options.\n\nYou can also create simple merged files in command prompt/terminal. Please, read the TIPS file TIPS_NLP_File merger.pdf for instructions."
+readMe_message = GUI_IO_util.help_text("read_me", "file_merger")
 
 
 def readMe_command():

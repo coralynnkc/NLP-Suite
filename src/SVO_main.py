@@ -1600,25 +1600,7 @@ TIPS_options = (
 
 
 # change the value of the readMe_message
-readMe_message = (
-    "This set of Python 3 scripts extract automatically most of the elements of a story grammar and visualize the results in network graphs and GIS maps. "
-    "A story grammar – basically, the 5Ws + H of modern journalism: Who, What, When, Where, Why, and How – provides the basic building blocks of narrative."
-    "\n\nThe set of scripts assembled here for this purpose ranges from testing for utf-8 compliance of the input text, to resolution for pronominal coreference, extraction of normalized NER dates (WHEN), visualized in various Excel charts, extraction, geocoding, and mapping in Google Earth Pro of NER locations."
-    "\n\nAt the heart of the SVO approach are several NLP packages to choose from. For passive sentences, the pipeline swaps S and O to transform the triplet into active voice. "
-    "Thus, the WHO, WHAT (WHOM) are extracted from a text. Each component of the SVO triplet can be filtered via specific dictionaries (e.g., filtering for social actors and social actions, only). "
-    "The set of SVO triplets are then visualized in dynamic network graphs (via Gephi & Sankey; Sankey graphs display only top 10 Subject (S), 20 Verb (V), 20 Object (O); to change these default values, use the Sankey graph option in the Data visualization GUI)."
-    "\n\nThe WHY and HOW of narrative are still beyond the reach of the current set of SVO scripts."
-    "\n\nIn INPUT the scripts expect either a single txt file or a set of txt files in a directory (the corpus). "
-    "You can also enter a csv file, the output of a previous run with any of the NLP packages (_svo.csv/_SVO_Result) marked file) if all you want to do is to visualize results."
-    "\n\nIn OUTPUT, the scripts will produce tens of files (txt, csv, png, HTML, kml), depending upon the options selected. "
-    "Given the large number of files produced, the output is organized in several subfolders:"
-    "\nSVO, containing the main SVO csv files, along with the network graphs and wordclouds if these visualization options are selected. spaCy and Stanza also export the CoNLL table."
-    "\nSVO_lemma, containing all the csv files (and xlsx, if Excel charts are selected) for the LEMMATIZED SVO values"
-    "\nSVO_filtered, containing all the csv files (and xlsx, if Excel charts are selected) for the FILTERED and LEMMATIZED SVO values"
-    "\nSVO_form, containing all the csv files (and xlsx, if Excel charts are selected) for the SVO values UNLEMMATIZED (i.e., form values) and UNFILTERED for social actors and/or social actions"
-    "\nGIS, containing Google Earth Pro pin maps and Google Maps heat maps, if the mapping option is selected"
-    "\nWordNet, containing the nouns and/or verbs aggregated into WordNet top synset categories (e.g., 'run' into 'motion'), if any Lemmatizing options are selected"
-)
+readMe_message = GUI_IO_util.help_text("read_me", "SVO")
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 GUI_util.GUI_bottom(
     config_filename,

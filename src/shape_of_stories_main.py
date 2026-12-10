@@ -959,20 +959,7 @@ TIPS_options = (
 
 
 # change the value of the readMe_message
-readMe_message = (
-    "The Python 3 scripts provide ways of analyzing the emotional arc of a set of stories and of visualizing common patterns of behavior among the stories.\n\nThe shape of stories algorithms are fundamentally based on sentiment analysis of the input stories and on data reduction of the calculated sentiment scores.\n\nThe data reduction algorithms rely heavily on Andrew Reagan et al. work on the emotional arc of stories. Andrew J. Reagan et al. 2016. The emotional arcs of stories are dominated by six basic shapes. https://epjdatascience.springeropen.com/articles/10.1140/epjds/s13688-016-0093-1 For code, see Reagan's GitHub repository at https://github.com/andyreagan \n\n"
-    "In INPUT the algorithms expect either\n 1. a csv file of sentiment scores or a directory of csv files of sentiment scores\n"
-    " 2. a set of txt files or csv files in a directory depending upon the options selected: compute sentiment scores (txt files); compute data-reduction shape-of-stories visuals (csv files).\n\n"
-    "In OUTPUT the algorithms will produce sentiment analysis scores (if the option is selected) and a number of visual plots (e.g., sentiment arcs). "
-    "\n\nPlease, use the 'Select INPUT/OUTPUT configuration' button to select the appropriate options. "
-    "Output files will be saved in a sub-directory called 'Shape of Stories' itself a subdirectory of the current default output directory; inside this 'Shape of Stories' subdirectory all files will be saved inside a further subdirectory with the name of the final part of the input directory.\n\n"
-    "Two different types of approaches to sentiment analysis are used: 1. neural network and 2. dictionary-based approaches.\n\nNeural network approaches, albeit slower, are far more reliable. The NLP Suite provides three neural network algorithms - BERT, Stanford CoreNLP, Stanza - and several dictionary-based ones - ANEW, hedonometer, NRC, SentiWordNet, spaCy (TextBlob), VADER. Shape of Stories offers the three neural network algorithms and spaCy; the other dictionary-based ones are in the Sentiment analysis GUI.\n\n"
-    "Three different approaches to data reduction are used: Hierarchical clustering (HC), Singular value decomposition (SVD), Non-negative matrix factorization (NMF).\n\n"
-    "During execution, the algorithm will ask the user to confirm three different parameters used by the data reduction algorithms: Window size, Sentiment Vector Size, Cluster (modes) size.\n\n"
-    " Window size: the number of sentences that will be averaged to obtain one point of the story arc.\n Lower bound: At least one sentence must be take average to get the values in sentiment score vector.\n Upper bound: minimum document length-1. Window size should be less than the minimum document length, i.e, number of sentences in the shortest document.\n"
-    "\n Sentiment vector size: the number of values that each document will be represented with.\n Lower bound: Each document should be represented by at least one value.\n Upper bound: minimum document length. Each document should be represented by at most [minimum document length] values.\n"
-    "\n Cluster (mode) size: the number of clusters that users want the documents to be grouped into.\n The recommended cluster size is calculated using Principal Component Analysis (PCA, via the Python sklearn library). A cluster size is considered good if documents in the same cluster are similar to one another, and dissimilar from the documents in other clusters.\n Lower bound: All documents should be clustered into at least one cluster.\n Upper bound: sentiment vector size. The number of clusters should not exceed the sentiment vector size."
-)
+readMe_message = GUI_IO_util.help_text("read_me", "shape_of_stories")
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 GUI_util.GUI_bottom(
     config_filename,

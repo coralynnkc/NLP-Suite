@@ -427,7 +427,7 @@ TIPS_options = (
 
 
 # change the value of the readMe_message
-readMe_message = "The GUI brings together various Python 3 scripts to buil a pipeline for data quality checking of a corpus, automatically extracting all relevant data from texts and visualizing the results.\n\nEach tool performs all required computations then saves results as csv files and visualizes them."
+readMe_message = GUI_IO_util.help_text("read_me", "file_checker_pre_processing_pipeline")
 
 
 def readMe_command():

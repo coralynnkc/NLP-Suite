@@ -1898,19 +1898,7 @@ TIPS_lookup = {}
 TIPS_options = "No TIPS available"
 IO_setup_display_brief = False
 
-readMe_message = (
-    "This GUI provides tools for validating and cleaning PC-ACE data.\n\n"
-    "In INPUT, select the PC-ACE database directory (containing the Excel/pkl files).\n\n"
-    "Spell-check: finds near-duplicate and misspelled text values in simplexes\n"
-    " using difflib.SequenceMatcher (language-independent character similarity).\n"
-    " Select a specific simplex or check all text simplexes.\n"
-    " Review the output csv, then apply accepted corrections.\n\n"
-    "Lemmatize: reduces inflected forms to base forms using Stanza (English & Italian).\n"
-    " Select Nouns, Verbs, or both. Review the output csv, then apply.\n\n"
-    "Aggregate code validation:\n"
-    " Cross-DB comparison: compare aggregate code vocabularies across multiple databases.\n"
-    " Side-by-side mapping: see how original simplex values map to aggregate codes."
-)
+readMe_message = GUI_IO_util.help_text("read_me", "DB_PCACE_data_validation")
 
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 

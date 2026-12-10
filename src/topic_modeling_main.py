@@ -336,7 +336,7 @@ if current_process().name == "MainProcess":
     )
 
     # change the value of the readMe_message
-    readMe_message = "This Python 3 script analyzes a set of documents for topic modeling with BERTopic, MALLET or Gensim.\n\nIn INPUT the script expects a set of text files stored in a directory.\n\nIn OUTPUT, the script creates an HTML file with graphical displays of topic information.\n\nGensim topic modelling requires internet connection to run."
+    readMe_message = GUI_IO_util.help_text("read_me", "topic_modeling")
     readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
     # only the chosen method's options show (1.6.58, the pilot's rule); BERTopic finds its own number of topics
     GUI_IO_util.show_when(lambda: MALLET_var.get() or Gensim_var.get(), [method_var], num_topics_row)

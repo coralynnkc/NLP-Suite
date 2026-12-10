@@ -296,7 +296,7 @@ TIPS_options = (
 
 
 # change the value of the readMe_message
-readMe_message = "The Python 3 script allows you to find matches between any SOURCE file of a selected type (e.g., pdf) and TARGET files with the same filename but same/different type (e.g., docx).\n\nThe script is very useful, for instance, for identifying pdf files that have been manually transcribed (or automatically converted) to doc/docx or txt format. But it can be used more generally to identify files with the same filename and different extensions.\n\nIn INPUT the algorithm expects a directory containing a set of files. All files in that directory will be processed against all selected-type files in all subdirectories (thus, to search your entire computer drive, select your top directory).\n\nIn OUTPUT the algorithm will produce 3 csv files listing MATCHED and UNMATCHED files. It will also list all DUPLICATE files found.\n\nThe output files will be placed inside the top searched INPUT directory regardless of selected OUTPUT directory in the I/O configuration."
+readMe_message = GUI_IO_util.help_text("read_me", "file_matcher")
 
 
 def readMe_command():

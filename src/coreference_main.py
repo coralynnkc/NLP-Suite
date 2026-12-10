@@ -585,7 +585,7 @@ TIPS_options = (
 
 
 # change the value of the readMe_message
-readMe_message = "This set of Python 3 scripts implement different options to carry out coreference resolution, with one of four packages: Stanford CoreNLP, Stanza, BERT (fastcoref) or Maverick. All four use neural networks; the NLP Suite resolves four different types of PRONOUNS:\n   nominative: I, you, he/she, it, we, they;\n   possessive: my, mine, our(s), his/her(s), their, its, yours;\n   objective: me, you, him, her, it, them;\n   reflexive: myself, yourself, himself, herself, oneself, itself, ourselves, yourselves, themselves.\n\nThe NLP Suite implements only PRONOMINAL coreference but NOT NOMINAL.\n\nIn INPUT the scripts expect either a single txt file or a set of txt files in a directory.\n\nIn OUTPUT, the scripts will produce\n   1. coreferenced txt file(s);\n   2. a csv file coref_table with each pronoun (antecedent) and its referent;\n   3. bar charts of frequency distributions of antecedents and referents;\n   4. a Sankey flowchart of pronouns (antecedents) and their referents.\n\nIf manual edit is selected, the script will also display a split-screen file for manual editing. On the left-hand side, pronouns resolved by the selected package are tagged in YELLOW; pronouns NOT resolved are tagged in BLUE. On the right-hand side, resolved pronouns are tagged in RED, with the pronouns replaced by the referenced nouns.\n\nThe user can edit any unresolved or wrongly resolved pronominal cases directly on the right panel, as if it were any text editor and then save the changes."
+readMe_message = GUI_IO_util.help_text("read_me", "coreference")
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 
 GUI_util.GUI_bottom(

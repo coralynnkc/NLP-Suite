@@ -492,7 +492,7 @@ def changed_filename(tracedInputFile):
 GUI_util.inputFilename.trace_add("write", lambda x, y, z: changed_filename(GUI_util.inputFilename.get()))
 
 # change the value of the readMe_message
-readMe_message = "This Python 3 script analyzes a set of documents for Gensim Word2Vec word embeddings (trained on your corpus) or BERT word embeddings (each word encoded on its own by a model pretrained on general English; see the BERT help).\n\nIn INPUT the algorithms expect either a single txt file or a set of txt files in a directory or a csv file containing each word, their n-dimensional vectors, sentence, document, the output of a previous Word2Vec run with txt file(s) in input.\n\nIn OUTPUT, the algorithms display the multi-dimensional output vectors in an HTML interactive file in either a 2- or 3-dimensional space. To facilitate the search for words in the vsual output, the algorithms also produce a csv file with the Eucledian distances of every word with every other word for the 10 most-frequent words."
+readMe_message = GUI_IO_util.help_text("read_me", "word2vec")
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 # only what applies shows (1.6.58, the pilot's rule): the search's file while searching, the training options
 # while not, and Gensim's own settings only for Gensim

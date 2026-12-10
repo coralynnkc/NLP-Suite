@@ -673,21 +673,7 @@ TIPS_options = (
 )
 
 
-readMe_message = (
-    "The Corpus Profiler runs a battery of NLP analyses on your corpus with sensible DEFAULTS and "
-    "assembles the results into a single navigable HTML report, NLP_corpus_profile.html, the only "
-    "file opened automatically. Every individual output file (csv, xlsx, charts, maps) is written to a "
-    "category subfolder and LINKED from the report, so hundreds of files become depth-on-demand rather "
-    "than a flood.\n\nTick the analysis groups you want (or all), select '*' in a group's dropdown to run "
-    "everything in it, and press RUN. For full control over any single analysis, open its dedicated GUI."
-    "\n\nSome passes run heavy NLP models (Stanford CoreNLP, and SRL - Semantic Role Labeling) and "
-    "can take a LONG time on a large corpus - hours. SRL in particular runs in a separate, isolated "
-    "engine and shows NO progress while it works: a silent, seemingly frozen window during SRL is "
-    "EXPECTED, not a crash - let it finish.\n\nIf a run is interrupted (a crash, a power cut), just "
-    "run it again and choose to KEEP the existing profile folder when asked: every completed pass "
-    "(CoreNLP, POS, NER, SVO, sentiment, SRL) is reused from disk, so you RESUME where you left off "
-    "rather than restart from zero."
-)
+readMe_message = GUI_IO_util.help_text("read_me", "corpus_profiler")
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 
 # each tick's options show only while it is ticked (1.6.58, the pilot's rule)

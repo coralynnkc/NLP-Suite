@@ -4157,7 +4157,7 @@ GUI_IO_util.grid_layout_enabled = False
 y_multiplier_integer = _shell_y_multiplier
 
 # change the value of the readMe_message
-readMe_message = "The Python 3 scripts convert, via the Python Pandas package, and analyze, via various visualization packages, data collected via the Microsoft ACCESS PC-ACE (Program for Computer-Assisted Coding of Events).\nIn INPUT the algorithms expect a set of xlsx files in the input directory. The xlsx files must be exported from the PC-ACE database tables data, setup, and utility (see TIPS file on how to export tables from PC-ACE).\n\nIn OUTPUT the algorithms produce a set of csv files and different types of visuals, from Excel charts to network graphs via Gephi and Sankey, geographic pin maps via Google Earth Pro and heat maps via Google Maps, word clouds, and interactive time maps."
+readMe_message = GUI_IO_util.help_text("read_me", "DB_PCACE_data_analysis")
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 # ? HELP for the output-options row (Open output files / chart / transformation / data tools). GUI_bottom
 # renders that row at this y_multiplier and places no ? HELP itself; the tabbed's own help_buttons() column

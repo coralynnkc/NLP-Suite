@@ -635,35 +635,7 @@ TIPS_options = (
 )
 
 
-readMe_message = (
-    "This script analyzes non-geocodable space: the kinds of place that carry social / symbolic "
-    "meaning but do not resolve to map coordinates (house, field, threshold, woods, market, court). It is the "
-    "companion to GIS_main (which maps geocodable, real-coordinate space).\n\n"
-    "Each place mention is classified into a space type (domestic/interior, field/labour, wild/forest, "
-    "threshold/liminal, royal/court, sacred, market/public, water/passage) using the editable gazetteer "
-    "lib/symbolic_space_typology.csv (seeded from WordNet). It then produces two complementary analyses:\n\n"
-    " • dynamic (movement): how characters move between kinds of space over the narrative "
-    "(door → house → field → woods), as a directed movement graph. Needs the rows in narrative order.\n\n"
-    " • static (distribution): a cross-tabulation of a social attribute (gender, race, class) against the kind "
-    "of space, with a heatmap and chi-square / Cramer's V showing which actors appear in which kind of space.\n\n"
-    "INPUT: one csv file. It needs a LOCATION column and an attribute column (gender, race, class; and, for the "
-    "movement view, an order or sequence/date column). Both analyses read the same file and use different "
-    "columns. You map the columns yourself in the dropdowns.\n\n"
-    "WHERE the csv comes from. This is a hand-coded table that no single tool produces, because the "
-    "Attribute is a researcher judgement: race and class have no automatic annotator, and even gender is only "
-    "semi-automatic. Two ways to build it:\n"
-    " (1) Code it yourself: any csv with these columns (this is how a hand-coded corpus, e.g., lynching accounts, "
-    "works). This is the normal path.\n"
-    " (2) Scaffold from text: the SVO extractor (SVO_main, who-did-what-where) gives you the actor + location "
-    "(+ order) rows; you then add the attribute column by hand (the gender annotator can tag gender; race and class "
-    "you code).\n\n"
-    "Important: the unit of analysis is a character in a kind of space, so it requires an actor. When the input "
-    "comes from SVO, the analysis therefore covers only actor-bearing clauses (those with at least a subject and "
-    "verb): a place merely mentioned, with no character acting there, is not counted. This restriction is by "
-    "design, since an actorless place is not an observation for the attribute-by-space or actor-movement questions. "
-    "If instead you want every place the narrative invokes regardless of actor, feed a NER location table "
-    "(a location-level view, without the attribute)."
-)
+readMe_message = GUI_IO_util.help_text("read_me", "GIS_symbolic")
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 # the file fields have their own ↗ (1.6.58)
 

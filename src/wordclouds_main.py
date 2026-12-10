@@ -607,7 +607,7 @@ TIPS_options = (
 # any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
 
 # change the value of the readMe_message
-readMe_message = "The Python 3 script and online services display the content of text files as word cloud.\n\nA word cloud, also known as text cloud or tag cloud, is a collection of words depicted visually in different sizes (and colors). The bigger and bolder the word appears, the more often it’s mentioned within a given text and the more important it is.\n\nThree free online word cloud services are available: 'TagCrowd', 'WordArt' (formerly Tagul), and 'Wordclouds'. They require an internet connection.\n\nThe script also provides Python word clouds (via Andreas Mueller's Python package WordCloud https://amueller.github.io/word_cloud/) for which no internet connection is required.\n\nIn INPUT the algorithm expects a single txt file or a directory of txt files or a csv file. When a csv CoNLL file is selected the algorithm processes automatically the wordclouds visualization. When a non-CoNLL csv file is selected, you must select the csv field to be used for wordclouds visualization.\n\nIn OUTPUT the algorithms create word cloud image file(s)."
+readMe_message = GUI_IO_util.help_text("read_me", "wordclouds")
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 GUI_util.GUI_bottom(
     config_filename,

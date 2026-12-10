@@ -455,7 +455,7 @@ TIPS_options = "English Language Benchmarks", "Things to do with words: Overall 
 
 
 # change the value of the readMe_message
-readMe_message = "These Python 3 scripts provide various options for searching txt files for specific values.\n\nIn INPUT the algorithms expect a set of txt files (i.e., corpus).\n\nIn OUTPUT the different algorithms produce different types of files, depending upon the options selected."
+readMe_message = GUI_IO_util.help_text("read_me", "file_search_byWord")
 
 
 def readMe_command():

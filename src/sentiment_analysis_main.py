@@ -920,11 +920,7 @@ TIPS_options = (
 
 
 # change the value of the readMe_message
-readMe_message = (
-    "The Python 3 Dictionary-based Analyses scripts calculate the mean/median values for various aspects of the language used in a text: sentiment, arousal, dominance.\n\nIn INPUT the scripts expect either a single text file or a set of text files stored in a directory. The hedonometer, ANEW, AND VADER scripts also expect to find dictionary files in A "
-    "lib"
-    "/sentimentLib subfolder of the NLP Suite folder.\n\nIn OUTPUT, the scripts create csv files containing the calculated mean/median values for each sentence."
-)
+readMe_message = GUI_IO_util.help_text("read_me", "sentiment_analysis")
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 GUI_util.GUI_bottom(
     config_filename,

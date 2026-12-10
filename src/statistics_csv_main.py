@@ -829,7 +829,7 @@ TIPS_options = (
 # any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
 
 # change the value of the readMe_message
-readMe_message = "The Python 3 scripts provide ways of analyzing csv files and obtain basic descriptive statistics."
+readMe_message = GUI_IO_util.help_text("read_me", "statistics_csv")
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 GUI_util.GUI_bottom(
     config_filename,

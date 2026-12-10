@@ -409,7 +409,7 @@ TIPS_options = (
 
 
 # change the value of the readMe_message
-readMe_message = "This Python 3 script can check the CONTENT of txt files for\n  utf-8 compliace;\n  spelling.\n\nThe script can also convert a file type from\n  csv to txt;\n  docx to txt;\n  pdf to txt;\n  pdf to docx;\n  rtf to txt.\nThe txt type is the only file type NLP tools can process.\n\nThe pdf to txt converter extracts the TEXT ONLY and any image embedded in the pdf file is lost. The pdf to docx converter keeps BOTH the text and the images in a single Word document, reflowed in reading order in a single column (it does not reproduce the original fonts, columns and page layout).\n\nIn INPUT the script can take either a single txt file or a directory, processing all txt fles in the directory.\n   When a file converter algorithm is used, the input file must be of the type (e.g., pdf) required by the converter used (e.g., pdf converter). When a directory is used foor input, the converter will process only the files of a selected type."
+readMe_message = GUI_IO_util.help_text("read_me", "file_checker_converter_cleaner")
 
 
 def readMe_command():

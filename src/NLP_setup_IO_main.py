@@ -1008,7 +1008,7 @@ def save_and_mark_saved():
 GUI_util.setup_save = (save_and_mark_saved, IO_options_changed)
 GUI_util.setup_close_command = lambda: close_GUI(IO_configuration_upon_entry)
 
-readMe_message = "This Python 3 script provides a front-end GUI (Graphical User Interface) for setting up the Input/Output information necessary to run the NLP-Suite scripts, namely the INPUT files to be used - a single file or a set of files in a directory - and the OUTPUT directory where the files produced by the NLP Suite scripts will be saved - txt, csv, html, kml, jpg.\n\nThe selected I/O configuration will be saved in config files in the config subdirectory. The NLP_default_IO_config.csv file will be used for all NLP Suite scripts unless a different configuraton is selected for a specific script by selecting the 'Alternative I/O configuation'. When opening the GUI with the option 'Alternative I/O configuation' a configuration file will be saved under the config subdirectory with the specific name of the calling script (e.g., Stanford-CoreNLP_config.csv).\n\nIf the filenames in your corpus embed a date (e.g., The New York Times_12-19-1899), some NLP Suite algorithms (e.g., Gephi network models, GIS models, n-grams viewer) can use that metadata information to build dynamic models.\n\nWhen clicking the CLOSE button, the script will give the option to save the currently selected configuration IF different from the previously saved configuration."
+readMe_message = GUI_IO_util.help_text("read_me", "NLP_setup_IO")
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 GUI_util.GUI_bottom(
     config_filename,
