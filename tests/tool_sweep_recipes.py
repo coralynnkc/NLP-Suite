@@ -73,7 +73,8 @@ SA = {
     "NRC": "   NRC (emotion wheel)",
     "SentiWordNet": "   SentiWordNet",
     "VADER": "   VADER",
-    "Character_Emotion_Arcs": "   Character Emotion Arcs (NER + NRC)",
+    # Character Emotion Arcs left the menu (1.6.58): its tick runs it, here beside NRC
+    "Character_Emotion_Arcs": "   NRC (emotion wheel)",
 }
 for key, label in SA.items():
     add(
@@ -81,7 +82,11 @@ for key, label in SA.items():
             "sentiment_" + key,
             "sentiment_analysis_main",
             set=dict(
-                SA_algorithm_var=label, mean_var=1, median_var=1, shape_of_stories_var=0, character_arcs_checkbox_var=0
+                SA_algorithm_var=label,
+                mean_var=1,
+                median_var=1,
+                shape_of_stories_var=0,
+                character_arcs_checkbox_var=int(key == "Character_Emotion_Arcs"),
             ),
             needs=("corenlp",) if key == "CoreNLP" else (),
         )

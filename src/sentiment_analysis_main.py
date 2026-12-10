@@ -138,7 +138,6 @@ def run():
     nrc_var = int("NRC" in selected)
     SentiWordNet_var = int("SentiWordNet" in selected)
     vader_var = int("VADER" in selected)
-    character_arcs_var = int("Character Emotion Arcs" in selected)
 
     # the csv the 'Shape of stories' hand-off opens, and the algorithms that produced nothing (#1720)
     outputFilename = ""
@@ -422,49 +421,9 @@ def run():
                 + '.\n\nYou can change the language using the Setup dropdownmenu at the bottom of this GUI and selecting "Setup NLP package (parsers & annotators) and corpus language."',
             )
 
-    # Character Emotion Arcs (NER + NRC) _______________________________________________________
+    # Character Emotion Arcs (NER + NRC), from its tick: the menu entry is gone (1.6.58) _______________________
 
-    if character_arcs_var == 1:
-        if language == "English":
-            startTime = IO_user_interface_util.timed_alert(
-                GUI_util.window,
-                2000,
-                "Analysis start",
-                "Started running Character Emotion Arcs at",
-                True,
-                "",
-                True,
-                "",
-                False,
-            )
-
-            outputFiles = character_emotion_arcs_util.main(
-                inputFilename, inputDir, outputDir, chartPackage, dataTransformation
-            )
-            if not sentiment_analysis_util.add_outputs(outputFiles, filesToOpen):
-                failed.append("Character Emotion Arcs")
-
-            IO_user_interface_util.timed_alert(
-                GUI_util.window,
-                2000,
-                "Analysis end",
-                "Finished running Character Emotion Arcs at",
-                True,
-                "",
-                True,
-                startTime,
-            )
-        else:
-            IO_user_interface_util.timed_alert(
-                GUI_util.window,
-                4000,
-                "Warning",
-                "Character Emotion Arcs is available only for the English language.\n\nYour currently selected language is "
-                + language
-                + '.\n\nYou can change the language using the Setup dropdownmenu at the bottom of this GUI and selecting "Setup NLP package (parsers & annotators) and corpus language."',
-            )
-
-    if character_arcs_checkbox_var and not character_arcs_var:
+    if character_arcs_checkbox_var:
         if language == "English":
             startTime = IO_user_interface_util.timed_alert(
                 GUI_util.window,
@@ -764,7 +723,6 @@ extra_GUIs_menu_var.trace_add("write", open_GUI)
 SA_HEADINGS = (
     "Large Language Models (LLM):",
     "Dictionary approaches:",
-    "Character-level:",
     "Legacy (older models, kept for comparison):",
 )
 SA_algorithms = [
@@ -780,11 +738,8 @@ SA_algorithms = [
     "NRC (emotion wheel)",
     "VADER",
     None,
-    SA_HEADINGS[2],
-    "Character Emotion Arcs (NER + NRC)",
-    None,
     # older models, kept so earlier results can be reproduced and compared ("All algorithms" still runs them all)
-    SA_HEADINGS[3],
+    SA_HEADINGS[2],
     "Stanford CoreNLP",
     "Stanza",
     "spaCy (TextBlob)",
@@ -908,9 +863,7 @@ def SA_fit(_event=None):
     elif "SentiWordNet" in chosen:
         note = "no sentence mean or median, no word list"
     elif "Stanford CoreNLP" in chosen:
-        note = "slow: needs Java and much memory"
-    elif "Character Emotion Arcs" in chosen and not english:
-        note = "English only"
+        note = "the slowest here, and needs Java"
     else:
         note = ""
     try:
@@ -951,15 +904,6 @@ def clear_hidden_SOS(*_):
 SA_algorithm_var.trace_add("write", clear_hidden_SOS)
 input_main_dir_path.trace_add("write", clear_hidden_SOS)
 
-
-def run_reason():
-    """Why Run waits (GUI_util.run_requirement), or "" when it can start."""
-    if "Character Emotion Arcs" in SA_algorithm_var.get() and corpus_language() not in ("", "English"):
-        return "Character Emotion Arcs: English only"
-    return ""
-
-
-GUI_util.run_requirement = run_reason
 
 videos_lookup = {"No videos available": ""}
 videos_options = "No videos available"

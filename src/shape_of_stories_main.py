@@ -698,17 +698,15 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 best_topic_estimation_var.set(0)
 best_topic_row = theme.row_frame(GUI_IO_util.tool_parent(window))
 best_topic_estimation_checkbox = theme.checkbox(best_topic_row, "Best topic estimation", best_topic_estimation_var)
-best_topic_estimation_checkbox.pack(side="left", padx=(0, 12))
-# the reminder that popped up on the tick, as a line beside it (UI overhaul #9)
-theme.label(best_topic_row, "very slow: an hour or longer", muted=True, size=12).pack(side="left")
+best_topic_estimation_checkbox.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     best_topic_row,
     row_help="Please, tick the checkbox if you wish to estimate the best number of topics providing graphical "
-    "visualization.\n\nWARNING! This function is very slow and make take an hour or longer. You can follow its "
-    "progress in command line." + inputDirCSVMsg + outputDirMsg,
+    "visualization.\n\nIt is no longer slow: since 1.6.45 it compares all the documents at once (on 958 documents it "
+    "took 9 to 12 hours)." + inputDirCSVMsg + outputDirMsg,
 )
 
 # only what applies shows (1.6.58)

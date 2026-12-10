@@ -182,7 +182,7 @@ title_options_shape_of_stories = ["Shape of stories"]
 message_shape_of_stories = "The Sentiment Analysis GUI will now open the 'Shape of stories' GUI. When the GUI opens, you will need to select theGUI-specific I/O configuration."
 
 title_options_shape_of_stories_best_topic = ["Best topic estimation"]
-message_shape_of_stories_best_topic = "The function that estimates the best topics is VERY slow and may take an hour or longer. You can follow its progress in command line."
+message_shape_of_stories_best_topic = "The function that estimates the best number of topics is no longer slow: since 1.6.45 it compares all the documents at once (it took hours on large corpora)."
 
 title_options_language_detection = ["Language detection"]
 message_language_detection = "Language detection algorithms are very slow. The NLP Suite runs three different types of algorithms: LANGDETECT, SPACY, and LANGID.\n\nPlease, arm yourself with patience, depending upon the number and size of documents processed.\n\nStanza, contrary to the other algorithms, does not compute the probability of language detection."

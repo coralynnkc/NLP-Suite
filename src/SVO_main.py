@@ -1182,7 +1182,7 @@ def clear(e):
     filter_fit()
     gephi_var.set(1)
     wordcloud_var.set(1)
-    check_NER(True)
+    check_NER()
     compare_svo_var.set(0)
     map_characters_var.set(0)
     gender_var.set(0)
@@ -1325,7 +1325,7 @@ package_row = theme.row_frame(GUI_IO_util.tool_parent(window))
 theme.label(package_row, "SVO package").pack(side="left", padx=(0, 10))
 package_menu = theme.menu_button(package_row, SVO_PACKAGES, package_var)
 package_menu.pack(side="left", padx=(0, 12))
-# what the popups said (all parsers: very slow; a language other than English), as a line beside the menu
+# what the popups said (all parsers: the slowest; a language other than English), as a line beside the menu
 package_note = theme.label(package_row, "", muted=True, size=12)
 package_note.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -1510,7 +1510,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 
-def check_NER(first_time=False):
+def check_NER():
     """Grey the maps when the package has no NER for the language (a popup said so on the tick)."""
     import Stanza_util
 
@@ -1533,8 +1533,6 @@ def check_NER(first_time=False):
         return
     if not NER_available:
         google_earth_var.set(0)
-    elif first_time:
-        google_earth_var.set(1)
 
 
 map_characters_var = tk.IntVar()
@@ -1572,7 +1570,7 @@ def package_fit(*_):
     """The note beside the package menu, the maps' NER, and what CoreNLP-only options keep (1.6.58)."""
     english = language in ("", "English")
     if package_var.get() == SVO_ALL:
-        note = "very slow: runs the three parsers"
+        note = "the slowest: runs the three parsers in turn"
     elif not english:
         note = "rule based, for English: use with caution"
     else:
@@ -1764,7 +1762,7 @@ if error:
     limit_sentence_length_var,
 ) = config_util.read_NLP_package_language_config()
 
-check_NER(True)
+check_NER()
 
 # # get the NLP package and language options
 # error, package, parsers, package_basics, language, package_display_area_value, encoding_var, export_json_var, memory_var, document_length_var, limit_sentence_length_var = config_util.read_NLP_package_language_config()
