@@ -59,6 +59,10 @@ real_get = requests.get
 import NLP_setup_self_update_util as u
 name = u.asset_name()
 class Latest:
+    # GitHub's answer as each release's updater reads it: 1.6.56 and later look at status_code (and, rate-limited,
+    # headers) before json(); earlier ones call raise_for_status()
+    status_code = 200
+    headers = {}
     def raise_for_status(self):
         pass
     def json(self):

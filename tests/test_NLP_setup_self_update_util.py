@@ -754,3 +754,19 @@ def test_other_api_errors_are_reported():
     get, head, _ = _web(_Resp(500))
     status, reason = su.locate_download(get, head, "1.6.52", ZIP)
     assert status == "error" and "500" in reason
+
+
+def test_the_release_check_answers_as_github_does():
+    """.github/release-checks/self_update_check.py stands in for GitHub's answer: the updater must read it as one
+    (10 Dec: it had no status_code, and 1.6.56's updater stopped before downloading anything)."""
+    import re as _re
+
+    path = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".github", "release-checks", "self_update_check.py"
+    )
+    inner = open(path, encoding="utf-8").read()
+    stub = _re.search(r"\nclass Latest:\n.*?(?=\ndef get)", inner, _re.S).group(0)
+    scope = {"version": "1.6.58", "name": "NLP-Suite-mac-arm64.zip", "url": "https://example.org/x.zip", "size": 5}
+    exec(stub, scope)
+    found = su.locate_download(lambda *a, **k: scope["Latest"](), None, "1.6.58", "NLP-Suite-mac-arm64.zip")
+    assert found[:3] == ("ok", "https://example.org/x.zip", 5)
