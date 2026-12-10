@@ -980,5 +980,21 @@
    "Without categories, the color of every word annotated (red if none is chosen).",
    "With categories, a color for each category value: choose the value and its color and press Add, for each. Reset starts the list again."
   ]
+ },
+ "knowledge_graphs": {
+  "graph": [
+   "The knowledge graph to annotate the INPUT txt files with, in HTML. DBpedia and YAGO annotate the words of the ontology classes you choose (Person, Place, Organization...): nouns, adjectives and adverbs, never verbs, determiners, prepositions, pronouns or auxiliaries. Wikipedia has no ontology: it links the names that have an article.",
+   "DBpedia and YAGO lay an ontology over the knowledge in Wikipedia and Wikidata (https://wiki.DBpedia.org/, https://yago-knowledge.org/); annotating with Wikipedia only asks whether a name has an article.",
+   "DBpedia's confidence (0.5 recommended): the higher, the fewer words found; the lower, the more extraneous ones. Each INPUT file gives an annotated html file."
+  ],
+  "classes": [
+   "The ontology class: type part of its name to narrow the list, then choose it. The list holds the main classes; for more specific ones, type sub-classes separated by commas, from the TIPS files DBpedia ontology classes and YAGO (schema.org) ontology classes. YAGO uses a reduced list of the schema classes.",
+   "With no class, all classes are annotated (Thing). The annotations can be tried at https://www.dbpedia-spotlight.org/demo/"
+  ],
+  "colors": "The color of the class or sub-classes chosen (blue if none); press Add, and choose the next. The classes added show with their colors; Reset starts again.",
+  "wikipedia": [
+   "Proper nouns, one word or several (Jim Cobb, The Atlanta Constitution), link each name to the person, place or organization it refers to.",
+   "Nearly every common noun has an article too (sheriff, lynching), so all content words links a large share of the words of a document: choose it to see which concepts have an encyclopaedic presence, rather than which people and places are named."
+  ]
  }
 }
