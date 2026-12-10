@@ -101,7 +101,7 @@ def external_software_choices(downloaded=None):
     Java is left out in the downloaded NLP Suite, which brings its own (the 'jre' folder) and uses it whatever
     is installed on the machine.
     """
-    choices = ["Stanford CoreNLP", "Gephi", "Google Earth Pro", "Java (JDK)", "WordNet"]
+    choices = ["Stanford CoreNLP", "Gephi", "Google Earth Pro", "Java (JDK)"]
     if downloaded is None:
         downloaded = downloaded_build()
     if downloaded:
@@ -444,7 +444,8 @@ def MALLET_version_of_folder(fileList):
     return None
 
 
-WordNet_download = "https://wordnet.princeton.edu/download/current-version"  # Mac tar-gz file; Windows exe file
+# WordNet is not set up by the user since 1.6.58: every WordNet tool reads it through NLTK, which downloads it on
+# first use (import_nltk_resource); no tool read the folder Setup external software asked for
 
 
 # the function checks that if Stanford CoreNLP version matches with the latest downloadable version
@@ -660,18 +661,6 @@ def check_inputExternalProgramFile(calling_script, software_dir, programName, re
             )
             return True
 
-    # WordNet
-    if programName == "WordNet":
-        if "dict" in fileList and "src" in fileList:
-            return True
-        directory_content = (
-            wrong_dir_msg
-            + "\n\nThe "
-            + programName.upper()
-            + " directory should contain, among other things, the subdirectories 'dict' and 'src'"
-        )
-        message = directory_content + unarchive_msg + select_directory_msg
-
     # display error messages ----------------------------------------------------------------
     # it gets here only if there ws an error and with a specific message return True for all software options
     # if the user has tinkered with the config file adding an extra line, for whatever reason,
@@ -746,7 +735,6 @@ def initialize_software_config_fields(existing_software_config: list) -> list:
         ["Gephi", "", Gephi_download],
         ["Google Earth Pro", "", Google_Earth_download],
         ["Java (JDK)", "", Java_download],
-        ["WordNet", "", WordNet_download],
     ]
     fields = [x[0].lower() for x in existing_software_config]
     for index, row in enumerate(sample_csv):
@@ -762,8 +750,11 @@ def get_existing_software_config(external_software_config_file=""):
     # FIXED: must insert the new software_name into software-config.csv when the software_name is missing in the user csv file
     try:
         csv_file = open(software_config, newline="")
-        # MALLET left Setup in 1.6.57 (it comes with the NLP Suite): a row saved by an older release is dropped
-        existing_software_config = [row for row in csv.reader(csv_file, delimiter=",") if row[:1] != ["MALLET"]]
+        # MALLET left Setup in 1.6.57 (it comes with the NLP Suite), WordNet in 1.6.58 (NLTK downloads it): a row
+        # saved by an older release is dropped
+        existing_software_config = [
+            row for row in csv.reader(csv_file, delimiter=",") if row[:1] not in (["MALLET"], ["WordNet"])
+        ]
         existing_software_config = current_download_links(existing_software_config)
     except Exception:
         existing_software_config = list()
@@ -983,7 +974,6 @@ def display_download_installation_messages(
     # Stanford CoreNLP zip file for both Mac and Windows
     # Gephi Mac dmg file; Windows exe file
     # Google Earth Pro Mac dmg file; Windows exe file
-    # WordNet Mac tar-gz file; Windows exe file
 
     # setup general variables -----------------------------------------------------------------------------
 
@@ -1006,9 +996,6 @@ def display_download_installation_messages(
         elif software_name == "Stanford CoreNLP":
             software_extension = ".zip"  # both Mac & Windows
             file_name = "the latest available CoreNLP zip file"
-        elif software_name == "WordNet":
-            software_extension = ".tar.gz"
-            file_name = "WordNet-3.0.tar.gz"
         else:
             software_extension = ".tar-gz"  # Mac zip file
             file_name = ".tar-gz file"
@@ -1024,9 +1011,6 @@ def display_download_installation_messages(
         elif software_name == "Stanford CoreNLP":
             software_extension = ".zip"  # both Mac & Windows
             file_name = "the latest available CoreNLP zip file"
-        elif software_name == "WordNet":
-            software_extension = ".exe"
-            file_name = "WordNet-2.1.exe"
         else:
             software_extension = ".exe"
             file_name = ".exe file"
@@ -1041,16 +1025,6 @@ def display_download_installation_messages(
     else:
         software_location_label = "INSTALL"
 
-    if software_name == "WordNet":
-        WordNet_Chrome_message = (
-            "\n\nIf you use Chrome as a browser and after clicking on the download link nothing happens, most likely Chrome has blocked the download operation. "
-            "You have two options. Click on the download executable and ..."
-            '\n   1. Select "Open link in new window." and refresh or hit return to start downloading.'
-            '\n   2. Select "Copy link address", start a new tab, paste the copied address and refresh or hit return to start downloading.'
-        )
-    else:
-        WordNet_Chrome_message = ""
-
     if (platform == "win32") or (
         platform == "darwin" and software_name != "Gephi" and software_name != "Google Earth Pro"
     ):
@@ -1058,7 +1032,6 @@ def display_download_installation_messages(
             "DO NOT "
             + software_location_label
             + " THE SOFTWARE DIRECTORY INSIDE THE NLP SUITE DIRECTORY OR IT MAY BE OVERWRITTEN IN CASE YOU NEED TO RE-INSTALL THE SUITE."
-            + WordNet_Chrome_message
         )
     else:
         software_location_message = ""
@@ -1234,17 +1207,7 @@ def display_download_installation_messages(
                 download_message = ""
                 return software_dir, title, opening_message, download_message, installation_message
 
-            # WordNet download
-
-            if software_name == "WordNet":
-                download_message = (
-                    "Once the WORDNET website opens up, you need to download the executable file WordNet-2.1.exe. After downloading, run the executable file by double-clicking on it and move the WordNet directory "
-                    "to a location of your choice (e.g., desktop).\n\n"
-                    + software_location_message
-                    + WordNet_Chrome_message
-                )  # installation_message
-            else:
-                download_message = after_website_opens_message + download_install_message
+            download_message = after_website_opens_message + download_install_message
 
         # DOWNLOAD ask questions ---------------------------------------------------------------
 
@@ -1476,8 +1439,6 @@ def external_software_install(calling_script, software_name, existing_software_c
             software_name = "Google Earth Pro"
         elif "java" in software_name.lower():
             software_name = "Java (JDK)"
-        elif "wordnet" in software_name.lower():
-            software_name = "WordNet"
         if "Java" not in software_name:
             # check that the selected directory for the external program is correct; if so save
             if not check_inputExternalProgramFile(calling_script, software_dir, software_name, False):

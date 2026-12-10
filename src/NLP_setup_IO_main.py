@@ -1004,7 +1004,7 @@ def save_and_mark_saved():
     IO_configuration_upon_entry = get_IO_options_str()
 
 
-# Save and Close are the footer's (1.6.58): Save is red while there are changes
+# Save and Close are the footer's (1.6.58): Save, red while there are changes, saves and closes; Close asks only then
 GUI_util.setup_save = (save_and_mark_saved, IO_options_changed)
 GUI_util.setup_close_command = lambda: close_GUI(IO_configuration_upon_entry)
 

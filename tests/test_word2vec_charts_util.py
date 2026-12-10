@@ -64,19 +64,30 @@ def test_neighbours_csv(tmp_path):
 
 
 def test_charts_write_the_four_files(tmp_path):
-    import _real_pandas
+    # drawn in a Python of its own, with the real numpy and pandas: swapping them in for conftest's stubs and back
+    # left Plotly's numpy objects to be freed at the interpreter's exit, which then segfaulted on the Mac (10 Dec)
+    import json
+    import os
+    import subprocess
+    import sys
+
     import pytest
 
     if importlib.util.find_spec("plotly") is None:
         pytest.skip("Plotly not installed here")
-    try:
-        _pandas, saved = _real_pandas.swap_in()  # Plotly needs the real numpy, not conftest's stub
-    except ImportError:
-        pytest.skip("real numpy/pandas not installed here")
-    try:
-        files = wc.charts(COS, "Cosine similarity", True, lambda part, ext: str(tmp_path / (part + ext)))
-    finally:
-        _real_pandas.swap_out(saved)
+    src = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src")
+    code = (
+        "import json, sys; sys.path.insert(0, sys.argv[1]); import word2vec_charts_util as wc; "
+        "out = sys.argv[2]; rows = [tuple(r) for r in json.loads(sys.argv[3])]; "
+        "print(json.dumps(wc.charts(rows, 'Cosine similarity', True, lambda part, ext: out + '/' + part + ext)))"
+    )
+    done = subprocess.run(
+        [sys.executable, "-c", code, src, str(tmp_path), json.dumps(COS)], capture_output=True, text=True, timeout=120
+    )
+    if done.returncode != 0 and "No module named" in done.stderr:
+        pytest.skip("Plotly's numpy or pandas not installed here: " + done.stderr.strip().splitlines()[-1])
+    assert done.returncode == 0, done.stderr
+    files = json.loads(done.stdout.strip().splitlines()[-1])
     assert [f.rsplit("/", 1)[-1].rsplit("\\", 1)[-1] for f in files] == [
         "hist.html",
         "closest.html",

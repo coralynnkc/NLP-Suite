@@ -318,6 +318,13 @@ def test_setup_status_lines_say_what_is_set_and_what_is_missing():
     assert tools.setup_status_lines("", "", "", "", "") == ("", "", "All found")
 
 
+def test_a_long_folder_name_is_shortened_so_the_setup_card_keeps_its_width():
+    io, _, _ = tools.setup_status_lines(
+        os.path.join("home", "newspaperArticles"), os.path.join("home", "my thesis corpus results 2026"), "", "", ""
+    )
+    assert io == "newspaperArticles → my thesis corpus…"
+
+
 def test_a_window_whose_first_menu_entry_is_one_of_its_parts_says_what_the_whole_window_does():
     assert tools.description_for_script("style_analysis_main.py").startswith("Vocabulary, sentence complexity")
     assert "chart them over time" in tools.description_for_script("NGrams_CoOccurrences_main.py")
@@ -344,3 +351,38 @@ def test_a_tool_whose_util_reads_the_parser_uses_it(tmp_path):
     (tmp_path / "wordclouds_util.py").write_text("y = 2\n")
     assert tools.uses_parser(str(tmp_path), "nominalization_main.py")
     assert not tools.uses_parser(str(tmp_path), "wordclouds_main.py")
+
+
+class _Setup:
+    """A setup window's state for setup_close / setup_save_and_close: whether it has unsaved changes."""
+
+    def __init__(self, changed, save_refuses=False):
+        self.unsaved, self.save_refuses, self.closed, self.asked = changed, save_refuses, False, 0
+
+    def changed(self):
+        return self.unsaved
+
+    def save(self):
+        if not self.save_refuses:  # a setup's save refuses (with a warning) when a choice is missing
+            self.unsaved = False
+
+    def close(self):
+        self.closed = True
+
+
+def test_close_asks_only_when_something_is_unsaved():
+    s = _Setup(changed=False)
+    assert tools.setup_close(s.changed, lambda: 1 / 0, s.save, s.close) and s.closed  # no question
+    for answer, closed, unsaved in ((True, True, False), (False, True, True), (None, False, True)):
+        s = _Setup(changed=True)
+        assert tools.setup_close(s.changed, lambda a=answer: a, s.save, s.close) == closed
+        assert (s.closed, s.unsaved) == (closed, unsaved)
+    s = _Setup(changed=True, save_refuses=True)  # Yes, but the save refused: the window stays
+    assert not tools.setup_close(s.changed, lambda: True, s.save, s.close) and not s.closed
+
+
+def test_save_closes_once_saved():
+    s = _Setup(changed=True)
+    assert tools.setup_save_and_close(s.changed, s.save, s.close) and s.closed and not s.unsaved
+    s = _Setup(changed=True, save_refuses=True)
+    assert not tools.setup_save_and_close(s.changed, s.save, s.close) and not s.closed

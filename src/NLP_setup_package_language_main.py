@@ -899,7 +899,7 @@ def close_GUI():
     NLP_setup_update_util.exit_window()
 
 
-# Save and Close are the footer's (1.6.58): Save is red while there are changes; Close no longer asks
+# Save and Close are the footer's (1.6.58): Save, red while there are changes, saves and closes; Close asks only then
 GUI_util.setup_save = (save_and_mark_saved, NLP_options_changed)
 GUI_util.setup_close_command = close_GUI
 

@@ -144,6 +144,20 @@ class TestStanzaModelPresent:
         (tmp_path / "en" / "tokenize").mkdir(parents=True)
         assert net.stanza_model_present("en", resources_dir=str(tmp_path)) is False
 
+    def test_a_download_stopped_after_the_tokenizer_is_not_a_model(self, tmp_path):
+        # resources.json names the default processors; each is a complete .pt once Stanza has copied it over
+        (tmp_path / "resources.json").write_text(
+            '{"en": {"default_processors": {"tokenize": "combined", "ner": "ontonotes", "optional": {"coref": "x"}}}}'
+        )
+        root = _model_folder(tmp_path, files=("tokenize/combined.pt",))
+        assert net.stanza_model_present("en", resources_dir=root) is False
+        _model_folder(tmp_path, files=("ner/ontonotes.pt",))
+        assert net.stanza_model_present("en", resources_dir=root) is True  # the optional coref is not needed
+
+    def test_without_a_readable_resources_list_the_tokenizer_decides(self, tmp_path):
+        (tmp_path / "resources.json").write_text("{not json")
+        assert net.stanza_model_present("en", resources_dir=_model_folder(tmp_path)) is True
+
     def test_looks_where_stanza_itself_keeps_models(self, tmp_path, monkeypatch):
         # Stanza 1.10+ keeps models in a per-version cache folder (e.g. ~/Library/Caches/stanza/1.14.0/resources
         # on Mac, %LOCALAPPDATA%\StanfordNLP\stanza\Cache\<version>\resources on Windows), not in

@@ -435,7 +435,7 @@ def close_GUI():
     NLP_setup_update_util.exit_window()
 
 
-# Save and Close are the footer's (1.6.58): Save is red while there are changes; Close no longer asks
+# Save and Close are the footer's (1.6.58): Save, red while there are changes, saves and closes; Close asks only then
 GUI_util.setup_save = (save_and_mark_saved, software_config_changed)
 GUI_util.setup_close_command = close_GUI
 
@@ -448,14 +448,12 @@ TIPS_lookup = {
     "Java download install": "TIPS_NLP_Java download install run.pdf",
     "Google API Key": "TIPS_NLP_GIS_Google API Key.pdf",
     "Gephi": "TIPS_NLP_Gephi network graphs.pdf",
-    "WordNet": "TIPS_NLP_WordNet.pdf",
 }
 TIPS_options = (
     "Stanford CoreNLP download install run",
     "Java download install",
     "Google API Key",
     "Gephi",
-    "WordNet",
 )
 
 

@@ -416,7 +416,9 @@ def setup_status_lines(input_path: str, output_path: str, package: str, language
     line. Returns (input & output, parser & language, external software); "" where nothing is known."""
     io = ""
     if input_path and output_path:
-        io = os.path.basename(os.path.normpath(input_path)) + " → " + os.path.basename(os.path.normpath(output_path))
+        # each name at most 17 characters, so a long one does not widen the Setup card and narrow the tool list
+        names = [os.path.basename(os.path.normpath(p)) for p in (input_path, output_path)]
+        io = " → ".join(n if len(n) <= 17 else n[:16] + "…" for n in names)
     parser = " · ".join(part for part in (package or "", language or "") if part)
     names = [n.strip() for n in missing_software.split("\n") if n.strip()]
     external = "Missing: " + ", ".join(_SOFTWARE_NAMES.get(n, n.title()) for n in names) if names else "All found"
@@ -440,3 +442,29 @@ def uses_parser(src_dir: str, script_name: str) -> bool:
             continue
         found = found or any(mark in text for mark in marks)
     return found
+
+
+def setup_close(changed, ask, save, close) -> bool:
+    """Close a setup window (Input & output, Parser & language, External software); with unsaved changes, ask first.
+
+    ask() returns True (save, then close), False (close without saving) or None (stay). A save that refuses, with
+    its own warning (a missing language, say), leaves the window open. Returns whether the window was closed."""
+    if changed():
+        answer = ask()
+        if answer is None:
+            return False
+        if answer:
+            save()
+            if changed():
+                return False
+    close()
+    return True
+
+
+def setup_save_and_close(changed, save, close) -> bool:
+    """A setup window's Save: save the choices and close the window, unless the save refused (1.6.58)."""
+    save()
+    if changed():
+        return False
+    close()
+    return True

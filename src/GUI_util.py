@@ -638,7 +638,7 @@ header_frame = None  # the header display_header made (the menu lays its panel u
 setup_close_command = None  # a setup tool's own close step, for the footer's Close
 # a setup tool's (save, changed): the footer shows Save where the tools have Run, red while changed() is true and
 # grey once saved, in place of the question on closing (Cora, 7 Dec)
-setup_save = None
+setup_save: tuple | None = None
 io_card = None  # the white card of the I/O row (grid layout)
 options_card = None  # the white card the tool's rows go in (grid layout)
 footer = None  # Read Me .. Setup on the left, Run and Close on the right, under the cards
@@ -1921,13 +1921,17 @@ def IO_config_setup_full(window, y_multiplier_integer):
         )
 
 
-def _setup_save_button(frame, save, changed):
-    """Save in a setup window's footer, beside Close: red while there are changes to save, grey with "Saved" beside
-    it once there are none. changed() is asked twice a second, as the setups' choices are spread over many
-    widgets and variables."""
-    reason = theme.label(frame, "", muted=True, size=12)
-    reason.grid(row=0, column=0, padx=(0, 10))
-    button = theme.run_button(frame, command=lambda: (save(), refresh()))
+def _setup_save_button(frame, save, changed, close):
+    """Save in a setup window's footer, beside Close: red while there are changes to save, grey once there are
+    none. It saves and closes the window (1.6.58, Cora 10 Dec). changed() is asked twice a second, as the setups'
+    choices are spread over many widgets and variables. No "Saved" beside it: once saved, the window is gone, and
+    the label, given its text after the window was sized, pushed Close past a narrow window's edge."""
+    import NLP_menu_tools_util
+
+    reason = theme.label(frame, "", muted=True, size=12)  # set_run_state's, never shown
+    button = theme.run_button(
+        frame, command=lambda: NLP_menu_tools_util.setup_save_and_close(changed, save, close) or refresh()
+    )
     button.configure(text="Save")
     button.grid(row=0, column=1, padx=(0, GUI_IO_util.BUTTON_GAP))
 
@@ -1939,7 +1943,7 @@ def _setup_save_button(frame, save, changed):
         except Exception:  # noqa: BLE001 (a setup still opening: its state is not built yet, so nothing to save)
             theme.set_run_state(button, reason, " ")  # grey, and nothing written beside it
             return
-        why = "" if is_changed else "Saved"
+        why = "" if is_changed else " "  # grey, and nothing written beside it
         theme.set_run_state(button, reason, why)
 
     def poll():
@@ -1949,8 +1953,29 @@ def _setup_save_button(frame, save, changed):
 
     poll()
     GUI_IO_util.hover_over_widget(
-        window, None, None, button, False, False, None, "Save the choices made here, for every NLP Suite tool."
+        window,
+        None,
+        None,
+        button,
+        False,
+        False,
+        None,
+        "Save the choices made here, for every NLP Suite tool, and close this window.",
     )
+
+
+def _setup_close_asking(setup_save, close):
+    """A setup window's Close: straight away when nothing is unsaved, else asking Save, Don't save or Cancel."""
+    import NLP_menu_tools_util
+
+    save, changed = setup_save
+
+    def ask():
+        return mb.askyesnocancel(
+            title="Unsaved changes", message="Save your changes before closing?\n\nNo closes without saving them."
+        )
+
+    return lambda: NLP_menu_tools_util.setup_close(changed, ask, save, close)
 
 
 def config_after_setup(config_dir, current, window_s=30):
@@ -2770,6 +2795,9 @@ def GUI_bottom(
     # a setup tool closes by its own step, which asks to save its changes: it hands it over in setup_close_command
     if "NLP_setup_" not in scriptName or setup_close_command is not None:
         close_command = setup_close_command if setup_close_command is not None else _close_window
+        if setup_save is not None and setup_close_command is not None:
+            # with unsaved changes, Close asks once whether to save them (1.6.58, Cora 10 Dec)
+            close_command = _setup_close_asking(setup_save, setup_close_command)
         close_button = theme.button(window, "Close", command=close_command, width=92)
         close_button.configure(height=34, font=theme.font(14))
         close_button.grid(in_=run_close_frame, row=0, column=2)
@@ -2787,7 +2815,8 @@ def GUI_bottom(
         )
 
     if setup_save is not None:
-        _setup_save_button(run_close_frame, *setup_save)
+        save, changed = setup_save
+        _setup_save_button(run_close_frame, save, changed, setup_close_command or _close_window)
 
     if run_close_frame.grid_slaves():
         if in_footer:  # Run and Close at the right of the bottom bar's row (the familiar pilot)

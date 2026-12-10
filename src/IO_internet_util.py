@@ -245,17 +245,34 @@ def stanza_languages(model_dir=None, fetch=None):
 
 
 def stanza_model_present(lang="en", resources_dir=None):
-    """True when the Stanza model for `lang` is already unpacked on disk.
+    """True when the Stanza model for `lang` is already on disk, every part of it.
 
-    The test is an unpacked tokenizer model (<resources>/<lang>/tokenize/*.pt). The folder alone is not
-    enough: a first download that was interrupted leaves <lang>/default.zip and nothing usable."""
+    Each processor resources.json lists as a default (tokenize, pos, lemma, depparse, ner...) must have its file,
+    <resources>/<lang>/<processor>/<model>.pt: Stanza copies a file there only once it is complete, so a download
+    stopped after the tokenizer (the app closed, the laptop asleep) is not taken for a model, and the next tool
+    downloads the rest behind its progress window instead of RUN fetching it without one (1.6.58). Without a
+    readable resources.json the unpacked tokenizer decides. The folder alone is never enough: a first download
+    that was interrupted leaves <lang>/default.zip and nothing usable."""
+    import json
     import os
 
-    tokenize_dir = os.path.join(resources_dir or stanza_resources_dir(), lang, "tokenize")
+    root = resources_dir or stanza_resources_dir()
+    tokenize_dir = os.path.join(root, lang, "tokenize")
     try:
-        return any(name.endswith(".pt") for name in os.listdir(tokenize_dir))
+        if not any(name.endswith(".pt") for name in os.listdir(tokenize_dir)):
+            return False
     except OSError:
         return False
+    try:
+        with open(os.path.join(root, "resources.json"), encoding="utf-8") as f:
+            defaults = json.load(f)[lang]["default_processors"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return True  # no list of the parts to check: the tokenizer is there
+    return all(
+        os.path.isfile(os.path.join(root, lang, processor, model + ".pt"))
+        for processor, model in defaults.items()
+        if isinstance(model, str)  # "optional" (coref) is a dict of models not downloaded by default
+    )
 
 
 def folder_size_mb(path):
