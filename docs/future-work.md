@@ -199,7 +199,7 @@ Cora, 10 Dec: write them in sentence case after 1.6.58 ("Select input files dire
 
 ### TIPS files
 
-Built from Markdown since 1.6.56 (`TIPS md/`, `build_tips.py`). `Universal dependencies` (a 2020 copy of universaldependencies.org) breaks some paragraphs where the browser broke pages. The Google Earth TIPS go with Google Earth Pro, above.
+Built from Markdown since 1.6.56 (`TIPS md/`, `build_tips.py`). **Edits from students** (Cora, 10 Dec): the course site's "Contribute to the NLP Suite" page invites students to rewrite TIPS by editing the Markdown in GitHub's browser editor, which opens a pull request from their fork. Two things stand in the way. `tests/test_tips_md.py` fails such a pull request, because the PDF was not rebuilt and the student cannot run `build_tips.py` (pandoc and Typst); the stale-PDF check should apply only to pushes to `roberto`, with a workflow that rebuilds the PDFs after a merge and commits them (a workflow cannot push to a fork's branch). And the `docs-site` branch has merged 176 TIPS into 124 and rewritten some, so invite TIPS edits only after it is merged into `roberto`. `Universal dependencies` (a 2020 copy of universaldependencies.org) breaks some paragraphs where the browser broke pages. The Google Earth TIPS go with Google Earth Pro, above.
 
 ## Open issues
 
