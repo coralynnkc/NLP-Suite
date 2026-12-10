@@ -178,7 +178,6 @@ def clear(e):
     date_menu_var.set("")
     comparator_var.set("")
     date_value_var.set("")
-    date_value = ""
     keywords_inFilename_var.set("")
     keywords_inDocument_var.set("")
 
@@ -199,423 +198,162 @@ def get_file(window, title, fileType):
         selectedFile_var.set(filePath)
 
 
-y_multiplier_integer = y_multiplier_integer + 0.5
+P = GUI_IO_util.tool_parent(window)
 
-# corpus_sampling_lb = tk.Label(window, text='Sampling corpus of files in a directory')
-# y_multiplier_integer = GUI_IO_util.placeWidget(window,GUI_IO_util.labels_x_coordinate, y_multiplier_integer,
-#                                                corpus_sampling_lb)
+
+def option_row(key, text, var, *fields):
+    """One sampling option: its tick, then the fields it uses, packed in one row (1.6.58)."""
+    row = theme.row_frame(P)
+    box = theme.checkbox(row, text, var, command=lambda: activate_all_options())
+    box.pack(side="left", padx=(0, 16))
+    for make in fields:
+        make(row).pack(side="left", padx=(0, 10))
+    global y_multiplier_integer
+    y_multiplier_integer = GUI_IO_util.placeWidget(
+        window,
+        GUI_IO_util.labels_x_coordinate,
+        y_multiplier_integer,
+        row,
+        row_help=GUI_IO_util.help_text("sample_corpus", key),
+    )
+    return box
+
+
+widgets = {}
+
+
+def keep(name, widget):
+    widgets[name] = widget
+    return widget
+
 
 sample_by_documentID_var = tk.IntVar()
-sample_by_documentID_checkbox = tk.Checkbutton(
-    window,
-    text="Sample files by Document ID",
-    variable=sample_by_documentID_var,
-    onvalue=1,
-    command=lambda: activate_all_options(),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    sample_by_documentID_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Tick the checkbox if you wish to sample your corpus by Document Ids contained in a csv file (csv file created by one of the NLP Suite algorithms)",
-)
-
-sample_by_documentID_button = tk.Button(
-    window,
-    text="Select csv file",
-    width=GUI_IO_util.widget_width_extra_short,
-    command=lambda: get_file(window, "Select INPUT csv file", [("csv files", "*.csv")]),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
-    y_multiplier_integer,
-    sample_by_documentID_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Click on the button to select the input csv file",
-)
-
-# setup a button to open Windows Explorer on open the csv file
-openFile_button = theme.open_button(
-    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, selectedFile_var.get())
-)
-
-x_coordinate_hover_over = GUI_IO_util.labels_x_indented_coordinate + 500
-
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.setup_IO_brief_coordinate,
-    y_multiplier_integer,
-    openFile_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.setup_pop_up_text_widget,
-    "Open selected csv file",
-)
-
 selectedFile_var.set("")
-selectedFile = theme.file_field(GUI_IO_util.tool_parent(window), selectedFile_var)
-selectedFile.config(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.setup_IO_brief_coordinate + 80, y_multiplier_integer, selectedFile
+sample_by_documentID_checkbox = option_row(
+    "sample_by_documentID",
+    "Sample files by Document ID",
+    sample_by_documentID_var,
+    lambda row: keep(
+        "select_csv",
+        theme.button(
+            row, "Select csv file", lambda: get_file(window, "Select INPUT csv file", [("csv files", "*.csv")])
+        ),
+    ),
+    lambda row: keep("selectedFile", theme.file_field(row, selectedFile_var)),
 )
+selectedFile = widgets["selectedFile"]
 
 sample_by_date_var = tk.IntVar()
-sample_by_date_checkbox = tk.Checkbutton(
-    window,
-    text="Sample files by date in filename",
-    variable=sample_by_date_var,
-    onvalue=1,
-    command=lambda: activate_all_options(),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    sample_by_date_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Tick the checkbox if you wish to sample your corpus by dates embedded in the filename"
-    "\nThe date options (format, item separator, and position in filename; e.g., New York Time_4_12-21-1982) are set in the Setup INPUT/OUTPUT configuration",
-)
-
-# date_format_lb = tk.Label(window,text='Format ')
-# y_multiplier_integer = GUI_IO_util.placeWidget(window,GUI_IO_util.entry_box_x_coordinate,y_multiplier_integer, date_format_lb, True)
-#
-# date_format_var = tk.StringVar()
-# date_format_var.set('mm-dd-yyyy')
-# date_format_menu = tk.OptionMenu(window, date_format_var, 'mm-dd-yyyy', 'dd-mm-yyyy','yyyy-mm-dd','yyyy-dd-mm','yyyy-mm','yyyy')
-# # place widget with hover-over info
-# y_multiplier_integer = GUI_IO_util.placeWidget(window,
-#                                                GUI_IO_util.date_format_coordinate,
-#                                                y_multiplier_integer,
-#                                                date_format_menu,
-#                                                True, False, False, False, 90,
-#                                                GUI_IO_util.date_format_coordinate,
-#                                                'Select the date type embedded in your filename')
-#
-# items_separator_var = tk.StringVar()
-# items_separator_var.set('_')
-# date_separator_lb = tk.Label(window, text='Character separator ')
-# y_multiplier_integer = GUI_IO_util.placeWidget(window,GUI_IO_util.date_char_sep_lb_coordinate,
-#                                                y_multiplier_integer, date_separator_lb, True)
-#
-# date_separator = tk.Entry(window, textvariable=items_separator_var, width=3)
-# # place widget with hover-over info
-# y_multiplier_integer = GUI_IO_util.placeWidget(window,
-#                                                GUI_IO_util.open_setup_x_coordinate,
-#                                                y_multiplier_integer,
-#                                                date_separator,
-#                                                True, False, False, False, 90,
-#                                                GUI_IO_util.open_TIPS_x_coordinate,
-#                                                'Enter the character that separate items embedded in filename (default _)\nIn New York Time_01-15-1999_4_3, _ is the character separating the 3 items embedded in filename: newspaper name, date, page number, column number')
-#
-# date_position_menu_lb = tk.Label(window, text='Position ')
-# y_multiplier_integer = GUI_IO_util.placeWidget(window,GUI_IO_util.date_position_lb_coordinate,
-#                                                y_multiplier_integer, date_position_menu_lb, True)
-#
-# date_position_var = tk.StringVar()
-# date_position_var.set(2)
-# date_position_menu = tk.OptionMenu(window,date_position_var,1,2,3,4,5)
-# # place widget with hover-over info
-# y_multiplier_integer = GUI_IO_util.placeWidget(window,
-#                                                GUI_IO_util.date_position_coordinate,
-#                                                y_multiplier_integer,
-#                                                date_position_menu,
-#                                                False, False, False, False, 90,
-#                                                GUI_IO_util.open_reminders_x_coordinate,
-#                                                'Select the date position in the filename, starting with 1 if the date is the first item in the filename\nIn New York Time_01-15-1999_4_3, 2 is the date position as the second embedded item')
-
-where_lb = tk.Label(window, text="WHERE clause")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.IO_configuration_menu, y_multiplier_integer, where_lb, True
-)
+sample_by_date_checkbox = option_row("sample_by_date", "Sample files by date in filename", sample_by_date_var)
 
 date_menu_var = tk.StringVar()
-date_values = ["Entire date", "month", "day", "year"]
-
-date_menu = tk.OptionMenu(window, date_menu_var, *date_values)  # , command=lambda:extractSelection()
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu + 100,
-    y_multiplier_integer,
-    date_menu,
-    True,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu + 100,
-    "Select the date value to be used for filtering files by date",
-)
-
 comparator_var = tk.StringVar()
-comp_menu_values = ["<>", "=", ">", ">=", "<", "<="]
-##
-# select_csv_field_extract_menu = tk.OptionMenu(window, select_csv_field_extract_var, *menu_values, command=lambda:activate_csv_fields_selection('extract', extract_var.get(), False, False))
-comparator_menu = tk.OptionMenu(window, comparator_var, *comp_menu_values)  # , command=lambda:extractSelection()
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.setup_IO_brief_coordinate,
-    y_multiplier_integer,
-    comparator_menu,
-    True,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu + 200,
-    "Select the comparator operator to be used in filtering files by date",
-)
-
 date_value_var = tk.StringVar()
-date_value_var.set("")
-date_value = tk.Entry(window, width=GUI_IO_util.widget_width_medium, textvariable=date_value_var)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.setup_IO_brief_coordinate + 80,
-    y_multiplier_integer,
-    date_value,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.date_char_sep_lb_coordinate,
-    "Enter the date value to be used in filtering files by date (e.g., 1995, 12-11-1898)",
-)
-
-date_distance_value_lb = tk.Label(window, text="Date distance ")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.IO_configuration_menu, y_multiplier_integer, date_distance_value_lb, True
-)
-
 date_distance_value_var = tk.StringVar()
-date_distance_value = tk.Entry(window, textvariable=date_distance_value_var)
-date_distance_value.configure(width=4)
+date_type_var = tk.StringVar(value="day")
+where_row = theme.row_frame(P)
+theme.label(where_row, "WHERE").pack(side="left", padx=(0, 10))
+date_menu = theme.menu_button(
+    where_row, ["Entire date", "month", "day", "year"], date_menu_var, placeholder="Date part"
+)
+date_menu.pack(side="left", padx=(0, 10))
+comparator_menu = theme.menu_button(where_row, ["<>", "=", ">", ">=", "<", "<="], comparator_var, placeholder="Compare")
+comparator_menu.pack(side="left", padx=(0, 10))
+date_value = tk.Entry(where_row, width=14, textvariable=date_value_var)
+date_value.pack(side="left", padx=(0, 24))
+theme.label(where_row, "Within").pack(side="left", padx=(0, 10))
+date_distance_value = tk.Entry(where_row, width=4, textvariable=date_distance_value_var)
+date_distance_value.pack(side="left", padx=(0, 10))
+date_type = theme.menu_button(where_row, ["day", "month", "year"], date_type_var)
+date_type.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.IO_configuration_menu + 100,
+    GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
-    date_distance_value,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu + 100,
-    "Optional, with the entire date and = or <>: keep the files dated within (=) or outside (<>) this many days, months or years of the date (e.g., 6 with month)",
-)
-
-date_type_lb = tk.Label(window, text="Date type ")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate + 210, y_multiplier_integer, date_type_lb, True
-)
-
-date_type_var = tk.StringVar()
-date_type = tk.OptionMenu(window, date_type_var, "day", "month", "year")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.entry_box_x_coordinate + 300,
-    y_multiplier_integer,
-    date_type,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu + 100,
-    "Select the date type to be used to compute the date distance (e.g., month)",
-)
-
-sample_by_keywords_inFilename_var = tk.IntVar()
-sample_by_keywords_inFilename_checkbox = tk.Checkbutton(
-    window,
-    text="Sample files by string in filename",
-    variable=sample_by_keywords_inFilename_var,
-    onvalue=1,
-    command=lambda: activate_all_options(),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    sample_by_keywords_inFilename_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Tick the checkbox if you wish to sample your corpus by a string contained in the filename (NOT THE DOCUMENT CONTENT)",
+    where_row,
+    row_help=GUI_IO_util.help_text("sample_corpus", "where_row"),
 )
 
 keywords_inFilename_var = tk.StringVar()
-keywords_inFilename_var.set("")
-keywords_inFilename_value = tk.Entry(window, width=GUI_IO_util.widget_width_long, textvariable=keywords_inFilename_var)
-
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
-    y_multiplier_integer,
-    keywords_inFilename_value,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.watch_videos_x_coordinate,
-    "Enter the comma-separated, case-sensitive words/set of words that a FILENAME (NOT DOCUMENT CONTENT) must contain",
+sample_by_keywords_inFilename_var = tk.IntVar()
+sample_by_keywords_inFilename_checkbox = option_row(
+    "sample_by_keywords_inFilename",
+    "Sample files by string in filename",
+    sample_by_keywords_inFilename_var,
+    lambda row: keep("inFilename", tk.Entry(row, width=50, textvariable=keywords_inFilename_var)),
 )
-
-sample_by_keywords_inDocument_var = tk.IntVar()
-sample_by_keywords_inDocument_var.set(0)
-sample_by_keywords_inDocument_checkbox = tk.Checkbutton(
-    window,
-    text="Sample corpus by search word(s)",
-    variable=sample_by_keywords_inDocument_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    sample_by_keywords_inDocument_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Tick the checkbox to sample your corpus by word(s) contained in your document(s) (NOT THE FILENAME) (e.g, coming out, standing in line, boyfriend)",
-)
+keywords_inFilename_value = widgets["inFilename"]
 
 keywords_inDocument_var = tk.StringVar()
-keywords_inDocument_var.set("")
-keywords_inDocument_value = tk.Entry(window, width=GUI_IO_util.widget_width_long, textvariable=keywords_inDocument_var)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
-    y_multiplier_integer,
-    keywords_inDocument_value,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.watch_videos_x_coordinate,
-    "Enter the comma-separated, case-sensitive words/set of words that a DOCUMENT (NOT FILENAME) must contain (e.g, coming out, standing in line, boyfriend).",
+sample_by_keywords_inDocument_var = tk.IntVar()
+sample_by_keywords_inDocument_checkbox = option_row(
+    "sample_by_keywords_inDocument",
+    "Sample corpus by search word(s)",
+    sample_by_keywords_inDocument_var,
+    lambda row: keep("inDocument", tk.Entry(row, width=50, textvariable=keywords_inDocument_var)),
+)
+keywords_inDocument_value = widgets["inDocument"]
+
+# each option, its tick and the fields it uses; the options exclude one another
+OPTIONS = (
+    (
+        sample_by_documentID_var,
+        sample_by_documentID_checkbox,
+        (widgets["select_csv"], selectedFile),
+        (selectedFile_var,),
+    ),
+    (
+        sample_by_date_var,
+        sample_by_date_checkbox,
+        (date_menu, comparator_menu, date_value, date_distance_value, date_type),
+        (date_value_var, date_distance_value_var),
+    ),
+    (
+        sample_by_keywords_inFilename_var,
+        sample_by_keywords_inFilename_checkbox,
+        (keywords_inFilename_value,),
+        (keywords_inFilename_var,),
+    ),
+    (
+        sample_by_keywords_inDocument_var,
+        sample_by_keywords_inDocument_checkbox,
+        (keywords_inDocument_value,),
+        (keywords_inDocument_var,),
+    ),
 )
 
 
 def activate_all_options():
-    sample_by_documentID_checkbox.configure(state="normal")
-    sample_by_date_checkbox.configure(state="normal")
-    sample_by_keywords_inFilename_checkbox.configure(state="normal")
-    sample_by_keywords_inDocument_checkbox.configure(state="normal")
-
-    sample_by_documentID_button.configure(state="disabled")
-    openFile_button.configure(state="disabled")
-    selectedFile.configure(state="disabled")
-
-    # date_format_menu.configure(state="disabled")
-    # date_separator.configure(state="disabled")
-    # date_position_menu.configure(state="disabled")
-    date_menu.configure(state="disabled")
-    comparator_menu.configure(state="disabled")
-    date_value.configure(state="disabled")
-
-    keywords_inFilename_value.configure(state="disabled")
-
-    keywords_inDocument_value.configure(state="disabled")
-
-    if sample_by_documentID_var.get():
-        sample_by_documentID_button.configure(state="normal")
-        openFile_button.configure(state="normal")
-        selectedFile.configure(state="normal")
-
-        # sample_by_documentID_checkbox.configure(state='disabled')
-        sample_by_date_checkbox.configure(state="disabled")
-        sample_by_keywords_inFilename_checkbox.configure(state="disabled")
-        sample_by_keywords_inFilename_checkbox.configure(state="disabled")
-
-        date_value_var.set("")
-        keywords_inFilename_var.set("")
-        keywords_inDocument_var.set("")
-
-    elif sample_by_date_var.get():
-        # date_format_menu.configure(state="normal")
-        # date_separator.configure(state="normal")
-        # date_position_menu.configure(state="normal")
-        date_menu.configure(state="normal")
-        comparator_menu.configure(state="normal")
-        date_value.configure(state="normal")
-
-        sample_by_documentID_checkbox.configure(state="disabled")
-        # sample_by_date_checkbox.configure(state='disabled')
-        sample_by_keywords_inFilename_checkbox.configure(state="disabled")
-        sample_by_keywords_inDocument_checkbox.configure(state="disabled")
-
-        selectedFile_var.set("")
-        keywords_inFilename_var.set("")
-        keywords_inDocument_var.set("")
-
-    elif sample_by_keywords_inFilename_var.get():
-        keywords_inFilename_value.configure(state="normal")
-
-        sample_by_documentID_checkbox.configure(state="disabled")
-        sample_by_date_checkbox.configure(state="disabled")
-        # sample_by_keywords_inFilename_var.configure(state='disabled')
-        sample_by_keywords_inDocument_checkbox.configure(state="disabled")
-
-        selectedFile_var.set("")
-        date_value_var.set("")
-        keywords_inDocument_var.set("")
-
-    elif sample_by_keywords_inDocument_var.get():
-        keywords_inDocument_value.configure(state="normal")
-
-        sample_by_documentID_checkbox.configure(state="disabled")
-        sample_by_date_checkbox.configure(state="disabled")
-        sample_by_keywords_inFilename_checkbox.configure(state="disabled")
-        # search_by_keyword_checkbox.configure(state='disabled')
-
-        selectedFile_var.set("")
-        date_value_var.set("")
-        keywords_inFilename_var.set("")
+    chosen = next((o for o in OPTIONS if o[0].get()), None)
+    for option in OPTIONS:
+        var, box, fields, values = option
+        box.configure(state="normal" if chosen in (None, option) else "disabled")
+        for field in fields:
+            field.configure(state="normal" if option is chosen else "disabled")
+        if chosen is not None and option is not chosen:
+            for value in values:
+                value.set("")
 
 
 activate_all_options()
+
+
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement), or "" when it can start: the popups run() showed."""
+    if sample_by_documentID_var.get():
+        return "" if selectedFile_var.get() else "Select the csv file of Document IDs"
+    if sample_by_date_var.get():
+        if not (date_menu_var.get() and comparator_var.get() and date_value_var.get().strip()):
+            return "Complete the WHERE clause"
+        return ""
+    if sample_by_keywords_inFilename_var.get():
+        return "" if keywords_inFilename_var.get().strip() else "Enter the words the filenames must contain"
+    if sample_by_keywords_inDocument_var.get():
+        return "" if keywords_inDocument_var.get().strip() else "Enter the words the documents must contain"
+    return "Tick a sampling option"
+
+
+GUI_util.run_requirement = run_reason
 
 videos_lookup = {"No videos available": ""}
 videos_options = "No videos available"
@@ -624,88 +362,9 @@ TIPS_lookup = {"No TIPS available": ""}
 TIPS_options = "No TIPS available"
 
 
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            GUI_IO_util.msg_txtFile,
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            GUI_IO_util.msg_corpusData,
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-
-    y_multiplier_integer = y_multiplier_integer + 0.5
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to sample your corpus by copying the files listed under 'Document ID' in a csv file.\nAfter clicking the button you will be prompted to select the input scv file. After selecting the csv file, you can clisk on the little button to open the file for inspection.\n\nIn INPUT the function expects:\n   1. a directory containing the files to be sampled; the directory is selected above in the INPUT/OUTPUT configuration;\n   2. a csv file containing a list of documents under the header 'Document' that will be used to sample; this csv file can be generated in a number of ways, e.g., using the 'Data manipulation' GUI with the option to 'Extract field(s) from csv file' in a file generated by any of the NLP Suite scripts.\n\nIn OUTPUT the function will copy the sampled files to a sub-folder of the input folder.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to sample your corpus by dates embedded in the filename. Once available, enter the various options for filtering your corpus by date (format, date separator character(s), date position in filename (e.g., in the filename New York Time_4_12-21-1982, the date position is 3, the date separator character _, and the date format is mm-dd-yyyy) .\n\nThe date options are set by clicking the 'Setup INPUT/OUTPUT configuration' button at the top of this GUI.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, enter the number of units (e.g., 1, 2, ..., 5, ...) and select the date type from the dropdown menu (day, month, year) that you wish to consider as the date distance for classification (e.g., the SOURCE date being + or - 5 days around the dates of the TARGET filename dates).\n\nAny SOURCE file within the selected date distance will be copied to the appropriate TARGET subdirectory.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to sample your corpus by specific word(s) in the input filename (NOT file content) (e.g., 'The New York Times' in a corpus of articles from many different newspapers)."
-        "\n\nIn INPUT the scripts expect a set of txt files in a directory."
-        "\n\nIn OUTPUT the algorithm will export all the txt files that contain the search words to a directory called 'subcorpus_search' inside the input directory. It will also generate a csv file with information about the document, sentence, word/collocation searched, and, most importantly, about the relative position where the search word appears in a document.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to sample your corpus by specific word(s) contained in the input documents (NOT filenames)."
-        "\n\nIn INPUT the scripts expect a set of txt files in a directory."
-        "\n\nIn OUTPUT the algorithm will export all the txt files that contain the search words to a directory called 'subcorpus_search' inside the input directory. It will also generate a csv file with information about the document, sentence, word/collocation searched, and, most importantly, about the relative position where the search word appears in a document.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
-
 # change the value of the readMe_message
 readMe_message = "The GUI allows you to access various functions for sampling your corpus."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
-# the file fields have their own ↗ (1.6.58)
-GUI_IO_util.hide(openFile_button)
-
 GUI_util.GUI_bottom(
     config_filename,
     config_input_output_numeric_options,

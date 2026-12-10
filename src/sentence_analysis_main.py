@@ -17,6 +17,7 @@ import tkinter as tk
 import tkinter.messagebox as mb
 
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_files_util
 import run_script_util
 
@@ -260,70 +261,50 @@ def clear(e):
 
 window.bind("<Escape>", clear)
 
-style_analysis_button = tk.Button(
+# the two "(Open GUI)" buttons, which opened their window at once, are in "Open another tool" (1.6.58)
+OTHER_TOOLS = {
+    "Style analysis": "style_analysis_main.py",
+    "Search/extract sentences from the corpus": "file_search_byWord_main.py",
+}
+other_tool_var = tk.StringVar()
+other_tool_flag = tk.IntVar()
+
+
+def open_other_tool(*_):
+    script = OTHER_TOOLS.get(other_tool_var.get())
+    if script:
+        run_script_util.run_script(script)
+
+
+other_tool_var.trace_add("write", open_other_tool)
+_, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
-    width=GUI_IO_util.widget_width_short,
-    text="Style analysis (Open GUI)",
-    command=lambda: run_script_util.run_script("style_analysis_main.py"),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
-    style_analysis_button,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Click on the button to open the style analysis GUI",
+    list(OTHER_TOOLS),
+    other_tool_var,
+    other_tool_flag,
+    text_info=GUI_IO_util.help_text("sentence_analysis", "other_tools"),
 )
 
-extract_sentences_button = tk.Button(
-    window,
-    width=GUI_IO_util.widget_width_short,
-    text="Search/Extract sentences from corpus (Open GUI)",
-    command=lambda: run_script_util.run_script("file_search_byWord_main.py"),
+TICKS = (
+    ("compute_sentence_length", "Compute sentence length", compute_sentence_length_var),
+    ("sentence_complexity", "Sentence complexity", sentence_complexity_var),
+    ("text_readability", "Sentence/text readability (via textstat)", text_readability_var),
+    (
+        "visualize_sentence_structure",
+        "Visualize sentence structure (via dependency tree)",
+        visualize_sentence_structure_var,
+    ),
 )
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    extract_sentences_button,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Click on the button to open the search/extract GUI",
-)
-
-compute_sentence_length_checkbox = tk.Checkbutton(
-    window, text="Compute sentence length", variable=compute_sentence_length_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, compute_sentence_length_checkbox
-)
-
-sentence_complexity_var.set(0)
-sentence_complexity_checkbox = tk.Checkbutton(
-    window, text="Sentence complexity", variable=sentence_complexity_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, sentence_complexity_checkbox
-)
-
-text_readability_var.set(0)
-text_readability_checkbox = tk.Checkbutton(
-    window, text="Sentence/text readability (via textstat)", variable=text_readability_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, text_readability_checkbox
-)
+for _key, _text, _var in TICKS:
+    _var.set(0)
+    y_multiplier_integer = GUI_IO_util.placeWidget(
+        window,
+        GUI_IO_util.labels_x_coordinate,
+        y_multiplier_integer,
+        theme.checkbox(GUI_IO_util.tool_parent(window), _text, _var),
+        row_help=GUI_IO_util.help_text("sentence_analysis", _key),
+    )
 
 
 def getScript(script):
@@ -337,28 +318,13 @@ visualize_bySentenceIndex_options_var.trace_add(
     "write", lambda x, y, z: getScript(visualize_bySentenceIndex_options_var.get())
 )
 
-visualize_sentence_structure_var.set(0)
-visualize_sentence_structure_checkbox = tk.Checkbutton(
-    window,
-    text="Visualize sentence structure (via dependency tree)",
-    variable=visualize_sentence_structure_var,
-    onvalue=1,
-    offvalue=0,
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    visualize_sentence_structure_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "You will be asked to enter a specific sentence to visualize its dependency tree as a png file",
-)
+
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement), or "" when it can start: the "No options selected" popup."""
+    return "" if any(var.get() for _, _, var in TICKS) else "Tick an option"
+
+
+GUI_util.run_requirement = run_reason
 videos_lookup = {"No videos available": ""}
 videos_options = "No videos available"
 
@@ -397,81 +363,6 @@ TIPS_options = (
     "Sentence complexity measures (CLAS)",
 )
 
-
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_csv_txtFile
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_corpusData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click the button 'Style analysis' if you wish to open the style analysis GUi where a large variety of style tools are available, not necessarily at the sentence level, but at the document level."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click the button 'Search/extract sentences from corpus' if you wish to open the search/extract GUI where a variety of search and extract options are available."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to compute the sentence lengths of your document(s).\n\nIn INPUT, the script expects a single txt file or a directory with a set of txt files."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to run the sentence complexity algorithm to provide different measures of sentence complexity: Yngve Depth, Frazer Depth, and Frazer Sum. These measures are closely associated to the sentence clause structure.\n\nThe Frazier and Yngve scores are very similar, with one key difference: while the Frazier score measures the depth of a syntactic tree, the Yngve score measures the breadth of the tree.\n\nIn INPUT, the script expects a single txt file or a directory with a set of txt files."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to run the Python 3 sentence_text_readability function to compute various measures of text readability, also closely associated to the sentence clause structure.\n\n  12 readability score requires HIGHSCHOOL education;\n  16 readability score requires COLLEGE education;\n  18 readability score requires MASTER education;\n  24 readability score requires DOCTORAL education;\n  >24 readability score requires POSTDOC education.\n\nIn INPUT, the script expects a single txt file or a directory with a set of txt files.\n\nIn OUTPUT, the script produces a txt file with readability scores for an entire text and a csv file with readability scores for each sentence in a text."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to visualize the sentence structure as a png image of the dependency tree."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
 
 # change the value of the readMe_message
 readMe_message = "The Python 3 scripts provide a variety of tools for fine-grained analyses of texts, visualizing the ebb and flow of writing, the tempo of writing."

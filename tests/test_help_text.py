@@ -38,15 +38,19 @@ def _calls():
     found = []
     for path in sorted(glob.glob(os.path.join(SRC, "*.py"))):
         tree = ast.parse(open(path, encoding="utf-8").read())
+        literals = {n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
         for n in ast.walk(tree):
             if isinstance(n, ast.Call) and ast.unparse(n.func) == "GUI_IO_util.help_text":
                 window = n.args[0].value  # type: ignore[attr-defined]
                 row = n.args[1]
+                where = f"{os.path.basename(path)}:{n.lineno}"
+                kwargs = {k.arg for k in n.keywords}
                 if isinstance(row, ast.Constant):
-                    key = row.value
-                else:  # "role_" + role
-                    key = row.left.value + "*"  # type: ignore[attr-defined]
-                found.append((window, key, {k.arg for k in n.keywords}, f"{os.path.basename(path)}:{n.lineno}"))
+                    found.append((window, row.value, kwargs, where))
+                elif isinstance(row, ast.BinOp):  # "role_" + role
+                    found.append((window, row.left.value + "*", kwargs, where))  # type: ignore[attr-defined]
+                else:  # a loop over the rows (_key): each key spelled out in the file
+                    found += [(window, lit, kwargs, where) for lit in literals if lit in _texts().get(window, {})]
     return found
 
 
