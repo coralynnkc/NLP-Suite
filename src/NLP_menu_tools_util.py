@@ -25,7 +25,7 @@ OTHER_CATEGORY = "Other tools"
 # pydict keys that pick the script; search matches both. A label missing here is shown as it is.
 TOOL_NAMES = {
     # Corpus
-    "Co-Occurrences VIEWER": "Co-occurrences viewer",
+    "Co-occurrences viewer": "Co-occurrences viewer",
     # Corpus / document
     "CORPUS PROFILER. WHAT'S IN YOUR CORPUS? A SWEEPING VIEW.": "Corpus profiler: a sweeping view of what's in your corpus",
     "Corpus/document(s) statistics (Sentences, words, lines)": "Statistics: sentences, words, lines",
@@ -57,7 +57,7 @@ TOOL_NAMES = {
     "Style analysis (ALL options GUI)": "Style analysis (all options)",
     "Co-Occurrences": "Co-occurrences",
     "N-grams/Co-Occurrences VIEWER": "N-grams & co-occurrences viewer",
-    "Sentence/text readability (via textstat)": "Readability of sentences and texts (textstat)",
+    "Sentence/text readability (textstat)": "Readability of sentences and texts (textstat)",
     "Spelling checker cleaner (Find & Replace string)": "Spelling fixes: find & replace",
     "Who wrote the text? Man or woman? (via Gender guesser)": "Was the author a man or a woman? (Gender Guesser website)",
     "Search (ALL options GUI)": "Search (all options)",
@@ -102,7 +102,7 @@ TOOL_NAMES = {
 # too, so a user can find a tool by its purpose ("duplicate", "readability"). A label missing here shows none.
 TOOL_DESCRIPTIONS = {
     # Corpus
-    "Co-Occurrences VIEWER": "Chart how often words appear together, document by document or over time.",
+    "Co-occurrences viewer": "Chart how often words appear together, document by document or over time.",
     "Shape of stories": "Trace the emotional arc of each story and group stories with similar arcs.",
     "Similarities between documents (via TF-IDF)": "Score how alike documents are, to spot near-duplicates and outliers.",
     "Topic modeling (via MALLET & Gensim)": "Find the topics that run through a corpus, with BERTopic, MALLET or Gensim.",
@@ -144,7 +144,7 @@ TOOL_DESCRIPTIONS = {
     "Nominalization": "Find nouns made from verbs ('the lynching' instead of 'they lynched').",
     "Text classifier (label some documents, classify the rest)": "Learn your labels from some documents and label the rest.",
     "Sentence complexity": "Measure how complex each sentence is and chart it across the text.",
-    "Sentence/text readability (via textstat)": "Score how easy each sentence and text is to read.",
+    "Sentence/text readability (textstat)": "Score how easy each sentence and text is to read.",
     "Similarities between words (Levenshtein distance)": "Find words spelled almost alike, by edit distance.",
     "Spelling checkers": "Find misspelled and unusual words.",
     "Spelling checker cleaner (Find & Replace string)": "Fix misspellings across files with find & replace.",

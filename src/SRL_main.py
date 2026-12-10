@@ -104,7 +104,7 @@ extra_GUIs_menu_var = tk.StringVar()
 
 SRL_var = tk.IntVar()
 
-# the "Select INPUT CSV file" row is gone (1.6.58): SRL reads the txt INPUT, and run() never read the csv chosen
+# the "Select INPUT csv file" row is gone (1.6.58): SRL reads the txt INPUT, and run() never read the csv chosen
 OTHER_TOOLS = GUI_IO_util.other_tools(
     "SVO_main.py",
     "semantic_analysis_main.py",
@@ -137,7 +137,7 @@ extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
 )
 
 SRL_var.set(1)
-SRL_checkbox = theme.checkbox(GUI_IO_util.tool_parent(window), "Semantic Role Labelling (SRL)", SRL_var)
+SRL_checkbox = theme.checkbox(GUI_IO_util.tool_parent(window), "Semantic role labeling (SRL)", SRL_var)
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
     GUI_IO_util.labels_x_coordinate,

@@ -602,8 +602,6 @@ extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     list(OTHER_TOOLS),
     extra_GUIs_menu_var,
     extra_GUIs_var,
-    text_info="Select other related types of analysis you wish to perform"
-    "\nThe selected GUI will open without having to press RUN",
 )
 
 
@@ -697,7 +695,7 @@ ngrams_options_menu = theme.tick_menu(
         "Exclude punctuation (word N-grams only)",
         "Exclude articles (word N-grams only)",
         "Exclude determiners (word N-grams only)",
-        "Exclude ALL stopwords (word N-grams only)",
+        "Exclude all stopwords (word N-grams only)",
         "By sentence index",
         "Collocation statistics (PMI, log-likelihood, chi-squared, t-score)",
     ],  # repetition across sentences: the repetition finder of the CoNLL Table Analyzer (the two options here did nothing)
@@ -945,7 +943,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 ngrams_viewer_var.set(0)
 Ngrams_viewer_checkbox = theme.checkbox(
     GUI_IO_util.tool_parent(window),
-    "N-grams VIEWER",
+    "N-grams viewer",
     ngrams_viewer_var,
     command=lambda: activate_all_options(),  # noqa: PLW0108 (activate_all_options is defined later)
 )
@@ -967,7 +965,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 CoOcc_Viewer_var.set(0)
 CoOcc_viewer_checkbox = theme.checkbox(
     GUI_IO_util.tool_parent(window),
-    "Co-Occurrences VIEWER",
+    "Co-occurrences viewer",
     CoOcc_Viewer_var,
     command=lambda: activate_all_options(),  # noqa: PLW0108 (activate_all_options is defined later)
 )

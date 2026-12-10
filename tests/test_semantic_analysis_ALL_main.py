@@ -49,12 +49,12 @@ def test_word_sense_induction_and_word_embeddings_are_reachable():
 
 def test_document_embeddings_button_follows_word_embeddings():
     # Roberto, 21 Oct 2026: a separate DOCUMENT embeddings button, AFTER Word embeddings, opening the Semantic analysis
-    # GUI, whose checkbox reads "DOCUMENT embeddings: Semantic similarity & clustering (via SBERT)"
+    # GUI, whose checkbox reads "Document embeddings: semantic similarity & clustering (SBERT)"
     labels = list(semantic_guis())
     doc = "Document embeddings"
     assert labels.index(doc) == labels.index("Word embeddings") + 1
     assert semantic_guis()[doc] == "semantic_analysis_main.py"
-    assert "DOCUMENT embeddings: Semantic similarity & clustering (via SBERT)" in (
+    assert "Document embeddings: semantic similarity & clustering (SBERT)" in (
         SRC / "semantic_analysis_main.py"
     ).read_text(encoding="utf-8")
 

@@ -156,7 +156,7 @@ def run():
         else:
             outputDir_style = outputDir
 
-        if "*" in vocabulary_analysis_menu_var or "Vocabulary (via unigrams)" in vocabulary_analysis_menu_var:
+        if "*" in vocabulary_analysis_menu_var or "Vocabulary (unigrams)" in vocabulary_analysis_menu_var:
             outputFiles = statistics_txt_util.process_words(
                 window,
                 config_filename,
@@ -175,7 +175,7 @@ def run():
                 else:
                     filesToOpen.extend(outputFiles)
 
-        if "*" in vocabulary_analysis_menu_var or "Hapax legomena" in vocabulary_analysis_menu_var:
+        if "*" in vocabulary_analysis_menu_var or "hapax legomena" in vocabulary_analysis_menu_var:
             outputFiles = statistics_txt_util.process_words(
                 window,
                 config_filename,
@@ -195,10 +195,7 @@ def run():
                     filesToOpen.extend(outputFiles)
 
         # Added this option to be able to test the subjectivity/objectivity output (Naman Sahni 10/01/2022)
-        if (
-            "*" in vocabulary_analysis_menu_var
-            or "Objectivity/subjectivity (via spaCy)" in vocabulary_analysis_menu_var
-        ):
+        if "*" in vocabulary_analysis_menu_var or "Objectivity/subjectivity (spaCy)" in vocabulary_analysis_menu_var:
             if "*" in vocabulary_analysis_menu_var:
                 silent = True
             else:
@@ -217,7 +214,7 @@ def run():
                     openOutputFiles,
                     chartPackage,
                     dataTransformation,
-                    "Objectivity/subjectivity (via spaCy)",
+                    "Objectivity/subjectivity (spaCy)",
                     language,
                 )
                 if outputFiles != None:
@@ -226,12 +223,12 @@ def run():
                     else:
                         filesToOpen.extend(outputFiles)
 
-        if "*" in vocabulary_analysis_menu_var or "Repetition: Words" in vocabulary_analysis_menu_var:
+        if "*" in vocabulary_analysis_menu_var or "Repetition: words" in vocabulary_analysis_menu_var:
             if "*" in vocabulary_analysis_menu_var:
                 # this will force a deafault setting of k_str = '4' to avoid stopping all algorithms
                 process = "*Repetition: Words in first K and last K sentences"
             else:
-                process = "Repetition: Words in first K and last K sentences"
+                process = "Repetition: words in the first K and last K sentences"
             # a reminder about CoNLL table analyzer option is posted in process_words
             outputFiles = statistics_txt_util.process_words(
                 window,
@@ -251,12 +248,12 @@ def run():
                 else:
                     filesToOpen.extend(outputFiles)
 
-        if "*" in vocabulary_analysis_menu_var or "Repetition: Last" in vocabulary_analysis_menu_var:
+        if "*" in vocabulary_analysis_menu_var or "Repetition: last" in vocabulary_analysis_menu_var:
             if "*" in vocabulary_analysis_menu_var:
                 # this will force a deafault setting of k_str = '4' to avoid stopping all algorithms
-                process = "*Repetition: Last K words of a sentence/First K words of next sentence"
+                process = "*Repetition: last K words of a sentence, first K of the next"
             else:
-                process = "Repetition: Last K words of a sentence/First K words of next sentence"
+                process = "Repetition: last K words of a sentence, first K of the next"
             outputFiles = statistics_txt_util.process_words(
                 window,
                 config_filename,
@@ -654,8 +651,6 @@ extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     list(OTHER_TOOLS),
     extra_GUIs_menu_var,
     extra_GUIs_var,
-    text_info="Select other related types of analysis you wish to perform"
-    "\nThe selected GUI will open without having to press RUN",
 )
 
 
@@ -730,14 +725,14 @@ vocabulary_analysis_menu = theme.menu_button(
     GUI_IO_util.tool_parent(window),
     [
         "All",
-        "Vocabulary (via unigrams) - List of all words/tokens in input document(s)",
-        "Vocabulary (via Hapax legomena, once-occurring words)",
-        "Vocabulary (via Hapax legomena, once-occurring unigrams)",
-        "Vocabulary (via Stanza multilanguage lemmatizer) - List of all words/tokens in input document(s)",
-        "Vocabulary (via NLTK unusual words)",
+        "Vocabulary (unigrams): every word of each document",
+        "Vocabulary: hapax legomena (words that occur once)",
+        "Vocabulary: hapax legomena (unigrams that occur once)",
+        "Vocabulary (Stanza lemmatizer, many languages): every word of each document",
+        "Vocabulary: unusual words (NLTK)",
         "Vocabulary richness (word type/token ratio or Yule’s K)",
         "Abstract/concrete vocabulary",
-        "Objectivity/subjectivity (via spaCy)",
+        "Objectivity/subjectivity (spaCy)",
         "Punctuation as figures of pathos (? !)",
         "Sentence length",
         "Word length",
@@ -746,9 +741,9 @@ vocabulary_analysis_menu = theme.menu_button(
         "Language detection",
         "TF-IDF (most distinctive words per document)",
         "Lexical diversity (TTR, MTLD, vocd-D)",
-        "Word frequency distribution (Zipf's Law)",
-        "Repetition: Words in first K and last K sentences",
-        "Repetition: Last K words of a sentence/First K words of next sentence",
+        "Word frequency distribution (Zipf's law)",
+        "Repetition: words in the first K and last K sentences",
+        "Repetition: last K words of a sentence, first K of the next",
         "Repetition across sentences (special ngrams)",
     ],
     vocabulary_analysis_menu_var,

@@ -902,7 +902,7 @@ def NGrams_coOccurrences_VIEWER(
         # create a subdirectory of the output directory
         if n_grams_viewer:
             outputDir = IO_files_util.make_output_subdirectory(
-                "", inputDir, outputDir, label="N-grams VIEWER", silent=False
+                "", inputDir, outputDir, label="N-grams viewer", silent=False
             )
         elif CoOcc_Viewer:
             if within_sentence_co_occurrence_search_var:

@@ -463,7 +463,7 @@ def select_csv_file():
         return
     if chosen == "__BROWSE__":
         f = filedialog.askopenfilename(
-            title="Select INPUT CSV file", filetypes=[("csv files", "*.csv"), ("All files", "*.*")]
+            title="Select INPUT csv file", filetypes=[("csv files", "*.csv"), ("All files", "*.*")]
         )
     else:
         f = chosen
@@ -522,9 +522,9 @@ extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
 extra_GUIs_menu_var.trace_add("write", open_GUI)
 
 TICKS = (
-    ("build", "Extract characters in non-geocodable space from a corpus (BUILD)", extract_var),
-    ("dynamic", "Map characters moving in time and non-geocodable space (DYNAMIC)", map_var),
-    ("static", "Distribution of characters across non-geocodable space (STATIC)", distribution_var),
+    ("build", "Extract characters in non-geocodable space from a corpus (build)", extract_var),
+    ("dynamic", "Map characters moving in time and non-geocodable space (dynamic)", map_var),
+    ("static", "Distribution of characters across non-geocodable space (static)", distribution_var),
 )
 for _key, _text, _var in TICKS:
     _var.set(0)

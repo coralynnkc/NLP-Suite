@@ -1309,7 +1309,7 @@ GUI_IO_util.show_when(
 
 # "*" read "All three parsers": run() still reads "*" (1.6.58)
 SVO_ALL = "All three parsers (and compare them)"
-SVO_PACKAGES = [SVO_ALL, "spaCy", "Stanford CoreNLP", "Stanza", "OpenIE (via Stanford CoreNLP)"]
+SVO_PACKAGES = [SVO_ALL, "spaCy", "Stanford CoreNLP", "Stanza", "OpenIE (Stanford CoreNLP)"]
 package_var.set("Stanford CoreNLP")
 package_row = theme.row_frame(GUI_IO_util.tool_parent(window))
 theme.label(package_row, "SVO package").pack(side="left", padx=(0, 10))
@@ -1414,10 +1414,10 @@ for _f_var, _p, _l_var in filter_dicts.values():
 # gender and quote/speaker: CoreNLP and English only (popups said so; a pick of either switched the package)
 annotators_row = theme.row_frame(GUI_IO_util.tool_parent(window))
 gender_var.set(0)
-gender_checkbox = theme.checkbox(annotators_row, "S & O gender (via CoreNLP)", gender_var)
+gender_checkbox = theme.checkbox(annotators_row, "S & O gender (CoreNLP)", gender_var)
 gender_checkbox.pack(side="left", padx=(0, 18))
 quote_var.set(0)
-quote_checkbox = theme.checkbox(annotators_row, "S & O quote/speaker (via CoreNLP)", quote_var)
+quote_checkbox = theme.checkbox(annotators_row, "S & O quote/speaker (CoreNLP)", quote_var)
 quote_checkbox.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,

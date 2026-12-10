@@ -40,12 +40,12 @@ CATEGORY_ORDER = [
 CATEGORY_TITLE = {
     "counts": "How big / how varied?  (Counts, measures, vocabulary & entities)",
     "syntax": "Grammar & structure: parts of speech  (Syntax)",
-    "semantics": "What do the words mean?  (Semantics)",
-    "topics": "What is it about?  (Topics)",
+    "semantics": "What do the words mean? (semantics)",
+    "topics": "What is it about? (topics)",
     "entities": "Who said what, and when?  (gender, dialogue, dates; CoreNLP)",
-    "spatial": "Where does it all happen?  (geocodable and symbolic space)",
-    "narrative": "Who did what to whom?  (Narrative)",
-    "sentiment": "How does it feel?  (Sentiment)",
+    "spatial": "Where does it all happen? (geocodable and symbolic space)",
+    "narrative": "Who did what to whom? (narrative)",
+    "sentiment": "How does it feel? (sentiment)",
     "characters": "Zooming in on characters: Characters' emotional arcs and movements in time and space",
 }
 
@@ -1586,7 +1586,7 @@ REGISTRY = {
         category="counts", kind="batch", run=_run_lexical_diversity, label="Lexical diversity (TTR, MTLD, vocd-D)"
     ),
     "word_frequency": dict(
-        category="counts", kind="batch", run=_run_word_frequency, label="Word frequency distribution (Zipf's Law)"
+        category="counts", kind="batch", run=_run_word_frequency, label="Word frequency distribution (Zipf's law)"
     ),
     "tfidf": dict(
         category="counts", kind="batch", run=_run_tfidf, label="TF-IDF (most distinctive words per document)"
@@ -1594,7 +1594,7 @@ REGISTRY = {
     # 'hapax' dropped from the profiler: it re-tokenized the WHOLE corpus a SECOND time (its own n-gram
     # pass) purely to list once-occurring words -- which the N-grams analysis already emits as a hapax
     # file from its 1-gram results. Removing it halves the n-gram work (was "N-grams runs twice").
-    "unusual_words": dict(category="counts", kind="batch", run=_run_unusual_words, label="Unusual words (via NLTK)"),
+    "unusual_words": dict(category="counts", kind="batch", run=_run_unusual_words, label="Unusual words (NLTK)"),
     "abstract_concrete": dict(
         category="counts", kind="batch", run=_run_abstract_concrete, label="Abstract / concrete vocabulary"
     ),
@@ -1611,7 +1611,7 @@ REGISTRY = {
     # --- entities: the CoreNLP-ONLY enrichments (gender, dialogue/quotes, normalized dates). Availability-
     #     driven -- uses CoreNLP whenever installed, regardless of the configured parser; skipped otherwise. ---
     "gender_dialogue_dates": dict(
-        category="entities", kind="batch", run=_run_gender_dialogue_dates, label="Gender, dates, dialogue (via CoreNLP)"
+        category="entities", kind="batch", run=_run_gender_dialogue_dates, label="Gender, dates, dialogue (CoreNLP)"
     ),
     # --- spatial: a quick geocodable-space snapshot RUNS in batch (proportional-symbol map; Google if a
     #     geocode key is configured, else Nominatim/folium). Full control (geocoder choice, API key,
@@ -1626,7 +1626,7 @@ REGISTRY = {
         category="spatial",
         kind="gui",
         gui_script="GIS_main.py",
-        label="Full geocoding & mapping: geocoder choice, API key, Google Earth / folium / distances  (opens GIS GUI)",
+        label="Full geocoding & mapping: geocoder choice, API key, Google Earth / folium / distances (opens Maps from texts)",
     ),
     "spatial_symbolic": dict(
         category="spatial",
@@ -1638,7 +1638,7 @@ REGISTRY = {
         category="spatial",
         kind="gui",
         gui_script="GIS_symbolic_main.py",
-        label="Symbolic space: distribution & movement, which needs an actor attribute you choose  (opens Symbolic Space GUI)",
+        label="Symbolic space: distribution & movement, which needs an actor attribute you choose (opens Symbolic space)",
     ),
     # --- semantics (snapshot: WordNet noun/verb classes; deeper tools via the Semantic GUI) ---
     "semantic_classes": dict(
@@ -1654,7 +1654,7 @@ REGISTRY = {
         category="semantics",
         kind="gui",
         gui_script="semantic_analysis_main.py",
-        label="WSD · semantic similarity · nominalization  (opens Semantic Analysis GUI)",
+        label="WSD · semantic similarity · nominalization (opens Semantic analysis)",
     ),
     # --- syntax: parts-of-speech distribution RUNS in batch (Stanza POS); deeper CoNLL analyses via GUI ---
     "syntax_pos": dict(
@@ -1667,7 +1667,7 @@ REGISTRY = {
         category="syntax",
         kind="gui",
         gui_script="CoNLL_table_analyzer_main.py",
-        label="Dependency · clause · function words · complexity · readability  (opens CoNLL Analyzer)",
+        label="Dependency · clause · function words · complexity · readability (opens CoNLL table analyzer)",
     ),
     # --- topics (Gensim LDA runs in batch, force-bypassing the 50-file advisory; deeper engines via GUI) ---
     "topics_gensim": dict(category="topics", kind="batch", run=_run_topics, label="Topic modeling (Gensim LDA)"),
@@ -1675,13 +1675,16 @@ REGISTRY = {
         category="topics",
         kind="gui",
         gui_script="topic_modeling_main.py",
-        label="BERTopic · MALLET · coherence tuning  (opens Topic Modeling GUI)",
+        label="BERTopic · MALLET · coherence tuning (opens Topic modeling)",
     ),
     # --- narrative (SVO runs via CoreNLP; SRL via its transformer env, skipped if not installed) ---
-    "narrative_svo": dict(category="narrative", kind="batch", run=_run_svo, label="SVO (Subject-Verb-Object)"),
-    "narrative_srl": dict(category="narrative", kind="batch", run=_run_srl, label="SRL (Semantic Role Labeling)"),
+    "narrative_svo": dict(category="narrative", kind="batch", run=_run_svo, label="Subject-verb-object (SVO)"),
+    "narrative_srl": dict(category="narrative", kind="batch", run=_run_srl, label="Semantic role labeling (SRL)"),
     "narrative_more": dict(
-        category="narrative", kind="gui", gui_script="SVO_main.py", label="Coreference · 5 Ws  (opens SVO GUI)"
+        category="narrative",
+        kind="gui",
+        gui_script="SVO_main.py",
+        label="Coreference · 5 Ws (opens Subject-verb-object)",
     ),
     # --- sentiment (VADER runs by default; other engines open from the Sentiment GUI) ---
     "sentiment_stanza": dict(category="sentiment", kind="batch", run=_run_sentiment, label="Sentiment (Stanza)"),
@@ -1689,7 +1692,7 @@ REGISTRY = {
         category="sentiment",
         kind="gui",
         gui_script="sentiment_analysis_main.py",
-        label="BERT · spaCy · VADER · NRC · SentiWordNet  (opens Sentiment GUI)",
+        label="BERT · spaCy · VADER · NRC · SentiWordNet (opens Sentiment analysis)",
     ),
     # --- characters (a character-centric lens: emotional arcs + movement in space; both batch, Stanza-based) ---
     # Batch-only dimension -- no GUI pointer. (Whole-narrative "shape of stories" is heavy BERT+clustering

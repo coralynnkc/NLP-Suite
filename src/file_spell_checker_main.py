@@ -148,7 +148,6 @@ def run(
             )
             return
 
-
         if inputFilename != "":
             mb.showwarning(
                 title="Input warning",
@@ -306,7 +305,7 @@ ALGORITHMS = {  # menu label -> the value run() reads ("*" for all)
     "NLTK unusual words": "Spell checker (via NLTK unusual words)",
     "pyspellchecker": "Spell checker (via pyspellchecker)",
     "TextBlob": "Spell checker (via textblob)",
-    "Find & Replace string (via csv file)": "Find & Replace string (via csv file)",
+    "Find & replace strings (from a csv file)": "Find & replace strings (from a csv file)",
 }
 
 

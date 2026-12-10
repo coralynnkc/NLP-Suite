@@ -75,7 +75,7 @@ TOOLS = [
         "Match files with the same name and another type (pdf, docx)",
     ),
     ("file_merger", "File merger", "file_merger_main.py", "Merge several txt files into one"),
-    ("file_splitter", "File splitter", "file_splitter_main.py", "Split txt files, e.g. by their table of contents"),
+    ("file_splitter", "File splitter", "file_splitter_main.py", "Split txt files, e.g., by their table of contents"),
 ]
 
 y_multiplier_integer = GUI_IO_util.hub_rows(window, y_multiplier_integer, TOOLS)

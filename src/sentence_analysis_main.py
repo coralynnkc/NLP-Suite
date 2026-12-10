@@ -234,7 +234,7 @@ pydict["Hapax legomena (once-occurring words)"] = ["statistics_txt_util.process_
 pydict["N-grams (word & character)"] = ["statistics_txt_util.process_words", 0, 3, "txt"]
 # pydict["N-grams (word & character)"] = ["statistics_txt_util.compute_character_word_ngrams", 0, 3, 'txt']
 pydict["Sentence complexity"] = ["statistics_txt_util.sentence_complexity", 0, 3, "txt"]
-pydict["Sentence/text readability (via textstat)"] = ["statistics_txt_util.sentence_text_readability", 0, 3, "txt"]
+pydict["Sentence/text readability (textstat)"] = ["statistics_txt_util.sentence_text_readability", 0, 3, "txt"]
 pydict["Sentiment analysis (GUI)"] = ["sentiment_analysis_main.py", 1]
 pydict["Short words (<4 chars)"] = ["statistics_txt_util.process_words", 0, 3, "txt"]
 pydict["Initial-vowel words"] = ["statistics_txt_util.process_words", 0, 3, "txt"]
@@ -289,10 +289,10 @@ _, y_multiplier_integer = GUI_IO_util.more_tools(
 TICKS = (
     ("compute_sentence_length", "Compute sentence length", compute_sentence_length_var),
     ("sentence_complexity", "Sentence complexity", sentence_complexity_var),
-    ("text_readability", "Sentence/text readability (via textstat)", text_readability_var),
+    ("text_readability", "Sentence/text readability (textstat)", text_readability_var),
     (
         "visualize_sentence_structure",
-        "Visualize sentence structure (via dependency tree)",
+        "Visualize sentence structure (dependency tree)",
         visualize_sentence_structure_var,
     ),
 )

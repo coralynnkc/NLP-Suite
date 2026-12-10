@@ -578,7 +578,7 @@ def pdf_to_docx_converter(
     if not is_pypdf_available():
         mb.showwarning(
             title="Missing module pypdf",
-            message='The "Document converter (pdf --> docx)" option needs the Python module pypdf to extract the images embedded in a pdf file.\n\npypdf could not be loaded. It is part of the downloaded NLP Suite: if you see this message there, please report it to the NLP Suite developers. If you run the NLP Suite from source code, type\n\npip install -r requirements.txt\n\nIn the meantime you can use the "Document converter (pdf --> txt) (via pdfminer)" option, which needs no extra module but does NOT keep the images.',
+            message='The "Document converter (pdf --> docx)" option needs the Python module pypdf to extract the images embedded in a pdf file.\n\npypdf could not be loaded. It is part of the downloaded NLP Suite: if you see this message there, please report it to the NLP Suite developers. If you run the NLP Suite from source code, type\n\npip install -r requirements.txt\n\nIn the meantime you can use the "Document converter (pdf --> txt) (pdfminer)" option, which needs no extra module but does NOT keep the images.',
         )
         return
 
@@ -1067,7 +1067,7 @@ def pdf_OCR_converter(
             title="OCR software missing",
             message='The "Document converter (pdf --> txt) (via pytesseract OCR)" option reads the text out of SCANNED pdf files, i.e., pdf files that contain no text but only a picture of each page.\n\nUnlike every other converter, OCR needs software installed on your machine that the NLP Suite installers cannot bundle.\n\nThe following is missing:\n\n   '
             + "\n\n   ".join(missing)
-            + '\n\nInstall what is listed above, close the NLP Suite and try again.\n\nFor the complete instructions, please open the TIPS file "TIPS_NLP_pdf converters.pdf" via the "Open TIPS files" dropdown menu.\n\nIf your pdf files are NOT scanned (i.e., you can select the text in a pdf reader), you do not need OCR at all: use the "Document converter (pdf --> txt) (via pdfminer)" option, which is also far faster.',
+            + '\n\nInstall what is listed above, close the NLP Suite and try again.\n\nFor the complete instructions, please open the TIPS file "TIPS_NLP_pdf converters.pdf" via the "Open TIPS files" dropdown menu.\n\nIf your pdf files are NOT scanned (i.e., you can select the text in a pdf reader), you do not need OCR at all: use the "Document converter (pdf --> txt) (pdfminer)" option, which is also far faster.',
         )
         return
 
@@ -1103,7 +1103,7 @@ def pdf_OCR_converter(
 
     mb.showwarning(
         title="Warning",
-        message='OCR is SLOW: every page of every pdf file is first rendered as a 300 dpi image and then read character by character. Expect roughly a few seconds per page; a few hundred pages will take a good while. The NLP Suite will look frozen while it works - please, be patient and watch the progress in the command prompt/terminal window.\n\nOCR is also never perfect: ALWAYS check the converted output file. The better the scan, the better the result.\n\nIf your pdf files are NOT scanned (i.e., you can select the text in a pdf reader), use the "Document converter (pdf --> txt) (via pdfminer)" option instead: it is exact and far faster.',
+        message='OCR is SLOW: every page of every pdf file is first rendered as a 300 dpi image and then read character by character. Expect roughly a few seconds per page; a few hundred pages will take a good while. The NLP Suite will look frozen while it works - please, be patient and watch the progress in the command prompt/terminal window.\n\nOCR is also never perfect: ALWAYS check the converted output file. The better the scan, the better the result.\n\nIf your pdf files are NOT scanned (i.e., you can select the text in a pdf reader), use the "Document converter (pdf --> txt) (pdfminer)" option instead: it is exact and far faster.',
     )
 
     startTime = IO_user_interface_util.timed_alert(

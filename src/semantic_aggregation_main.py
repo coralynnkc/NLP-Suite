@@ -152,7 +152,7 @@ def run():
     if disaggregate_var == True and len(wordNet_keyword_list) == 0:
         mb.showerror(
             title="Missing required information",
-            message="You have selected to run the option 'Zoom IN/DOWN to find related words', but you have not entered any keywords required to run the script.\n\nPlease, enter the keywords and try again.",
+            message="You have selected to run the option 'Zoom in/down to find related words', but you have not entered any keywords required to run the script.\n\nPlease, enter the keywords and try again.",
         )
         return False
 
@@ -568,7 +568,7 @@ def clear_categories(*_args):
 
 disaggregate_var.set(0)
 zoom_in_row = theme.row_frame(P)
-disaggregate_checkbox = pack(theme.checkbox(zoom_in_row, "Zoom IN/DOWN to find related words", disaggregate_var))
+disaggregate_checkbox = pack(theme.checkbox(zoom_in_row, "Zoom in/down to find related words", disaggregate_var))
 category_label = pack(theme.label(zoom_in_row, "Category"), 10)
 keyWord_entry = pack(theme.combo(zoom_in_row, [], keyWord_entry_var, command=add_categories, width=200), 10)
 keyWord_entry.bind("<Return>", add_categories)
@@ -591,14 +591,14 @@ keyWord_entry.bind("<KeyRelease>", filter_categories, add="+")
 annotate_file_var.set(0)
 annotate_row = theme.row_frame(P)
 annotate_file_checkbox = pack(
-    theme.checkbox(annotate_row, "Annotate corpus with the words of a Zoom IN/DOWN csv", annotate_file_var), 0
+    theme.checkbox(annotate_row, "Annotate the corpus with the words of a zoom in/down csv", annotate_file_var), 0
 )
 place_row(annotate_row, "annotate", GUI_IO_util.labels_x_indented_coordinate)
 
 aggregate_lemmatized_var.set(0)
 zoom_out_csv_row = theme.row_frame(P)
 aggregate_lemmatized_checkbox = pack(
-    theme.checkbox(zoom_out_csv_row, "Zoom OUT/UP: classify the lemmatized words of a csv", aggregate_lemmatized_var),
+    theme.checkbox(zoom_out_csv_row, "Zoom out/up: classify the lemmatized words of a csv", aggregate_lemmatized_var),
     0,
 )
 place_row(zoom_out_csv_row, "zoom_out_csv")
@@ -607,7 +607,7 @@ aggregate_POS_var.set(0)
 zoom_out_texts_row = theme.row_frame(P)
 aggregate_POS_checkbox = pack(
     theme.checkbox(
-        zoom_out_texts_row, "Zoom OUT/UP: classify the nouns or verbs of the input texts", aggregate_POS_var
+        zoom_out_texts_row, "Zoom out/up: classify the nouns or verbs of the input texts", aggregate_POS_var
     ),
     0,
 )
@@ -663,7 +663,7 @@ def run_reason():
     if zoom_in and not wordNet_keyword_list:
         return "Choose a category"
     if annotate and zoom_out_csv:
-        return "Annotate or Zoom OUT/UP a csv"  # both read the INPUT csv, of different kinds
+        return "Annotate or zoom out/up a csv"  # both read the INPUT csv, of different kinds
     if (annotate or zoom_out_csv) and not csv_file_var.get().lower().endswith(".csv"):
         return "Choose the INPUT csv file"
     return ""

@@ -122,7 +122,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Open csv config file 'NLP_setup_external_software_config.csv'\nYou can manually enter any external software installation path (in case of errors with the setup algorithm)",
 )
 
-software_download_lb = theme.label(parent, "Software DOWNLOAD from web")
+software_download_lb = theme.label(parent, "Download from the web")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
     GUI_IO_util.labels_x_coordinate,
@@ -215,7 +215,7 @@ def openSoftwareDir(software_dir):
         )
 
 
-software_install_lb = theme.label(parent, "Software INSTALL on your machine")
+software_install_lb = theme.label(parent, "Install on this computer")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
     GUI_IO_util.labels_x_coordinate,

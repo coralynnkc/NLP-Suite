@@ -595,7 +595,7 @@ def _open_statistics_csv():
 
     No csv is handed over: unlike DB_SQL -- whose RUN drops the query result straight into an INPUT CSV
     widget -- this GUI has no query result to pass, so statistics_csv opens with its INPUT CSV field empty
-    for the user to fill (its 'Select INPUT CSV file' button offers this corpus's csv files)."""
+    for the user to fill (its 'Select INPUT csv file' button offers this corpus's csv files)."""
     cmd = ["statistics_csv_main.py"]
     # hand over OUR I/O config: it is what statistics_csv renders its INPUT/OUTPUT box from, so without it
     # the GUI would open displaying the DEFAULT config instead of the corpus we are working on.
@@ -692,7 +692,7 @@ def get_csv_file(window, title, fileType, annotate):
 csv_file_button = tk.Button(
     window,
     width=GUI_IO_util.select_file_directory_button_width,
-    text="Select INPUT CSV file",
+    text="Select INPUT csv file",
     command=lambda: get_csv_file(window, "Select INPUT csv file", [("csv files", "*.csv")], True),
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(

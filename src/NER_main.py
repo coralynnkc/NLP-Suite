@@ -611,7 +611,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 NER_entity_timeline_var = tk.IntVar()
 NER_entity_timeline_checkbox = theme.checkbox(
     GUI_IO_util.tool_parent(window),
-    "NER entity timeline (when people, places and organizations appear across the narrative, via Stanza)",
+    "NER entity timeline (when people, places and organizations appear across the narrative, with Stanza)",
     NER_entity_timeline_var,
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(

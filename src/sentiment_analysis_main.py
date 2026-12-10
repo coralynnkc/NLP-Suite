@@ -721,7 +721,7 @@ extra_GUIs_menu_var.trace_add("write", open_GUI)
 # Legacy entries last; headings greyed in the menu (picking one only warned "only a label"), and the blank spacer
 # lines are separators (1.6.58)
 SA_HEADINGS = (
-    "Large Language Models (LLM):",
+    "Large language models (LLM):",
     "Dictionary approaches:",
     "Legacy (older models, kept for comparison):",
 )
@@ -796,7 +796,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 shape_of_stories_var.set(0)
 shape_of_stories_checkbox = theme.checkbox(
     GUI_IO_util.tool_parent(window),
-    "Do sentiments fluctuate across documents? (Open the Shape of stories on the scores)",
+    "Do sentiments fluctuate across documents? (opens Shape of stories with the scores)",
     shape_of_stories_var,
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(

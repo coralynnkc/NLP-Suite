@@ -260,7 +260,7 @@ pydict["Statistics (txt files): Number of nouns, verbs, adjectives, pronouns, ..
     1,
 ]  # ["style_analysis_main.py", 1]
 pydict["Co-Reference PRONOMINAL resolution (Stanza, BERT, CoreNLP)"] = ["coreference_main.py", 1]
-pydict["Co-Occurrences VIEWER"] = ["NGrams_CoOccurrences_main.py", 1]
+pydict["Co-occurrences viewer"] = ["NGrams_CoOccurrences_main.py", 1]
 pydict["Co-Occurrences"] = ["NGrams_CoOccurrences_main.py", 1]
 pydict["N-grams"] = ["NGrams_CoOccurrences_main.py", 1]
 pydict["N-grams search"] = ["NGrams_CoOccurrences_main.py", 1]
@@ -335,7 +335,7 @@ pydict["Search text file(s) for n-grams & co-occurrences"] = ["NGrams_CoOccurren
 pydict["Search text file(s) for words/collocations"] = ["file_search_byWord_main.py", 1]
 pydict["Sentence analysis (ALL options GUI)"] = ["sentence_analysis_main.py", 1]
 pydict["Sentence complexity"] = ["sentence_analysis_main.py", 1]
-pydict["Sentence/text readability (via textstat)"] = ["sentence_analysis_main.py", 1]
+pydict["Sentence/text readability (textstat)"] = ["sentence_analysis_main.py", 1]
 pydict["Sentence visualization: Dependency tree viewer (png graphs)"] = ["sentence_analysis_main.py", 1]
 pydict["Sentence visualization: Dynamic sentence network viewer (Gephi graphs)"] = ["", 0]  # not available
 pydict["Sentiment analysis"] = ["sentiment_analysis_main.py", 1]

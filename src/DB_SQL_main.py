@@ -1800,7 +1800,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 
 # ── INPUT CSV file row (restored) ──────────────────────────────────────────────────────────
 # Removed as a side effect of commit 94759275. Shows the CSV a query writes (auto-populated in
-# run() after each query) or one you pick with 'Select INPUT CSV file'. Open it / Clear the field.
+# run() after each query) or one you pick with 'Select INPUT csv file'. Open it / Clear the field.
 # NOTE: the WHERE-filter row above is the cross-complex-query filter now, so this row is
 # deliberately DECOUPLED from it (no _refresh_csv_columns wiring) -- the WHERE filter is untouched.
 csv_file_var = tk.StringVar()
@@ -1825,7 +1825,7 @@ def get_csv_file(window, title, fileType):
 csv_file_button = tk.Button(
     window,
     width=GUI_IO_util.select_file_directory_button_width,
-    text="Select INPUT CSV file",
+    text="Select INPUT csv file",
     command=lambda: get_csv_file(window, "Select INPUT csv file", [("csv files", "*.csv")]),
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -2121,7 +2121,7 @@ def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
         help_button_x_coordinate,
         y_multiplier_integer,
         "NLP Suite Help",
-        "The INPUT CSV file widget displays a csv filename. There are two ways to fill it:\n\n   1. Click 'Select INPUT CSV file' to choose a file of your choice.\n\n   2. It is filled AUTOMATICALLY with the query result after you click RUN.\n\nClick the small button between the 'Select...' button and the text widget to open the file and view its content.\n\nClick 'Clear' to empty the field."
+        "The INPUT CSV file widget displays a csv filename. There are two ways to fill it:\n\n   1. Click 'Select INPUT csv file' to choose a file of your choice.\n\n   2. It is filled AUTOMATICALLY with the query result after you click RUN.\n\nClick the small button between the 'Select...' button and the text widget to open the file and view its content.\n\nClick 'Clear' to empty the field."
         + GUI_IO_util.msg_openFile,
     )
     y_multiplier_integer = GUI_IO_util.place_help_button(

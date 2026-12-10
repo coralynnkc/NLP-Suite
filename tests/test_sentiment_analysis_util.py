@@ -39,7 +39,7 @@ class TestSelectedAlgorithms:
         assert "Character Emotion Arcs" not in chosen
 
     def test_headings_select_nothing(self):
-        for heading in ("", "Large Language Models (LLM):", "Dictionary approaches:", "Character-level:"):
+        for heading in ("", "Large language models (LLM):", "Dictionary approaches:", "Character-level:"):
             assert u.selected_algorithms(heading) == set()
 
 
@@ -99,7 +99,7 @@ class TestShapeOfStoriesScoresReady:
 
 @pytest.mark.parametrize(
     "value",
-    ["Large Language Models (LLM):", "Dictionary approaches:", "Legacy (older models, kept for comparison):", ""],
+    ["Large language models (LLM):", "Dictionary approaches:", "Legacy (older models, kept for comparison):", ""],
 )
 def test_headings_and_spacers_run_nothing(value):
     assert u.is_heading(value)

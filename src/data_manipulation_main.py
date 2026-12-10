@@ -256,7 +256,7 @@ if __name__ == "__main__":
     add_file_var = tk.IntVar()
 
     # ---- INPUT csv file(s) ----------------------------------------------------------------------------
-    # A wired 'Select INPUT CSV file' button, a '+' to add MORE files, and a dropdown to ROLL THROUGH the
+    # A wired 'Select INPUT csv file' button, a '+' to add MORE files, and a dropdown to ROLL THROUGH the
     # accumulated files (picking one makes it the CURRENT file -> its fields load in the dropdowns below via
     # the selectedCsvFile_var trace). Esc / Reset all clear the list (see clear()). Replaces the old dead
     # 'Select csv file' label + a never-populated OptionMenu.
@@ -335,7 +335,7 @@ if __name__ == "__main__":
     csv_file_button = tk.Button(
         window,
         width=GUI_IO_util.select_file_directory_button_width,
-        text="Select INPUT CSV file",
+        text="Select INPUT csv file",
         command=lambda: _select_csv_file(reset=True),
     )
     y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -394,8 +394,6 @@ if __name__ == "__main__":
         list(OTHER_TOOLS),
         extra_GUIs_menu_var,
         extra_GUIs_var,
-        text_info="Select other related types of analysis you wish to perform"
-        "\nThe selected GUI will open without having to press RUN",
     )
 
     def open_GUI(*args):
@@ -497,7 +495,7 @@ if __name__ == "__main__":
         # NOTE: clear() is called internally by changed_filename() on every non-merge file load, so it must
         # NOT wipe the accumulated INPUT csv file list (csv_files_list) -- doing so emptied the roll-through
         # dropdown the instant a file loaded. The roll list is cleared only on genuine 'Reset all'
-        # (reset_all_values) and when the top 'Select INPUT CSV file' button starts a fresh list.
+        # (reset_all_values) and when the top 'Select INPUT csv file' button starts a fresh list.
         csv_file_operations_var.set("")
         reset_csv_field_values()
         # single-row model: reset the operation dropdown + its mirrored one-hot IntVars + the shared '+'/OK

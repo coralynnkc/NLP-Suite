@@ -2,26 +2,26 @@
  "CoNLL_table_analyzer": {
   "csv_file_row": [
    "Click the button to choose the CoNLL table to analyze.",
-   "The button first LISTS all CoNLL tables found for your current corpus - searching the output directory, the input directory, and the default output directory - so you can pick one directly (each is labelled by its parser/corpus subfolder, e.g. a Stanza dependency parse vs a CoreNLP parse). You can also choose 'Browse for another file'. If no CoNLL table is found, a file dialog opens directly.",
+   "The button first lists all CoNLL tables found for your current corpus - searching the output directory, the input directory, and the default output directory - so you can pick one directly (each is labelled by its parser/corpus subfolder, e.g., a Stanza dependency parse vs a CoreNLP parse). You can also choose 'Browse for another file'. If no CoNLL table is found, a file dialog opens directly.",
    "A CoNLL table is a csv file produced by a parser (spaCy, Stanford CoreNLP, or Stanza) via the Parsers & annotators GUI, in which each token is labeled with a part-of-speech tag (POSTAG), a Dependency Relation tag (DEPREL), and other linguistic information. No CoNLL table yet? 'Parse your texts first' in Open another tool."
   ],
   "basic_row": [
    "Tick the checkbox to analyze the CoNLL table for different types of clauses (e.g., noun-phrase, NP, verb phrase, VP), nouns (singular, plural, proper nouns, subject and object), verbs (modality, tense, voice), functions words (articles/determinants, auxiliaries, conjunctions, prepositions, pronouns), adjectives, adverbs, ratios of word classes (content vs. junk words), named entities (whole names: New York, not New and York) and dependency relations (DepRel), without running the parser or the NER GUI again; 'All analyses' runs them all. Basic and Advanced analyses can run together.",
-   "DEPENDENCY vs. CONSTITUENCY PARSING\nAll parsers produce dependency parse trees (nsubj, obj, advmod), which power noun, verb, function word, and search analyses. ONLY the Stanford CoreNLP PCFG parser and the Stanza constituency parser produce clause tags (S, SBAR, NP, VP, PP); without them, the Clause analysis is skipped.",
-   "THE 'feats' COLUMN (Stanza only) holds morphological features (Mood=Ind, Tense=Past, VerbForm=Fin, Number=Sing), used for verb mood, tense and form and noun number; neither spaCy nor Stanford CoreNLP export it."
+   "Dependency vs. Constituency parsing\nAll parsers produce dependency parse trees (nsubj, obj, advmod), which power noun, verb, function word, and search analyses. Only the Stanford CoreNLP PCFG parser and the Stanza constituency parser produce clause tags (S, SBAR, NP, VP, PP); without them, the Clause analysis is skipped.",
+   "The 'feats' column (Stanza only) holds morphological features (Mood=Ind, Tense=Past, VerbForm=Fin, Number=Sing), used for verb mood, tense and form and noun number; neither spaCy nor Stanford CoreNLP export it."
   ],
   "advanced_row": [
    "Tick 'Advanced CoNLL analyses' and pick an option from the menu ('All analyses' runs them all):",
-   "- Classification of Nouns & Verbs: aggregate the nouns/verbs in the CoNLL table into FrameNet, VerbNet, and WordNet categories.\n- Word Sense Disambiguation (WSD): disambiguate each noun/verb in its sentence context (Lesk algorithm) and aggregate to the context-correct WordNet category.\n- Zoom OUT/UP by Sentence Index: using an aggregation dictionary (a Zoom OUT/UP output mapping words to categories), plot where those categories occur across the sentences.\n- Beginning-End K sentences (repetition finder): content words that repeat in BOTH the first K and the last K sentences of a document (bookend repetition), plus counts/proportions of word classes in those sentences; Begin K and End K, beside the menu, are how many sentences.\n- Character network: the characters (PERSON names, with variants such as Harry, Mr. Potter and Harry Potter folded into one) named in the same sentence, as an interactive network in your browser and a Gephi file, with tables of the pairs and of the characters and their name variants; also the pairs named within five words of each other (Hutchinson, Datla and Louwerse 2012). The CoNLL table must have NER tags.\n- Quote attribution: the quotations in the text and who says them, from the subject of a speech verb next to the quotation (\"Hawkshaw said\", \"said the barber\"), the last subject of the narration for he or she, or the previous speaker when the attribution sits between two quotations; the Method column says which. A table of the speakers and how much each says goes with it.",
-   "CAVEAT: For VERBS, the WordNet 'stative' category includes the auxiliary 'be' and 'possession' includes 'have'/'get'; you may wish to exclude these auxiliaries from frequencies."
+   "- Classification of Nouns & Verbs: aggregate the nouns/verbs in the CoNLL table into FrameNet, VerbNet, and WordNet categories.\n- Word Sense Disambiguation (WSD): disambiguate each noun/verb in its sentence context (Lesk algorithm) and aggregate to the context-correct WordNet category.\n- zoom out/up by Sentence Index: using an aggregation dictionary (a zoom out/up output mapping words to categories), plot where those categories occur across the sentences.\n- Beginning-End K sentences (repetition finder): content words that repeat in both the first K and the last K sentences of a document (bookend repetition), plus counts/proportions of word classes in those sentences; Begin K and End K, beside the menu, are how many sentences.\n- Character network: the characters (PERSON names, with variants such as Harry, Mr. Potter and Harry Potter folded into one) named in the same sentence, as an interactive network in your browser and a Gephi file, with tables of the pairs and of the characters and their name variants; also the pairs named within five words of each other (Hutchinson, Datla and Louwerse 2012). The CoNLL table must have NER tags.\n- Quote attribution: the quotations in the text and who says them, from the subject of a speech verb next to the quotation (\"Hawkshaw said\", \"said the barber\"), the last subject of the narration for he or she, or the previous speaker when the attribution sits between two quotations; the Method column says which. A table of the speakers and how much each says goes with it.",
+   "Caveat: For verbs, the WordNet 'stative' category includes the auxiliary 'be' and 'possession' includes 'have'/'get'; you may wish to exclude these auxiliaries from frequencies."
   ],
   "searchToken_checkbox": [
    "Tick the checkbox to search the CoNLL table for a token/word and the tokens related to it in each dependency tree (i.e., each sentence). The search is greyed while an analysis is ticked, and the analyses while it is.",
    "In OUTPUT the algorithm will produce several charts and a Gephi network graph of the relationship between searched and co-occurring words."
   ],
   "search_row": [
-   "Enter the CASE SENSITIVE token (i.e., word) to be searched, ONE WORD ONLY, without quotes; * searches any token. The EXACT word is searched (with 'American', 'America' is not found), WITHIN EACH SENTENCE.",
-   "The menu is the CoNLL field searched: with brother in FORM, brothers is NOT found; in LEMMA, both brother and brothers are."
+   "Enter the case sensitive token (i.e., word) to be searched, one word only, without quotes; * searches any token. The exact word is searched (with 'American', 'America' is not found), within each sentence.",
+   "The menu is the CoNLL field searched: with brother in FORM, brothers is not found; in LEMMA, both brother and brothers are."
   ],
   "searched_tags_row": "Select the POSTAG value of the searched token (e.g., NN for noun; Any for any POSTAG value; NN* types any noun) and its DEPREL value (e.g., nsubj:pass for passive nouns that are subjects; Any for any DEPREL value).",
   "co_tags_row": "Select the POSTAG value of the tokens co-occurring in the same sentence (e.g., NN for noun; Any for any POSTAG value) and their DEPREL value (e.g., nsubj:pass for passive nouns that are subjects; Any for any DEPREL value)."
@@ -29,17 +29,17 @@
  "GIS": {
   "csv_file_row": [
    "With txt files in INPUT the pipeline goes from text to map: it extracts the locations, geocodes and maps them. The csv file of locations it produces shows here; edit it and Run again to geocode from it.",
-   "You can also select\n   1. a csv file, however created (e.g., NER annotator), with a column of locations (header 'Location'; Atlanta, New York City, Paris, South Korea); when a DATE field is present, the GIS algorithms will create dynamic maps;\n   2. a csv file of geocoded locations (with fields LATITUDE and LONGITUDE) created by this algorithm or externally; 'Document', 'Sentence', 'Summary' or 'Date' fields are displayed when clicking on a pin;\n   3. a CoNLL table with NER location tags: highly discouraged, since the CoNLL table has one record per word and 'United States of America' would not be geocoded as a single entity.",
-   "The options below follow what the file holds. TO RERUN THE PIPELINE FROM TEXT TO MAPS, PRESS ESC TO CLEAR THE FILE. Its ↗ opens it."
+   "You can also select\n   1. a csv file, however created (e.g., NER annotator), with a column of locations (header 'Location'; Atlanta, New York City, Paris, South Korea); when a DATE field is present, the GIS algorithms will create dynamic maps;\n   2. a csv file of geocoded locations (with fields latitude and longitude) created by this algorithm or externally; 'Document', 'Sentence', 'Summary' or 'Date' fields are displayed when clicking on a pin;\n   3. a CoNLL table with NER location tags: highly discouraged, since the CoNLL table has one record per word and 'United States of America' would not be geocoded as a single entity.",
+   "The options below follow what the file holds. To rerun the pipeline from text to maps, press Esc to clear the file. Its ↗ opens it."
   ],
   "map_characters_checkbox": [
-   "This option extracts person entities and locations from your text files using Stanza NER, then produces an animated map showing how characters move across GEOGRAPHIC space (real places that resolve to map coordinates: cities, counties, countries) over the course of the narrative.",
+   "This option extracts person entities and locations from your text files using Stanza NER, then produces an animated map showing how characters move across geographic space (real places that resolve to map coordinates: cities, counties, countries) over the course of the narrative.",
    "The map shows dashed lines connecting successive locations for each person, with a timeline slider when dates or document sequence are available.",
-   "REQUIREMENT: Text file(s) in input (not a csv file).",
-   "For SYMBOLIC / SOCIAL space that has NO map coordinates - e.g. house vs. field, or how a social attribute (gender, race, class) maps onto types of space - use 'Symbolic (non-geocodable) space' in Open another tool."
+   "Requirement: Text file(s) in input (not a csv file).",
+   "For symbolic / social space that has no map coordinates - e.g., house vs. field, or how a social attribute (gender, race, class) maps onto types of space - use 'Symbolic (non-geocodable) space' in Open another tool."
   ],
   "extract_row": [
-   "The NLP package that EXTRACTS the locations from your txt files using NER (Named Entity Recognition):",
+   "The NLP package that extracts the locations from your txt files using NER (Named Entity Recognition):",
    "   BERT: a RoBERTa model trained on OntoNotes, English only; the first run downloads the model.",
    "   Stanza (recommended): modern neural network (BiLSTM-CRF), 30+ languages; multi-word entities are pre-joined ('United States of America' is returned as a single entity).",
    "   spaCy: fast, 20+ languages.",
@@ -49,21 +49,21 @@
   ],
   "location_row": [
    "Select the column of the csv file containing the location names (e.g., New York) to be geocoded and mapped.",
-   "GREYED FOR A CoNLL TABLE: ITS NER COLUMN IS USED."
+   "Greyed for A CoNLL table: its NER column is used."
   ],
   "geocode_row": [
-   "Tick the checkbox to GEOCODE the locations. It is set by the INPUT: greyed for a csv file already geocoded.",
+   "Tick the checkbox to geocode the locations. It is set by the INPUT: greyed for a csv file already geocoded.",
    "The geocoder: Nominatim, or Google, more accurate but needing an API key (read the TIPS file on how to obtain a free Google API key).",
-   "'Split' locations (e.g. South America, Atlantic City) are joined together for geocoding using the prefixes south, north, west, east, los, new, san, las, la, hong and the suffixes city, island. WITH A CoNLL TABLE IN INPUT, ONLY TWO CONSECUTIVE VALUES ARE JOINED ('New South Wales' would not be)."
+   "'Split' locations (e.g., South America, Atlantic City) are joined together for geocoding using the prefixes south, north, west, east, los, new, san, las, la, hong and the suffixes city, island. With A CoNLL table in INPUT, only two consecutive values are joined ('New South Wales' would not be)."
   ],
   "bias_row": [
-   "To obtain more accurate geocoded results, select (or type) a country where most locations are expected to be. Locations in that country are PREFERRED over locations with the same name in other countries: with United States, Florence, Rome or Venice are geocoded in the United States rather than in Italy.",
-   "For locations mostly in a specific area, enter the latitude and longitude of the upper left-hand and lower right-hand corners of a rectangle, e.g. (34.98527, -85.59790), (30.770444, -81.521974). Tick Restrict to search ONLY that area (otherwise it is just a preference).",
-   "AREA AND RESTRICT ARE FOR NOMINATIM ONLY."
+   "To obtain more accurate geocoded results, select (or type) a country where most locations are expected to be. Locations in that country are preferred over locations with the same name in other countries: with United States, Florence, Rome or Venice are geocoded in the United States rather than in Italy.",
+   "For locations mostly in a specific area, enter the latitude and longitude of the upper left-hand and lower right-hand corners of a rectangle, e.g., (34.98527, -85.59790), (30.770444, -81.521974). Tick Restrict to search only that area (otherwise it is just a preference).",
+   "Area and restrict are for Nominatim only."
   ],
   "map_row": [
-   "Tick the checkbox to MAP the geocoded locations, with the software chosen in the menu: by default a Python folium pin map & heatmap.",
-   "Google Maps requires an API key, asked for when you choose it. When applying for an API key you need to enter billing information, although it is VERY unlikely you will be charged since you are not producing maps on a massive scale (https://developers.google.com/maps/documentation/embed/get-api-key).",
+   "Tick the checkbox to map the geocoded locations, with the software chosen in the menu: by default a Python folium pin map & heatmap.",
+   "Google Maps requires an API key, asked for when you choose it. When applying for an API key you need to enter billing information, although it is very unlikely you will be charged since you are not producing maps on a massive scale (https://developers.google.com/maps/documentation/embed/get-api-key).",
    "QGIS: the NLP Suite does not drive QGIS; choose any of the options to geocode your locations and write the kml file, then import that file into QGIS. The TIPS menu carries 24 QGIS documents covering the whole process."
   ],
   "API_row": "Select the Google API key you wish to see, then click on the ↗ to open its config file and view or change the key. The row shows while Google geocodes or maps."
@@ -87,10 +87,10 @@
   ],
   "NER_entity_timeline_checkbox": [
    "Tick the checkbox to run the NER Entity Timeline tool.",
-   "This tool uses Stanza NER to extract named entities (PERSON, GPE, LOC, ORG, etc.) and track WHEN they appear across the narrative.",
-   "The tool produces:\n   - Entity timeline CSV with every mention, its sentence, and narrative position (0 = beginning, 1 = end)\n   - Frequency bar chart of the top 20 entities across all types\n   - Per-type scatter timelines showing when each PERSON, GPE, ORG, or LOC appears\n   - Entity presence heatmap showing the density of mentions across 10 narrative segments\n   - Per-document entity counts (when processing multiple documents)",
+   "This tool uses Stanza NER to extract named entities (PERSON, GPE, LOC, ORG, etc.) and track when they appear across the narrative.",
+   "The tool produces:\n   - Entity timeline csv with every mention, its sentence, and narrative position (0 = beginning, 1 = end)\n   - Frequency bar chart of the top 20 entities across all types\n   - Per-type scatter timelines showing when each PERSON, GPE, ORG, or LOC appears\n   - Entity presence heatmap showing the density of mentions across 10 narrative segments\n   - Per-document entity counts (when processing multiple documents)",
    "This tool runs independently of the NER package selected above: it always uses Stanza.",
-   "NOTE: The heatmap divides the text into 10 narrative-position bins (0-10%, 10-20%, ... 90-100%). With very short texts all entities will cluster in one bin, producing a single dark column. This is expected: the heatmap is designed for longer documents where entity mentions spread across the narrative arc."
+   "Note: The heatmap divides the text into 10 narrative-position bins (0-10%, 10-20%, ... 90-100%). With very short texts all entities will cluster in one bin, producing a single dark column. This is expected: the heatmap is designed for longer documents where entity mentions spread across the narrative arc."
   ]
  },
  "NGrams_CoOccurrences": {
@@ -110,8 +110,8 @@
   "search_words_lb": "Please, enter the comma-separated list of single words or collocations (multi-word expressions) (i.e., sets of words such as coming out, beautiful sunny day) for which you want to know N-Grams/Co-occurrences statistics (e.g., woman, man, job). Leave blank if you do not want NGrams data. Both NGrams and co-occurrences words can be entered.",
   "viewer_menu_lb": [
    "Please, tick the options that apply to the search and the VIEWERs in the menu; the menu shows what is ticked, and its Reset goes back to the defaults.",
-   "You can make your searches CASE SENSITIVE.",
-   "You can LEMMATIZE words for your searches (e.g., be instead of being, is, was). The routine relies on Stanza for lemmatizing words. WHEN LEMMATIZING THE INPUT TEXT, SEARCH WORDS WILL ALSO BE LEMMATIZED.",
+   "You can make your searches case sensitive.",
+   "You can lemmatize words for your searches (e.g., be instead of being, is, was). The routine relies on Stanza for lemmatizing words. When lemmatizing the INPUT text, search words will also be lemmatized.",
    "Finally, you can select to display minimal information or full information."
   ],
   "Ngrams_search_checkbox": [
@@ -119,19 +119,19 @@
    "You will be prompted to select the type of csv file to be used for the search (bigram, trigram,...)"
   ],
   "Ngrams_viewer_checkbox": [
-   "Please, tick the Ngram VIEWER checkbox if you wish to run the Ngram Viewer script.",
-   "Tick the Co-Occurrence VIEWER checkbox if you wish to run the Co-Occurrence Viewer script.",
+   "Please, tick the Ngram viewer checkbox if you wish to run the Ngram Viewer script.",
+   "Tick the Co-Occurrence viewer checkbox if you wish to run the Co-Occurrence Viewer script.",
    "You can run both Viewers at the same time.",
    "The NGrams part of the algorithm requires date metadata, i.e., a date embedded in the filename (e.g., The New York Time_2-18-1872). ",
-   "YOU CAN SETUP DATES EMBEDDED IN FILENAMES BY CLICKING THE \"Setup INPUT/OUTPUT configuration\" WIDGET AT THE TOP OF THIS GUI AND THEN TICKING THE CHECKBOXES \"Filename embeds multiple items\" AND \"Filename embeds date\" WHEN THE NLP_setup_IO_main GUI OPENS.",
+   "You can set up dates embedded in filenames by clicking the \"Setup INPUT/OUTPUT configuration\" widget at the top of this GUI and then ticking the checkboxes \"Filename embeds multiple items\" and \"Filename embeds date\" when the NLP_setup_IO_main GUI opens.",
    "For both viewers, results will be visualized in Excel line plots.",
-   "For N-grams the routine will display the FREQUENCY OF NGRAMS (WORDS), NOT the frequency of documents where searched word(s) appear.For Word Co-Occurrences the routine will display the FREQUENCY OF SENTENCES or DOCUMENTS where searched word(s) appear, depending upon the selected search option (within sentence or within document)."
+   "For N-grams the routine will display the frequency of ngrams (words), not the frequency of documents where searched word(s) appear.For Word Co-Occurrences the routine will display the frequency of sentences or documents where searched word(s) appear, depending upon the selected search option (within sentence or within document)."
   ],
   "date_options_checkbox": [
-   "Please, tick the checkbox if the filenames embed a date (e.g., The New York Times_12-19-1899). The DATE OPTIONS are required for N-grams; optional for word co-occurrences. YOU CAN SETUP DATES EMBEDDED IN FILENAMES BY CLICKING THE \"Setup INPUT/OUTPUT configuration\" WIDGET AT THE TOP OF THIS GUI AND THEN TICKING THE CHECKBOXS \"Filename embeds multiple items\" AND \"Filename embeds date\" WHEN THE NLP_setup_IO_main GUI OPENS.",
+   "Please, tick the checkbox if the filenames embed a date (e.g., The New York Times_12-19-1899). The date options are required for N-grams; optional for word co-occurrences. You can set up dates embedded in filenames by clicking the \"Setup INPUT/OUTPUT configuration\" widget at the top of this GUI and then ticking the checkboxes \"Filename embeds multiple items\" and \"Filename embeds date\" when the NLP_setup_IO_main GUI opens.",
    "Please, using the dropdown menu, select the level of temporal aggregation you want to apply to your documents: group of years, year, quarter, month.",
    "For both viewers, results will be visualized in Excel line plots.",
-   "For N-grams the routine will display the FREQUENCY OF NGRAMS (WORDS), NOT the frequency of documents where searched word(s) appear. For Word Co-Occurrences the routine will display the FREQUENCY OF DOCUMENTS where searched word(s) appear."
+   "For N-grams the routine will display the frequency of ngrams (words), not the frequency of documents where searched word(s) appear. For Word Co-Occurrences the routine will display the frequency of documents where searched word(s) appear."
   ]
  },
  "NLP_setup_IO": {
@@ -142,27 +142,27 @@
    "Tick the checkbox \"Filename embeds multiple items\" if the filenames contain different pieces of information.",
    "For example, in the filenames New York Time_01-15-1999_4_3 or sotu#lincoln#12-03-1861.txt \n   the first filename of a newspaper article contains four different items: the newspaper name, the date of publication, the page number, and the column number separated by the _ character, \n   the second filename of a State of the Union address by a United States president contains three items: type of speech (e.g., sotu as opposed to ina, inaugural), president, date of delivery separated by the # sign.",
    "In the \"Character separator\" widget, enter the type of character used to separate the various pieces of information emmbedded in the filename: _ or # in these two examples.",
-   "In the \"Sort order\" widget, enter the default comma-separated item number for sorting the filenames when read into any NLP Suite algorithms, e.g., 1, 2, 3, 4 for newspaper articles or 1, 3, 2 for sotu speeches. IF YOU WANT TO SORT BY A SPECIFIC ITEMS (e.g., 4), JUST ENTER 4 AND THE OTHER ITEMS WILL BE ADDED AUTOMATICALLY IN THE ORDER THEY OCCUPY IN THE FILENAME.{msg_save_uponClose}"
+   "In the \"Sort order\" widget, enter the default comma-separated item number for sorting the filenames when read into any NLP Suite algorithms, e.g., 1, 2, 3, 4 for newspaper articles or 1, 3, 2 for sotu speeches. If you want to sort by specific items (e.g., 4), just enter 4 and the other items will be added automatically in the order they occupy in the filename.{msg_save_uponClose}"
   ],
   "DATE_HELP": [
    "Tick the checkbox \"Filename embeds date\" if the filenames contain a date. For example, both filenames New York Time_01-15-1999_4_3 or sotu#lincoln#12-03-1861.txt contain a date.",
    "Using the dropdown menu, select the date format used in the filenames (default mm-dd-yyyy).",
    "Using the dropdown menu, select the position in the filename of the date field. For example, in the filename sotu#lincoln#12-03-1861.txt the date is the third item (starting with 1 for the first item).",
-   "If filenames contain only a date and no other items, e.g., 1981.txt or 12-21-1995, select the appropriate date format and 1 as date position, with  need to tick the checkbox \"Filename embeds multiple items\" and the options \"Separator\" and \"Sort order\".{msg_save_uponClose}"
+   "If filenames contain only a date and no other items, e.g., 1981.txt or 12-21-1995, select the appropriate date format and 1 as date position, with need to tick the checkbox \"Filename embeds multiple items\" and the options \"Separator\" and \"Sort order\".{msg_save_uponClose}"
   ]
  },
  "NLP_setup_external_software": {
   "missing_software_lb": [
-   "The text widget, always disabled, displays the FREEWARE external software that has not been installed yet in the NLP Suite. All missing software will need to be downloaded/installed or some functionality will be lost for some of the scripts (e.g., you cannot do any textual analysis based on Stanford CoreNLP without Stanford CoreNLP or produce any geographic maps without Google Earth Pro).",
+   "The text widget, always disabled, displays the freeware external software that has not been installed yet in the NLP Suite. All missing software will need to be downloaded/installed or some functionality will be lost for some of the scripts (e.g., you cannot do any textual analysis based on Stanford CoreNLP without Stanford CoreNLP or produce any geographic maps without Google Earth Pro).",
    "Click on the button to the far right to open the config file for inspection.{msg_Esc}"
   ],
   "software_download_lb": [
-   "Please, using the dropdown menu, select the FREEWARE external software that you wish to download.",
+   "Please, using the dropdown menu, select the freeware external software that you wish to download.",
    "You do not need to download/install all external software at once. Different algorithms in the NLP Suite require different packages (e.g., you cannot do any textual analysis based on Stanford CoreNLP without Stanford CoreNLP or produce any geographic maps without Google Earth Pro).",
-   "Stanford CoreNLP, Gephi, and MALLET (and some other NLP Suite scripts) require a copy of the FREEWARE Java downloaded and installed on your machine.{msg_Esc}{msg_save_uponClose}"
+   "Stanford CoreNLP, Gephi, and MALLET (and some other NLP Suite scripts) require a copy of the freeware Java downloaded and installed on your machine.{msg_Esc}{msg_save_uponClose}"
   ],
   "software_install_lb": [
-   "Please, using the dropdown menu, select the FREEWARE external software that you wish to install on your machine after downloading it.",
+   "Please, using the dropdown menu, select the freeware external software that you wish to install on your machine after downloading it.",
    "Gephi and Google Earth Pro on a Mac are installed in Applications.{msg_Esc}{msg_save_uponClose}"
   ]
  },
@@ -178,7 +178,7 @@
   "parsers_lb": [
    "The text widget displays the available parsers for the selected NLP package {package}.",
    "spaCy uses a statistical pipeline (e.g., en_core_web_sm/md/lg). spaCy (transformer) uses a transformer-based pipeline (e.g., en_core_web_trf with RoBERTa) for higher accuracy at the cost of slower speed and more memory.",
-   "PERFORMANCE TIP: On machines without an NVIDIA GPU, spaCy is 3-5x faster than Stanza for dependency parsing and produces the same CoNLL table output. Stanza's unique advantage is constituency parsing (for clause analysis), which spaCy does not provide. If you only need dependency parsing (CoNLL table, SVO extraction), spaCy or spaCy (transformer) will be significantly faster. Stanza and spaCy (transformer) benefit greatly from NVIDIA GPU acceleration (CUDA).{msg_Esc}{msg_save_uponClose}"
+   "Performance tip: On machines without an NVIDIA GPU, spaCy is 3-5x faster than Stanza for dependency parsing and produces the same CoNLL table output. Stanza's unique advantage is constituency parsing (for clause analysis), which spaCy does not provide. If you only need dependency parsing (CoNLL table, SVO extraction), spaCy or spaCy (transformer) will be significantly faster. Stanza and spaCy (transformer) benefit greatly from NVIDIA GPU acceleration (CUDA).{msg_Esc}{msg_save_uponClose}"
   ],
   "package_basics_lb": "Please, using the dropdown menu, select the NLP package to be used as the default package for basic functions, namely, sentence splitter, tokenizer, lemmatizer, and POS tagger.{msg_Esc}{msg_save_uponClose}",
   "language_lb": [
@@ -225,7 +225,7 @@
  "SVO": {
   "CoRef_checkbox": [
    "Please, tick the checkbox to run pronominal coreference resolution and run the SVO extractor on the coreferenced files. The package is the one the Coreference GUI preselects for the corpus language: BERT (fastcoref) for English, Stanford CoreNLP for Chinese, Stanza otherwise.",
-   "Only pronominal, and not nominal, coreference resolution is implemented for four different types of PRONOUNS:\n   nominative: I, you, he/she, it, we, they;\n   possessive: my, mine, our(s), his/her(s), their, its, yours;\n   objective: me, you, him, her, it, them;\n   reflexive: myself, yourself, himself, herself, oneself, itself, ourselves, yourselves, themselves.",
+   "Only pronominal, and not nominal, coreference resolution is implemented for four different types of pronouns:\n   nominative: I, you, he/she, it, we, they;\n   possessive: my, mine, our(s), his/her(s), their, its, yours;\n   objective: me, you, him, her, it, them;\n   reflexive: myself, yourself, himself, herself, oneself, itself, ourselves, yourselves, themselves.",
    "For another package, use Coreference Resolution in Open another tool."
   ],
   "manual_coref_row": [
@@ -240,7 +240,7 @@
   "annotators_row": [
    "Please, tick the S & O gender checkbox if you wish to run Stanford CoreNLP neural network gender annotator to extract the gender (female, male) for every Subject and Object extracted by the SVO script.",
    "Tick the S & O quote/speaker checkbox if you wish to run Stanford CoreNLP neural network quote annotator to extract the speaker involved in direct discourse for every Subject and Object extracted by the SVO script.",
-   "THE GENDER AND QUOTE/SPEAKER ANNOTATORS ARE AVAILABLE FOR STANFORD CORENLP AND ENGLISH LANGUAGE ONLY: ticking either sets the SVO package to Stanford CoreNLP, and both are greyed for another language."
+   "The gender and quote/speaker annotators are available for Stanford CoreNLP and English language only: ticking either sets the SVO package to Stanford CoreNLP, and both are greyed for another language."
   ],
   "gephi_checkbox": [
    "Please, tick the checkbox to visualize SVO relations in Gephi and Sankey network graphs, Sunburst and Treemap charts, and a wordcloud (Subjects in red; Verbs in blue; Objects in green).",
@@ -254,20 +254,20 @@
   "map_characters_checkbox": "Produce an animated map showing how SVO subjects (social actors) move across locations over the course of the narrative.\nUses the Subject (S) column as the moving entity and the Location column from the SVO output to track movement.\nUnlike the GIS NER approach, this captures common-noun actors (e.g., 'the mob', 'soldiers') not just proper names.{msg_Esc}",
   "compare_svo_checkbox": [
    "Please, tick the checkbox to compare two existing SVO csv files produced by different NLP packages (e.g., CoreNLP vs Stanza vs spaCy).",
-   "When you click RUN with this option checked, two file dialogs will prompt you to select the first SVO csv file (e.g., from CoreNLP) and the second SVO csv file (e.g., from Stanza).",
+   "When you click Run with this option checked, two file dialogs will prompt you to select the first SVO csv file (e.g., from CoreNLP) and the second SVO csv file (e.g., from Stanza).",
    "The comparison produces a summary csv of triple overlap and a list of differences.{msg_Esc}"
   ],
   "role_Subject": [
    "When lemmatizing subjects, WordNet will be used to aggregate subjects into top synsets noun categories.",
-   "Filter subjects list EXCLUDING subjects that are not social actors. When S and V and O filters are selected all conditions must be met. By default the filter is social-actor-list.csv, created via WordNet with the keywords act, group, person and saved in the 'lib/wordLists' subfolder."
+   "Filter subjects list excluding subjects that are not social actors. When S and V and O filters are selected all conditions must be met. By default the filter is social-actor-list.csv, created via WordNet with the keywords act, group, person and saved in the 'lib/wordLists' subfolder."
   ],
   "role_Verb": [
    "When lemmatizing verbs, WordNet will be used to aggregate verbs into top synsets verb categories.",
-   "Filter verbs list EXCLUDING verbs that are not social actions. When S and V and O filters are selected all conditions must be met. By default the filter is social-action-list.csv, in the 'lib/wordLists' subfolder."
+   "Filter verbs list excluding verbs that are not social actions. When S and V and O filters are selected all conditions must be met. By default the filter is social-action-list.csv, in the 'lib/wordLists' subfolder."
   ],
   "role_Object": [
    "When lemmatizing objects, WordNet will be used to aggregate objects into top synsets noun categories.",
-   "Filter objects list EXCLUDING objects that are not social actors. When S and V and O filters are selected all conditions must be met. Objects share the subjects' dictionary, social-actor-list.csv, by default; the filter is off by default."
+   "Filter objects list excluding objects that are not social actors. When S and V and O filters are selected all conditions must be met. Objects share the subjects' dictionary, social-actor-list.csv, by default; the filter is off by default."
   ]
  },
  "coreference": {
@@ -276,15 +276,15 @@
    "Select the NLP package for coreference resolution.",
    "Stanford CoreNLP: requires Java and CoreNLP installed; supports English and Chinese.\nStanza: pure Python, no Java needed; a large model, accurate but slow (minutes per document on a laptop); English only.\nBERT (fastcoref, the default for English): English only, and much faster than Stanza; the first run downloads its model (about 500 MB).\nMaverick (ACL 2024, trained on LitBank's novels): English only, the most accurate on fiction (75 CoNLL F1 on LitBank's held-out novels, against 61 for BERT and 71 for Stanza), and as slow as Stanza (about 30 seconds per 2,000 words on a laptop); a long text is read in chunks of about 2,000 words, so a chain does not cross from one chunk into the next. The first run downloads its model (about 2 GB). Maverick is for non-commercial use only (licence CC BY-NC-SA 4.0).",
    "A package that does not resolve the corpus language set in Setup > Parser and language is greyed.",
-   "Only pronominal, and not nominal, coreference resolution is implemented, for four types of PRONOUNS:\n   nominative: I, you, he/she, it, we, they;\n   possessive: my, mine, our(s), his/her(s), their, its, yours;\n   objective: me, you, him, her, it, them;\n   reflexive: myself, yourself, himself, herself, oneself, itself, ourselves, yourselves, themselves.",
-   "Please, BE PATIENT. Depending upon size and number of documents the algorithm may take a long a time.",
+   "Only pronominal, and not nominal, coreference resolution is implemented, for four types of pronouns:\n   nominative: I, you, he/she, it, we, they;\n   possessive: my, mine, our(s), his/her(s), their, its, yours;\n   objective: me, you, him, her, it, them;\n   reflexive: myself, yourself, himself, herself, oneself, itself, ourselves, yourselves, themselves.",
+   "Please, be patient. Depending upon size and number of documents the algorithm may take a long a time.",
    "In OUTPUT the algorithm produces coreferenced copies of the input txt files."
   ],
   "manual_Coref_checkbox": [
    "Tick the checkbox if you wish to resolve manually cases of unresolved or wrongly resolved coreferences.",
    "The option is greyed with a directory in INPUT.",
-   "MANUAL EDITING REQUIRES A LOT OF MEMORY SINCE BOTH ORIGINAL AND CO-REFERENCED FILE ARE BROUGHT IN MEMORY. DEPENDING UPON FILE SIZES, YOU MAY NOT HAVE ENOUGH MEMORY FOR THIS STEP.",
-   "In output, the manual coreference algorithm will display the original text on the left, highlighting in BLUE the pronouns not coreferenced, and in YELLOW the coreferenced pronouns, and the coreferenced text on the right, highlighting in RED the coreferenced pronoun."
+   "Manual editing requires a lot of memory since both original and co-referenced file are brought in memory. Depending upon file sizes, you may not have enough memory for this step.",
+   "In output, the manual coreference algorithm will display the original text on the left, highlighting in blue the pronouns not coreferenced, and in yellow the coreferenced pronouns, and the coreferenced text on the right, highlighting in red the coreferenced pronoun."
   ],
   "corefed_file_row": "Select a txt file coreferenced by an earlier run. Its name shows beside the button; point at it for the whole path, and its ↗ opens it.",
   "split_coreferenced_files_checkbox": [
@@ -300,39 +300,39 @@
  },
  "corpus_profiler": {
   "counts_checkbox": [
-   "COUNTS, MEASURES, & VOCABULARY",
-   "COUNTS & MEASURES: how big and how varied the corpus is. Statistics (sentences/words/syllables)",
-   "VOCABULARY: a snapshot of the corpus's lexical character: vocabulary richness (TTR / Yule's K), lexical diversity (MTLD / vocd-D), word frequency (Zipf), TF-IDF distinctive words, hapax legomena, unusual words (NLTK), abstract/concrete, iconic vocabulary, proper nouns, language detection. Select All to run them all; each runs with defaults.",
-   "This is a curated subset. For the FULL set of ~20 vocabulary & style options (short/vowel words, punctuation-as-pathos, objectivity/subjectivity, repetition, unigram variants, and more), open the dedicated STYLE ANALYSIS GUI.",
-   "ENTITIES: people, organizations and locations (Named-Entity Recognition), extracted with the parser you set as your default NLP package (Stanza, spaCy or Stanford CoreNLP). This always runs, and needs no Java unless CoreNLP is your chosen parser. Gender, dialogue and dates are separate: they are the 'Who said what, and when?' row, which needs CoreNLP + Java.",
+   "Counts, measures, & vocabulary",
+   "Counts & measures: how big and how varied the corpus is. Statistics (sentences/words/syllables)",
+   "Vocabulary: a snapshot of the corpus's lexical character: vocabulary richness (TTR / Yule's K), lexical diversity (MTLD / vocd-D), word frequency (Zipf), TF-IDF distinctive words, hapax legomena, unusual words (NLTK), abstract/concrete, iconic vocabulary, proper nouns, language detection. Select All to run them all; each runs with defaults.",
+   "This is a curated subset. For the full set of ~20 vocabulary & style options (short/vowel words, punctuation-as-pathos, objectivity/subjectivity, repetition, unigram variants, and more), open the dedicated style analysis GUI.",
+   "Entities: people, organizations and locations (Named-Entity Recognition), extracted with the parser you set as your default NLP package (Stanza, spaCy or Stanford CoreNLP). This always runs, and needs no Java unless CoreNLP is your chosen parser. Gender, dialogue and dates are separate: they are the 'Who said what, and when?' row, which needs CoreNLP + Java.",
    "n-grams, sentence & line length. Select All to run them all, or pick one. Runs with defaults."
   ],
-  "entities_checkbox": "GENDER, DIALOGUE & DATES (Stanford CoreNLP). Three enrichments that exist ONLY in CoreNLP: character GENDER (coreference-based), speaker-attributed DIALOGUE/QUOTES (who said what), and normalized DATES & TIMES (SUTime resolves 'the next morning' to an actual date). This row RUNS only when CoreNLP + Java are installed, and uses CoreNLP whenever present REGARDLESS of your default parser, because there is no Stanza/spaCy equivalent. If CoreNLP/Java are absent it is skipped and the summary tells you how to enable it. Your people/organizations/locations are unaffected, because NER extracts them in the Counts row above with the parser you selected as the default NLP package (Stanza, spaCy or CoreNLP).",
-  "spatial_checkbox": "WHERE DOES IT ALL HAPPEN? The space of the corpus, in two senses. Geocodable space now runs in the batch as a quick snapshot: the place names your text mentions (from NER) are geocoded and drawn as a proportional-symbol map (bubble size = mentions). Only the top 40 distinct places are geocoded, so an unattended run can't stall. Geocoder: Google if you have configured a geocode API key, otherwise Nominatim/OpenStreetMap with folium, which needs no key or download and is chosen silently. As with other dimensions, the dedicated GIS GUI offers far more control (geocoder choice, API key for speed, Google Earth / folium / distances, manual correction of bad geocodes); the profiler is the quick snapshot. Symbolic space, the non-geocodable, culturally-coded space of a narrative (kitchen vs. field, inside vs. outside, women's vs. men's space) analysed by typology and cross-tabulated with gender, is interactive and still opens the Symbolic-Space GUI.",
-  "syntax_checkbox": "SYNTAX: grammar & structure. The profile now runs, with defaults, a parts-of-speech distribution (nouns, verbs, adjectives, adverbs, pronouns) using the Stanza POS tagger, and reports the breakdown and the noun-to-verb ratio with a chart. The deeper CoNLL analyses (dependency, clause, function words, sentence complexity, readability) open from the CoNLL Table Analyzer GUI.",
-  "semantics_checkbox": "SEMANTICS: what the words mean. The profile runs (1) nouns & verbs aggregated up to three knowledge bases, giving three complementary lenses on meaning: WordNet top-synset classes (nouns & verbs), VerbNet classes (verbs) and FrameNet frames (nouns & verbs); and (2) BERT word embeddings (sentence-transformers all-distilroberta-v1) of the 200 most frequent words, projected into an interactive 2-D t-SNE semantic map. Deeper tools (word-sense disambiguation, semantic similarity, nominalization) open from the Semantic Analysis GUI.",
-  "topics_checkbox": "TOPICS: what the corpus is about. The profile now runs Gensim LDA topic modeling with defaults (10 topics), producing an interactive pyLDAvis map plus a topic-keywords table the summary reads. NOTE: topic modeling needs many documents (hundreds) for authoritative results; on a small corpus the topics are only indicative. Deeper engines (BERTopic, MALLET, coherence tuning) open from the Topic Modeling GUI.",
+  "entities_checkbox": "Gender, dialogue & dates (Stanford CoreNLP). Three enrichments that exist only in CoreNLP: character gender (coreference-based), speaker-attributed dialogue/quotes (who said what), and normalized dates & times (SUTime resolves 'the next morning' to an actual date). This row runs only when CoreNLP + Java are installed, and uses CoreNLP whenever present regardless of your default parser, because there is no Stanza/spaCy equivalent. If CoreNLP/Java are absent it is skipped and the summary tells you how to enable it. Your people/organizations/locations are unaffected, because NER extracts them in the Counts row above with the parser you selected as the default NLP package (Stanza, spaCy or CoreNLP).",
+  "spatial_checkbox": "WHERE does it all happen? The space of the corpus, in two senses. Geocodable space now runs in the batch as a quick snapshot: the place names your text mentions (from NER) are geocoded and drawn as a proportional-symbol map (bubble size = mentions). Only the top 40 distinct places are geocoded, so an unattended run can't stall. Geocoder: Google if you have configured a geocode API key, otherwise Nominatim/OpenStreetMap with folium, which needs no key or download and is chosen silently. As with other dimensions, the dedicated GIS GUI offers far more control (geocoder choice, API key for speed, Google Earth / folium / distances, manual correction of bad geocodes); the profiler is the quick snapshot. Symbolic space, the non-geocodable, culturally-coded space of a narrative (kitchen vs. field, inside vs. outside, women's vs. men's space) analysed by typology and cross-tabulated with gender, is interactive and still opens the Symbolic-Space GUI.",
+  "syntax_checkbox": "Syntax: grammar & structure. The profile now runs, with defaults, a parts-of-speech distribution (nouns, verbs, adjectives, adverbs, pronouns) using the Stanza POS tagger, and reports the breakdown and the noun-to-verb ratio with a chart. The deeper CoNLL analyses (dependency, clause, function words, sentence complexity, readability) open from the CoNLL table analyzer GUI.",
+  "semantics_checkbox": "Semantics: what the words mean. The profile runs (1) nouns & verbs aggregated up to three knowledge bases, giving three complementary lenses on meaning: WordNet top-synset classes (nouns & verbs), VerbNet classes (verbs) and FrameNet frames (nouns & verbs); and (2) BERT word embeddings (sentence-transformers all-distilroberta-v1) of the 200 most frequent words, projected into an interactive 2-D t-SNE semantic map. Deeper tools (word-sense disambiguation, semantic similarity, nominalization) open from the Semantic analysis GUI.",
+  "topics_checkbox": "Topics: what the corpus is about. The profile now runs Gensim LDA topic modeling with defaults (10 topics), producing an interactive pyLDAvis map plus a topic-keywords table the summary reads. Note: topic modeling needs many documents (hundreds) for authoritative results; on a small corpus the topics are only indicative. Deeper engines (BERTopic, MALLET, coherence tuning) open from the Topic modeling GUI.",
   "narrative_checkbox": [
-   "NARRATIVE: who did what to whom. The profile now runs, with defaults, SVO (Subject-Verb-Object, via CoreNLP) and SRL (Semantic Role Labeling; skipped automatically if its transformer env isn't installed).",
-   "Coreference, which resolves 'he, she, his, they…' to who they actually are, underpins a great deal of the semantic and narrative reading of a text. It is VERY slow, so rather than run it here it opens (with the 5 Ws, and speaker-attributed dialogue) from the SVO GUI. Note: plain dialogue/quotes are already extracted in the Entities pass above, so they are not repeated here."
+   "Narrative: who did what to whom. The profile now runs, with defaults, SVO (Subject-Verb-Object, via CoreNLP) and SRL (Semantic Role Labeling; skipped automatically if its transformer env isn't installed).",
+   "Coreference, which resolves 'he, she, his, they…' to who they actually are, underpins a great deal of the semantic and narrative reading of a text. It is very slow, so rather than run it here it opens (with the 5 Ws, and speaker-attributed dialogue) from the SVO GUI. Note: plain dialogue/quotes are already extracted in the Entities pass above, so they are not repeated here."
   ],
-  "sentiment_checkbox": "SENTIMENT: how the corpus feels. The profile now runs Stanza neural sentiment by default (a real model, not a dictionary; already installed with Stanza, no extra download). The other engines (BERT, spaCy, VADER, NRC, SentiWordNet) open from the Sentiment Analysis GUI.",
+  "sentiment_checkbox": "Sentiment: how the corpus feels. The profile now runs Stanza neural sentiment by default (a real model, not a dictionary; already installed with Stanza, no extra download). The other engines (BERT, spaCy, VADER, NRC, SentiWordNet) open from the Sentiment Analysis GUI.",
   "characters_checkbox": [
-   "ZOOMING IN ON CHARACTERS: a character-centric lens, run with defaults. Two analyses:",
-   "• EMOTION ARCS: how each character feels and how that feeling rises and falls: a per-character trace of NRC's eight emotions (anger, anticipation, disgust, fear, joy, sadness, surprise, trust) across the narrative, using Stanza NER to attribute sentences to characters; produces an emotion-arc chart and a dominant-emotion timeline per leading character.",
-   "• MOVEMENT IN TIME & SPACE: where each character goes, and when: Stanza tracks the places each character passes through and builds an animated migration MAP whose timeline follows narrative order (sentence index), with a per-document filter. Only the DISTINCT locations are geocoded (bounded), and we cap to the 40 most frequent, so a big-corpus run can't stall on the network.",
+   "Zooming in on characters: a character-centric lens, run with defaults. Two analyses:",
+   "• emotion arcs: how each character feels and how that feeling rises and falls: a per-character trace of NRC's eight emotions (anger, anticipation, disgust, fear, joy, sadness, surprise, trust) across the narrative, using Stanza NER to attribute sentences to characters; produces an emotion-arc chart and a dominant-emotion timeline per leading character.",
+   "• movement in time & space: where each character goes, and when: Stanza tracks the places each character passes through and builds an animated migration map whose timeline follows narrative order (sentence index), with a per-document filter. Only the distinct locations are geocoded (bounded), and we cap to the 40 most frequent, so a big-corpus run can't stall on the network.",
    "Whole-narrative 'shape of stories' (heavy BERT + clustering) stays in the Sentiment Analysis GUI."
   ],
   "rebuild_only_checkbox": [
-   "REBUILD THE REPORT & SUMMARY runs NO analysis. It reads the tables a previous profile of this corpus left in the output directory and writes the HTML report and the paper-style summary again from them.",
+   "Rebuild the report & summary runs no analysis. It reads the tables a previous profile of this corpus left in the output directory and writes the HTML report and the paper-style summary again from them.",
    "Use it when you want a change to a chart, an interpretation or the wording of the summary without paying for the parsing again - a full profile of a large corpus is hours, this is seconds. Nothing is re-analysed, so the numbers cannot change underneath you.",
    "It needs a profile already in the output directory. With nothing there to read, tick the analyses you want instead and run them."
   ]
  },
  "nominalization": {
   "csv_file_button": [
-   "Please, use the 'Select INPUT CSV file' button to choose the CoNLL table to analyze.",
-   "The button first LISTS all CoNLL tables found for your current corpus - searching the output directory, the input directory, and the default output directory - so you can pick one directly without hunting for the file (each is labelled by its parser/corpus subfolder, e.g. a Stanza dependency parse vs a CoreNLP parse). You can also choose 'Browse for another file' to select any other CoNLL csv. If no CoNLL table is found, a file dialog opens directly.",
+   "Please, use the 'Select INPUT csv file' button to choose the CoNLL table to analyze.",
+   "The button first lists all CoNLL tables found for your current corpus - searching the output directory, the input directory, and the default output directory - so you can pick one directly without hunting for the file (each is labelled by its parser/corpus subfolder, e.g., a Stanza dependency parse vs a CoreNLP parse). You can also choose 'Browse for another file' to select any other CoNLL csv. If no CoNLL table is found, a file dialog opens directly.",
    "A CoNLL table is a csv file produced by a parser (spaCy, Stanford CoreNLP, or Stanza) via the Parsers & annotators GUI, in which each token is labeled with a part-of-speech tag (POSTAG), a Dependency Relation tag (DEPREL), and other linguistic information.",
    "The selected file is validated to ensure it is a properly formatted CoNLL table.",
    "When a CoNLL table is chosen, Nominalization reads its words and tags, from the parser that made it, in place of the INPUT files; the outputs are named after the table. Without one, it tags the INPUT files with the package set in Parser and language.{msg_openFile}"
@@ -352,8 +352,8 @@
    "The parsers of the NLP package chosen in Parser and language (top right); change the package there.",
    "Two types of parsers are available:\n   1. Dependency parser: produces a tree where each word is connected to its head word via a grammatical relation (e.g., nsubj, dobj, amod). It answers 'which word modifies/depends on which?' Useful for SVO extraction, relation analysis, and the CoNLL table.\n   2. Constituency parser: produces a phrase-structure tree that groups words into nested constituents (e.g., NP, VP, S). It answers 'what are the phrases?' Useful for clause analysis.",
    "Stanza (the default NLP package) provides both, and exports the 'feats' column with verb Mood and Tense. spaCy provides dependency parsing only. Stanford CoreNLP offers the recommended Probabilistic Context Free Grammar (PCFG) parser, or a slower, more accurate Neural-network dependency parser, which does not produce clausal tags; tick 'Export json file' for CoreNLP's json too.",
-   "RECORD NUMBER, DOCUMENT ID, SENTENCE ID, DOCUMENT (INPUT filename) and DATE (if the filename embeds a date) are added to the standard fields.",
-   "PERFORMANCE TIP: On machines without an NVIDIA GPU, spaCy is 3-5x faster than Stanza for dependency parsing and produces the same CoNLL table. Stanza's unique advantage is constituency parsing (for clause analysis)."
+   "Record number, document ID, sentence ID, document (INPUT filename) and DATE (if the filename embeds a date) are added to the standard fields.",
+   "Performance tip: On machines without an NVIDIA GPU, spaCy is 3-5x faster than Stanza for dependency parsing and produces the same CoNLL table. Stanza's unique advantage is constituency parsing (for clause analysis)."
   ],
   "CoNLL_table_analyzer_checkbox": [
    "Tick the checkbox to open the CoNLL table analyzer GUI on the new CoNLL table once the parser is done.",
@@ -361,25 +361,25 @@
   ],
   "annotator_row": [
    "Select the annotator to run. Those marked CoreNLP only run via Stanford CoreNLP whatever the package chosen in Parser and language.",
-   "1. PRONOMINAL coreference resolution refers to such cases as 'John said that he would...'; 'he' would be substituted by 'John'. It runs here via Stanford CoreNLP; with another package it opens the Coreference GUI (Stanza, BERT).",
+   "1. Pronominal coreference resolution refers to such cases as 'John said that he would...'; 'he' would be substituted by 'John'. It runs here via Stanford CoreNLP; with another package it opens the Coreference GUI (Stanza, BERT).",
    "2. The CoreNLP NER annotator recognizes named (PERSON, LOCATION, ORGANIZATION, MISC), numerical (MONEY, NUMBER, ORDINAL, PERCENT) and temporal (DATE, TIME, DURATION, SET) values; via regexner also EMAIL, URL, CITY, STATE_OR_PROVINCE, COUNTRY, NATIONALITY, RELIGION, (job) TITLE, IDEOLOGY, CRIMINAL_CHARGE, CAUSE_OF_DEATH.",
-   "3. The NER NORMALIZED DATE annotator extracts standard dates in the yyyy-mm-dd format (e.g., 'the day before Christmas' extracted as 'xxxx-12-24').",
-   "4. The GENDER annotator extracts the gender of first names and personal pronouns; it requires a great deal of memory.",
-   "5. The QUOTE annotator extracts quotes and attributes them to the speaker.",
-   "6. The SENTIMENT ANALYSIS annotator computes the sentiment (negative, neutral, positive) of each sentence.",
+   "3. The NER normalized DATE annotator extracts standard dates in the yyyy-mm-dd format (e.g., 'the day before Christmas' extracted as 'xxxx-12-24').",
+   "4. The gender annotator extracts the gender of first names and personal pronouns; it requires a great deal of memory.",
+   "5. The quote annotator extracts quotes and attributes them to the speaker.",
+   "6. The sentiment analysis annotator computes the sentiment (negative, neutral, positive) of each sentence.",
    "7. The OpenIE (Open Information Extraction) annotator extracts relation triples: a subject, a relation, and the object of the relation.",
-   "ANNOTATORS MARKED AS NEURAL NETWORK ARE MORE ACCURATE, BUT SLOW AND REQUIRE A GREAT DEAL OF MEMORY."
+   "Annotators marked as neural network are more accurate, but slow and require a great deal of memory."
   ],
   "annotator_options_row": [
-   "'Manually edit the coreferenced document' (coreference): resolve by hand cases of unresolved or wrongly resolved coreferences; greyed with a directory in INPUT. MANUAL EDITING REQUIRES A LOT OF MEMORY SINCE BOTH ORIGINAL AND CO-REFERENCED FILE ARE BROUGHT IN MEMORY.",
-   "'Include single quotes' (quotes): CoreNLP's quote annotator takes DOUBLE quotes; tick it for single quotes too.",
+   "'Manually edit the coreferenced document' (coreference): resolve by hand cases of unresolved or wrongly resolved coreferences; greyed with a directory in INPUT. Manual editing requires a lot of memory since both original and co-referenced file are brought in memory.",
+   "'Include single quotes' (quotes): CoreNLP's quote annotator takes double quotes; tick it for single quotes too.",
    "'Export json file' (Stanford CoreNLP): CoreNLP's json output besides the csv files."
   ]
  },
  "semantic_analysis": {
   "csv_file_row": [
-   "Use 'Select INPUT CSV file' to choose the CoNLL table that Word Sense Disambiguation (WSD) reads.",
-   "The button first LISTS the CoNLL tables found for your current corpus (in the output and input directories); pick one, or browse for another. Its name shows beside the button; point at it for the whole path, and its ↗ opens it."
+   "Use 'Select INPUT csv file' to choose the CoNLL table that Word Sense Disambiguation (WSD) reads.",
+   "The button first lists the CoNLL tables found for your current corpus (in the output and input directories); pick one, or browse for another. Its name shows beside the button; point at it for the whole path, and its ↗ opens it."
   ],
   "WSI_row": [
    "Tick the checkbox to run word sense induction (WSI): it finds the different senses in which your corpus uses each keyword, from the BERT embeddings of the sentences it occurs in (Lucy & Bamman, 2021).",
@@ -391,7 +391,7 @@
   ],
   "WSI_keywords_row": "Enter the comma-separated words whose senses WSI should find (case does not matter: the corpus is lowercased), or select a csv dictionary of them on the next line; the dictionary is used when there is one.",
   "WSIdictionary_row": "Select a csv file listing the words whose senses WSI should find, one per row. When a file is chosen, WSI uses it in place of the Keywords typed above; Escape clears it.",
-  "WSD_checkbox": "Tick 'Word Sense Disambiguation (WSD)' to give each NOUN and VERB its sense in context, from WordNet. Unlike the WordNet aggregation options, which give each word its FIRST (most common) sense whatever the context, WSD reads the sentence. It needs a CoNLL table: select it on the first line.",
+  "WSD_checkbox": "Tick 'Word Sense Disambiguation (WSD)' to give each noun and verb its sense in context, from WordNet. Unlike the WordNet aggregation options, which give each word its first (most common) sense whatever the context, WSD reads the sentence. It needs a CoNLL table: select it on the first line.",
   "SSC_checkbox": "Tick the checkbox to embed each document with SBERT (sentence-transformers, the Embedding model chosen in Setup > Parser and language) and compute a document-by-document semantic similarity matrix (csv and an interactive heatmap), then cluster the documents by meaning.",
   "vocabulary_row": [
    "Tick 'More semantic analyses' and choose one, or All for both:",
@@ -403,7 +403,7 @@
   "SA_row": [
    "Please, using the dropdown menu, select the algorithm to be used for computing sentiment analysis; “All algorithms” runs every one. The TIPS file Sentiment analysis has each algorithm's scales and output in full.",
    "BERT, the large language model, typically achieves better results than the dictionary approaches. The legacy neural networks (Stanford CoreNLP, Stanza) are kept for comparison; Stanford CoreNLP needs Java 17 or later, which the downloaded NLP Suite includes.",
-   "ANEW scores each sentence for SENTIMENT (VALENCE: pleasant/unpleasant), AROUSAL (calm/excited) and DOMINANCE (in control/dominated), with the ratings of 13,915 English lemmas on a 1-9 scale by Warriner, Kuperman & Brysbaert (2013).",
+   "ANEW scores each sentence for sentiment (valence: pleasant/unpleasant), arousal (calm/excited) and dominance (in control/dominated), with the ratings of 13,915 English lemmas on a 1-9 scale by Warriner, Kuperman & Brysbaert (2013).",
    "The hedonometer (hedonometer.org, 0-10) works best with social media, editorials and reviews. VADER (-1 to 1) works best with social media and gives one 'compound' value per sentence, no mean or median. spaCy uses TextBlob, a dictionary approach (-1 to 1), which VADER generally outperforms.",
    "In OUTPUT, each algorithm writes a csv file of sentence values, grouped in categories from negative to positive."
   ],
@@ -441,15 +441,15 @@
    "In INPUT the script expects a single txt file or a directory containing a set of txt files.",
    "In OUTPUT, the script generates a set of csv files each containing word n-grams between 1 and 3.",
    "When n-grams are computed by sentence index, the sentence displayed in output is always the first occurring sentence.",
-   "READABILITY SCORES",
+   "Readability scores",
    "The readability formulas (Flesch Reading Ease, Flesch-Kincaid Grade, Gunning Fog, Coleman-Liau, ARI) were calibrated in the 1940s-1970s for typical English prose. Edge cases can produce unexpected values:",
    "• Flesch Reading Ease uses 206.835 - 1.015*(words/sentences) - 84.6*(syllables/words). Very long sentences with many polysyllabic words push the score below zero. Academic and legal texts routinely produce low or negative raw scores.",
    "• Flesch-Kincaid Grade can go negative for extremely short, simple texts (e.g., one-word sentences).",
    "• Gunning Fog penalizes polysyllabic words (3+ syllables); scientific writing with technical vocabulary produces very high scores.",
    "The NLP Suite clamps all scores to sensible ranges (Flesch Reading Ease: 0-121; grade-level indices: 0-30). If you see a score of 0 it may indicate the raw formula produced a negative value that was clamped.",
    "TF-IDF (Term Frequency-Inverse Document Frequency) identifies the most distinctive words per document: words that are frequent in one document but rare across the corpus.",
-   "LEXICAL DIVERSITY measures vocabulary richness: TTR (type-token ratio), Root TTR (Guiraud), Log TTR (Herdan), MTLD (sequential TTR factoring), and vocd-D (random-sampling curve fitting).",
-   "WORD FREQUENCY DISTRIBUTION plots rank vs. frequency on a log-log scale to test Zipf's Law compliance, and shows how many unique words cover 50% and 90% of all tokens."
+   "Lexical diversity measures vocabulary richness: TTR (type-token ratio), Root TTR (Guiraud), Log TTR (Herdan), MTLD (sequential TTR factoring), and vocd-D (random-sampling curve fitting).",
+   "Word frequency distribution plots rank vs. frequency on a log-log scale to test Zipf's Law compliance, and shows how many unique words cover 50% and 90% of all tokens."
   ],
   "corpus_statistics_byPOS_checkbox": [
    "Please, tick the checkbox if you wish to compute statistics on your corpus by POS (Part of Speech) tag (e.g., nouns, verbs, adjectives).",
@@ -463,16 +463,16 @@
    "Please, tick the 'Complexity/readability analysis' checkbox if you wish to analyze the complexity or readability of sentences and documents.",
    "Use the dropdown menu to select the type of analysis to run.",
    "   1. Sentence complexity to provide different measures of sentence complexity: Yngve Depth, Frazier Depth, and Frazier Sum. These measures are closely associated to the sentence clause structure. The Frazier and Yngve scores are very similar, with one key difference: while the Frazier score measures the depth of a syntactic tree, the Yngve score measures the breadth of the tree.",
-   "THE SENTENCE COMPLEXITY ALGORITHM IS BASED ON STANZA.",
-   "   2. Text readability to compute various measures of text readability.\n 12 readability score requires HIGHSCHOOL education;\n 16 readability score requires COLLEGE education;\n 18 readability score requires MASTER education;\n 24 readability score requires DOCTORAL education;\n >24 readability score requires POSTDOC education.",
-   "THE TEXT READABILITY ALGORITHM IS BASED ON TEXTSTAT.",
-   "WHY READABILITY SCORES CAN BE NEGATIVE OR EXTREME",
+   "The sentence complexity algorithm is based on Stanza.",
+   "   2. Text readability to compute various measures of text readability.\n 12 readability score requires highschool education;\n 16 readability score requires college education;\n 18 readability score requires master education;\n 24 readability score requires doctoral education;\n >24 readability score requires postdoc education.",
+   "The text readability algorithm is based on textstat.",
+   "Why readability scores can be negative or extreme",
    "The readability formulas (Flesch Reading Ease, Flesch-Kincaid Grade, Gunning Fog, Coleman-Liau, ARI) were calibrated in the 1940s-1970s for typical English prose. Edge cases can produce unexpected values:",
    "• Flesch Reading Ease uses the formula 206.835 - 1.015*(words/sentences) - 84.6*(syllables/words). Very long sentences with many polysyllabic words push the score below zero. Academic and legal texts routinely produce low or negative raw scores.",
    "• Flesch-Kincaid Grade can go negative for extremely short, simple texts (e.g., one-word sentences like \"Stop. Go. Run.\").",
    "• Gunning Fog penalizes polysyllabic words (3+ syllables). Scientific writing with technical vocabulary (e.g., \"electromagnetic\", \"photosynthesis\") produces very high Fog scores, even when the prose is otherwise clear.",
    "The NLP Suite clamps all scores to sensible ranges (Flesch Reading Ease: 0-121; grade-level indices: 0-30). A score of 0 may indicate the raw formula produced a negative value that was clamped.",
-   "Readability scores are most useful for COMPARING documents within a corpus, not for absolute judgments. Look at the range, trends, and outliers across your documents."
+   "Readability scores are most useful for comparing documents within a corpus, not for absolute judgments. Look at the range, trends, and outliers across your documents."
   ],
   "vocabulary_analysis_checkbox": [
    "Please, tick the 'Vocabulary analysis' checkbox if you wish to analyze the vocabulary used in your corpus.",
@@ -482,7 +482,7 @@
    "   3. Word length to compute the number of characters per word and list the words.",
    "   4. Vowel words to compute the number of words that start with a vowel (vowel words) and list them.",
    "   5. Unusual, or misspelled, words (via NLTK).",
-   "   6. Language detection. Language detection is carried out via LANGDETECT, LANGID, SPACY. Languages are exported via the ISO 639 two-letter code. ISO 639 is a standardized nomenclature used to classify languages (check here for the list https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes).\nAll language detection algorithms, except for Stanza, export the probability of detection of a specific detected language."
+   "   6. Language detection. Language detection is carried out via langdetect, langid, spaCy. Languages are exported via the ISO 639 two-letter code. ISO 639 is a standardized nomenclature used to classify languages (check here for the list https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes).\nAll language detection algorithms, except for Stanza, export the probability of detection of a specific detected language."
   ],
   "gender_guesser_checkbox": [
    "Please, tick the 'Who wrote the text' checkbox if you wish to run the Gender Guesser algorithm to determine an author's gender based on the words used.",
@@ -493,7 +493,7 @@
  "text_classifier": {
   "template_checkbox": [
    "Tick the checkbox to write a csv of the INPUT folder's .txt files with an empty Label column, to fill in.",
-   "Give a label to some of them, then untick the checkbox, select the csv file and RUN."
+   "Give a label to some of them, then untick the checkbox, select the csv file and Run."
   ],
   "labels_row": [
    "Please, select the csv file of labeled documents: a Document column with the documents' paths (a path relative to the INPUT folder or to the csv file's folder works too) and a Label column. Give a label to the documents you have read and classified yourself (at least two labels, at least two documents each; the more the better) and leave it empty for the documents you want the classifier to label.",
@@ -519,7 +519,7 @@
   ],
   "split_docs_checkbox": "Tick the checkbox to split long documents into sentences, which BERTopic then models one by one: better topics for a corpus of a few long documents.",
   "optimize_intervals_checkbox": [
-   "Untick the checkbox if you do NOT wish to optimize intervals.",
+   "Untick the checkbox if you do not wish to optimize intervals.",
    "Optimization, however, seems to lead to better results (https://programminghistorian.org/lessons/topic-modeling-and-mallet)."
   ],
   "remove_stopwords_checkbox": [
@@ -541,8 +541,8 @@
   "search_distances_checkbox": "Tick the checkbox to search a word-distance csv file computed by an earlier run (..._Cos_Similarity.csv or ..._Euclidean_dist.csv) for the Keywords below, closest pairs first, without running BERT or Word2Vec again.",
   "distance_file_row": "Select the word-distance csv file of an earlier run. Its name shows beside the button; point at it for the whole path, and its ↗ opens it.",
   "method_row": [
-   "BERT encodes each distinct word of your corpus ON ITS OWN, as a one-word sentence, with the Embedding model chosen in Setup > Parser and language (all-distilroberta-v1, English, unless you chose another): the vector of 'bank' is the same whatever your corpus and however your corpus uses the word. Your corpus decides only WHICH words get a vector, not where they sit (GitHub issue #1671). With an English model, BERT is greyed for a corpus in another language: choose a 50+ language model in Setup for it.",
-   "Gensim Word2Vec (Tomas Mikolov and his team at Google, 2013) is trained on your corpus, so its vectors describe how YOUR corpus uses each word. Comparing the two compares general language with your corpus."
+   "BERT encodes each distinct word of your corpus on its own, as a one-word sentence, with the Embedding model chosen in Setup > Parser and language (all-distilroberta-v1, English, unless you chose another): the vector of 'bank' is the same whatever your corpus and however your corpus uses the word. Your corpus decides only which words get a vector, not where they sit (GitHub issue #1671). With an English model, BERT is greyed for a corpus in another language: choose a 50+ language model in Setup for it.",
+   "Gensim Word2Vec (Tomas Mikolov and his team at Google, 2013) is trained on your corpus, so its vectors describe how your corpus uses each word. Comparing the two compares general language with your corpus."
   ],
   "sg_row": [
    "The model architecture for training Word2Vec: Skip-Gram or CBOW (Continuous Bag of Words).",
@@ -557,14 +557,14 @@
   "stopwords_row": "Tick 'Remove stopwords & punctuation' to leave out determiners, personal and possessive pronouns, auxiliaries and the like.\nTick 'Lemmatize' to use lemmas: the singular of nouns (ox for oxen, child for children) and the infinitive of verbs (go for going, went, goes).",
   "vis_row": [
    "Plot the word vectors in 2 or 3 dimensions (t-SNE), in an interactive html file.",
-   "Depending upon the number of words in your corpus, a plot is computationally VERY demanding: it can take many hours on a standard laptop, particularly with BERT. Compressing an n-dimensional space into 2 or 3 dimensions can also mislead: cosine similarities are a better guide."
+   "Depending upon the number of words in your corpus, a plot is computationally very demanding: it can take many hours on a standard laptop, particularly with BERT. Compressing an n-dimensional space into 2 or 3 dimensions can also mislead: cosine similarities are a better guide."
   ],
   "distances_row": [
-   "Tick 'Compute word distances' to compute the Euclidean distances (in the 2-dimensional plot and in the n-dimensional space) and the cosine similarity between pairs of the top words: VERY useful to locate words in a semantic space, but slow for many words. Untick it and only the cosine similarities are computed.",
+   "Tick 'Compute word distances' to compute the Euclidean distances (in the 2-dimensional plot and in the n-dimensional space) and the cosine similarity between pairs of the top words: very useful to locate words in a semantic space, but slow for many words. Untick it and only the cosine similarities are computed.",
    "'Top words for distances' is how many of the corpus's most frequent words are paired: the more words, the longer it takes.",
    "Cosine similarity varies between 0 (words far apart in the semantic space) and 1 (words close)."
   ],
-  "keywords_row": "Enter comma-separated, case-sensitive keywords to focus on: their distances and cosine similarities with every other word. The words MUST be in the file(s) being analyzed, as lemma or as the original word; words not present are skipped."
+  "keywords_row": "Enter comma-separated, case-sensitive keywords to focus on: their distances and cosine similarities with every other word. The words must be in the file(s) being analyzed, as lemma or as the original word; words not present are skipped."
  },
  "sentence_analysis": {
   "other_tools": "Open another tool of the NLP Suite: Style analysis, for style at the document level, not only the sentence; Search/extract sentences, to search the corpus and extract sentences. It opens at once, without Run.",
@@ -579,7 +579,7 @@
   ],
   "text_readability": [
    "Please, tick the checkbox if you wish to run the Python 3 sentence_text_readability function to compute various measures of text readability, also closely associated to the sentence clause structure.",
-   "  12 readability score requires HIGHSCHOOL education;\n  16 readability score requires COLLEGE education;\n  18 readability score requires MASTER education;\n  24 readability score requires DOCTORAL education;\n  >24 readability score requires POSTDOC education.",
+   "  12 readability score requires highschool education;\n  16 readability score requires college education;\n  18 readability score requires master education;\n  24 readability score requires doctoral education;\n  >24 readability score requires postdoc education.",
    "In INPUT, the script expects a single txt file or a directory with a set of txt files.",
    "In OUTPUT, the script produces a txt file with readability scores for an entire text and a csv file with readability scores for each sentence in a text.{msg_Esc}"
   ],
@@ -603,12 +603,12 @@
    "Within (optional, with the entire date and = or <>): keep the files dated within (=) or outside (<>) this many days, months or years of the date (e.g., 6 with month)."
   ],
   "sample_by_keywords_inFilename": [
-   "Please, tick the checkbox to sample your corpus by specific word(s) in the input filename (NOT file content) (e.g., 'The New York Times' in a corpus of articles from many different newspapers). Enter the comma-separated, case-sensitive words in the field.",
+   "Please, tick the checkbox to sample your corpus by specific word(s) in the input filename (not file content) (e.g., 'The New York Times' in a corpus of articles from many different newspapers). Enter the comma-separated, case-sensitive words in the field.",
    "In INPUT the scripts expect a set of txt files in a directory.",
    "In OUTPUT the algorithm will export all the txt files that contain the search words to a directory called 'subcorpus_search' inside the input directory.{msg_Esc}"
   ],
   "sample_by_keywords_inDocument": [
-   "Please, tick the checkbox to sample your corpus by specific word(s) contained in the input documents (NOT filenames) (e.g., coming out, standing in line, boyfriend). Enter the comma-separated, case-sensitive words in the field.",
+   "Please, tick the checkbox to sample your corpus by specific word(s) contained in the input documents (not filenames) (e.g., coming out, standing in line, boyfriend). Enter the comma-separated, case-sensitive words in the field.",
    "In INPUT the scripts expect a set of txt files in a directory.",
    "In OUTPUT the algorithm will export all the txt files that contain the search words to a directory called 'subcorpus_search' inside the input directory. It will also generate a csv file with information about the document, sentence, word/collocation searched, and, most importantly, about the relative position where the search word appears in a document.{msg_Esc}"
   ]
@@ -629,24 +629,24 @@
   ],
   "words_row": [
    "   1. Enter the maximum number of words to be displayed; increase it if words are not displayed as expected.\n   2. Tick 'Stopwords' to exclude stopwords present in the input file(s).\n   3. Tick 'Lemmas' to lemmatize the words in the input file(s).\n   4. Tick 'Punctuation' to exclude punctuation symbols.\n   5. Tick 'Lowercase' to convert all words to lowercase, to avoid having some words capitalized simply because they are the first words in a sentence.",
-   "Stopwords, lemmas and punctuation are NOT applied when a csv file is used in input.",
+   "Stopwords, lemmas and punctuation are not applied when a csv file is used in input.",
    "Stanza will be used to tokenize sentences, lemmatize words, and compute POS tags. Depending upon the number of files processed and length of files, the process can be time consuming. Please, be patient.",
-   "REGARDLESS OF OPTIONS SELECTED, THE S OF THE SAXON GENITIVE WILL NOT BE DISPLAYED."
+   "Regardless of options selected, the S of the Saxon genitive will not be displayed."
   ],
   "together_row": [
-   "Tick 'Collocations' to keep together common combinations of words (e.g., South Carolina; White House). TICKING IT MAY RESULT IN THE UNWANTED DUPLICATION OF SOME WORDS. With 'Different colors by POS tags' also ticked, collocations are not colored by POS: for the collocation \"huff puff\", the verbs huff and puff are not shown in blue.",
-   "Tick 'Different colors by POS tags' to display nouns, verbs, adjectives, and adverbs in different colors: RED for NOUNS (including proper nouns), BLUE for VERBS, GREEN for ADJECTIVES, and GREY for ADVERBS. POS values are computed by Stanza; it needs txt file(s) as INPUT. For greater control over the colors, use the csv option below with a CoNLL table as input: you can then use NER or DEPREL and not just POSTAG."
+   "Tick 'Collocations' to keep together common combinations of words (e.g., South Carolina; White House). Ticking it may result in the unwanted duplication of some words. With 'Different colors by POS tags' also ticked, collocations are not colored by POS: for the collocation \"huff puff\", the verbs huff and puff are not shown in blue.",
+   "Tick 'Different colors by POS tags' to display nouns, verbs, adjectives, and adverbs in different colors: red for nouns (including proper nouns), blue for verbs, green for adjectives, and grey for adverbs. POS values are computed by Stanza; it needs txt file(s) as INPUT. For greater control over the colors, use the csv option below with a CoNLL table as input: you can then use NER or DEPREL and not just POSTAG."
   ],
   "image_row": [
-   "Tick 'Prepare image' to open the web service remove.bg (https://www.remove.bg/), which removes an image's background and turns it white, for use in the Python word cloud. YOU MUST BE CONNECTED TO THE INTERNET.",
+   "Tick 'Prepare image' to open the web service remove.bg (https://www.remove.bg/), which removes an image's background and turns it white, for use in the Python word cloud. You must be connected to the internet.",
    "Click 'Select png image' to display the word cloud in an image; the image must have a white background (for instance, one prepared via remove.bg). The ↗ after the file opens it.",
    "Tick 'Image contour only' to use the contour of the image rather than the full image."
   ],
   "differentColumns_differentColor": [
    "Please, tick the checkbox if you are using a csv file in input and you wish to assign different colors to the values of different columns of the csv file. Available only when a csv file (not a CoNLL table, which is processed automatically) is the INPUT.",
-   "Thus, if, from a file, you have extracted SVOs (Subjects, Verbs, Objects) or POSTAG values (nouns, verbs, and adjectives), saving these values in different columns, this function will allow you to display the values in the different columns in different, user-selected colors (e.g., RED for the column of NOUNS, BLUE for the column of VERBS).",
-   "The algorithm colors all the values of a column differently from all the values of another column; it does NOT color differently the different values within a column (for that, manipulate the csv file first; for instance, extract from a CoNLL table the NER values COUNTRY, CITY, and STATE_OR_PROVINCE and the NER tags PERSON and ORGANIZATION as two separate columns).",
-   "Stopwords, lemmas and punctuation are NOT applied when a csv file is used in input.",
+   "Thus, if, from a file, you have extracted SVOs (Subjects, Verbs, Objects) or POSTAG values (nouns, verbs, and adjectives), saving these values in different columns, this function will allow you to display the values in the different columns in different, user-selected colors (e.g., red for the column of nouns, blue for the column of verbs).",
+   "The algorithm colors all the values of a column differently from all the values of another column; it does not color differently the different values within a column (for that, manipulate the csv file first; for instance, extract from a CoNLL table the NER values COUNTRY, CITY, and STATE_OR_PROVINCE and the NER tags PERSON and ORGANIZATION as two separate columns).",
+   "Stopwords, lemmas and punctuation are not applied when a csv file is used in input.",
    "In OUTPUT the algorithm creates a word cloud image file."
   ],
   "colors_row": [
@@ -655,7 +655,7 @@
   ],
   "doNotCreateIntermediateFiles": [
    "Please, untick the checkbox if you want to create intermediate image files for every txt file in a directory when processing all the txt files in a directory. These image files will be in addition to the final file which will include the words from all files in the directory.",
-   "WARNING! Unticking the checkbox may result in a very large number of intermediate files (1 word cloud image file for every txt file in the directory).{msg_Esc}"
+   "Warning! Unticking the checkbox may result in a very large number of intermediate files (1 word cloud image file for every txt file in the directory).{msg_Esc}"
   ]
  },
  "statistics_csv": {
@@ -670,30 +670,30 @@
    "In OUTPUT, the script generates a csv file of statistics for each numeric field in the input csv file: Count, Mean, Mode, Median, Standard deviation, Minimum, Maximum, Skewness, Kurtosis, 25% quantile, 50% quantile; 75% quantile."
   ],
   "csv_field_freq": [
-   "Please, tick the checkbox if you wish to compute the frequency of a specific field of a csv file. ONLY ONE FIELD CAN BE CURRENTLY SELECTED. But multiple group-by fields and hover-over fields can be selected.",
+   "Please, tick the checkbox if you wish to compute the frequency of a specific field of a csv file. Only one field can be currently selected. But multiple group-by fields and hover-over fields can be selected.",
    "You can select to group the frequencies by specific field(s) and/or have hover-over field(s) if you wish to display information in an Excel chart.",
    "In INPUT the script expects a csv file.",
    "In OUTPUT, the script generates a csv file of frequencies for the selected field."
   ],
   "freq_row": [
-   "Use the dropdown menu to select the csv file field whose frequencies are computed. ONLY ONE FIELD CAN BE SELECTED (although multiple group-by and hover-over fields can be selected).{msg_Esc}"
+   "Use the dropdown menu to select the csv file field whose frequencies are computed. Only one field can be selected (although multiple group-by and hover-over fields can be selected).{msg_Esc}"
   ],
   "by_row": [
    "Tick in the Group by menu one or more csv file fields to group the frequencies by (e.g., compute the frequencies of POSTAG values by DocumentID in a CoNLL table).",
-   "Tick in the Hover-over menu the csv file field(s) whose values are displayed when hovering over a chart (e.g., both words and lemmas). THE OPTION IS AVAILABLE FOR EXCEL CHARTS ONLY.",
+   "Tick in the Hover-over menu the csv file field(s) whose values are displayed when hovering over a chart (e.g., both words and lemmas). The option is available for Excel charts only.",
    "Each menu's Reset unticks all its fields."
   ],
   "stat_test": [
    "Please, tick the checkbox to run statistical hypothesis tests.",
    "Most tests use two columns: the Value column (first variable) and the Group column (second variable).",
-   "Use the dropdown menu to select:\n   * = run Mann-Whitney/Kruskal-Wallis AND Log-likelihood\n   Mann-Whitney U / Kruskal-Wallis (Value=numeric, Group=category): compare a numeric variable across groups (2 groups → Mann-Whitney U; 3+ groups → Kruskal-Wallis with Dunn's post-hoc).\n   Chi-square (independence) (Value=category A, Group=category B): test association between two categorical variables (+ Cramer's V).\n   Cross-tabulation (contingency table) (Value=category A=rows, Group=category B=columns): the A x B counts table (with row/column totals), a row-percentage table, and a grouped-bar chart. Descriptive only - no significance test.\n   Correlation (Spearman / Kendall) (Value=Y, Group=X, both numeric): test monotonic association between two numeric variables.\n   Mann-Kendall (temporal trend) (Value=numeric series, Group=date/time): test for a significant trend over time (+ Sen's slope).\n   Change-point detection (temporal) (Value=numeric series, Group=date/time): find a single abrupt shift in the series (Pettitt's test).\n   Permutation test (two groups) (Value=numeric, Group=2 categories): distribution-free test of the difference in group means (+ Cohen's d).\n   Bayes factor (two groups) (Value=numeric, Group=2 categories): Bayesian evidence for a difference vs none (BF10>3 moderate, >10 strong evidence FOR a difference; BF10<1/3 evidence for NO difference; + Cohen's d).\n   Adjusted Rand index (clustering agreement) (Value=clustering A, Group=clustering B): chance-corrected agreement between two clusterings (1=identical, 0=chance, <0=worse than chance; + NMI). The clustering equivalent of kappa.\n   Silhouette (cluster cohesion) (Group=cluster labels; all numeric columns used as features): how tight and well-separated the clusters are (-1..1; ~1=strong, ~0=overlapping), with per-cluster means.\n   Log-likelihood (corpus comparison): identify words statistically over/under-represented in one corpus vs another.\n   Inter-annotator agreement (Cohen's / Fleiss' kappa): measure how well 2+ annotators/tools agree; each selected column is one annotator (2 → Cohen's, 3+ → Fleiss')."
+   "Use the dropdown menu to select:\n   * = run Mann-Whitney/Kruskal-Wallis and log-likelihood\n   Mann-Whitney U / Kruskal-Wallis (Value=numeric, Group=category): compare a numeric variable across groups (2 groups → Mann-Whitney U; 3+ groups → Kruskal-Wallis with Dunn's post-hoc).\n   Chi-square (independence) (Value=category A, Group=category B): test association between two categorical variables (+ Cramer's V).\n   Cross-tabulation (contingency table) (Value=category A=rows, Group=category B=columns): the A x B counts table (with row/column totals), a row-percentage table, and a grouped-bar chart. Descriptive only - no significance test.\n   Correlation (Spearman / Kendall) (Value=Y, Group=X, both numeric): test monotonic association between two numeric variables.\n   Mann-Kendall (temporal trend) (Value=numeric series, Group=date/time): test for a significant trend over time (+ Sen's slope).\n   Change-point detection (temporal) (Value=numeric series, Group=date/time): find a single abrupt shift in the series (Pettitt's test).\n   Permutation test (two groups) (Value=numeric, Group=2 categories): distribution-free test of the difference in group means (+ Cohen's d).\n   Bayes factor (two groups) (Value=numeric, Group=2 categories): Bayesian evidence for a difference vs none (BF10>3 moderate, >10 strong evidence for a difference; BF10<1/3 evidence for no difference; + Cohen's d).\n   Adjusted Rand index (clustering agreement) (Value=clustering A, Group=clustering B): chance-corrected agreement between two clusterings (1=identical, 0=chance, <0=worse than chance; + NMI). The clustering equivalent of kappa.\n   Silhouette (cluster cohesion) (Group=cluster labels; all numeric columns used as features): how tight and well-separated the clusters are (-1..1; ~1=strong, ~0=overlapping), with per-cluster means.\n   Log-likelihood (corpus comparison): identify words statistically over/under-represented in one corpus vs another.\n   Inter-annotator agreement (Cohen's / Fleiss' kappa): measure how well 2+ annotators/tools agree; each selected column is one annotator (2 → Cohen's, 3+ → Fleiss')."
   ],
   "value_group_row": [
    "Mann-Whitney / Kruskal-Wallis fields: select the numeric Value column (e.g., Sentiment score) and the categorical Group column (e.g., Document, Corpus)."
   ],
   "word_row": [
    "Log-likelihood fields: select the Word column and the Freq column 1.",
-   "Then EITHER select Freq column 2 (pre-computed frequencies for a second corpus) OR select a Corpus ID column (to split one frequency column by corpus)."
+   "Then either select Freq column 2 (pre-computed frequencies for a second corpus) or select a Corpus ID column (to split one frequency column by corpus)."
   ],
   "corpus_row": [
    "Log-likelihood fields (continued): Freq column 2 and Corpus ID column.",
@@ -701,19 +701,19 @@
   ]
  },
  "data_visualization": {
-  "other_tools": "Open another tool for data visualization: Data manipulation, the map GUIs (Texts to maps, Google Earth Pro, Proportional circle map, Symbolic space for kinds of place with no map coordinates), the HTML annotator or Wordclouds. The tool opens without pressing RUN.",
+  "other_tools": "Open another tool for data visualization: Data manipulation, the map GUIs (Texts to maps, Google Earth Pro, Proportional circle map, Symbolic space for kinds of place with no map coordinates), the HTML annotator or Word clouds. The tool opens without pressing Run.",
   "input_csv": "Select the csv file to visualize. Its columns fill every column menu below. A csv file chosen as INPUT file in the I/O configuration is used too.",
   "kind": [
    "Choose the kind of chart; only that kind's options show.",
-   "NUMERIC: Excel/Plotly charts, boxplots, bubble charts, correlation heatmap, histogram and violin plot.\nCATEGORICAL: colormap/heatmap, comparative bar charts, grouped and stacked bars, sunburst, treemap and waffle chart.\nRELATIONAL: network graphs (Gephi, vis.js) and Sankey flowcharts, e.g. of Subject-Verb-Object.\nTEMPORAL: time mapper, timeline plot and calendar heatmap.\nGEOGRAPHIC: an animated map of how people move across places.\nHIERARCHICAL TREE: an interactive tree from parent-child columns (genealogy, org charts, grammar hierarchies)."
+   "Numeric: Excel/Plotly charts, boxplots, bubble charts, correlation heatmap, histogram and violin plot.\nCategorical: colormap/heatmap, comparative bar charts, grouped and stacked bars, sunburst, treemap and waffle chart.\nRelational: network graphs (Gephi, vis.js) and Sankey flowcharts, e.g., of Subject-Verb-Object.\nTemporal: time mapper, timeline plot and calendar heatmap.\nGeographic: an animated map of how people move across places.\nHierarchical tree: an interactive tree from parent-child columns (genealogy, org charts, grammar hierarchies)."
   ],
   "num_chart": "Choose the chart. The correlation heatmap uses every numeric column, so it needs no Y-axis.",
-  "num_y": "The numeric column the chart plots, e.g. a sentiment score. Excel/Plotly charts can plot more columns beside it (More Y-axes, below).",
-  "num_excel": "EXCEL/PLOTLY CHARTS: the X-axis column (required), and any more columns to plot as Y-axes beside the one above. The Charts package option at the bottom of the window picks Excel or Plotly.",
-  "num_box": "BOXPLOTS: which data points to draw (all, none, outliers). Tick Split by category to draw one box per value of a column, optionally colored by another column.",
-  "num_bubble": "BUBBLE CHART: the X-axis column, and the bubbles' color.",
-  "num_histogram": "HISTOGRAM: the distribution of the Y-axis column. Bins 0 lets the chart choose; Group by colors the bars by a column; Marginal adds a rug, box or violin plot on the side.",
-  "num_violin": "VIOLIN PLOT: the shape of the Y-axis column's distribution, with a box plot inside. Choose the data points to draw, and optionally a column to split the violins by.",
+  "num_y": "The numeric column the chart plots, e.g., a sentiment score. Excel/Plotly charts can plot more columns beside it (More Y-axes, below).",
+  "num_excel": "Excel/PLOTLY charts: the X-axis column (required), and any more columns to plot as Y-axes beside the one above. The Charts package option at the bottom of the window picks Excel or Plotly.",
+  "num_box": "Boxplots: which data points to draw (all, none, outliers). Tick Split by category to draw one box per value of a column, optionally colored by another column.",
+  "num_bubble": "Bubble chart: the X-axis column, and the bubbles' color.",
+  "num_histogram": "Histogram: the distribution of the Y-axis column. Bins 0 lets the chart choose; Group by colors the bars by a column; Marginal adds a rug, box or violin plot on the side.",
+  "num_violin": "Violin plot: the shape of the Y-axis column's distribution, with a box plot inside. Choose the data points to draw, and optionally a column to split the violins by.",
   "cat_chart": [
    "Choose the chart, or All for all of them.",
    "Grouped bar, stacked bar, sunburst, treemap and waffle charts need only the fields below. The colormap/heatmap and the comparative bar charts have their own row."
@@ -723,80 +723,80 @@
    "Case sensitive matches the values with their case. Reset clears the fields added."
   ],
   "cat_filter": "Filtering of sunburst and treemap charts. No filtering shows everything; Fixed parameter hides items below a fixed frequency; Propagating parameter uses a rate and a base that carry through the levels.",
-  "cat_colormap": "COLORMAP/HEATMAP: the most rows shown, the start and end colors of the gradient, and a transformation of the data (Min-Max, Z-score and others) before plotting.",
-  "cat_comparative": "COMPARATIVE BAR CHARTS: the same column compared across csv files. Choose the column, then add csv files: at least two, starting with the INPUT file. Reset goes back to the INPUT file alone.",
+  "cat_colormap": "Colormap/heatmap: the most rows shown, the start and end colors of the gradient, and a transformation of the data (Min-Max, Z-score and others) before plotting.",
+  "cat_comparative": "Comparative bar charts: the same column compared across csv files. Choose the column, then add csv files: at least two, starting with the INPUT file. Reset goes back to the INPUT file alone.",
   "rel_chart": "Choose the chart, or All for all of them. Gephi must be installed (Setup menu); when it is not, All skips it.",
   "rel_fields": [
-   "The columns to connect, in order. Gephi and vis.js need three: node, edge, node (e.g. Subject, Verb, Object). Sankey needs two or three.",
+   "The columns to connect, in order. Gephi and vis.js need three: node, edge, node (e.g., Subject, Verb, Object). Sankey needs two or three.",
    "vis.js shows images for nodes: if the csv has an Image or Photo column with URLs, nodes show as portraits."
   ],
-  "rel_dynamic": "Optionally a date column, for a DYNAMIC network that changes over time. Without one the network is static.",
+  "rel_dynamic": "Optionally a date column, for a dynamic network that changes over time. Without one the network is static.",
   "rel_sankey": "The most items the Sankey chart shows for each field, in the order of the fields above.",
   "tmp_chart": "Choose the chart. Time mapper: an interactive html timeline. Timeline plot: a line chart (Excel or Plotly). Calendar heatmap: a grid of days by weeks colored by value, which shows seasonal patterns.",
-  "tmp_mapper": "TIME MAPPER: the column shown over time, the date column (when None: a Date column, or the dates in the filenames of the Document column), the time step (daily, monthly, yearly), and whether the counts add up over time (Cumulative).",
-  "tmp_plot": "TIMELINE PLOT: the column plotted and the date column on the X-axis. The Charts package option at the bottom of the window picks Excel or Plotly.",
-  "tmp_calendar": "CALENDAR HEATMAP: the date column and, optionally, a numeric value column; without one it counts the events of each day.",
+  "tmp_mapper": "Time mapper: the column shown over time, the date column (when None: a Date column, or the dates in the filenames of the Document column), the time step (daily, monthly, yearly), and whether the counts add up over time (Cumulative).",
+  "tmp_plot": "Timeline plot: the column plotted and the date column on the X-axis. The Charts package option at the bottom of the window picks Excel or Plotly.",
+  "tmp_calendar": "Calendar heatmap: the date column and, optionally, a numeric value column; without one it counts the events of each day.",
   "tmp_format": "How the dates in the date column are written: 03-21-2020 is mm-dd-yyyy, 2020-03 is yyyy-mm. The time mapper and the calendar heatmap both read it.",
   "geo_extract": "Runs Stanza NER on the INPUT texts and pairs every PERSON with every LOCATION in the same sentence. The csv it writes becomes the input below, with its Entity and Location columns chosen.",
-  "geo_columns": "ANIMATED MOVEMENT MAP: how people (or characters) move across places over time. Choose the column of people and the column of places; places are geocoded with Nominatim.",
+  "geo_columns": "Animated movement map: how people (or characters) move across places over time. Choose the column of people and the column of places; places are geocoded with Nominatim.",
   "geo_optional": "Optionally the column that orders the movements (a date or sequence), and Latitude and Longitude columns when the places are already geocoded.",
   "tree_columns": "Each row of the csv is one edge, parent to child, and the tree is built from all of them. For a genealogy, the parent is the ancestor and the child the descendant.",
-  "tree_optional": "Optionally the name shown on each node (the child's value when not set), text shown when hovering over a node, and a column whose categories color the nodes (e.g. generation, department, type)."
+  "tree_optional": "Optionally the name shown on each node (the child's value when not set), text shown when hovering over a node, and a column whose categories color the nodes (e.g., generation, department, type)."
  },
  "SRL": {
-  "other_tools": "Open another tool for the semantics of the corpus: Subject-Verb-Object (SVO), the simpler relations SRL builds on, Semantic analysis, Parsers & annotators, N-grams & Co-Occurrences, the CoNLL table analyzer, WordNet (Semantic aggregation) or the Corpus profiler. The tool opens without pressing RUN.",
+  "other_tools": "Open another tool for the semantics of the corpus: Subject-Verb-Object (SVO), the simpler relations SRL builds on, Semantic analysis, Parsers & annotators, N-grams & co-occurrences, the CoNLL table analyzer, WordNet (Semantic aggregation) or the Corpus profiler. The tool opens without pressing Run.",
   "SRL": [
-   "Tick the SRL (Semantic Role Labeling) checkbox to identify, for every verb (predicate) in a sentence, WHO did WHAT to WHOM:\n   ARG0 = the Agent (the doer);\n   ARG1 = the Patient (the one acted upon/affected);\n   ARG2 = the Recipient or Beneficiary;\n   plus modifiers Where (ARGM-LOC), When (ARGM-TMP), How (ARGM-MNR), and Why (ARGM-CAU).",
+   "Tick the SRL (Semantic Role Labeling) checkbox to identify, for every verb (predicate) in a sentence, who did what to whom:\n   ARG0 = the Agent (the doer);\n   ARG1 = the Patient (the one acted upon/affected);\n   ARG2 = the Recipient or Beneficiary;\n   plus modifiers Where (ARGM-LOC), When (ARGM-TMP), How (ARGM-MNR), and Why (ARGM-CAU).",
    "English only. In INPUT a txt file or a folder of txt files; in OUTPUT a csv file with one row per sentence and verb, with each verb's VerbNet class and FrameNet frame, a 'who did what to whom' network and Sankey flow, and charts.",
-   "SRL runs in its own Python 3.8 engine, set up once with  python setup_SRL.py. The first run takes 30 to 60 seconds to start, and then shows no progress: on a large corpus the window can look frozen for hours. Read Me has the details.",
+   "SRL runs in its own Python 3.8 engine, set up once with python setup_SRL.py. The first run takes 30 to 60 seconds to start, and then shows no progress: on a large corpus the window can look frozen for hours. Read Me has the details.",
    "{msg_Esc}"
   ]
  },
  "GIS_distance": {
   "input_csv": [
-   "Choose the GEOCODED csv file to process: one with Location, Latitude and Longitude columns, typically written by the GIS mapping tool. The list shows only the geocoded csv files found for your corpus; you can also browse for another file.",
+   "Choose the geocoded csv file to process: one with Location, Latitude and Longitude columns, typically written by the GIS mapping tool. The list shows only the geocoded csv files found for your corpus; you can also browse for another file.",
    "The distances need Latitude and Longitude, so a csv of place names that are not geocoded yet goes through the GIS mapping tool first. {msg_Esc}"
   ],
-  "other_tools": "Open another GIS tool: Mapping locations (geocodable places in time and space), Google Earth Pro, or Symbolic space (characters moving in places with no map coordinates: house, field, forest, threshold). The tool opens without pressing RUN.",
-  "encoding": "The encoding of the csv file. Place names in other languages may need one other than the default utf-8 (e.g. latin-1 for French or Italian).",
+  "other_tools": "Open another GIS tool: Mapping locations (geocodable places in time and space), Google Earth Pro, or Symbolic space (characters moving in places with no map coordinates: house, field, forest, threshold). The tool opens without pressing Run.",
+  "encoding": "The encoding of the csv file. Place names in other languages may need one other than the default utf-8 (e.g., latin-1 for French or Italian).",
   "pairwise": [
-   "PAIRWISE distances: between every two DISTINCT locations in the file. The tool forms the pairs itself from the one Location column.",
+   "Pairwise distances: between every two distinct locations in the file. The tool forms the pairs itself from the one Location column.",
    "Scope. Per-document (the default): pairs within each document only, cheap and true to each story; needs a Document column. Whole-corpus: pairs across all distinct locations, which grows with the square of their number and pairs places from unrelated documents. All: both, in two output files. The 'Geographic distances' TIPS has the computing cost."
   ],
-  "baseline": "Distances from one BASELINE location (e.g. Atlanta) to every location in the file. Type its name; it is geocoded, and the file's Location column is found by its header.",
+  "baseline": "Distances from one baseline location (e.g., Atlanta) to every location in the file. Type its name; it is geocoded, and the file's Location column is found by its header.",
   "consecutive": [
-   "MOVEMENT distances: from each location to the NEXT one in the same document, ordered by Sentence ID, i.e. how far a story moves from place to place.",
+   "Movement distances: from each location to the next one in the same document, ordered by Sentence ID, i.e., how far a story moves from place to place.",
    "In OUTPUT each consecutive pair, with its geodesic and great-circle distances in miles and km, the Document and the sentences it moves from and to. {msg_Esc}"
   ]
  },
  "GIS_symbolic": {
   "input_csv": [
-   "The csv file to analyze. For DYNAMIC and STATIC, a Social-actors table from the BUILD step (NLP_GIS_symbolic_actor_space_events_*.csv): the list shows only those tables, and you can browse for a csv of your own with a column of place names. For BUILD, a CoNLL table of the corpus; with none chosen, RUN offers the newest one found.",
-   "This tool analyzes NON-geocodable space: kinds of place with no map coordinates (house, field, threshold, woods, market). Place words are classified via lib/symbolic_space_typology.csv, which you can edit to add your domain's terms. {msg_Esc}"
+   "The csv file to analyze. For dynamic and static, a Social-actors table from the build step (NLP_GIS_symbolic_actor_space_events_*.csv): the list shows only those tables, and you can browse for a csv of your own with a column of place names. For build, a CoNLL table of the corpus; with none chosen, Run offers the newest one found.",
+   "This tool analyzes non-geocodable space: kinds of place with no map coordinates (house, field, threshold, woods, market). Place words are classified via lib/symbolic_space_typology.csv, which you can edit to add your domain's terms. {msg_Esc}"
   ],
-  "other_tools": "Open another tool: GIS, this tool's geocodable sibling (real map coordinates); SVO, who did what where; NER, place mentions without the actor; Semantic analysis (WordNet, VerbNet, FrameNet); Narrative analysis (story grammar and narrative structure). The tool opens without pressing RUN.",
+  "other_tools": "Open another tool: GIS, this tool's geocodable sibling (real map coordinates); SVO, who did what where; NER, place mentions without the actor; Semantic analysis (WordNet, VerbNet, FrameNet); Narrative analysis (story grammar and narrative structure). The tool opens without pressing Run.",
   "build": [
-   "BUILD: the step that makes the input table when you start from TEXT. It reads a CoNLL table of the corpus (parse it first with Parsers & annotators or SVO) and, for every non-geocodable place noun (cupboard, hall, forest, dungeon…), finds the actor acting there (the subject), classifying the place by lib/symbolic_space_typology.csv.",
-   "In OUTPUT NLP_GIS_symbolic_actor_space_events_<corpus>.csv, one row per actor-in-space event (actor, actor type, space noun, space type, order), which DYNAMIC and STATIC read. The actor type (what kind of person: a sheriff, a farmer, the mob) comes from lib/social_actor_typology.csv and WordNet; a proper name (Harry) gets no type, so name those characters in the csv, or add a gender, race or class column of your own."
+   "Build: the step that makes the input table when you start from text. It reads a CoNLL table of the corpus (parse it first with Parsers & annotators or SVO) and, for every non-geocodable place noun (cupboard, hall, forest, dungeon…), finds the actor acting there (the subject), classifying the place by lib/symbolic_space_typology.csv.",
+   "In OUTPUT NLP_GIS_symbolic_actor_space_events_<corpus>.csv, one row per actor-in-space event (actor, actor type, space noun, space type, order), which dynamic and static read. The actor type (what kind of person: a sheriff, a farmer, the mob) comes from lib/social_actor_typology.csv and WordNet; a proper name (Harry) gets no type, so name those characters in the csv, or add a gender, race or class column of your own."
   ],
   "dynamic": [
-   "DYNAMIC: how characters MOVE between kinds of space over the narrative (door → house → field → woods), as a directed movement graph. Movements are counted within each document, ordered by the Sequence column, so the end of one text is never joined to the start of the next.",
+   "Dynamic: how characters move between kinds of space over the narrative (door → house → field → woods), as a directed movement graph. Movements are counted within each document, ordered by the Sequence column, so the end of one text is never joined to the start of the next.",
    "In OUTPUT symbolic_space_transitions.csv (each from-space → to-space transition and its count) and symbolic_space_movement.png (arrows as wide as their count)."
   ],
   "static": [
-   "STATIC: which actors appear in which kind of space, a cross-tabulation of the ATTRIBUTE column (gender, race, class) against the space type.",
+   "Static: which actors appear in which kind of space, a cross-tabulation of the attribute column (gender, race, class) against the space type.",
    "In OUTPUT the contingency table and its standardized residuals (csv), and a heatmap with chi-square, Cramer's V and the over- and under-represented cells (png)."
   ],
-  "location": "The column of place names (door, house, field, woods). In a BUILD table, space_noun (the place word, chosen for you) or space_type (its category, e.g. domestic_interior).",
-  "sequence": "Optional: the column giving narrative ORDER (a step index or a date), for the movement view. In a BUILD table, Sentence ID (chosen for you).",
-  "attribute": "The column of the actor's social attribute. In a BUILD table, actor_type (what kind of person each actor is, chosen for you); or a gender, race or class column you add (the gender annotator can tag gender)."
+  "location": "The column of place names (door, house, field, woods). In a build table, space_noun (the place word, chosen for you) or space_type (its category, e.g., domestic_interior).",
+  "sequence": "Optional: the column giving narrative order (a step index or a date), for the movement view. In a build table, Sentence ID (chosen for you).",
+  "attribute": "The column of the actor's social attribute. In a build table, actor_type (what kind of person each actor is, chosen for you); or a gender, race or class column you add (the gender annotator can tag gender)."
  },
  "semantic_aggregation": {
   "input_csv": [
-   "The csv file that Annotate and Zoom OUT/UP of a csv read: a Zoom IN/DOWN word list, or a list of lemmatized nouns or verbs. Select INPUT csv file lists the ones found for your corpus, or lets you browse for another.",
-   "Zoom IN/DOWN writes its word list here when it runs, ready for Annotate."
+   "The csv file that Annotate and zoom out/up of a csv read: a zoom in/down word list, or a list of lemmatized nouns or verbs. Select INPUT csv file lists the ones found for your corpus, or lets you browse for another.",
+   "zoom in/down writes its word list here when it runs, ready for Annotate."
   ],
-  "other_tools": "Open a related tool: Parsers and annotators (to parse the corpus), the CoNLL table analyzer, or Word Sense Induction. The window opens without pressing RUN.",
+  "other_tools": "Open a related tool: Parsers and annotators (to parse the corpus), the CoNLL table analyzer, or Word Sense Induction. The window opens without pressing Run.",
   "words": [
    "Words: aggregate or search NOUNs or VERBs. Knowledge base: the resource whose categories are used.",
    "WordNet (nouns and verbs) groups words into a hierarchy of synsets: 'walk', 'run', 'flee' are verbs of 'motion'; 'police', 'senator' are under 'person'. VerbNet (verbs only) groups verbs into Levin classes ('murder', 'assassinate' in 'murder-42.1'). FrameNet (nouns and verbs) groups words into situational frames ('kill', 'assassination' evoke 'Killing').",
@@ -807,16 +807,16 @@
    "Tick Parse the corpus first to parse it with the package set in the setup (Stanford CoreNLP, Stanza or spaCy); the analyzer then opens with the fresh table."
   ],
   "zoom_in": [
-   "Builds a list of related words, going DOWN from a category of the Knowledge base (choose WordNet, VerbNet or FrameNet, not All). WordNet: from a synset such as 'person', its kinds and parts ('police', 'woman'). VerbNet: the member verbs of a class ('murder-42.1') or of a verb's class. FrameNet: the words of a frame ('Killing').",
+   "Builds a list of related words, going down from a category of the Knowledge base (choose WordNet, VerbNet or FrameNet, not All). WordNet: from a synset such as 'person', its kinds and parts ('police', 'woman'). VerbNet: the member verbs of a class ('murder-42.1') or of a verb's class. FrameNet: the words of a frame ('Killing').",
    "Pick a category from the list, or type it and press Return (several with commas); each is added to the chosen ones in the menu beside it, where you can untick one. 'person' and 'animal' together suit fairy tales, where a talking fox is a social actor.",
    "No INPUT is needed. In OUTPUT, a csv word list (for WordNet also a file with each word's definition, sense frequency and examples). {msg_Esc}"
   ],
   "annotate": [
-   "Annotates your txt corpus in an html file with the words of a Zoom IN/DOWN csv (for example, every WordNet 'person'), chosen as the INPUT csv file.",
+   "Annotates your txt corpus in an html file with the words of a zoom in/down csv (for example, every WordNet 'person'), chosen as the INPUT csv file.",
    "Inflected forms are tagged too: an entry 'attack' also tags 'attacked', 'attacking', 'Attack', each kept as written."
   ],
   "zoom_out_csv": [
-   "Classifies the words of a csv into the categories of the Knowledge base: the first column holds LEMMATIZED nouns or verbs (one part of speech at a time, as chosen in Words), however obtained.",
+   "Classifies the words of a csv into the categories of the Knowledge base: the first column holds lemmatized nouns or verbs (one part of speech at a time, as chosen in Words), however obtained.",
    "In OUTPUT, each word with its category, its frequencies and a chart. In WordNet, 'stative' holds the auxiliary 'be' and 'possession' holds 'have' and 'get': you may want to leave them out of the frequencies."
   ],
   "zoom_out_texts": [
@@ -827,7 +827,7 @@
  "narrative_analysis_ALL": {
   "other_tools": "Open a related tool: Topic modeling, Style analysis, N-grams, Sentiment analysis, Word2Vec/BERT, WordNet or the Corpus profiler. It opens at once, without Run.",
   "characters": [
-   "Who the characters are. Each tick names the tool RUN opens: NER (PERSON names), WordNet (kinds of person), DBpedia/YAGO (encyclopedic classes), the gender annotator (by CoreNLP's statistical annotator, or by name-gender dictionaries), Coreference (who each he, she or they is: Stanford CoreNLP, Stanza or BERT), and Word2Vec/BERT (how close characters are to actions, places and ideas)."
+   "Who the characters are. Each tick names the tool Run opens: NER (PERSON names), WordNet (kinds of person), DBpedia/YAGO (encyclopedic classes), the gender annotator (by CoreNLP's statistical annotator, or by name-gender dictionaries), Coreference (who each he, she or they is: Stanford CoreNLP, Stanza or BERT), and Word2Vec/BERT (how close characters are to actions, places and ideas)."
   ],
   "action": "What the characters do. Parsers & annotators (the verbs, by their POS tags), WordNet, VerbNet or FrameNet (the verbs grouped into categories, classes such as murder-42.1, or frames such as Killing), and DBpedia/YAGO.",
   "in_action": "Who does or says what: SVO (Subject-Verb-Object triples: who does what to whom, the building block of narrative action) and Parsers & annotators (CoreNLP's quote annotator: dialogue attributed to its speakers).",
@@ -835,7 +835,7 @@
   "emotions": "How the characters feel: Sentiment analysis (each character's emotional arc, by Stanza NER and NRC) and Shape of stories (the story's overall shape, rise, fall or rise-fall, after Kurt Vonnegut)."
  },
  "syntactic_analysis_ALL": {
-  "other_tools": "Open a related tool: Corpus statistics, N-grams & Co-Occurrences or the Corpus profiler. It opens at once, without Run."
+  "other_tools": "Open a related tool: Corpus statistics, N-grams & co-occurrences or the Corpus profiler. It opens at once, without Run."
  },
  "file_merger": {
   "save_filename": "Write each file's name into the merged file, before its text, so you can find where each file starts. Between separators puts it inside unique start and end strings (<@# and #@> unless you type others), easy to search for. The name is saved with its path, unless the subdirectory's name is added to it (Process subdirectories).",
@@ -851,7 +851,7 @@
  "file_checker_converter_cleaner": {
   "check": "Check the txt files: utf-8 compliance, end-of-line hyphenation, empty files, sentence length (the sentences extracted), their language, their likely encoding (chardet), or unusual words (nltk). With a folder in INPUT, you are asked whether to check its subfolders too. For spelling by Levenshtein distance, open the Spell checker.",
   "convert": [
-   "Convert files to txt, the only type the NLP Suite tools read: docx (not doc), rtf, or pdf. The pdfminer converter reads ordinary pdf files, columns too, keeping the text only: images are lost. For a SCANNED pdf (one whose text you cannot select in a pdf reader), the OCR converter reads the letters off each page's picture: slow (seconds a page) and never perfect, so check what it writes. It needs software the installers cannot bundle (pytesseract, pdf2image, Tesseract, poppler): the script names whatever is missing and how to install it (TIPS file 'pdf converters (including OCR)').",
+   "Convert files to txt, the only type the NLP Suite tools read: docx (not doc), rtf, or pdf. The pdfminer converter reads ordinary pdf files, columns too, keeping the text only: images are lost. For a scanned pdf (one whose text you cannot select in a pdf reader), the OCR converter reads the letters off each page's picture: slow (seconds a page) and never perfect, so check what it writes. It needs software the installers cannot bundle (pytesseract, pdf2image, Tesseract, poppler): the script names whatever is missing and how to install it (TIPS file 'pdf converters (including OCR)').",
    "pdf to docx (pdfminer and pypdf) keeps the text and the images in one Word document, in reading order and one column: not the fonts, columns or page layout, and tables become lines of text.",
    "The converted files go to the OUTPUT folder, in the input's subfolder structure. With a folder in INPUT, you are asked whether to convert its subfolders too."
   ],
@@ -860,7 +860,7 @@
    "Of particular importance is the change to ASCII: Word's slanted apostrophes and quotes show as odd characters in a csv file on Windows, and a % sign breaks the Stanford CoreNLP parser, which reads it as the start of an escape. Slanted apostrophes and quotes become straight, and % becomes the word percent.",
    "Pick in one menu, two or all three: Run does them in order, convert, check, then clean. After a conversion the check and the cleaning work on the converted txt files (in a new subfolder, converted, of the OUTPUT folder), not on the originals."
   ],
-  "csv": "The csv of replacements for Find & Replace: its first two columns, old string and new string. With none chosen, Run asks for one."
+  "csv": "The csv of replacements for Find & replace: its first two columns, old string and new string. With none chosen, Run asks for one."
  },
  "file_search_byWord": {
   "other_tools": "Open a related tool: the Spell checker, CoNLL table searches, the N-grams viewer, WordNet or Style analysis. It opens at once, without Run.",
@@ -875,7 +875,7 @@
  },
  "file_spell_checker": {
   "method": "Check spelling with the spelling checkers (language detection, autocorrect, NLTK's unusual words, pyspellchecker, TextBlob), or find likely typos by the Levenshtein edit distance between words: a rarer word very like a more frequent one (Flemming beside Fleming).",
-  "algorithm": "The spelling checker to run, or All. Find & Replace string (via csv file) replaces the corrections listed in a csv file. By default only the files of the main folder are checked, not its subfolders.",
+  "algorithm": "The spelling checker to run, or All. Find & replace string (via csv file) replaces the corrections listed in a csv file. By default only the files of the main folder are checked, not its subfolders.",
   "compare": [
    "What the edit distance compares: the words of each NER tag (names of persons, places, organizations), all words against one another, or all words against the correct spellings listed in the first column of a csv dictionary. It needs a folder in INPUT.",
    "Similarity %: how alike two words must be to be listed (80 by default); higher lists fewer, closer pairs."
@@ -887,14 +887,14 @@
  "file_checker_pre_processing_pipeline": {
   "other_tools": "Open a related tool: the File checker/converter/cleaner, the Spell checker, the File splitter or the word search. It opens at once, without Run.",
   "encoding": "Check that the files are utf-8: other encodings are likely to break the tools. Convert Word's slanted apostrophes and quotes to straight ones, which otherwise show as odd characters in a csv file, and % to the word percent: Stanford CoreNLP can break on a % sign. The conversion changes the input files.",
-  "language": "Detect each file's language (LANGDETECT, LANGID, spaCy, Stanza); check spelling (pyspellchecker, TextBlob); and list NLTK's unusual words: not all are misspelled, but misspellings are among them.",
+  "language": "Detect each file's language (langdetect, langid, spaCy, Stanza); check spelling (pyspellchecker, TextBlob); and list NLTK's unusual words: not all are misspelled, but misspellings are among them.",
   "lengths": "Signs of text gone wrong in conversion. Lower-case words after a full stop, question or exclamation mark often show a sentence broken by a pdf conversion (Robert went to. Europe), which parsers then split wrongly. Unusually long words can be words run together (AbrahamLincoln); unusual sentence lengths, sentences joined or split."
  },
  "file_classifier": {
-  "by_date": "Classify the SOURCE files by the date in their names (The New York Times_2-18-1872): its format, the character that separates the parts of the name (_), and which part is the date (2: the second).",
-  "distance": "How far a SOURCE file's date may be from a TARGET file's date (5 days: up to 5 days before or after). A SOURCE file within that distance is copied to the TARGET file's subfolder.",
+  "by_date": "Classify the source files by the date in their names (The New York Times_2-18-1872): its format, the character that separates the parts of the name (_), and which part is the date (2: the second).",
+  "distance": "How far a source file's date may be from a target file's date (5 days: up to 5 days before or after). A source file within that distance is copied to the target file's subfolder.",
   "by_NER": [
-   "Classify the SOURCE files by their named entities (locations, dates, persons, organizations), as tagged by the NLP package chosen in Setup: a dictionary of them is built for the documents of each TARGET subfolder, and each SOURCE document goes to the most similar.",
+   "Classify the source files by their named entities (locations, dates, persons, organizations), as tagged by the NLP package chosen in Setup: a dictionary of them is built for the documents of each target subfolder, and each source document goes to the most similar.",
    "The similarity threshold (0.25 by default): above 0.6 fewer documents are classified; below 0.25, many may go to more than one subfolder."
   ]
  },

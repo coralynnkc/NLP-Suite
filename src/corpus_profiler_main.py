@@ -416,9 +416,9 @@ counts_menu = theme.menu_button(
         "--- Vocabulary",
         "     Vocabulary richness (word type/token ratio or Yule's K)",
         "     Lexical diversity (TTR, MTLD, vocd-D)",
-        "     Word frequency distribution (Zipf's Law)",
+        "     Word frequency distribution (Zipf's law)",
         "     TF-IDF (most distinctive words per document)",
-        "     Unusual words (via NLTK)",
+        "     Unusual words (NLTK)",
         "     Abstract / concrete vocabulary",
         "     Iconic vocabulary",
         "     Capital-initial words",
@@ -439,7 +439,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier
 # vocabulary_menu = tk.OptionMenu(window, vocabulary_menu_var, '*',
 #                                 "Vocabulary richness (word type/token ratio or Yule's K)",
 #                                 'Lexical diversity (TTR, MTLD, vocd-D)',
-#                                 "Word frequency distribution (Zipf's Law)",
+#                                 "Word frequency distribution (Zipf's law)",
 #                                 'TF-IDF (most distinctive words per document)',
 #                                 'Hapax legomena (once-occurring words)',
 #                                 'Unusual words (via NLTK)',
@@ -452,7 +452,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier
 # 3. Entities (English + Stanford CoreNLP)
 entities_var.set(1)
 entities_checkbox = theme.checkbox(
-    GUI_IO_util.tool_parent(window), "Who said what, and when? (gender, dialogue, dates) (via CoreNLP)", entities_var
+    GUI_IO_util.tool_parent(window), "Who said what, and when? (gender, dialogue, dates, with CoreNLP)", entities_var
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -464,14 +464,14 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 entities_menu_var.set(ALL_ANALYSES)
 entities_menu = theme.menu_button(
-    GUI_IO_util.tool_parent(window), [ALL_ANALYSES, "Gender, dates, dialogue (via CoreNLP)"], entities_menu_var
+    GUI_IO_util.tool_parent(window), [ALL_ANALYSES, "Gender, dates, dialogue (CoreNLP)"], entities_menu_var
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier_integer, entities_menu, False)
 
 # 3b. Spatial — geocodable & symbolic space (network-heavy: pointers to the GIS / Symbolic Space GUIs)
 spatial_var.set(1)
 spatial_checkbox = theme.checkbox(
-    GUI_IO_util.tool_parent(window), "Where does it all happen?  (geocodable and symbolic space)", spatial_var
+    GUI_IO_util.tool_parent(window), "Where does it all happen? (geocodable and symbolic space)", spatial_var
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -487,9 +487,9 @@ spatial_menu = theme.menu_button(
     [
         ALL_ANALYSES,
         "Geocodable space: proportional-symbol map of corpus locations (Nominatim/Google)",
-        "Full geocoding & mapping: geocoder choice, API key, Google Earth / folium / distances  (opens GIS GUI)",
+        "Full geocoding & mapping: geocoder choice, API key, Google Earth / folium / distances (opens Maps from texts)",
         "Symbolic space: actors in non-geocodable space (house, field, forest, threshold)",
-        "Symbolic space: distribution & movement, which needs an actor attribute you choose  (opens Symbolic Space GUI)",
+        "Symbolic space: distribution & movement, which needs an actor attribute you choose (opens Symbolic space)",
     ],
     spatial_menu_var,
 )
@@ -497,7 +497,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier
 
 # 4. Grammar & structure (Syntax) — batch parse + CoNLL analyses live in the analyzer GUI
 syntax_var.set(1)
-syntax_checkbox = theme.checkbox(GUI_IO_util.tool_parent(window), "Grammar & structure  (Syntax)", syntax_var)
+syntax_checkbox = theme.checkbox(GUI_IO_util.tool_parent(window), "Grammar & structure (syntax)", syntax_var)
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
     GUI_IO_util.labels_x_coordinate,
@@ -512,7 +512,7 @@ syntax_menu = theme.menu_button(
     [
         ALL_ANALYSES,
         "Parts of speech: nouns, verbs, adjectives, adverbs, pronouns (Stanza POS)",
-        "Dependency · clause · function words · complexity · readability  (opens CoNLL Analyzer)",
+        "Dependency · clause · function words · complexity · readability (opens CoNLL table analyzer)",
     ],
     syntax_menu_var,
 )
@@ -521,7 +521,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier
 # 5. What do the words mean? (Semantics)
 semantics_var.set(1)
 semantics_checkbox = theme.checkbox(
-    GUI_IO_util.tool_parent(window), "What do the words mean?  (Semantics)", semantics_var
+    GUI_IO_util.tool_parent(window), "What do the words mean? (semantics)", semantics_var
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -538,7 +538,7 @@ semantics_menu = theme.menu_button(
         ALL_ANALYSES,
         "Noun & verb classes (WordNet top synsets)",
         "Word embeddings (BERT): interactive 2-D t-SNE semantic map",
-        "WSD · semantic similarity · nominalization  (opens Semantic Analysis GUI)",
+        "WSD · semantic similarity · nominalization (opens Semantic analysis)",
     ],
     semantics_menu_var,
 )
@@ -546,7 +546,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier
 
 # 6. What is it about? (Topics)
 topics_var.set(1)
-topics_checkbox = theme.checkbox(GUI_IO_util.tool_parent(window), "What is it about?  (Topics)", topics_var)
+topics_checkbox = theme.checkbox(GUI_IO_util.tool_parent(window), "What is it about? (topics)", topics_var)
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
     GUI_IO_util.labels_x_coordinate,
@@ -558,16 +558,14 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 topics_menu_var.set(ALL_ANALYSES)
 topics_menu = theme.menu_button(
     GUI_IO_util.tool_parent(window),
-    [ALL_ANALYSES, "Topic modeling (Gensim LDA)", "BERTopic · MALLET · coherence tuning  (opens Topic Modeling GUI)"],
+    [ALL_ANALYSES, "Topic modeling (Gensim LDA)", "BERTopic · MALLET · coherence tuning (opens Topic modeling)"],
     topics_menu_var,
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier_integer, topics_menu, False)
 
 # 7. Who did what to whom? (Narrative)
 narrative_var.set(1)
-narrative_checkbox = theme.checkbox(
-    GUI_IO_util.tool_parent(window), "Who did what to whom?  (Narrative)", narrative_var
-)
+narrative_checkbox = theme.checkbox(GUI_IO_util.tool_parent(window), "Who did what to whom? (narrative)", narrative_var)
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
     GUI_IO_util.labels_x_coordinate,
@@ -579,14 +577,19 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 narrative_menu_var.set(ALL_ANALYSES)
 narrative_menu = theme.menu_button(
     GUI_IO_util.tool_parent(window),
-    [ALL_ANALYSES, "SVO (Subject-Verb-Object)", "SRL (Semantic Role Labeling)", "Coreference · 5 Ws  (opens SVO GUI)"],
+    [
+        ALL_ANALYSES,
+        "Subject-verb-object (SVO)",
+        "Semantic role labeling (SRL)",
+        "Coreference · 5 Ws (opens Subject-verb-object)",
+    ],
     narrative_menu_var,
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier_integer, narrative_menu, False)
 
 # 8. How does it feel? (Sentiment)
 sentiment_var.set(1)
-sentiment_checkbox = theme.checkbox(GUI_IO_util.tool_parent(window), "How does it feel?  (Sentiment)", sentiment_var)
+sentiment_checkbox = theme.checkbox(GUI_IO_util.tool_parent(window), "How does it feel? (sentiment)", sentiment_var)
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
     GUI_IO_util.labels_x_coordinate,
@@ -598,7 +601,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 sentiment_menu_var.set(ALL_ANALYSES)
 sentiment_menu = theme.menu_button(
     GUI_IO_util.tool_parent(window),
-    [ALL_ANALYSES, "Sentiment (Stanza)", "BERT · spaCy · VADER · NRC · SentiWordNet  (opens Sentiment GUI)"],
+    [ALL_ANALYSES, "Sentiment (Stanza)", "BERT · spaCy · VADER · NRC · SentiWordNet (opens Sentiment analysis)"],
     sentiment_menu_var,
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier_integer, sentiment_menu, False)
@@ -637,7 +640,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier
 rebuild_only_var.set(0)
 rebuild_only_checkbox = theme.checkbox(
     GUI_IO_util.tool_parent(window),
-    "Rebuild the report & summary from an EXISTING profile in the output directory (runs no analysis)",
+    "Rebuild the report & summary from an existing profile in the output directory (runs no analysis)",
     rebuild_only_var,
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(

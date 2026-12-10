@@ -3,7 +3,7 @@
 file_checker_converter_cleaner_main maps each menu option to a function (pydict) and calls it with one of a few fixed
 argument lists. "Check empty file" got (window, inputFilename, inputDir, outputDir, config_filename), but
 check_empty_file takes (inputFilename, inputDir, configFileName): TypeError. The same check found
-"Find & Replace string (via csv file)" (spelling_checker_cleaner takes 6 arguments, was given 8: TypeError), and two
+"Find & replace strings (from a csv file)" (spelling_checker_cleaner takes 6 arguments, was given 8: TypeError), and two
 that ran with the wrong values: predict_encoding got the config file name as its number of lines, and
 check_utf8_compliance got it as openOutputFiles.
 

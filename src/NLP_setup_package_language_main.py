@@ -469,13 +469,13 @@ y_multiplier_integer = GUI_IO_util.placeWidget(window, GUI_IO_util.all_widget_po
 export_json_var.set(0)
 export_json_label = theme.checkbox(
     parent,
-    "Do NOT export Json file(s)",
+    "Do not export json files",
     export_json_var,
     command=lambda: export_json_label.configure(
-        text="Export Json file(s)" if export_json_var.get() else "Do NOT export Json file(s)"
+        text="Export json files" if export_json_var.get() else "Do not export json files"
     ),
 )
-export_json_label.configure(text="Do NOT export Json file(s)")
+export_json_label.configure(text="Do not export json files")
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,

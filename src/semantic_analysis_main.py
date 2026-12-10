@@ -153,7 +153,7 @@ def run():
             mb.showwarning(
                 title="Warning",
                 message="The script Word Sense Disambiguation (WSD) algorithm requires a CoNLL FILE in INPUT.\n\n"
-                "Please, select a csv CoNLL file in I/O comfiguration or select a CoNLL file using the 'Select INPUT CSV file' button and try again.",
+                "Please, select a csv CoNLL file in I/O comfiguration or select a CoNLL file using the 'Select INPUT csv file' button and try again.",
             )
             return
         import semantic_aggregation_util
@@ -238,7 +238,7 @@ def run():
                     message="The Abstract/concrete vocabulary analysis algorithm is only available for the English language.",
                 )
 
-        if every or "Objectivity/subjectivity (via spaCy)" in vocabulary_analysis_menu_var:
+        if every or "Objectivity/subjectivity (spaCy)" in vocabulary_analysis_menu_var:
             outputFiles = statistics_txt_util.process_words(
                 window,
                 config_filename,
@@ -248,7 +248,7 @@ def run():
                 openOutputFiles,
                 chartPackage,
                 dataTransformation,
-                "Objectivity/subjectivity (via spaCy)",
+                "Objectivity/subjectivity (spaCy)",
                 language,
             )
             if outputFiles != None:
@@ -338,7 +338,7 @@ window.bind("<Escape>", clear)
 csv_file_row = theme.row_frame(GUI_IO_util.tool_parent(window))
 csv_file_button = theme.button(
     csv_file_row,
-    "Select INPUT CSV file",
+    "Select INPUT csv file",
     command=lambda: IO_files_util.get_corpus_CoNLL_csv(
         window, csv_file_var, "Select INPUT csv CoNLL table file", [("csv files", "*.csv")], True
     ),
@@ -391,7 +391,7 @@ extra_GUIs_menu_var.trace_add("write", open_GUI)
 # Word sense induction (WSI) is the problem of automatically identifying the different senses expressed by a word used in a collection of documents.
 WSI_var.set(0)
 WSI_row = theme.row_frame(GUI_IO_util.tool_parent(window))
-WSI_checkbox = theme.checkbox(WSI_row, "Word Sense Induction (WSI) (via BERT (English language model))", WSI_var)
+WSI_checkbox = theme.checkbox(WSI_row, "Word sense induction (WSI), with BERT (English only)", WSI_var)
 WSI_checkbox.pack(side="left", padx=(0, 12))
 # "English only" when the corpus language is not English (batch 2 review question 7)
 WSI_note = theme.label(WSI_row, "", muted=True, size=12)
@@ -476,7 +476,9 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 WSD_var.set(0)
-WSD_checkbox = theme.checkbox(GUI_IO_util.tool_parent(window), "Word Sense Disambiguation (WSD) (via CoNLL)", WSD_var)
+WSD_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window), "Word sense disambiguation (WSD), from a CoNLL table", WSD_var
+)
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
     GUI_IO_util.labels_x_coordinate,
@@ -487,7 +489,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 
 SSC_var.set(0)
 SSC_checkbox = theme.checkbox(
-    GUI_IO_util.tool_parent(window), "DOCUMENT embeddings: Semantic similarity & clustering (via SBERT)", SSC_var
+    GUI_IO_util.tool_parent(window), "Document embeddings: semantic similarity & clustering (SBERT)", SSC_var
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
@@ -505,7 +507,7 @@ vocabulary_analysis_menu_var.set("All")
 # the analyses this window runs; the ones with their own window are in "Open another tool" (question 1)
 vocabulary_analysis_menu = theme.menu_button(
     vocabulary_row,
-    ["All", "Abstract/concrete vocabulary", "Objectivity/subjectivity (via spaCy)"],
+    ["All", "Abstract/concrete vocabulary", "Objectivity/subjectivity (spaCy)"],
     vocabulary_analysis_menu_var,
 )
 y_multiplier_integer = GUI_IO_util.placeWidget(
@@ -604,7 +606,7 @@ TIPS_options = (
 
 
 # change the value of the readMe_message
-readMe_message = "These Python 3 scripts bring together the NLP Suite's SEMANTIC analyses - the analysis of MEANING.\n\nHere you can: discover a word's senses directly from your corpus (Word Sense Induction, WSI, via BERT & k-means) or give each word its sense in context from WordNet (Word Sense Disambiguation, WSD, via a CoNLL table); measure document-level semantic similarity & clustering with sentence embeddings (SBERT); and, under 'More semantic analyses', abstract/concrete and objective/subjective vocabulary.\n\n'Open another tool' opens the semantic tools that have their own window: Word2Vec & BERT word embeddings, aggregation into WordNet, VerbNet and FrameNet categories, Semantic Role Labelling (SRL), coreference resolution, nominalization and topic modeling."
+readMe_message = "These Python 3 scripts bring together the NLP Suite's SEMANTIC analyses - the analysis of MEANING.\n\nHere you can: discover a word's senses directly from your corpus (Word Sense Induction, WSI, via BERT & k-means) or give each word its sense in context from WordNet (Word Sense Disambiguation, WSD, via a CoNLL table); measure document-level semantic similarity & clustering with sentence embeddings (SBERT); and, under 'More semantic analyses', abstract/concrete and objective/subjective vocabulary.\n\n'Open another tool' opens the semantic tools that have their own window: Word2Vec & BERT word embeddings, aggregation into WordNet, VerbNet and FrameNet categories, Semantic role labeling (SRL), coreference resolution, nominalization and topic modeling."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 # each analysis's settings show only while it is ticked (1.6.58, the pilot's rule)
 GUI_IO_util.show_when(WSI_var.get, [WSI_var], WSI_settings_row, WSI_keywords_row, WSIdictionary_row)

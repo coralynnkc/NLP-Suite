@@ -286,13 +286,13 @@ add(
 
 # ------------------------------------------------------------------ style (each vocabulary option)
 STYLE = {
-    "unigrams": "Vocabulary (via unigrams) - List of all words/tokens in input document(s)",
-    "hapax_words": "Vocabulary (via Hapax legomena, once-occurring words)",
-    "Stanza_lemmas": "Vocabulary (via Stanza multilanguage lemmatizer) - List of all words/tokens in input document(s)",
-    "NLTK_unusual": "Vocabulary (via NLTK unusual words)",
+    "unigrams": "Vocabulary (unigrams): every word of each document",
+    "hapax_words": "Vocabulary: hapax legomena (words that occur once)",
+    "Stanza_lemmas": "Vocabulary (Stanza lemmatizer, many languages): every word of each document",
+    "NLTK_unusual": "Vocabulary: unusual words (NLTK)",
     "richness": "Vocabulary richness (word type/token ratio or Yule’s K)",
     "abstract_concrete": "Abstract/concrete vocabulary",
-    "objectivity_spaCy": "Objectivity/subjectivity (via spaCy)",
+    "objectivity_spaCy": "Objectivity/subjectivity (spaCy)",
     "punctuation_pathos": "Punctuation as figures of pathos (? !)",
     "sentence_length": "Sentence length",
     "word_length": "Word length",
@@ -498,7 +498,7 @@ NG_OFF = dict(
 )
 for key, options in (
     ("plain", []),
-    ("lemmatized_no_stopwords", ["Lemmatize", "Exclude ALL stopwords (word N-grams only)"]),
+    ("lemmatized_no_stopwords", ["Lemmatize", "Exclude all stopwords (word N-grams only)"]),
     ("hapax", ["Hapax legomena (once-occurring words)"]),
     ("by_sentence", ["By sentence index"]),
     ("collocations", ["Collocation statistics (PMI, log-likelihood, chi-squared, t-score)"]),
@@ -925,11 +925,11 @@ CHECK = (
     (
         "check_encoding",
         "check_tools_var",
-        "Predict encoding (via chardet)",
+        "Predict encoding (chardet)",
         "file:sampleData/The Three Little Pigs.txt",
     ),
     ("convert_docx", "convert_tools_var", "Document converter (docx --> txt)", "docs:article.docx"),
-    ("convert_pdf", "convert_tools_var", "Document converter (pdf --> txt) (via pdfminer)", "docs:article.pdf"),
+    ("convert_pdf", "convert_tools_var", "Document converter (pdf --> txt) (pdfminer)", "docs:article.pdf"),
     ("convert_rtf", "convert_tools_var", "Document converter (rtf --> txt)", "docs:article.rtf"),
     ("clean_ASCII", "clean_tools_var", "Change to ASCII non-ASCII apostrophes & quotes and % to percent", "articles"),
     ("clean_blank_lines", "clean_tools_var", "Remove blank lines from text file(s)", "articles"),

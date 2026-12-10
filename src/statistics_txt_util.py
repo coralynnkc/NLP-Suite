@@ -1371,7 +1371,7 @@ def process_words(
         return outputFiles
 
     # For the user input of K sentences or words to be analyzed
-    if "Repetition: Words" in processType or "Repetition: Last" in processType:
+    if "repetition: words" in processType.lower() or "repetition: last" in processType.lower():
         if "*" in processType:
             k_str = "4"  # when processing all style algorithms, set the k_str not to stop the process
         else:
@@ -1383,11 +1383,11 @@ def process_words(
                 reminders_util.title_options_only_CoreNLP_CoNLL_repetition_finder,
                 reminders_util.message_only_CoreNLP_CoNLL_repetition_finder,
             )
-        if "Repetition: Last" in processType and k_str == "":
+        if "repetition: last" in processType.lower() and k_str == "":
             k_str, useless = GUI_IO_util.enter_value_widget(
                 "Enter the number of words, K, to be analyzed (Repetition finder)", "K", 1, "", "", ""
             )
-        elif "Repetition: Words" in processType and k_str == "":
+        elif "repetition: words" in processType.lower() and k_str == "":
             k_str, useless = GUI_IO_util.enter_value_widget(
                 "Enter the number of sentences, K, to be analyzed (Repetition finder)", "K", 1, "", "", ""
             )
@@ -1699,7 +1699,7 @@ def process_words(
                         question_punctuation = question_punctuation + 1
 
                 # REPEATED WORDS FIRST K SENTENCES/LAST K SENTENCES  -------------------------------------------------------------------------------
-                if "Repetition: Words" in processType:
+                if "repetition: words" in processType.lower():
                     for wrdID, wrd in enumerate(filtered_words):
                         header = [
                             "First/Last Sentence",
@@ -1756,7 +1756,7 @@ def process_words(
                     # print(rep_words_first)
                     # print(rep_words_last)
 
-                if "Repetition: Words" in processType:
+                if "repetition: words" in processType.lower():
                     word_list.extend(
                         [
                             sublist
@@ -1766,7 +1766,7 @@ def process_words(
                     )
 
                 # REPEATED WORDS END OF SENTENCE/BEGINNING NEXT SENTENCE  --------------------------------------------------------------------------
-                if "Repetition: Last" in processType:
+                if "repetition: last" in processType.lower():
                     for wrdID, wrd in enumerate(words_with_stop):
                         # print(wordID)
                         # print(word)

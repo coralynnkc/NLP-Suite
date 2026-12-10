@@ -1037,7 +1037,7 @@ NLP_Suite_pre_processing_tools_menu = (
 # 'Spelling checker (via textblob)')
 
 NLP_Suite_corpus_tools_menu = (
-    "Co-Occurrences VIEWER",
+    "Co-occurrences viewer",
     "Shape of stories",
     "Similarities between documents (via Python difflib)",
     "Similarities between documents (via TF-IDF)",
@@ -1094,7 +1094,7 @@ NLP_Suite_corpus_document_tools_menu = (
     "N-grams/Co-Occurrences VIEWER",
     "Nominalization",
     "Sentence complexity",
-    "Sentence/text readability (via textstat)",
+    "Sentence/text readability (textstat)",
     "Similarities between words (Levenshtein distance)",
     "Spelling checkers",
     "Spelling checker cleaner (Find & Replace string)",

@@ -117,7 +117,7 @@ check_nom_verb_ending_var = tk.IntVar()
 
 csv_file_button = theme.button(
     GUI_IO_util.tool_parent(window),
-    "Select INPUT CSV file",
+    "Select INPUT csv file",
     command=lambda: IO_files_util.get_corpus_CoNLL_csv(
         window, csv_file_var, "Select INPUT csv CoNLL table file", [("csv files", "*.csv")], True
     ),
@@ -172,8 +172,6 @@ extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     list(OTHER_TOOLS),
     extra_GUIs_menu_var,
     extra_GUIs_var,
-    text_info="Select other related types of analysis you wish to perform"
-    "\nThe selected GUI will open without having to press RUN",
 )
 
 

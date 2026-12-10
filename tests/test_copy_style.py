@@ -1,0 +1,106 @@
+"""The rules of docs/copy-style.md that a program can check, over the windows' titles, their "Open another tool"
+menus and lib/help_text.json (1.6.58, Cora 10 Dec: "standardize capitalization/style")."""
+
+import ast
+import glob
+import json
+import os
+import re
+
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "src")
+MAINS = sorted(glob.glob(os.path.join(SRC, "*_main.py")))
+PREFIX = "Graphical User Interface (GUI) for "
+
+
+def _tree(path):
+    text = open(path, encoding="utf-8-sig").read().replace("\r\n", "\n").replace("\r", "\n")
+    return ast.parse(text)
+
+
+def _tool_names():
+    tree = _tree(os.path.join(SRC, "GUI_IO_util.py"))
+    for n in tree.body:
+        if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "TOOL_NAMES":
+            return ast.literal_eval(n.value)
+    raise AssertionError("TOOL_NAMES not found in GUI_IO_util.py")
+
+
+def _help_paragraphs():
+    with open(os.path.join(ROOT, "lib", "help_text.json"), encoding="utf-8") as f:
+        texts = json.load(f)
+    for window, rows in texts.items():
+        for key, entry in rows.items():
+            for paragraph in entry if isinstance(entry, list) else [entry]:
+                yield f"{window}/{key}", paragraph
+
+
+def _titles():
+    for path in MAINS:
+        for n in ast.walk(_tree(path)):
+            if isinstance(n, ast.Assign) and any(getattr(t, "id", "") == "GUI_label" for t in n.targets):
+                if isinstance(n.value, ast.Constant) and isinstance(n.value.value, str):
+                    yield os.path.basename(path), n.value.value
+
+
+def test_every_open_another_tool_menu_is_built_from_the_one_table_of_names():
+    # a window's own {name: script} spelled tools its own way ("Wordnet searches", "N-grams_Co-Occurrences ...")
+    hand_written = []
+    for path in MAINS:
+        for n in _tree(path).body:
+            if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "OTHER_TOOLS":
+                if isinstance(n.value, ast.Dict):
+                    hand_written.append(os.path.basename(path))
+    assert not hand_written, "OTHER_TOOLS written by hand, not with GUI_IO_util.other_tools: " + ", ".join(hand_written)
+
+
+def test_tool_names_are_in_sentence_case():
+    # names keep their owners' spelling (CoNLL, WordNet, Google Earth Pro); other words are in lower case
+    owners = {
+        "CoNLL",
+        "PC-ACE",
+        "SQL",
+        "Google",
+        "Earth",
+        "Pro",
+        "GIS",
+        "NER",
+        "SRL",
+        "SVO",
+        "WordNet",
+        "VerbNet",
+        "FrameNet",
+        "HTML",
+        "Word2Vec",
+        "BERT",
+        "N-grams",
+    }
+    for script, name in _tool_names().items():
+        assert name[0].isupper(), (script, name)
+        for word in re.findall(r"[A-Za-z][\w-]*", name)[1:]:
+            assert word in owners or not word[0].isupper(), (script, name, word)
+
+
+def test_window_titles_name_the_tool():
+    for script, label in _titles():
+        title = label[len(PREFIX) :] if label.startswith(PREFIX) else label
+        if script == "NLP_menu_main.py":  # the menu shows "Pick a tool"
+            continue
+        assert not re.match(r"(the|a|an) ", title), (script, title)
+        assert " via " not in title and "labelling" not in title.lower(), (script, title)
+
+
+@pytest.mark.parametrize("where, paragraph", list(_help_paragraphs()))
+def test_help_text_follows_the_copy_style(where, paragraph):
+    assert "(Open GUI)" not in paragraph, where
+    assert not re.search(r"[Ll]abelling", paragraph), where
+    assert not re.search(r"\be\.g\. ", paragraph), (where, "e.g. takes a comma")
+    assert not re.search(r"\S  +\S", paragraph), (where, "double space")
+    assert not re.search(r"\bRUN\b", paragraph), (where, "the button is Run")
+    # no shouting: three capitalized words in a row that are not acronyms or tags
+    acronyms = r"(?:[A-Z]{2,5}|[A-Z]+_[A-Z_]+)"
+    for run in re.finditer(r"\b[A-Z]{3,}(?: [A-Z]{3,}){2,}\b", paragraph):
+        words = run.group(0).split()
+        assert all(re.fullmatch(acronyms, w) for w in words) and len(words) < 4, (where, run.group(0))

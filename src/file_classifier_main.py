@@ -208,7 +208,7 @@ distance_row = theme.row_frame(P)
 distance_label = pack(theme.label(distance_row, "Within"), 6)
 date_distance_value = pack(theme.text_field(distance_row, date_distance_value_var, 4), 6)
 date_type = pack(theme.menu_button(distance_row, ["day", "month", "year"], date_type_var, placeholder="unit"), 10)
-distance_note = pack(theme.label(distance_row, "of a TARGET file's date", muted=True), 0)
+distance_note = pack(theme.label(distance_row, "of a target file's date", muted=True), 0)
 place_row(distance_row, "distance", GUI_IO_util.labels_x_indented_coordinate)
 GUI_IO_util.show_when(
     lambda: bool(by_date_var.get()),

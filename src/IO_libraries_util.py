@@ -656,7 +656,7 @@ def check_inputExternalProgramFile(calling_script, software_dir, programName, re
                 + " IS INSTALLED ON YOUR MACHINE (Java version "
                 + str(java_version)
                 + ") but the Java version is not saved in NLP_setup_external_software_config.csv"
-                '\n\nPlease, use the droopdown meny for "Software INSTALL on your machine and select "Java (JDK)" to save the Java version in the config file.',
+                '\n\nIn the External software setup, choose "Java (JDK)" in the "Install on this computer" menu to save the Java version in the config file.',
             )
             return True
 

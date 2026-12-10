@@ -423,7 +423,7 @@ def run():
             inputDir,
         )
         vis = viz.Visualizer(outputHCDir)
-        vis.visualize_clusters(nSAscoreFiles, grouped_vectors, "Hierarchical Clustering (HC)", "HC", clusters_file)
+        vis.visualize_clusters(nSAscoreFiles, grouped_vectors, "Hierarchical clustering (HC)", "HC", clusters_file)
         for i in range(rec_n_clusters):
             filesToOpen.append(os.path.join(outputHCDir, "HC_cluster_" + str(i + 1) + ".png"))
             filesToOpen.append(os.path.join(outputHCDir, "HC_cluster_" + str(i + 1) + "_subplot.png"))
@@ -554,7 +554,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
 )  # to be added for full display
 
 # the long title set the window's width and spread its columns; the subtitle says the rest (as Coreference, batch 3)
-GUI_label = "Graphical User Interface (GUI) for the Shape of Stories"
+GUI_label = "Graphical User Interface (GUI) for Shape of Stories"
 config_filename = "NLP_default_IO_config.csv"
 head, scriptName = os.path.split(os.path.basename(__file__))
 
@@ -617,7 +617,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 # the dictionary methods (ANEW, hedonometer, SentiWordNet, VADER) are in the Sentiment analysis GUI only: Shape of
 # Stories never computed them, and went on to read the txt folder as a csv (#1722). Headings greyed in the menu (a
 # pick warned the method was deprecated) (1.6.58)
-SOS_HEADINGS = ("Large Language Models (LLM):", "Legacy (older models, kept for comparison):")
+SOS_HEADINGS = ("Large language models (LLM):", "Legacy (older models, kept for comparison):")
 SOS_ALGORITHMS = [
     SOS_HEADINGS[0],
     "BERT (English model)",
@@ -661,9 +661,9 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 # the three data reduction methods were three ticks, one row each: ticks in one menu, as N-grams' options (1.6.58).
 # Their IntVars stay, for run() and the tool sweep
 REDUCTION = {
-    "Hierarchical Clustering (HC)": hierarchical_clustering_var,
-    "Singular Value Decomposition (SVD)": SVD_var,
-    "Non-Negative Matrix Factorization (NMF)": NMF_var,
+    "Hierarchical clustering (HC)": hierarchical_clustering_var,
+    "Singular value decomposition (SVD)": SVD_var,
+    "Non-negative matrix factorization (NMF)": NMF_var,
 }
 reduction_chosen = list(REDUCTION)
 for _var in REDUCTION.values():
@@ -936,7 +936,7 @@ TIPS_lookup = {
     "Shape of stories": "TIPS_NLP_Shape of stories.pdf",
     "Data reduction algorithms: Parameters formulae": "TIPS_NLP_Data reduction algorithms Parameters formulae.pdf",
     "Data reduction algorithms: Hierarchical clustering (HC)": "TIPS_NLP_Data reduction algorithms_Hierarchical clustering (HC).pdf",
-    "Data reduction algorithms: Singular Value Decomposition (SVD)": "TIPS_NLP_Data reduction algorithms_Singular Value Decomposition (SVD).pdf",
+    "Data reduction algorithms: Singular value decomposition (SVD)": "TIPS_NLP_Data reduction algorithms_Singular value decomposition (SVD).pdf",
     "Data reduction algorithms: Non-negative Matrix Factorization (NMF)": "TIPS_NLP_Data reduction algorithms_Non-negative Matrix Factorization (NMF).pdf",
     "Shape of stories: Best topic estimation": "TIPS_NLP_Shape of stories_Best topic estimation.pdf",
     "Sentiment analysis": "TIPS_NLP_Sentiment analysis.pdf",
@@ -949,7 +949,7 @@ TIPS_options = (
     "Sentiment analysis",
     "Data reduction algorithms: Parameters formulae",
     "Data reduction algorithms: Hierarchical clustering (HC)",
-    "Data reduction algorithms: Singular Value Decomposition (SVD)",
+    "Data reduction algorithms: Singular value decomposition (SVD)",
     "Data reduction algorithms: Non-negative Matrix Factorization (NMF)",
     "Shape of stories: Best topic estimation",
     "Excel smoothing data series",
@@ -967,7 +967,7 @@ readMe_message = (
     "\n\nPlease, use the 'Select INPUT/OUTPUT configuration' button to select the appropriate options. "
     "Output files will be saved in a sub-directory called 'Shape of Stories' itself a subdirectory of the current default output directory; inside this 'Shape of Stories' subdirectory all files will be saved inside a further subdirectory with the name of the final part of the input directory.\n\n"
     "Two different types of approaches to SENTIMENT ANALYSIS are used: 1. neural network and 2. dictionary-based approaches.\n\nNeural network approaches, albeit slower, are far more reliable. The NLP Suite provides three neural network algorithms - BERT, Stanford CoreNLP, Stanza - and several dictionary-based ones - ANEW, hedonometer, NRC, SentiWordNet, spaCy (TextBlob), VADER. Shape of Stories offers the three neural network algorithms and spaCy; the other dictionary-based ones are in the Sentiment analysis GUI.\n\n"
-    "Three different approaches to DATA REDUCTION are used: Hierarchical clustering (HC), Singular Value Decomposition (SVD), Non-Negative Matrix Factorization (NMF).\n\n"
+    "Three different approaches to DATA REDUCTION are used: Hierarchical clustering (HC), Singular value decomposition (SVD), Non-negative matrix factorization (NMF).\n\n"
     "During execution, the algorithm will ask the user to confirm three different PARAMETERS used by the data reduction algorithms: Window size, Sentiment Vector Size, Cluster (modes) size.\n\n"
     "   WINDOW SIZE: the number of sentences that will be averaged to obtain one point of the story arc.\n   Lower bound: At least one sentence must be take average to get the values in sentiment score vector.\n   Upper bound: minimum document length-1. Window size should be less than the minimum document length, i.e, number of sentences in the shortest document.\n"
     "\n   SENTIMENT VECTOR SIZE: the number of values that each document will be represented with.\n   Lower bound: Each document should be represented by at least one value.\n   Upper bound: minimum document length. Each document should be represented by at most [minimum document length] values.\n"

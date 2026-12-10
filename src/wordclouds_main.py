@@ -541,7 +541,7 @@ changed_filename()
 doNotCreateIntermediateFiles_var.set(1)
 doNotCreateIntermediateFiles_checkbox = theme.checkbox(
     P,
-    "Do NOT produce intermediate word cloud files when processing all txt files in a directory",
+    "Do not produce intermediate word cloud files when processing all txt files in a directory",
     doNotCreateIntermediateFiles_var,
 )
 place_row(doNotCreateIntermediateFiles_checkbox, "doNotCreateIntermediateFiles", GUI_IO_util.labels_x_coordinate)
@@ -550,7 +550,7 @@ place_row(doNotCreateIntermediateFiles_checkbox, "doNotCreateIntermediateFiles",
 def changeLabel_nomin(*args):
     if doNotCreateIntermediateFiles_var.get() == 1:
         doNotCreateIntermediateFiles_checkbox.configure(
-            text="Do NOT produce intermediate word cloud files when processing all txt files in a directory"
+            text="Do not produce intermediate word cloud files when processing all txt files in a directory"
         )
     else:
         doNotCreateIntermediateFiles_checkbox.configure(

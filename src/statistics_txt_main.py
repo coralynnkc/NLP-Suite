@@ -70,7 +70,7 @@ def run():
             lemmatize_var = True
         if "stopwords" in corpus_text_options_menu_var:
             stopwords_var = True
-        if "*" in corpus_statistics_options_menu_var or "frequencies" in corpus_statistics_options_menu_var:
+        if "*" in corpus_statistics_options_menu_var or "Frequencies" in corpus_statistics_options_menu_var:
             import statistics_txt_util
 
             outputFiles, outputDir = statistics_txt_util.compute_corpus_statistics(
@@ -90,7 +90,7 @@ def run():
                     filesToOpen.append(outputFiles)
                 else:
                     filesToOpen.extend(outputFiles)
-        if "Compute sentence length" in corpus_statistics_options_menu_var or "*" in corpus_statistics_options_menu_var:
+        if "Sentence length" in corpus_statistics_options_menu_var or "*" in corpus_statistics_options_menu_var:
             import statistics_txt_util
 
             outputFiles = statistics_txt_util.compute_sentence_length(
@@ -102,7 +102,7 @@ def run():
                 else:
                     filesToOpen.extend(outputFiles)
 
-        if "Compute line length" in corpus_statistics_options_menu_var or "*" in corpus_statistics_options_menu_var:
+        if "Line length" in corpus_statistics_options_menu_var or "*" in corpus_statistics_options_menu_var:
             import statistics_txt_util
 
             outputFiles = statistics_txt_util.compute_line_length(
@@ -328,8 +328,6 @@ extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     list(OTHER_TOOLS),
     extra_GUIs_menu_var,
     extra_GUIs_var,
-    text_info="Select other related types of analysis you wish to perform"
-    "\nThe selected GUI will open without having to press RUN",
 )
 
 
@@ -366,13 +364,13 @@ corpus_statistics_options_menu = theme.menu_button(
     GUI_IO_util.tool_parent(window),
     [
         "All",
-        "Compute frequencies of sentences, words, syllables, and top-20 words",
-        "Compute sentence length",
-        "Compute line length",
-        "Compute TF-IDF (most distinctive words per document)",
-        "Compute Lexical diversity (TTR, MTLD, vocd-D)",
-        "Compute Readability scores (Flesch, Gunning Fog, Coleman-Liau)",
-        "Compute Word frequency distribution (Zipf's Law)",
+        "Frequencies of sentences, words, syllables and the top 20 words",
+        "Sentence length",
+        "Line length",
+        "TF-IDF (the most distinctive words of each document)",
+        "Lexical diversity (TTR, MTLD, vocd-D)",
+        "Readability scores (Flesch, Gunning Fog, Coleman-Liau)",
+        "Word frequency distribution (Zipf's law)",
     ],
     corpus_statistics_options_menu_var,
 )
@@ -422,7 +420,7 @@ corpus_statistics_var.trace_add("write", activate_corpus_options)
 corpus_statistics_byPOS_var.set(0)
 corpus_statistics_byPOS_checkbox = theme.checkbox(
     GUI_IO_util.tool_parent(window),
-    "Compute corpus statistics by POS (Part of Speech) tag value",
+    "Compute corpus statistics by part-of-speech (POS) tag",
     corpus_statistics_byPOS_var,
     command=lambda: activate_all_options(),
 )  # noqa: PLW0108 (activate_all_options is defined later)

@@ -183,7 +183,7 @@ def open_extra_GUI(*args):
 
 extra_GUIs_menu_var.trace_add("write", open_extra_GUI)
 
-# ── 1. Characters: Who & Whom ──
+# ── 1. Characters: who & whom ──
 
 P = GUI_IO_util.tool_parent(window)
 section_menus = []
@@ -208,13 +208,13 @@ def pack(widget, gap=16):
 SECTIONS = [
     (
         "characters",
-        "Characters: Who & Whom",
+        "Characters: who & whom",
         [
             ("Via NER", "characters_NER_var"),
             ("Via WordNet", "characters_WordNet_var"),
             ("Via DBpedia/YAGO", "characters_DBpedia_YAGO_var"),
-            ("By gender, via CoreNLP", "characters_byGender_CoreNLP_var"),
-            ("By gender, via dictionaries", "characters_byGender_dict_var"),
+            ("By gender, with CoreNLP", "characters_byGender_CoreNLP_var"),
+            ("By gender, with dictionaries", "characters_byGender_dict_var"),
             ("Who are all those he/she? (coreference)", "dialogue_coref_var"),
             ("In their semantic space (BERT)", "characters_semantic_space_var"),
         ],
@@ -232,22 +232,22 @@ SECTIONS = [
     ),
     (
         "in_action",
-        "Characters in action: Who does/says What",
+        "Characters in action: who does or says what",
         [
-            ("SVOs (Who, What, Whom)", "SVO_var"),
+            ("SVOs (who, what, whom)", "SVO_var"),
             ("Dialogues (CoreNLP)", "dialogue_quotes_var"),
         ],
     ),
     (
         "scenes",
-        "Scenes/settings: When & Where",
+        "Scenes & settings: when & where",
         [
             ("Time (NER)", "time_NER_var"),
             ("Story & plot (CoreNLP)", "story_plot_var"),
             ("Space (NER)", "space_NER_var"),
             ("Space on a map (GIS)", "space_GIS_var"),
-            ("Space via WordNet", "space_WordNet_var"),
-            ("Space via DBpedia/YAGO", "space_DBpedia_YAGO_var"),
+            ("Space, with WordNet", "space_WordNet_var"),
+            ("Space, with DBpedia or YAGO", "space_DBpedia_YAGO_var"),
             ("Characters moving in time and space", "characters_movement_var"),
         ],
     ),

@@ -397,7 +397,7 @@ def run():
             )
             or outputDirSV
         )
-        if sel == "*" or sel == "Classification of Nouns & Verbs via FrameNet, VerbNet, WordNet":
+        if sel == "*" or sel == "Classification of nouns & verbs (FrameNet, VerbNet, WordNet)":
             import config_util
             import semantic_aggregation_util
 
@@ -423,7 +423,7 @@ def run():
                 )
                 if outFiles:
                     filesToOpen.extend(outFiles)
-        if sel == "*" or sel == "Word Sense Disambiguation (WSD)":
+        if sel == "*" or sel == "Word sense disambiguation (WSD)":
             import semantic_aggregation_util
 
             for noun_verb in noun_verb_list:
@@ -432,7 +432,7 @@ def run():
                 )
                 if outFiles:
                     filesToOpen.extend(outFiles)
-        if sel == "*" or sel == "Zoom OUT/UP by Sentence Index":
+        if sel == "*" or sel == "Zoom out by sentence index":
             import config_util
             import semantic_aggregation_util
             import semantic_aggregation_WordNet_util
@@ -986,10 +986,10 @@ advanced_analyses_menu = theme.menu_button(
     advanced_row,
     [
         ALL_ANALYSES,
-        "Classification of Nouns & Verbs via FrameNet, VerbNet, WordNet",
+        "Classification of nouns & verbs (FrameNet, VerbNet, WordNet)",
         "Beginning-End K sentences analyzer (repetition finder)",
-        "Word Sense Disambiguation (WSD)",
-        "Zoom OUT/UP by Sentence Index",
+        "Word sense disambiguation (WSD)",
+        "Zoom out by sentence index",
         CHARACTER_NETWORK,
         QUOTE_ATTRIBUTION,
     ],

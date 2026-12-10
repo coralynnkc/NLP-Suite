@@ -205,7 +205,7 @@ def run():
                     annotator = ["SVO"]
                 elif "OpenIE" in annotators_menu_var:
                     annotator = ["OpenIE"]
-                elif "Coreference PRONOMINAL resolution" in annotators_menu_var:
+                elif "Pronoun coreference resolution" in annotators_menu_var:
                     annotator = []
                     if (
                         IO_libraries_util.check_inputPythonJavaProgramFile("Stanford_CoreNLP_coReference_util.py")
@@ -513,8 +513,8 @@ TASK_PARSER = "Parser (CoNLL table)"
 TASK_ANNOTATOR = "Annotator"
 # the annotators, under three headings the menu greys (picking a heading ran nothing but a warning)
 ANNOTATOR_HEADINGS = (
-    "Fundamental NLP tools (via CoreNLP, spaCy, Stanza)",
-    "Special annotators (via BERT, CoreNLP, spaCy, Stanza)",
+    "Fundamental NLP tools (CoreNLP, spaCy, Stanza)",
+    "Special annotators (BERT, CoreNLP, spaCy, Stanza)",
     "More special annotators (CoreNLP only)",
 )
 ANNOTATORS = [
@@ -524,14 +524,14 @@ ANNOTATORS = [
     "POS annotator",
     "NER annotator",
     ANNOTATOR_HEADINGS[1],
-    "Coreference PRONOMINAL resolution (via CoreNLP, Stanza, BERT)",
+    "Pronoun coreference resolution (CoreNLP, Stanza, BERT)",
     "Sentiment analysis",
-    "OpenIE - Relation triples extractor (via CoreNLP)",
-    "SVO extraction (via CoreNLP, spaCy, Stanza)",
+    "OpenIE relation triples (CoreNLP)",
+    "SVO extraction (CoreNLP, spaCy, Stanza)",
     ANNOTATOR_HEADINGS[2],
-    "Gender annotator (via CoreNLP)",
-    "Normalized NER date annotator (via CoreNLP)",
-    "Quote/dialogue annotator (via CoreNLP)",
+    "Gender annotator (CoreNLP)",
+    "Normalized NER date annotator (CoreNLP)",
+    "Quote/dialogue annotator (CoreNLP)",
 ]
 
 

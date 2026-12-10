@@ -206,11 +206,9 @@ GUI_util.GUI_top(config_input_output_numeric_options, config_filename, IO_setup_
 pydict = {}
 # "Document converter (csv --> txt)" is not offered: file_converter_util's csv converter is unfinished (#1768)
 pydict["Document converter (docx --> txt)"] = ["file_converter_util.docx_converter"]
-pydict["Document converter (pdf --> txt) (via pdfminer)"] = ["file_converter_util.pdf_converter"]
-pydict["Document converter (pdf --> txt) (SCANNED pdf, via pytesseract OCR)"] = [
-    "file_converter_util.pdf_OCR_converter"
-]
-pydict["Document converter (pdf --> docx) (text & images via pdfminer & pypdf)"] = [
+pydict["Document converter (pdf --> txt) (pdfminer)"] = ["file_converter_util.pdf_converter"]
+pydict["Document converter (scanned pdf --> txt) (OCR with pytesseract)"] = ["file_converter_util.pdf_OCR_converter"]
+pydict["Document converter (pdf --> docx) (text & images; pdfminer, pypdf)"] = [
     "file_converter_util.pdf_to_docx_converter"
 ]
 pydict["Document converter (rtf --> txt)"] = ["file_converter_util.rtf_converter"]
@@ -219,8 +217,8 @@ pydict["Check end-of-line typesetting hyphenation"] = ["file_cleaner_util.check_
 pydict["Check empty file"] = ["file_checker_util.check_empty_file"]
 pydict["Check sentence length (extracting sentences)"] = ["statistics_txt_util.compute_sentence_length"]
 pydict["Language detector"] = ["file_spell_checker_util.language_detection"]
-pydict["Predict encoding (via chardet)"] = ["file_checker_util.predict_encoding"]
-pydict["Spelling checker/Unusual words (via nltk)"] = ["file_spell_checker_util.nltk_unusual_words"]
+pydict["Predict encoding (chardet)"] = ["file_checker_util.predict_encoding"]
+pydict["Unusual words (NLTK)"] = ["file_spell_checker_util.nltk_unusual_words"]
 pydict["Spelling checker (via SpellChecker)"] = ["file_spell_checker_util.check_for_typo"]
 pydict["Change to ASCII non-ASCII apostrophes & quotes and % to percent"] = ["file_cleaner_util.convert_2_ASCII"]
 pydict["Remove blank lines from text file(s)"] = ["file_cleaner_util.remove_blank_lines"]
@@ -231,8 +229,8 @@ pydict["Remove end-of-line typesetting hyphenation and join split parts"] = [
     "file_cleaner_util.remove_typeseting_hyphenation"
 ]
 pydict["Remove all end-of-line hard carriage returns"] = ["file_cleaner_util.remove_hard_carriage_returns"]
-pydict["Find & Replace string"] = ["file_cleaner_util.find_replace_string"]
-pydict["Find & Replace string (via csv file)"] = ["file_spell_checker_util.spelling_checker_cleaner"]
+pydict["Find & replace strings"] = ["file_cleaner_util.find_replace_string"]
+pydict["Find & replace strings (from a csv file)"] = ["file_spell_checker_util.spelling_checker_cleaner"]
 pydict["Separate titles from documents (newspaper articles)"] = ["file_cleaner_util.newspaper_titles"]
 pydict["Add missing blank after punctuation (e.g., blank between wrongly joined sentences)"] = [
     "file_cleaner_util.add_missing_blank_after_punctuation"
@@ -296,8 +294,8 @@ MENUS = (
             "Check empty file",
             "Check sentence length (extracting sentences)",
             "Language detector",
-            "Predict encoding (via chardet)",
-            "Spelling checker/Unusual words (via nltk)",
+            "Predict encoding (chardet)",
+            "Unusual words (NLTK)",
         ],
     ),
     (
@@ -306,9 +304,9 @@ MENUS = (
         convert_tools_var,
         [
             "Document converter (docx --> txt)",
-            "Document converter (pdf --> txt) (via pdfminer)",
-            "Document converter (pdf --> txt) (SCANNED pdf, via pytesseract OCR)",
-            "Document converter (pdf --> docx) (text & images via pdfminer & pypdf)",
+            "Document converter (pdf --> txt) (pdfminer)",
+            "Document converter (scanned pdf --> txt) (OCR with pytesseract)",
+            "Document converter (pdf --> docx) (text & images; pdfminer, pypdf)",
             "Document converter (rtf --> txt)",
         ],
     ),
@@ -318,8 +316,8 @@ MENUS = (
         clean_tools_var,
         [
             "Change to ASCII non-ASCII apostrophes & quotes and % to percent",
-            "Find & Replace string",
-            "Find & Replace string (via csv file)",
+            "Find & replace strings",
+            "Find & replace strings (from a csv file)",
             "Remove blank lines from text file(s)",
             "Remove all end-of-line hard carriage returns",
             "Remove end-of-line typesetting hyphenation and join split parts",
@@ -358,7 +356,7 @@ selectedCsvFile = pack(theme.file_field(csv_row, selectedCsvFile_var), 0)
 selectedCsvFile.config(state="disabled")
 place_row(csv_row, "csv", GUI_IO_util.labels_x_indented_coordinate)
 GUI_IO_util.show_when(
-    lambda: clean_tools_var.get() == "Find & Replace string (via csv file)",
+    lambda: clean_tools_var.get() == "Find & replace strings (from a csv file)",
     [clean_tools_var],
     dictionary_button,
     selectedCsvFile,

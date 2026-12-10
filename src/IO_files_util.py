@@ -1757,7 +1757,7 @@ def get_corpus_CoNLL_csv(
     fileType=(("csv files", "*.csv"),),
     set_inputFilename=True,
 ):
-    """'Select INPUT CSV file' button handler shared by the CoNLL-cluster GUIs (nominalization, SRL,
+    """'Select INPUT csv file' button handler shared by the CoNLL-cluster GUIs (nominalization, SRL,
     CoNLL Table Analyzer, semantic/syntactic analysis). Offers the CoNLL tables discovered for the current
     corpus (CoNLL_util.choose_corpus_CoNLL); else browses. Rejects an empty csv. Stores the choice in
     target_var (and GUI_util.inputFilename when set_inputFilename). Returns the chosen path ('' if none)."""
@@ -1796,7 +1796,7 @@ def pick_corpus_csv(
     path_filter=None,
     validator=None,
 ):
-    """Discovery-driven 'Select INPUT CSV file' picker for the general-csv GUIs (statistics on csv, DB_SQL):
+    """Discovery-driven 'Select INPUT csv file' picker for the general-csv GUIs (statistics on csv, DB_SQL):
     list the csv files found for the current corpus (CoNLL_util.find_corpus_csv, newest first) with a Browse
     fallback -- instead of dumping the user in the src folder. Returns the chosen path, or '' if the user
     cancelled. Side-effect-free (the caller stores it and checks emptiness), so each GUI keeps its own var

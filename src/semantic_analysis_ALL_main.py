@@ -82,7 +82,7 @@ TOOLS = [
         "semantic_aggregation_main.py",
         "Zoom up to categories, or down to their words",
     ),
-    ("srl", "Semantic role labelling", "SRL_main.py", "Who did what to whom, when and where"),
+    ("srl", "Semantic role labeling", "SRL_main.py", "Who did what to whom, when and where"),
     ("topics", "Topic modeling", "topic_modeling_main.py", "The topics of a corpus, with MALLET or Gensim"),
     ("kg", "Knowledge graphs", "knowledge_graphs_main.py", "Annotate words with DBpedia or YAGO classes"),
 ]
