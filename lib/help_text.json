@@ -871,5 +871,29 @@
    "Number of words: into files of at most that many words, each ending at a sentence's end. Beginning, middle and end sentences: extract the first and last K sentences and K from the middle. Table of contents (TOC): at each title listed in a TOC txt file. Word(s): at each occurrence of the comma-separated, case-sensitive word(s), or only the first; lemmatized if you like. Word(s), extracting their sentences: write out every sentence holding one of the words.",
    "Filenames in separators: split back a file merged by the File merger with its filenames saved between separators (<@#The New York Times_11-02-1992_4_1#@>). Blank lines: at each empty line. Lines that start with a number, like a numbered list, optionally followed by the characters you type (. or )). Page references: at each \"pp.\" page reference, as in a list of comments with their pages. Document ID: a csv written by an NLP Suite tool from a corpus, into one csv per document."
   ]
+ },
+ "file_checker_converter_cleaner": {
+  "check": "Check the txt files: utf-8 compliance, end-of-line hyphenation, empty files, sentence length (the sentences extracted), their language, their likely encoding (chardet), or unusual words (nltk). With a folder in INPUT, you are asked whether to check its subfolders too. For spelling by Levenshtein distance, open the Spell checker.",
+  "convert": [
+   "Convert files to txt, the only type the NLP Suite tools read: docx (not doc), rtf, or pdf. The pdfminer converter reads ordinary pdf files, columns too, keeping the text only: images are lost. For a SCANNED pdf (one whose text you cannot select in a pdf reader), the OCR converter reads the letters off each page's picture: slow (seconds a page) and never perfect, so check what it writes. It needs software the installers cannot bundle (pytesseract, pdf2image, Tesseract, poppler): the script names whatever is missing and how to install it (TIPS file 'pdf converters (including OCR)').",
+   "pdf to docx (pdfminer and pypdf) keeps the text and the images in one Word document, in reading order and one column: not the fonts, columns or page layout, and tables become lines of text.",
+   "The converted files go to the OUTPUT folder, in the input's subfolder structure. With a folder in INPUT, you are asked whether to convert its subfolders too."
+  ],
+  "clean": [
+   "Clean the txt files: find and replace exact expressions (several words, no punctuation), typed or listed in a csv file; remove blank lines, hard returns at line ends, end-of-line hyphenation, or everything between two characters (such as []); add a missing blank after punctuation, or a full stop where a paragraph has none; or put newspaper titles in files of their own.",
+   "Of particular importance is the change to ASCII: Word's slanted apostrophes and quotes show as odd characters in a csv file on Windows, and a % sign breaks the Stanford CoreNLP parser, which reads it as the start of an escape. Slanted apostrophes and quotes become straight, and % becomes the word percent."
+  ],
+  "csv": "The csv of replacements for Find & Replace: its first two columns, old string and new string. With none chosen, Run asks for one."
+ },
+ "file_search_byWord": {
+  "other_tools": "Open a related tool: the Spell checker, CoNLL table searches, the N-grams viewer, WordNet or Style analysis. It opens at once, without Run.",
+  "search_options": [
+   "How to match. Case sensitive by default: a search for king finds no King. Partial match finds king in kingdom too; the default, exact match, only king. Lemmatize searches every form, coming out, come out, comes out, came out, via Stanza; the search words are lemmatized too.",
+   "Words are searched within each sentence by default; Search within document finds the words of a collocation anywhere in the same document (-K +K do not apply then)."
+  ],
+  "search_by": "Search the txt files for words you type, or for the values of a csv dictionary file: one entry per line, single words or collocations (coming out, standing in line). The csv written lists each find's document, sentence, the word searched and where in the document it occurs.",
+  "words": "The comma-separated, case-sensitive words or collocations a sentence must contain (coming out, standing in line, boyfriend). -K and +K: the number of words before and after each find to extract with it, for context; a wordcloud of them is made with the default settings (100 words at most, no stopwords or punctuation).",
+  "words_options": "Extract -K +K sentences: the K sentences (not words) before and after each find, written as txt files, with those holding and not holding the words, and their wordclouds. Words must co-occur: find the listed words only together, in the same sentence or document. Create a subcorpus: copy the files that hold the words into a subcorpus_search folder inside the input folder.",
+  "dictionary": "The csv dictionary to search by: one value per line, single words or collocations."
  }
 }

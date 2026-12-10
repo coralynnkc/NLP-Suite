@@ -131,7 +131,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
 )  # to be added for full display
 
 
-GUI_label = "Graphical User Interface (GUI) for File Content Checker & File Type Converter & File Content Cleaner"
+GUI_label = "Graphical User Interface (GUI) for File Checker, Converter and Cleaner"
 config_filename = "NLP_default_IO_config.csv"
 
 head, scriptName = os.path.split(os.path.basename(__file__))
@@ -205,18 +205,33 @@ pydict["Add full stop (.) at the end of paragraphs without end-of-paragraph punc
 # pydict["Vowel words"] = ["style_analysis_main.Vowel words"]
 
 # what the three menus show until an option is picked; it reads as nothing chosen (they were blank, UI review 7 Dec)
-CHOOSE = "Choose\u2026"
+P = GUI_IO_util.tool_parent(window)
+
+
+def place_row(row, key, x=GUI_IO_util.labels_x_coordinate):
+    global y_multiplier_integer
+    y_multiplier_integer = GUI_IO_util.placeWidget(
+        window, x, y_multiplier_integer, row, row_help=GUI_IO_util.help_text("file_checker_converter_cleaner", key)
+    )
+    return row
+
+
+def pack(widget, gap=16):
+    widget.pack(side="left", padx=(0, gap))
+    return widget
+
+
+CHOOSE = ""  # a menu with nothing picked shows "Choose…" (theme.menu_button's placeholder)
 
 
 def chosen(var):
     """The option picked in a menu, or "" for none."""
-    return "" if var.get() == CHOOSE else var.get()
+    return var.get()
 
 
 check_tools_var = tk.StringVar()
 convert_tools_var = tk.StringVar()
 clean_tools_var = tk.StringVar()
-bydictionary_value_var = tk.IntVar()
 selectedCsvFile_var = tk.StringVar()
 
 
@@ -229,183 +244,85 @@ def clear(e):
 
 window.bind("<Escape>", clear)
 
-
-# setup GUI widgets
-# CHECK ________________________________________________________
-
-# check_files_lb = tk.Label(window, text='Check files',font=("Courier", 12, "bold"))
-# y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.labels_x_coordinate,y_multiplier_integer,check_files_lb)
-
-check_tools_var.set(CHOOSE)
-check_lb = tk.Label(window, text="Check Files")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, check_lb, True
+# "Spelling checker (via SpellChecker)" is not offered: run() only said to use the Spell checker for it
+MENUS = (
+    (
+        "check",
+        "Check",
+        check_tools_var,
+        [
+            "Check utf-8 encoding compliance",
+            "Check end-of-line typesetting hyphenation",
+            "Check empty file",
+            "Check sentence length (extracting sentences)",
+            "Language detector",
+            "Predict encoding (via chardet)",
+            "Spelling checker/Unusual words (via nltk)",
+        ],
+    ),
+    (
+        "convert",
+        "Convert",
+        convert_tools_var,
+        [
+            "Document converter (docx --> txt)",
+            "Document converter (pdf --> txt) (via pdfminer)",
+            "Document converter (pdf --> txt) (SCANNED pdf, via pytesseract OCR)",
+            "Document converter (pdf --> docx) (text & images via pdfminer & pypdf)",
+            "Document converter (rtf --> txt)",
+        ],
+    ),
+    (
+        "clean",
+        "Clean",
+        clean_tools_var,
+        [
+            "Change to ASCII non-ASCII apostrophes & quotes and % to percent",
+            "Find & Replace string",
+            "Find & Replace string (via csv file)",
+            "Remove blank lines from text file(s)",
+            "Remove all end-of-line hard carriage returns",
+            "Remove end-of-line typesetting hyphenation and join split parts",
+            "Remove all characters between a set of characters (e.g., []) from text file(s)",
+            "Add missing blank after punctuation (e.g., blank between wrongly joined sentences)",
+            "Add full stop (.) at the end of paragraphs without end-of-paragraph punctuation",
+            "Separate titles from documents (newspaper articles)",
+        ],
+    ),
 )
-check_menu = tk.OptionMenu(
-    window,
-    check_tools_var,
-    "Check utf-8 encoding compliance",
-    "Check end-of-line typesetting hyphenation",
-    "Check empty file",
-    "Check sentence length (extracting sentences)",
-    "Language detector",
-    "Predict encoding (via chardet)",
-    "Spelling checker/Unusual words (via nltk)",
-    "Spelling checker (via SpellChecker)",
-)
-# 'Vocabulary richness (Yule\'s K)',
-# 'Short words',
-# 'Vowel words')
+label_width = max(int(theme.font(13).measure(title)) for _key, title, _var, _values in MENUS) + 6
+for key, title, var, values in MENUS:
+    var.set(CHOOSE)
+    row = theme.row_frame(P)
+    pack(theme.label(row, title), 10).configure(width=label_width, anchor="w")
+    pack(theme.menu_button(row, values, var, placeholder="Choose…"), 0)
+    place_row(row, key)
 
-check_menu.configure(width=GUI_IO_util.widget_width_long)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.IO_configuration_menu, y_multiplier_integer, check_menu
-)
-
-# setup GUI widgets
-# CONVERT ________________________________________________________
-
-# convert_files_lb = tk.Label(window, text='Convert files',font=("Courier", 12, "bold"))
-# y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.labels_x_coordinate,y_multiplier_integer,convert_files_lb)
-
-convert_tools_var.set(CHOOSE)
-convert_lb = tk.Label(window, text="Convert Files")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, convert_lb, True
-)
-convert_menu = tk.OptionMenu(
-    window,
-    convert_tools_var,
-    "Document converter (docx --> txt)",
-    "Document converter (pdf --> txt) (via pdfminer)",
-    "Document converter (pdf --> txt) (SCANNED pdf, via pytesseract OCR)",
-    "Document converter (pdf --> docx) (text & images via pdfminer & pypdf)",
-    "Document converter (rtf --> txt)",
-)
-
-convert_menu.configure(width=GUI_IO_util.widget_width_long)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.IO_configuration_menu, y_multiplier_integer, convert_menu
-)
-
-clean_tools_var.set(CHOOSE)
-clean_lb = tk.Label(window, text="Clean Files")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, clean_lb, True
-)
-clean_menu = tk.OptionMenu(
-    window,
-    clean_tools_var,
-    "Change to ASCII non-ASCII apostrophes & quotes and % to percent",
-    "Find & Replace string",
-    "Find & Replace string (via csv file)",
-    "Remove blank lines from text file(s)",
-    "Remove all end-of-line hard carriage returns",
-    "Remove end-of-line typesetting hyphenation and join split parts",
-    "Remove all characters between a set of characters (e.g., []) from text file(s)",
-    "Add missing blank after punctuation (e.g., blank between wrongly joined sentences)",
-    "Add full stop (.) at the end of paragraphs without end-of-paragraph punctuation",
-    "Separate titles from documents (newspaper articles)",
-)
-
-clean_menu.configure(width=GUI_IO_util.widget_width_long)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.IO_configuration_menu, y_multiplier_integer, clean_menu
-)
-
-bydictionary_value_var.set(0)
-bydictionary_value_checkbox = tk.Checkbutton(
-    window,
-    state="disabled",
-    text="Replace strings in input file(s) via a csv file containg two columns: old string, new string.",
-    variable=bydictionary_value_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-# the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info
-# the two x-coordinate and x-coordinate_hover_over must have the same values
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_indented_coordinate,
-    y_multiplier_integer,
-    bydictionary_value_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Tick the checkbox to clean txt files by replacing strings via a csv file containg two columns: old string, new string..\nOnly the first two columns will be considered; any other colum will be ignored.",
-)
-
-dictionary_button = tk.Button(
-    window,
-    width=20,
-    text="Select csv file",
-    command=lambda: get_dictionary_file(window, "Select INPUT string replace file", [("csv files", "*.csv")]),
-)
-# the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info
-# the two x-coordinate and x-coordinate_hover_over must have the same values
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_indented_coordinate,
-    y_multiplier_integer,
-    dictionary_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Click to select the csv file to be used to replace strings in your corpus.",
-)
+# the csv of Find & Replace via csv file, shown when that option is picked (a tick before, always greyed)
+csv_row = theme.row_frame(P)
 
 
-def get_dictionary_file(window, title, fileType):
-    initialFolder = os.path.dirname(os.path.abspath(__file__))
-    filePath = tk.filedialog.askopenfilename(title=title, initialdir=initialFolder, filetypes=fileType)
-    if len(filePath) > 0:
-        # always disabled; user cannot tinker with the selection
-        # selectedCsvFile.config(state='disabled')
+def get_dictionary_file():
+    from tkinter import filedialog
+
+    initialFolder = os.path.dirname(selectedCsvFile_var.get()) or os.path.dirname(os.path.abspath(__file__))
+    filePath = filedialog.askopenfilename(
+        title="Select INPUT string replace file", initialdir=initialFolder, filetypes=[("csv files", "*.csv")]
+    )
+    if filePath:
         selectedCsvFile_var.set(filePath)
 
 
-# setup a button to open Windows Explorer on the selected input directory
-# current_y_multiplier_integer=y_multiplier_integer-1
-openInputFile_button = theme.open_button(
-    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, selectedCsvFile_var.get())
+dictionary_button = pack(theme.button(csv_row, "Select csv file", get_dictionary_file), 10)
+selectedCsvFile = pack(theme.file_field(csv_row, selectedCsvFile_var), 0)
+selectedCsvFile.config(state="disabled")
+place_row(csv_row, "csv", GUI_IO_util.labels_x_indented_coordinate)
+GUI_IO_util.show_when(
+    lambda: clean_tools_var.get() == "Find & Replace string (via csv file)",
+    [clean_tools_var],
+    dictionary_button,
+    selectedCsvFile,
 )
-# the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info
-# the two x-coordinate and x-coordinate_hover_over must have the same values
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.file_search_byWord_openInputFile_button_pos,
-    y_multiplier_integer,
-    openInputFile_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.file_search_byWord_openInputFile_button_pos,
-    "Open selected string-replace csv file",
-)
-
-selectedCsvFile = theme.file_field(GUI_IO_util.tool_parent(window), selectedCsvFile_var)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.file_search_byWord_selectedCsvFile_pos, y_multiplier_integer, selectedCsvFile
-)
-
-
-def activate_all_options(*args):
-    global menu_option
-    check_menu.configure(state="normal")
-    convert_menu.configure(state="normal")
-    clean_menu.configure(state="normal")
-
-
-activate_all_options()
 
 
 def getScript(script):
@@ -415,15 +332,9 @@ def getScript(script):
     if script == "":
         return
     menu_option = script
-
-    # There are TWO values in the dictionary:
-    # 1. KEY the label displayed in any of the menus (the key to be used)
-    # val[0] the name of the python script (to be passed to NLP.py) LEAVE BLANK IF OPTION NOT AVAILABLE
-
     try:
         val = pydict[script]
     except Exception:
-        # entry not in dic; programming error; must be added!
         mb.showwarning(
             title="Warning",
             message="The selected option "
@@ -431,20 +342,36 @@ def getScript(script):
             + " was not found in the list of options of this GUI.\n\nPlease, inform the NLP Suite developers of the problem.\n\nSorry!",
         )
         return
-    # name of the python script
     if val[0] == "":
         mb.showwarning(title="Warning", message="The selected option " + script + " is not available yet.\n\nSorry!")
         return
     script_to_run, function_to_run = val[0].split(".", 1)
 
-    activate_all_options()
+
+def picked(var):
+    """One option runs: a pick in one menu clears the other two (they kept showing theirs, though only the last
+    pick ran), then names the function to run."""
+    if not var.get():
+        return
+    for _key, _title, other, _values in MENUS:
+        if other is not var and other.get():
+            other.set(CHOOSE)
+    getScript(var.get())
 
 
-check_tools_var.trace_add("write", lambda x, y, z: getScript(chosen(check_tools_var)))
-convert_tools_var.trace_add("write", lambda x, y, z: getScript(chosen(convert_tools_var)))
-clean_tools_var.trace_add("write", lambda x, y, z: getScript(chosen(clean_tools_var)))
+for _key, _title, var, _values in MENUS:
+    var.trace_add("write", lambda *args, v=var: picked(v))
 
-activate_all_options()
+
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement): the "No options have been selected" popup of old."""
+    if not any(var.get() for _key, _title, var, _values in MENUS):
+        return "Choose an option"
+    return ""
+
+
+GUI_util.run_requirement = run_reason
+
 
 videos_lookup = {"No videos available": ""}
 videos_options = "No videos available"
@@ -481,79 +408,13 @@ TIPS_options = (
 )
 
 
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_anyFile
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_anyData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, using the dropdown menu, select one of the options available for checking txt files.\n\nWhen a directory is selected as the input option, all files in a directory and its subdirectories can be checked. The script will ask users whether they want to check files in subdirectories.\n   When a file is selected in input, it must be of the type (e.g., pdf) required by the converter (e.g., pdf converter)."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, using the dropdown menu, select one of the options available for converting the file type:\n\n   csv to txt;\n   docx (NOT doc) to txt;\n   pdf to txt, for an ordinary pdf;\n   pdf to txt, for a SCANNED pdf (OCR);\n   pdf to docx;\n   rtf to txt.\n\nTXT is the only file type the NLP Suite tools can process. Use a 'to txt' converter when you want to analyze your documents.\n\npdf to txt (via the pdfminer package) can also convert column-based pdf files. It extracts the TEXT ONLY: any image embedded in your pdf files is LOST.\n\npdf to txt (via pytesseract OCR) is for SCANNED pdf files, i.e., pdf files that contain no text but only a picture of each page (if you cannot select the text in a pdf reader, the pdf is scanned). OCR reads the letters out of that picture.\n   OCR is SLOW (a few seconds per page) and never perfect: ALWAYS check the output. For an ordinary pdf use the pdfminer option, which is exact and far faster.\n   Unlike every other converter, OCR needs software the NLP Suite installers cannot bundle: the pytesseract and pdf2image Python modules AND the Tesseract and poppler programs. The script checks all four and names whatever is missing, with the command to install it. See the TIPS file 'pdf converters (including OCR)'.\n\npdf to docx (via the pdfminer and pypdf packages) keeps BOTH the text and the images of your pdf files in a single Word document, which is what you want when you need to preserve the whole document rather than analyze its text.\n   The docx output is a REFLOW of the pdf and NOT a photographic copy: you get the original text and images in reading order, in a single column, but NOT the original fonts, columns and page layout. Tables are converted as lines of text and not as Word tables.\n   This option needs the Python module pypdf. If it is not installed in your NLP environment, the script will tell you the pip command to install it.\n\nMAKE SURE TO OCR THE PDF DOCUMENT(S) BEFORE CONVERTING FOR BETTER QUALITY RESULTS. A scanned pdf (i.e., a pdf that is only a picture of a page) contains no text to extract.\n\nIn INPUT, when a directory is selected, all files in a directory and its subdirectories can be converted. The script will ask users whether they want to convert files in subdirectories.\n\nIn OUTPUT, the converted file(s) will be placed in the OUTPUT directory you selected, in the same subdirectory structure as the input file(s)."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, using the dropdown menu, select one of the options available for cleaning a text file:\n\n   find & replace, via a single expression or a set of expressions in a csv file (will replace EXACT expressions - even multiple words but cannot include punctuation);\n   removing blank lines;\n   removing titles in documents (e.g., newspaper articles) and putting them in separate documents (titles and body text).\n\nOf particular IMPORTANTCE is the function that converts non-ASCII apostrophes and quotes and the % symbol.\n   The Windows Word non-ASCII slanted apostrophes and quotes will NOT break any NLP Suite code but will display as weird characters in a csv file (in a Windows machine; not on Mac).\n   The presence in your corpus of % signs is more fatal and will break the Stanford CoreNLP parser since % is interpreted as the start of a special escaped sequence.\n   Slanted apostrophes and quotes will be converted to straight apostrophes and quotes.\n   % signs will be converted to the word 'percent'."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to search input txt file(s) using the values contained in a csv dictionary file.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click to select a csv file containing a list of values to be used as a dictionary for searching the input file(s).\n\nEntries in the file, one per line, can be single words or collocations, i.e., combinations of words such as 'coming out,' 'standing in line'.\n\nThe little square button to the right will allow you to open the selected csv file.\n\nThe csv filename will be displayed in the entry widget to the right.",
-    )
-
-    # last, as the output row is: before the dictionary rows it put each of their ⓘ one row up
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, increment)
-
 # change the value of the readMe_message
 readMe_message = "This Python 3 script can check the CONTENT of txt files for\n  utf-8 compliace;\n  spelling.\n\nThe script can also convert a file type from\n  csv to txt;\n  docx to txt;\n  pdf to txt;\n  pdf to docx;\n  rtf to txt.\nThe txt type is the only file type NLP tools can process.\n\nThe pdf to txt converter extracts the TEXT ONLY and any image embedded in the pdf file is lost. The pdf to docx converter keeps BOTH the text and the images in a single Word document, reflowed in reading order in a single column (it does not reproduce the original fonts, columns and page layout).\n\nIn INPUT the script can take either a single txt file or a directory, processing all txt fles in the directory.\n   When a file converter algorithm is used, the input file must be of the type (e.g., pdf) required by the converter used (e.g., pdf converter). When a directory is used foor input, the converter will process only the files of a selected type."
-readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
-# the file fields have their own ↗ (1.6.58)
-GUI_IO_util.hide(openInputFile_button)
+
+
+def readMe_command():
+    GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+
 
 GUI_util.GUI_bottom(
     config_filename,

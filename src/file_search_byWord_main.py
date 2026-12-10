@@ -36,13 +36,12 @@ def run():
     openOutputFiles = GUI_util.open_csv_output_checkbox.get()
     chartPackage = GUI_util.charts_package_options_widget.get()
     dataTransformation = GUI_util.data_transformation_options_widget.get()
-    search_options = search_options_menu_var.get()
     search_by_dictionary = search_by_dictionary_var.get()
     selectedCsvFile = selectedCsvFile_var.get()
     search_by_keyword = search_by_keyword_var.get()
     search_keyword_values = keyword_value_var.get()
-    minus_K_words_sentences_var = globals()["minus_K_words_sentences_var"].get()
-    plus_K_words_sentences_var = globals()["plus_K_words_sentences_var"].get()
+    minus_K_words_sentences_var = whole_number(globals()["minus_K_words_sentences_var"])
+    plus_K_words_sentences_var = whole_number(globals()["plus_K_words_sentences_var"])
     extract_sentences_var = globals()["extract_sentences_var"].get()
     coOccurring_keywords_var = globals()["coOccurring_keywords_var"].get()
     create_subcorpus_var = globals()["create_subcorpus_var"].get()  # ,
@@ -58,16 +57,6 @@ def run():
             message="No search options have been selected.\n\nPlease, select a search option and try again.",
         )
         return
-
-    if search_options_menu_var.get() != "" and search_options_menu_var.get() not in str(search_options_list):
-        result = mb.askyesno(
-            title="Warning",
-            message="There is a search value '"
-            + str(search_options_menu_var.get())
-            + "' that has not been added (using the + button) to the csv file fields to be processed.\n\nAre you sure you want to continue?",
-        )
-        if result == False:  # No
-            return
 
     # if extra_GUIs_var.get():
     #     if 'CoNLL' in extra_GUIs_menu_var.get():
@@ -246,519 +235,214 @@ outputDir = GUI_util.output_dir_path
 
 GUI_util.GUI_top(config_input_output_numeric_options, config_filename, IO_setup_display_brief, scriptName)
 
+P = GUI_IO_util.tool_parent(window)
+
+
+def place_row(row, key, x=GUI_IO_util.labels_x_coordinate):
+    global y_multiplier_integer
+    y_multiplier_integer = GUI_IO_util.placeWidget(
+        window, x, y_multiplier_integer, row, row_help=GUI_IO_util.help_text("file_search_byWord", key)
+    )
+    return row
+
+
+def pack(widget, gap=16):
+    widget.pack(side="left", padx=(0, gap))
+    return widget
+
+
 language_list = []
 
 extra_GUIs_var = tk.IntVar()
 extra_GUIs_menu_var = tk.StringVar()
-search_options_menu_var = tk.StringVar()
 search_by_dictionary_var = tk.IntVar()
 selectedCsvFile_var = tk.StringVar()
 search_by_keyword_var = tk.IntVar()
 keyword_value_var = tk.StringVar()
-search_options_list = []
-extract_sentences_var = tk.IntVar()
-extract_sentences_search_words_var = tk.StringVar()
-minus_K_sentences_var = tk.IntVar()
-plus_K_sentences_var = tk.IntVar()
-extract_words_var = tk.IntVar()
-extract_words_search_words_var = tk.StringVar()
+search_options_list = ["Case sensitive (default)", "Search within sentence (default)", "Exact match (default)"]
 minus_K_words_sentences_var = tk.IntVar()
 plus_K_words_sentences_var = tk.IntVar()
-selectedFile_var = tk.StringVar()
+extract_sentences_var = tk.IntVar()
+coOccurring_keywords_var = tk.IntVar()
+create_subcorpus_var = tk.IntVar()
+search_by_var = tk.StringVar()
+within_document_var = tk.IntVar()  # "Search within document" ticked in the options menu: -K +K do not apply
+
+OTHER_TOOLS = {
+    "Spell checker": "file_spell_checker_main.py",
+    "CoNLL table searches": "CoNLL_table_analyzer_main.py",
+    "N-grams_Co-Occurrences searches & VIEWER": "NGrams_CoOccurrences_main.py",
+    "Wordnet searches": "semantic_aggregation_main.py",
+    "Style analysis": "style_analysis_main.py",
+}
 
 
-def clear(e):
-    GUI_util.clear("Escape")
-    search_options_list.clear()
-    extra_GUIs_var.set(0)
-    extra_GUIs_menu_var.set("")
-    search_options_menu_var.set("Case sensitive (default)")
-    keyword_value_var.set("")
-    extract_sentences_search_words_var.set("")
-    selectedCsvFile_var.set("")
-    activate_all_options()
+def open_GUI(*args):
+    script = OTHER_TOOLS.get(extra_GUIs_menu_var.get())
+    if extra_GUIs_var.get() and script:
+        run_script_util.run_script(script)
 
-
-window.bind("<Escape>", clear)
-
-
-# setup GUI widgets
 
 extra_GUIs_var.set(0)
 extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
     y_multiplier_integer,
-    [
-        "Spell checker",
-        "CoNLL table searches",
-        "N-grams_Co-Occurrences searches & VIEWER",
-        "Wordnet searches",
-        "Style analysis",
-    ],
+    list(OTHER_TOOLS),
     extra_GUIs_menu_var,
     extra_GUIs_var,
-    text_info="Select other related types of analysis you wish to perform"
-    "\nThe selected GUI will open without having to press RUN",
+    text_info=GUI_IO_util.help_text("file_search_byWord", "other_tools"),
 )
-
-
-def open_GUI(*args):
-    if not (extra_GUIs_var.get()):
-        return
-    if extra_GUIs_var.get():
-        if "Spell" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("file_spell_checker_main.py")
-        if "CoNLL" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("CoNLL_table_analyzer_main.py")
-        if "Style" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("style_analysis_main.py")
-        if "searches & VIEWER" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("NGrams_CoOccurrences_main.py")
-        if "Wordnet" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("semantic_aggregation_main.py")
-
-
 extra_GUIs_menu_var.trace_add("write", open_GUI)
 
-search_options_menu_var.set("Case sensitive (default)")
-search_options_menu_lb = tk.Label(window, text="Search options")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, search_options_menu_lb, True
+# a menu of ticks in place of a menu, +, Reset and Show (1.6.58), as in the N-grams viewer
+DEFAULT_OPTIONS = ["Case sensitive (default)", "Search within sentence (default)", "Exact match (default)"]
+options_row = theme.row_frame(P)
+pack(theme.label(options_row, "Search options"), 10)
+search_options_menu = pack(
+    theme.tick_menu(
+        options_row,
+        ["Case insensitive", "Lemmatize", "Partial match", "Search within document"],
+        search_options_list,
+        switches={
+            "Case insensitive": "Case sensitive (default)",
+            "Partial match": "Exact match (default)",
+            "Search within document": "Search within sentence (default)",
+        },
+        defaults=DEFAULT_OPTIONS,
+        empty="Defaults",
+        command=lambda *args: within_document_var.set(int("Search within document" in search_options_list)),
+    ),
+    0,
+)
+place_row(options_row, "search_options")
+
+# by word(s) or by a dictionary's values: one menu in place of two ticks that excluded each other; it sets the
+# tick variables run() and the tool sweep's recipes read
+SEARCH_BY = {"Word(s)": search_by_keyword_var, "A dictionary's values (csv file)": search_by_dictionary_var}
+
+
+def search_by_chosen(*args):
+    for label, variable in SEARCH_BY.items():
+        variable.set(1 if search_by_var.get() == label else 0)
+
+
+search_by_row = theme.row_frame(P)
+pack(theme.label(search_by_row, "Search by"), 10)
+pack(theme.menu_button(search_by_row, list(SEARCH_BY), search_by_var, placeholder="Choose"), 0)
+place_row(search_by_row, "search_by")
+search_by_var.trace_add("write", search_by_chosen)
+
+
+def by_words():
+    return bool(search_by_keyword_var.get())
+
+
+words_row = theme.row_frame(P)
+keyword_value_var.set("")
+keyword_value = pack(theme.text_field(words_row, keyword_value_var, 36), 16)
+minus_K_label = pack(theme.label(words_row, "-K words"), 6)
+minus_K_words_entry = pack(theme.stepper(words_row, minus_K_words_sentences_var), 16)
+plus_K_label = pack(theme.label(words_row, "+K words"), 6)
+plus_K_words_entry = pack(theme.stepper(words_row, plus_K_words_sentences_var), 0)
+place_row(words_row, "words", GUI_IO_util.labels_x_indented_coordinate)
+GUI_IO_util.show_when(by_words, [search_by_keyword_var], keyword_value)
+# -K +K apply to searches within sentences only
+GUI_IO_util.show_when(
+    lambda: by_words() and not within_document_var.get(),
+    [search_by_keyword_var, within_document_var],
+    minus_K_label,
+    minus_K_words_entry,
+    plus_K_label,
+    plus_K_words_entry,
 )
 
-search_options_menu = tk.OptionMenu(
-    window,
-    search_options_menu_var,
-    "Case sensitive (default)",
-    "Case insensitive",
-    "Lemmatize",
-    "Exact match (default)",
-    "Partial match",
-    "Search within sentence (default)",
-    "Search within document",
+words_options_row = theme.row_frame(P)
+extract_sentences_checkbox = pack(theme.checkbox(words_options_row, "Extract -K +K sentences", extract_sentences_var))
+coOccurring_keywords_checkbox = pack(theme.checkbox(words_options_row, "Words must co-occur", coOccurring_keywords_var))
+create_subcorpus_checkbox = pack(
+    theme.checkbox(words_options_row, "Create a subcorpus of the files found", create_subcorpus_var), 0
 )
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.IO_configuration_menu, y_multiplier_integer, search_options_menu, True
+place_row(words_options_row, "words_options", GUI_IO_util.labels_x_indented_coordinate)
+GUI_IO_util.show_when(
+    lambda: by_words() and not within_document_var.get(),
+    [search_by_keyword_var, within_document_var],
+    extract_sentences_checkbox,
 )
-
-add_search_button = tk.Button(
-    window,
-    text="+",
-    width=GUI_IO_util.add_button_width,
-    height=1,
-    state="disabled",
-    command=lambda: activate_search_var(),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.file_search_byWord_add_search_button_pos, y_multiplier_integer, add_search_button, True
-)
-
-reset_search_button = tk.Button(
-    window,
-    text="Reset ",
-    width=GUI_IO_util.reset_button_width,
-    height=1,
-    state="disabled",
-    command=lambda: reset_search_options_list(),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.file_search_byWord_reset_search_button_pos, y_multiplier_integer, reset_search_button, True
-)
-
-show_search_button = tk.Button(
-    window,
-    text="Show",
-    width=GUI_IO_util.show_button_width,
-    height=1,
-    state="disabled",
-    command=lambda: show_search_options_list(),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.file_search_byWord_show_search_button_pos, y_multiplier_integer, show_search_button
-)
+GUI_IO_util.show_when(by_words, [search_by_keyword_var], coOccurring_keywords_checkbox, create_subcorpus_checkbox)
 
 
-def reset_search_options_list():
-    search_options_list.clear()
-    activate_default_search_options()
-    search_options_menu.configure(state="normal")
+def get_dictionary_file():
+    from tkinter import filedialog
 
-
-def show_search_options_list():
-    if len(search_options_list) == 0:
-        mb.showwarning(title="Warning", message="There are no currently selected SEARCH options.")
-    else:
-        mb.showwarning(
-            title="Warning",
-            message="The currently selected SEARCH options are:\n\n  "
-            + "\n  ".join(search_options_list)
-            + "\n\nPlease, press the RESET button (or ESCape) to start fresh.",
-        )
-
-
-def activate_search_var():
-    # Disable the + after clicking on it and enable the menu
-    add_search_button.configure(state="disabled")
-    search_options_menu.configure(state="normal")
-
-
-def activate_default_search_options(*args):
-    if "Case sensitive (default)" not in search_options_list:
-        search_options_list.append("Case sensitive (default)")
-    search_options_list.append("Search within sentence (default)")
-    search_options_list.append("Exact match (default)")
-
-
-def activate_search_options(*args):
-    if search_options_menu_var.get() != "":
-        if search_options_menu_var.get() in search_options_list:
-            mb.showwarning(
-                title="Warning",
-                message="The option has already been selected. Selection ignored.\n\nYou can see your current selections by clicking the Show button.",
-            )
-            return
-        # remove the case option, when a different one is selected
-        if "Search within document" in search_options_menu_var.get() and "Search within sentence (default)" in str(
-            search_options_list
-        ):
-            search_options_list.remove("Search within sentence (default)")
-            extract_sentences_checkbox.configure(state="disabled")
-        if "Search within sentence (default)" in search_options_menu_var.get() and "Search within document" in str(
-            search_options_list
-        ):
-            search_options_list.remove("Search within document")
-            extract_sentences_checkbox.configure(state="normal")
-        if "insensitive" in search_options_menu_var.get() and "sensitive" in str(search_options_list):
-            search_options_list.remove("Case sensitive (default)")
-        if "sensitive" in search_options_menu_var.get() and "insensitive" in str(search_options_list):
-            search_options_list.remove("Case insensitive")
-        if "Partial match" in search_options_menu_var.get() and "Exact match" in str(search_options_list):
-            search_options_list.remove("Exact match (default)")
-        if "Exact match (default)" in search_options_menu_var.get() and "Partial match" in str(search_options_list):
-            search_options_list.remove("Partial match")
-        if search_options_menu_var.get() not in search_options_list:
-            search_options_list.append(search_options_menu_var.get())
-        # search_options_menu.configure(state="disabled")
-        add_search_button.configure(state="normal")
-        reset_search_button.configure(state="normal")
-        show_search_button.configure(state="normal")
-
-        if "Search within document" in search_options_list:
-            minus_K_words_sentences_var.set(0)
-            plus_K_words_sentences_var.set(0)
-            minus_K_words_entry.configure(state="disabled")
-            plus_K_words_entry.configure(state="disabled")
-        elif "Search within sentence (default)" in search_options_list and search_by_keyword_var.get():
-            minus_K_words_entry.configure(state="normal")
-            plus_K_words_entry.configure(state="normal")
-    else:
-        add_search_button.configure(state="disabled")
-        reset_search_button.configure(state="disabled")
-        show_search_button.configure(state="disabled")
-        # for now... always disabled
-        # search_options_menu.configure(state="disabled")
-        search_options_menu.configure(state="normal")
-
-
-search_options_menu_var.trace_add("write", activate_search_options)
-
-activate_search_options()
-
-search_by_dictionary_var.set(0)
-search_by_dictionary_checkbox = tk.Checkbutton(
-    window,
-    text="Search corpus by dictionary value",
-    variable=search_by_dictionary_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, search_by_dictionary_checkbox
-)
-
-dictionary_button = tk.Button(
-    window,
-    width=20,
-    text="Select dictionary file",
-    command=lambda: get_dictionary_file(window, "Select INPUT dictionary file", [("dictionary files", "*.csv")]),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, dictionary_button, True
-)
-
-
-def get_dictionary_file(window, title, fileType):
-    initialFolder = os.path.dirname(os.path.abspath(__file__))
-    filePath = tk.filedialog.askopenfilename(title=title, initialdir=initialFolder, filetypes=fileType)
-    if len(filePath) > 0:
-        # always disabled; user cannot tinker with the selection
-        # selectedCsvFile.config(state='disabled')
+    initialFolder = os.path.dirname(selectedCsvFile_var.get()) or os.path.dirname(os.path.abspath(__file__))
+    filePath = filedialog.askopenfilename(
+        title="Select INPUT dictionary file", initialdir=initialFolder, filetypes=[("dictionary files", "*.csv")]
+    )
+    if filePath:
         selectedCsvFile_var.set(filePath)
 
 
-# setup a button to open Windows Explorer on the selected input directory
-# current_y_multiplier_integer=y_multiplier_integer-1
-openInputFile_button = theme.open_button(
-    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, selectedCsvFile_var.get())
-)
-# the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info
-# the two x-coordinate and x-coordinate_hover_over must have the same values
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.file_search_byWord_openInputFile_button_pos,
-    y_multiplier_integer,
-    openInputFile_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.file_search_byWord_openInputFile_button_pos,
-    "Open selected csv dictionary file",
-)
-
-selectedCsvFile = theme.file_field(GUI_IO_util.tool_parent(window), selectedCsvFile_var)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.file_search_byWord_selectedCsvFile_pos, y_multiplier_integer, selectedCsvFile
-)
-
-search_by_keyword_var.set(0)
-search_by_keyword_checkbox = tk.Checkbutton(
-    window,
-    text="Search corpus by word(s)",
-    variable=search_by_keyword_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    search_by_keyword_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Tick the checkbox to search for word(s) in your document sentence or document (depending upon your selected option) (e.g, coming out, standing in line, boyfriend).",
-)
-
-keyword_value_var.set("")
-keyword_value = tk.Entry(window, width=GUI_IO_util.file_search_byWord_widget_width, textvariable=keyword_value_var)
-# keyword_value.configure(state="disabled")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.file_search_byWord_extract_sentences_search_words_entry_pos,
-    y_multiplier_integer,
-    keyword_value,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.read_button_x_coordinate,
-    "Enter the comma-separated words/set of words that a document sentence or document (depending upon your selected option) must contain (e.g, coming out, standing in line, boyfriend).\nIn output, a separate record will be produced VERTICALLY for each comma-separated entry.\nUse the Co-ccurrence option (tick the checkbox at the end of the line) to produce records organized HORIZONTALLY, different headers in the output csv file for each search word.",
-)
-
-minus_K_lb = tk.Label(window, text="-K")
-y_multiplier_integer = GUI_IO_util.placeWidget(window, 1050, y_multiplier_integer, minus_K_lb, True)
-
-minus_K_words_sentences_var.set(0)
-minus_K_words_entry = tk.Entry(window, textvariable=minus_K_words_sentences_var)  # extract_sentences_search_words_var)
-minus_K_words_entry.configure(width=3, state="disabled")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    1080,
-    y_multiplier_integer,
-    minus_K_words_entry,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_TIPS_x_coordinate,
-    "Enter the integer number of words (do not enter -) preceding the search word to be extracted, for context, together with the search sentences.\nA wordcloud of the -K +K words will be generated using default wordcloud values (e.g., max words = 100, exclude stopwords & punctuation).\nThe -K +K options apply only to searches within sentences.",
-)
-
-plus_K_lb = tk.Label(window, text="+K")
-y_multiplier_integer = GUI_IO_util.placeWidget(window, 1120, y_multiplier_integer, plus_K_lb, True)
-
-plus_K_words_sentences_var.set(0)
-plus_K_words_entry = tk.Entry(window, textvariable=plus_K_words_sentences_var)  # extract_sentences_search_words_var)
-plus_K_words_entry.configure(width=3, state="disabled")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    1150,
-    y_multiplier_integer,
-    plus_K_words_entry,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_TIPS_x_coordinate,
-    "Enter the integer number of words (do not enter +) following the search word to be extracted, for context, together with the search sentences.\nA wordcloud of the words for the -K +K sentences will be generated using default wordcloud values (e.g., max words = 100, exclude stopwords & punctuation).\nThe -K +K options apply only to searches within sentences.",
-)
-
-extract_sentences_var = tk.IntVar()
-extract_sentences_var.set(0)
-# extract sentences, besides words
-extract_sentences_checkbox = tk.Checkbutton(
-    window,
-    text="Extract -K +K sentences",
-    variable=extract_sentences_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-extract_sentences_checkbox.configure(state="disabled")
-
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate + 30,
-    y_multiplier_integer,
-    extract_sentences_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_TIPS_x_coordinate,
-    "Tick the checkbox if you want to extract all -K +K SENTENCES (not words) occurring BEFORE and AFTER each found search word.\nSentences containing (and not containing) the search words will be exported as text files for any further processing.\nWordcloud sub-directories will also be created with the appropriate txt and wordcloud files.\nThe option applies only to searches within sentences.",
-)
-
-coOccurring_keywords_var = tk.IntVar()
-coOccurring_keywords_var.set(0)
-# search for ALL keywords in the same document
-coOccurring_keywords_checkbox = tk.Checkbutton(
-    window,
-    text="Words must co-occur",
-    variable=coOccurring_keywords_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-coOccurring_keywords_checkbox.configure(state="disabled")
-
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.open_reminders_x_coordinate,
-    y_multiplier_integer,
-    coOccurring_keywords_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Tick the checkbox if you want to search for the listed comma-separated keywords as CO-OCCURRING in the same sentence or document, depending on the selected search option (within sentence or document).",
-)
-
-create_subcorpus_var = tk.IntVar()
-create_subcorpus_var.set(0)
-# Create subcorpus of files
-create_subcorpus_checkbox = tk.Checkbutton(
-    window,
-    text="Create subcorpus of the files found",
-    variable=create_subcorpus_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-create_subcorpus_checkbox.configure(state="disabled")
-
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.run_button_x_coordinate,
-    y_multiplier_integer,
-    create_subcorpus_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_reminders_x_coordinate,
-    "Tick the checkbox to create a subdirectory for the subcorpus of files containing the search word(s).\nThe subdirectory will be created inside the input files directory with the name 'subcorpus_search'.",
+dictionary_row = theme.row_frame(P)
+dictionary_button = pack(theme.button(dictionary_row, "Select dictionary file", get_dictionary_file), 10)
+selectedCsvFile = pack(theme.file_field(dictionary_row, selectedCsvFile_var), 0)
+selectedCsvFile.config(state="disabled")
+place_row(dictionary_row, "dictionary", GUI_IO_util.labels_x_indented_coordinate)
+GUI_IO_util.show_when(
+    lambda: bool(search_by_dictionary_var.get()), [search_by_dictionary_var], dictionary_button, selectedCsvFile
 )
 
 
-def activate_all_options(*args):
-    search_by_dictionary_checkbox.configure(state="normal")
-    selectedCsvFile.configure(state="disabled")
-    search_by_keyword_checkbox.configure(state="normal")
-
-    selectedCsvFile_var.set("")
-
-    keyword_value.configure(state="disabled")
-    # keyword_value_var.set('')
-    create_subcorpus_checkbox.configure(state="disabled")
-    extract_sentences_checkbox.configure(state="disabled")
-    coOccurring_keywords_checkbox.configure(state="disabled")
-
-    minus_K_words_entry.configure(state="disabled")
-    plus_K_words_entry.configure(state="disabled")
-
-    if extra_GUIs_var.get() == True:
-        search_by_dictionary_checkbox.configure(state="disabled")
-        search_by_keyword_checkbox.configure(state="disabled")
-        extract_sentences_checkbox.configure(state="disabled")
-    elif search_by_dictionary_var.get() == True:
-        dictionary_button.config(state="normal")
-        search_by_keyword_checkbox.configure(state="disabled")
-        keyword_value.configure(state="disabled")
-        keyword_value_var.set("")
-        extract_sentences_checkbox.configure(state="disabled")
-        extract_sentences_search_words_var.set("")
-        minus_K_words_entry.configure(state="disabled")
-        plus_K_words_entry.configure(state="disabled")
-        extract_words_search_words_var.set("")
-        create_subcorpus_checkbox.configure(state="disabled")
-    elif search_by_keyword_var.get() == True:
-        search_by_dictionary_checkbox.configure(state="disabled")
-        dictionary_button.config(state="disabled")
-        selectedCsvFile_var.set("")
-        keyword_value.configure(state="normal")
-        extract_sentences_checkbox.configure(state="normal")
-        coOccurring_keywords_checkbox.configure(state="normal")
-        extract_sentences_search_words_var.set("")
-        if "Search within document" in search_options_list:
-            extract_sentences_var.set(0)
-            extract_sentences_checkbox.configure(state="disabled")
-            minus_K_words_entry.configure(state="disabled")
-            plus_K_words_entry.configure(state="disabled")
-        elif "Search within sentence (default)" in search_options_list:
-            minus_K_words_entry.configure(state="normal")
-            plus_K_words_entry.configure(state="normal")
-        extract_words_search_words_var.set("")
-        extract_sentences_search_words_var.set("")
-        create_subcorpus_checkbox.configure(state="normal")
-    else:
-        keyword_value_var.set("")
-        extract_sentences_search_words_var.set("")
+def untick_hidden(*args):
+    """-K +K and their sentences do not apply within documents: not passed to the search once hidden."""
+    if within_document_var.get() or not search_by_keyword_var.get():
+        extract_sentences_var.set(0)
         minus_K_words_sentences_var.set(0)
         plus_K_words_sentences_var.set(0)
-        extract_sentences_var.set(0)
+    if not search_by_keyword_var.get():
         coOccurring_keywords_var.set(0)
         create_subcorpus_var.set(0)
-    if search_by_keyword_var.get() and "Search within document" in search_options_list:
-        minus_K_words_entry.configure(state="disabled")
-        plus_K_words_entry.configure(state="disabled")
-    elif search_by_keyword_var.get() and "Search within sentence (default)" in search_options_list:
-        minus_K_words_entry.configure(state="normal")
-        plus_K_words_entry.configure(state="normal")
 
 
-activate_all_options()
+within_document_var.trace_add("write", untick_hidden)
+search_by_keyword_var.trace_add("write", untick_hidden)
+
+
+def clear(e):
+    GUI_util.clear("Escape")
+    extra_GUIs_var.set(0)
+    extra_GUIs_menu_var.set("")
+    search_options_list[:] = DEFAULT_OPTIONS
+    search_options_menu.refresh()
+    within_document_var.set(0)
+    search_by_var.set("")
+    keyword_value_var.set("")
+    selectedCsvFile_var.set("")
+
+
+window.bind("<Escape>", clear)
+
+
+def whole_number(variable):
+    """An IntVar's value, or 0 when its field is empty or holds a letter (IntVar.get() raises then)."""
+    try:
+        return variable.get()
+    except tk.TclError:
+        return 0
+
+
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement): the "No search options" popup of old."""
+    if not (search_by_keyword_var.get() or search_by_dictionary_var.get()):
+        return "Choose what to search by"
+    if search_by_keyword_var.get() and not keyword_value_var.get().strip():
+        return "Type the word(s)"
+    if search_by_dictionary_var.get() and not selectedCsvFile_var.get():
+        return "Select the dictionary file"
+    return ""
+
+
+GUI_util.run_requirement = run_reason
+
 
 videos_lookup = {"No videos available": ""}
 videos_options = "No videos available"
@@ -770,83 +454,13 @@ TIPS_lookup = {
 TIPS_options = "English Language Benchmarks", "Things to do with words: Overall view"
 
 
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    clearOptions = "\n\nTo clear a previously selected option for any of the tools, click on the appropriate dropdown menu and press ESCape."
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_anyFile
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_anyData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the 'GUIs available' checkbox if you wish to see and select the range of other available tools suitable for searches and style analysis.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, use the dropdown menu to set up the search criteria. Multiple criteria can be selected by clicking on the + button. Currently selected criteria can be displayed by clicking on the Show button.\n\nWhen running the search as case sensitive, a sentence containing the word 'King' will not be selected in output if you search for 'king')\n\nWhen running the search with the wrd 'king' as Partial match, a sentence containing the word 'king' (e.g., kingdom) will be selected in output. Use the 'Exact match (default)' option to only select 'king'.\n\nWhen lemmatizing, the scripts would search 'coming out' in all its lemmatized forms: 'coming out', 'come out', 'comes out', 'came out'. Lemmatzing relies on Stanza. WHEN LEMMATIZING THE INPUT TEXT, SEARCH WORDS WILL ALSO BE LEMMATIZED.\n\nWhen searching 'Within sentence' combinations of words or collocations will be searched and displayed within SENTENCE otherwise within DOCUMENT.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to search input txt file(s) using the values contained in a csv dictionary file.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click to select a csv file containing a list of values to be used as a dictionary for searching the input file(s).\n\nEntries in the file, one per line, can be single words or collocations, i.e., combinations of words such as 'coming out,' 'standing in line'.\n\nThe little square button to the right will allow you to open the selected csv file.\n\nThe csv filename will be displayed in the entry widget to the right.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to search input txt file(s) by single words or collocations, i.e., combinations of words such as 'coming out,' 'standing in line'.\n\nThe widget where you can enter your comma-separated, case-sensitive words/collocations will become available once you select the option. Enter there the comma-separated, case-sensitive words/set of words that a sentence must contain in order to be extracted from input and saved in output (e.g, coming out, standing in line, boyfriend).\n\nTick the checkbox at the end of the line if you want to search for words CO-OCCURRING TOGETHER in the same sentence or document, depending upon the selected search option (within sentence or within document).\n\nIn INPUT the scripts expect a single txt file or a set of txt files in a directory.\n\nIn OUTPUT the scripts generate a csv file with information about the document, sentence, word/collocation searched, and, most importantly, about the relative position where the search word appears in a document.\nWhen -K +K words are entered, the algorith will generate a wordcloud of all the extracted -K +K words (& sentences) using wordcloud default values (e.g., max words = 100, exclude stopwords & punctuation).\nTick the checkbox at the end of the line to export SENTENCES, rather than words.\nWhen the checkbox 'Create subcorpus of files' is ticked, the algorithm will export all the txt files that contain the search words to a directory called 'subcorpus_search' inside the input directory. A set of csv files are also exported but to the selected output directory.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Options of the search by word(s), on when it is ticked: extract the -K +K sentences around each found word, "
-        "not only words; find the listed words only where they co-occur in the same sentence or document; and copy "
-        "the files that contain them into a subcorpus folder. Point at each option for more." + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
-
 # change the value of the readMe_message
 readMe_message = "These Python 3 scripts provide various options for searching txt files for specific values.\n\nIn INPUT the algorithms expect a set of txt files (i.e., corpus).\n\nIn OUTPUT the different algorithms produce different types of files, depending upon the options selected."
-readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
-# the file fields have their own ↗ (1.6.58)
-GUI_IO_util.hide(openInputFile_button)
+
+
+def readMe_command():
+    GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+
 
 GUI_util.GUI_bottom(
     config_filename,
@@ -916,6 +530,5 @@ message = (
     + ".\n\nYou can always view your default selection saved in the config file NLP_default_package_language_config.csv by hovering over the Setup widget at the bottom of this GUI and change your default options by selecting Setup NLP package (parsers & annotators) and corpus language."
 )
 reminders_util.checkReminder(scriptName, title, message)
-activate_default_search_options()
 
 GUI_util.window.mainloop()
