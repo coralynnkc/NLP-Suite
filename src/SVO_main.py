@@ -1279,14 +1279,12 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 manual_coref_var.set(0)
-# indented inside its frame, not at the indented x: a narrow row alone at that x let the wide rows spread their width
-# over the columns before it, which pushed every row right
 manual_coref_row = theme.row_frame(GUI_IO_util.tool_parent(window))
 manual_coref_checkbox = theme.checkbox(manual_coref_row, "Manually edit the coreferenced document", manual_coref_var)
-manual_coref_checkbox.pack(side="left", padx=(28, 0))
+manual_coref_checkbox.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.labels_x_coordinate,
+    GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     manual_coref_row,
     row_help="Please, tick the checkbox if you wish to resolve manually cases of unresolved or wrongly resolved "

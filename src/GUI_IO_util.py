@@ -902,6 +902,33 @@ def _column_for_x(x):
     return _grid_columns[max(to_the_left)] if to_the_left else 0
 
 
+def _pad_total(pad):
+    """The pixels a grid padx (or ipadx, one side) adds: grid_info gives one number or a pair."""
+    if pad in (None, ""):
+        return 0
+    if isinstance(pad, (tuple, list)):
+        return sum(int(float(str(p))) for p in pad)
+    parts = str(pad).split()
+    total = sum(int(float(p)) for p in parts)
+    return total if len(parts) > 1 else 2 * total
+
+
+def required_column_widths(minsizes, spans):
+    """Each column's width in a grid laid out at its requested size: left to right, a column is its minsize, or
+    wider when a widget that ENDS in it needs more room than the columns it spans give it, so a spanning widget's
+    surplus goes to its last column. spans: (first column, columnspan, width needed) of each widget."""
+    widths = list(minsizes)
+    starts = [0] * (len(widths) + 1)
+    for column in range(len(widths)):
+        end = starts[column] + widths[column]
+        for first, span, needed in spans:
+            if first + span - 1 == column:
+                end = max(end, starts[first] + needed)
+        widths[column] = end - starts[column]
+        starts[column + 1] = end
+    return widths
+
+
 def finalize_grid_layout(window):
     """Assign every widget its column, now that all of the GUI's x-coordinates are known.
 
@@ -1010,12 +1037,25 @@ def finalize_grid_layout(window):
     if _shown_when:
         # the columns keep the widths they have with every widget shown: hiding a menu shrank its column, which
         # clipped a tick spanning it and moved the rows (Cora, 8 Dec: "Gender gues" cut off)
+        # They are worked out from the widgets' requested widths, not read from grid_bbox: the window is withdrawn
+        # while it is built, so the card is 1 px wide and Tk has squeezed the columns into it. With an indented
+        # row (x=140) beside wide rows at x=120, the squeezed widths widened the margin and the ⓘ column, and
+        # every row slid right (batch 4, Q7, 9 Dec)
         try:
             window.update_idletasks()
-            for column in range(window.grid_size()[0]):
-                width = window.grid_bbox(column, 0)[2]
-                current = int(window.grid_columnconfigure(column, "minsize") or 0)
-                window.grid_columnconfigure(column, minsize=max(current, width))
+            minsizes = [int(window.grid_columnconfigure(c, "minsize") or 0) for c in range(window.grid_size()[0])]
+            spans = []
+            for slave in window.grid_slaves():
+                info = slave.grid_info()
+                spans.append(
+                    (
+                        int(info["column"]),
+                        int(info["columnspan"]),
+                        slave.winfo_reqwidth() + _pad_total(info.get("padx")) + 2 * _pad_total(info.get("ipadx")),
+                    )
+                )
+            for column, width in enumerate(required_column_widths(minsizes, spans)):
+                window.grid_columnconfigure(column, minsize=width)
         except tk.TclError:
             pass  # the window was closed while it was being built
     for condition, widgets in _shown_when:

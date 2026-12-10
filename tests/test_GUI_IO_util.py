@@ -124,7 +124,9 @@ def test_word_forms_count_as_shown(gui_io):
 def test_row_help_puts_the_mark_on_the_widgets_row(gui_io, monkeypatch):
     # the ⓘ goes with its row (batch 2 review question 8): placed at the row the widget is placed on
     marks, placed = [], []
-    monkeypatch.setattr(gui_io, "place_help_button", lambda w, x, row, title, text: marks.append((row, text)) or row + 1)
+    monkeypatch.setattr(
+        gui_io, "place_help_button", lambda w, x, row, title, text: marks.append((row, text)) or row + 1
+    )
     monkeypatch.setattr(gui_io, "_place_widget", lambda w, x, row, widget, **settings: placed.append(row) or row + 1)
     assert gui_io.placeWidget(None, 10, 4, "tick", row_help="What the tick does") == 5
     assert gui_io.placeWidget(None, 10, 5, "menu") == 6
@@ -153,3 +155,20 @@ def test_a_window_with_row_help_has_no_help_buttons():
             if "row_help=" in text and "def help_buttons(" in text:
                 both.append(name)
     assert both == []
+
+
+def test_required_column_widths_charges_a_span_to_its_last_column(gui_io):
+    """The freeze pass's widths (batch 4, Q7): a widget's surplus over the columns it spans goes to its last
+    column, so an indented row's column, not the margin or the ⓘ column, takes the wide rows' width."""
+    # margin, ⓘ, x=120 (gap 14), x=140, filler: rows at x=120 span 2-3 and need 545; the bottom bar spans 0-4
+    widths = gui_io.required_column_widths([18, 26, 14, 0, 0], [(2, 2, 545), (3, 1, 250), (0, 5, 574)])
+    assert widths == [18, 26, 14, 531, 0]
+    # a row ending in a column that already has room adds nothing
+    assert gui_io.required_column_widths([10, 100], [(0, 2, 50)]) == [10, 100]
+
+
+def test_pad_total_reads_grid_info_padding(gui_io):
+    assert gui_io._pad_total(None) == 0
+    assert gui_io._pad_total("4") == 8  # one number pads both sides
+    assert gui_io._pad_total("0 12") == 12
+    assert gui_io._pad_total((3, 5)) == 8

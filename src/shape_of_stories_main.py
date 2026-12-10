@@ -630,9 +630,7 @@ SOS_ALGORITHMS = [
 ]
 sentiment_analysis_menu_var.set("BERT (English model)")
 sentiment_row = theme.row_frame(GUI_IO_util.tool_parent(window))
-# indented inside its frame, not at the indented x: a narrow row alone at that x let the wide rows above and below
-# spread their width over the columns before it, which pushed every row right
-theme.label(sentiment_row, "Algorithm").pack(side="left", padx=(28, 10))
+theme.label(sentiment_row, "Algorithm").pack(side="left", padx=(0, 10))
 sentiment_analysis_menu = theme.menu_button(sentiment_row, SOS_ALGORITHMS, sentiment_analysis_menu_var)
 sentiment_analysis_menu.pack(side="left")
 for _i, _value in enumerate(SOS_ALGORITHMS):
@@ -640,7 +638,7 @@ for _i, _value in enumerate(SOS_ALGORITHMS):
         sentiment_analysis_menu.menu.entryconfigure(_i, state="disabled")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,
-    GUI_IO_util.labels_x_coordinate,
+    GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     sentiment_row,
     row_help="Please, using the dropdown menu, select the Sentiment Analysis algorithm (BERT or another neural "
