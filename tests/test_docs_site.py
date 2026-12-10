@@ -26,7 +26,15 @@ def test_every_wiki_page_has_a_section():
     sync = _sync()
     pages = {f[:-3] for f in os.listdir(sync.WIKI) if f.endswith(".md") and not f.startswith("_")}
     placed = {name for names in sync.WIKI_SECTIONS.values() for name in names}
-    assert pages == placed
+    assert pages == placed | set(sync.WIKI_MERGED)
+
+
+def test_a_merged_wiki_page_goes_to_a_tips_page_that_exists():
+    sync = _sync()
+    tips = {sync.slug(f[:-3].removeprefix("TIPS_NLP_")) for f in os.listdir(sync.TIPS) if f.endswith(".md")}
+    for name, (_, page) in sync.WIKI_MERGED.items():
+        assert name not in {n for names in sync.WIKI_SECTIONS.values() for n in names}
+        assert page in tips, name + " is merged into " + page + ", which is no TIPS page"
 
 
 def test_headings_go_one_level_down_outside_code():
