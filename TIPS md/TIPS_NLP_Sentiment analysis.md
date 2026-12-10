@@ -8,7 +8,7 @@ Sentiment analysis (also known as opinion mining or emotion AI) refers to the us
 
 ## The Sentiment Analysis GUI
 
-The NLP Suite Sentiment Analysis GUI groups its algorithms in four families: large language models (BERT, with an English and a multilingual model), dictionary approaches (ANEW, hedonometer, NRC emotion wheel, VADER), a character-level approach (Character Emotion Arcs, NER + NRC), and legacy models kept for comparison (Stanford CoreNLP, Stanza, spaCy (TextBlob), SentiWordNet). “All algorithms” runs them all except Character Emotion Arcs. For BERT, see the TIPS “BERT Sentiment Analysis”.
+The NLP Suite Sentiment Analysis GUI groups its algorithms in three families: large language models (BERT, with an English and a multilingual model), dictionary approaches (ANEW, hedonometer, NRC emotion wheel, VADER), and legacy models kept for comparison (Stanford CoreNLP, Stanza, spaCy (TextBlob), SentiWordNet). “All algorithms” runs them all. Character Emotion Arcs (NER + NRC), a character-level approach, is a tick beside the menu and runs with whichever algorithm is chosen. For BERT, see the TIPS “BERT Sentiment Analysis”.
 
 # A Neural-Network Approach to Sentiment Analysis: Stanford CoreNLP (Legacy)
 
@@ -54,11 +54,15 @@ DOMINANCE or CONTROL measures how _dominated/in control_ a word makes us feel.
 
 Each word rating can have a total of maximum 9 points.
 
+In OUTPUT, the csv file gives each sentence's mean and median sentiment, arousal and dominance (choose either or both in the GUI's Sentence value menu). The values, on the 1–9 scale, are grouped in 5 categories: below 3, 3 to below 5, 5 (neutral), above 5 to below 8, and 8 to 9.
+
 ## Sentiment Analysis with hedonometer
 
 The NLP Suite Python script – sentiment_analysis_hedonometer_util.py – uses the [hedonometer.org](https://hedonometer.org/index.html) sentiment analysis function. The script has been shown to work best with social media texts (e.g., Twitter), New York Times editorials, movie reviews, and product reviews.
 
 The hedonometer word scores (hedonometer.json) ship with the NLP Suite, in lib/sentimentLib.
+
+In OUTPUT, the csv file gives each sentence's mean and median sentiment on a 0–10 scale, grouped in 3 categories: negative (0 to below 4), neutral (4 to 6), and positive (above 6 to 10).
 
 ## Sentiment Analysis with SentiWordNet (Legacy)
 
@@ -71,6 +75,10 @@ For each sentence, the SentiWordNet algorithm adds up the positive minus the neg
 The NLP Suite Python script – sentiment_analysis_VADER_util.py – uses the NLTK VADER sentiment analysis function (VADER, Valence Aware Dictionary and sEntiment Reasoner). VADER has been found to be quite successful when dealing with tweets.
 
 The VADER rated dictionary (vader_lexicon.txt) ships with the NLP Suite, in lib/sentimentLib.
+
+VADER computes no mean or median: in OUTPUT, the csv file gives each sentence's 'compound' value, from -1 (most negative) to 1 (most positive), grouped in 3 categories: negative (below -0.05), neutral (-0.05 to 0.05), and positive (above 0.05).
+
+VADER relies on several NLTK resources. If it fails to run, run `python -m nltk.downloader all` in a terminal.
 
 # Charts
 

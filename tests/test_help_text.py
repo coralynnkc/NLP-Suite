@@ -16,7 +16,7 @@ SRC = os.path.join(ROOT, "src")
 HELP_FILE = os.path.join(ROOT, "lib", "help_text.json")
 MAX_CHARS = 2500  # rendered; a longer help needs a 760 px tooltip taller than most of a laptop screen
 # too long, to be shortened (the tooltip widens and scrolls meanwhile)
-KNOWN_LONG = {("sentiment_analysis", "SA_row")}
+KNOWN_LONG: set[tuple[str, str]] = set()  # Sentiment's Algorithm help was, until cut to its TIPS (10 Dec)
 
 
 def _texts():
