@@ -996,5 +996,18 @@
    "Proper nouns, one word or several (Jim Cobb, The Atlanta Constitution), link each name to the person, place or organization it refers to.",
    "Nearly every common noun has an article too (sheriff, lynching), so all content words links a large share of the words of a document: choose it to see which concepts have an encyclopaedic presence, rather than which people and places are named."
   ]
+ },
+ "corpus_checker_PCACE": {
+  "other_tools": "PC-ACE data analysis and PC-ACE data validation each have their own window.",
+  "check": [
+   "Filenames' well-formedness: names that hold several items separated by a character (The New York Times_4-22-1918_4_2: newspaper, date, page, column). Character and ancestor opens the Semantic aggregation window: the social actors in WordNet, and the nouns and verbs of a list grouped into higher categories (WordNet, VerbNet or FrameNet).",
+   "Missing character: the social actors of a set of documents (one folder per event) missing from their summaries (the secondary folder). Name tag: the names spelled two ways (Fleming, Flemming), by edit distance, scored 0 to 100; check its suggestions, since one edit weighs more in a short name. Character's home: for each loose document (the secondary folder), the event folder closest in date.",
+   "Intruder: the documents of an event folder that do not belong with the others, by their locations, dates, organizations and persons. Plagiarist: the documents that copy each other, by TF-IDF cosine similarity, with four output files of duplicates and their frequencies by class, year and document."
+  ],
+  "thresholds": [
+   "Missing character can also check the names, dates, places and organizations tagged by the NLP package chosen in Setup, besides the social actors.",
+   "Relativity threshold (0.2): a document below it is flagged as not belonging to its folder; above 0.6 every document may be; under 0.4 is recommended. Similarity threshold (0.8): two documents at or above it count as duplicates; lower gives false positives, higher misses copies."
+  ],
+  "date": "Well-formedness and the plagiarist can read the date in the filenames: its format, the character that separates the name's items (_ in The New York Times_12-23-1992), and which item is the date (2 there; 4 in The New York Times_1_3_12-23-1992). For a name that is only a date (2000.txt), separator . and position 1."
  }
 }
