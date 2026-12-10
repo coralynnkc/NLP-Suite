@@ -96,7 +96,7 @@ SECTIONS = [
     ("words-and-style/n-grams", r"^Ngram"),
     ("words-and-style/sentences", r"^(Sentence|Text readability|Clause analysis)"),
     ("words-and-style", r"^Wordclouds"),
-    ("words-and-style/statistics", r"^Statistical"),
+    ("words-and-style/statistics", r"^(Statistical|Corpus profiler)"),
     (
         "words-and-style",
         r"^(Stopwords|Style analysis|Yule|Function Words|Nominalization|Noun analysis|Verb analysis|Iconic language|Language concreteness|Word similarity|Multi-Word|Objectivity)",
