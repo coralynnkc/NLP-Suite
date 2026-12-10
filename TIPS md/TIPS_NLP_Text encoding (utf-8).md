@@ -69,7 +69,7 @@ There are at least two good reasons for making sure that a text is utf-8 complia
 
 ### First good reason: The NLP Suite and Stanford CoreNLP
 
-All NLP Suite scripts read, process, and save data in utf-8 encoding standard. In particular, the Stanford CoreNLP algorithms which form the basis of many of the NLP Suite algorithms will break with non utf-8 text data.
+The NLP Suite's tools read and write utf-8, and the parsers, Stanford CoreNLP above all, stop on text that is not. To check a corpus, open the **File checker, converter & cleaner** and choose **Check utf-8 encoding compliance**: it lists the files that are not utf-8, which you can then open and save again as utf-8 (in Notepad or TextEdit, Save As, encoding UTF-8).
 
 ### Second good reason: The encoding standard of the world’s websites
 
