@@ -26,6 +26,13 @@ const config = {
       }),
     ],
   ],
+  // search that is built with the site: no outside service, and it works offline
+  themes: [
+    [
+      '@easyops-cn/docusaurus-search-local',
+      {hashed: true, indexDocs: true, indexBlog: false, docsRouteBasePath: '/', highlightSearchTermsOnTargetPage: true, searchResultLimits: 10},
+    ],
+  ],
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
@@ -36,6 +43,7 @@ const config = {
         logo: {alt: 'NLP Suite', src: 'img/nlp-suite-logo.png'},
         items: [
           {type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'TIPS'},
+          {type: 'search', position: 'right'},
           {href: 'https://github.com/NLP-Suite/NLP-Suite/releases', label: 'Releases', position: 'right'},
           {href: 'https://github.com/NLP-Suite/NLP-Suite', label: 'GitHub', position: 'right'},
         ],

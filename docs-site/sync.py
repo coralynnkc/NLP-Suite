@@ -21,43 +21,91 @@ TIPS = os.path.join(ROOT, "TIPS md")
 WIKI = os.path.join(ROOT, "docs", "wiki")
 OUT = os.path.join(HERE, "docs")
 
-# (folder, label, title rules); a title is the TIPS file name without TIPS_NLP_ and .md
-SECTIONS = [
-    (
-        "getting-started",
-        "Getting started",
-        r"^(Setup |Java |Python |Anaconda|Stanford CoreNLP download|NLP Suite |NLP software options|File handling in|Questions & answers|csv files|Text encoding|Excel Enabling|Acknowledgments)",
-    ),
+# The site's sections, in the order of the sidebar, each with the line its index page shows. A folder with a slash is a
+# group inside a section, listed after the section's own pages.
+CATEGORIES = [
+    ("getting-started", "Getting started", "Install the NLP Suite, set it up, and find your way around it."),
+    ("getting-started/troubleshooting", "Troubleshooting", "When a file, an encoding or a program gets in the way."),
     (
         "ideas",
         "Ideas: things to do with words",
-        r"^(Things to do with words|NLP Basic language|Corpus text analysis|The world of emotions|English Language Benchmarks|Find the )",
+        "What social scientists and humanists do with text, and where the tools fit.",
     ),
+    ("files", "Files and corpora", "Build, check, clean, split, merge and rename the files of a corpus."),
+    ("words-and-style", "Words and style", "Counting words, and what the counts say about how a text is written."),
+    ("words-and-style/n-grams", "N-grams", "Sequences of words and characters, and their frequency over time."),
+    ("words-and-style/sentences", "Sentences and readability", "Sentence length, complexity and readability."),
+    ("words-and-style/word-clouds", "Word clouds", "Word clouds, and how to read them."),
+    ("words-and-style/statistics", "Statistics", "The statistical tools and measures the windows use."),
+    ("meaning", "Topics and meaning", "What a corpus is about, and what its words mean in it."),
+    ("meaning/topics", "Topic modeling", "LDA (MALLET, Gensim) and BERTopic."),
+    ("meaning/embeddings", "Word and document embeddings", "Word2Vec, BERT and document similarity."),
     (
-        "files",
-        "Files and corpora",
-        r"^(File|Filename|Date embedded|pdf converters|Newspaper title|Spelling checker|Corpus checker|Data manipulation|Web scraping|Wikipedia|Filtering Function)",
+        "meaning/annotators",
+        "Annotators, dictionaries and ontologies",
+        "Tagging words from dictionaries, DBpedia, YAGO and WordNet.",
     ),
-    (
-        "words-and-style",
-        "Words and style",
-        r"^(Ngram|Stopwords|Style analysis|Sentence|Text readability|Yule|Function Words|Nominalization|Noun analysis|Verb analysis|Clause analysis|Iconic language|Language concreteness|Word similarity|Wordclouds|Multi-Word|Objectivity|Statistical)",
-    ),
-    (
-        "meaning",
-        "Topics and meaning",
-        r"^(Topic modeling|Word2Vec|BERT (Brief|word)|Semantic similarity|Word Sense|WordNet|Lexical databases|YAGO|W3C|Annotator|Data reduction|Text classifier)",
-    ),
+    ("meaning/data-reduction", "Data reduction", "Clustering and matrix factorization (HC, SVD, NMF)."),
     (
         "parsers",
         "Parsers and the CoNLL table",
-        r"^(Stanford CoreNLP|DEPREL|POSTAG|Universal dependencies|NLP searches|Coreference|NER|Quote attribution)",
+        "Parsing a corpus, and searching what the parser found: parts of speech, names, coreference.",
     ),
-    ("narrative", "Narrative and networks", r"^(SVO|Character|Shape of stories|Gephi)"),
-    ("maps", "Maps", r"^(GIS|QGIS)"),
-    ("sentiment", "Sentiment and emotion", r"^(Sentiment analysis|BERT Sentiment|SEANCE)"),
-    ("charts", "Charts", r"^(Charts|Excel )"),
-    ("pc-ace", "PC-ACE and databases", r"^(PC-ACE|DB SQL|SQL Template)"),
+    ("parsers/corenlp", "Stanford CoreNLP", "Installing and running Stanford CoreNLP, and its annotators."),
+    ("narrative", "Narrative and networks", "Who does what to whom: SVO, characters and networks."),
+    ("maps", "Maps", "From the places in a text to maps."),
+    ("maps/google-earth", "Google Earth Pro", "Maps in Google Earth Pro."),
+    ("maps/qgis", "QGIS", "Finishing maps in QGIS."),
+    ("sentiment", "Sentiment and emotion", "Sentiment and emotion analysis, and the shape of stories."),
+    ("charts", "Charts", "The charts the tools draw, and Excel's."),
+    ("pc-ace", "PC-ACE and databases", "PC-ACE's data and SQL queries."),
+    (
+        "reference",
+        "Reference: tag sets and benchmarks",
+        "Tag sets, ontology classes and benchmark scores to look things up in.",
+    ),
+    ("about", "About", "Who makes the NLP Suite, and how to cite it."),
+]
+
+# Each TIPS file goes in the folder of the first rule its title (the file name without TIPS_NLP_ and .md) matches.
+SECTIONS = [
+    ("getting-started/troubleshooting", r"^(csv files|Text encoding|Excel Enabling|Stanford CoreNLP memory)"),
+    ("about", r"^Acknowledgments"),
+    (
+        "reference",
+        r"^(DEPREL|POSTAG|Universal dependencies|NER tags across|English Language Benchmarks|Annotator DBpedia ontology|Annotator YAGO \(schema\.org\))",
+    ),
+    (
+        "getting-started",
+        r"^(Setup |Java |Python |Anaconda|Stanford CoreNLP download|NLP Suite |NLP software options|File handling in|Questions & answers)",
+    ),
+    ("ideas", r"^(Things to do with words|NLP Basic language|Corpus text analysis|The world of emotions|Find the )"),
+    (
+        "files",
+        r"^(File|Filename|Date embedded|pdf converters|Newspaper title|Spelling checker|Corpus checker|Data manipulation|Web scraping|Wikipedia|Filtering Function)",
+    ),
+    ("words-and-style/n-grams", r"^Ngram"),
+    ("words-and-style/sentences", r"^(Sentence|Text readability|Clause analysis)"),
+    ("words-and-style/word-clouds", r"^Wordclouds"),
+    ("words-and-style/statistics", r"^Statistical"),
+    (
+        "words-and-style",
+        r"^(Stopwords|Style analysis|Yule|Function Words|Nominalization|Noun analysis|Verb analysis|Iconic language|Language concreteness|Word similarity|Multi-Word|Objectivity)",
+    ),
+    ("meaning/topics", r"^Topic modeling"),
+    ("meaning/embeddings", r"^(Word2Vec|BERT (Brief|word)|Semantic similarity)"),
+    ("meaning/annotators", r"^(Annotator|YAGO|W3C|WordNet|Lexical databases)"),
+    ("meaning/data-reduction", r"^Data reduction"),
+    ("meaning", r"^(Word Sense|Text classifier)"),
+    ("parsers/corenlp", r"^Stanford CoreNLP"),
+    ("parsers", r"^(NLP searches|Coreference|NER|Quote attribution)"),
+    ("narrative", r"^(SVO|Character|Gephi)"),
+    ("maps/google-earth", r"^GIS_Google"),
+    ("maps/qgis", r"^QGIS"),
+    ("maps", r"^GIS"),
+    ("sentiment", r"^(Sentiment analysis|BERT Sentiment|SEANCE|Shape of stories)"),
+    ("charts", r"^(Charts|Excel )"),
+    ("pc-ace", r"^(PC-ACE|DB SQL|SQL Template)"),
 ]
 WIKI_SECTIONS = {
     "getting-started": [
@@ -107,6 +155,12 @@ def split_front(md):
     return meta, md[m.end() :]
 
 
+def drop_banner(md):
+    """The wiki's pages open with a heading holding the release badge ("NLP Suite ![GitHub release (latest by
+    date)]..."): on the site its alt text became a heading of its own; the top bar links to the releases."""
+    return re.sub(r"\A#+ NLP Suite\s+!\[[^\]]*\]\([^)]*\)\s*\n+", "", md)
+
+
 def first_heading(title, md):
     """The page's title is shown above it: a first heading that says the same goes; one that says more stays, a
     level down."""
@@ -133,28 +187,28 @@ def headings_down(md):
     return "\n".join(out)
 
 
-def wiki_link(m, where):
-    """A link to a wiki page by name (Installation-of-the-NLP-Suite#a-part) goes to the page's file."""
-    if m.group(1) not in where:
-        return m.group(0)
-    folder, page = where[m.group(1)]
-    return f"](../{folder}/{page}.md{m.group(2) or ''})"
-
-
 def front(title, position, extra=""):
     return f"---\ntitle: {json.dumps(title)}\nsidebar_position: {position}\n{extra}---\n\n"
+
+
+def link(src_folder, folder, page, anchor=""):
+    """A Markdown link from a page in src_folder to folder/page.md, relative, as Docusaurus resolves file links."""
+    return "](" + os.path.relpath(os.path.join(folder, page + ".md"), src_folder).replace(os.sep, "/") + anchor + ")"
 
 
 def main():
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
-    labels = dict((f, label) for f, label, _ in SECTIONS)
-    labels["about"] = "About"
-    order = [f for f, _, _ in SECTIONS] + ["about"]
-    for i, folder in enumerate(order):
+    tops = [f for f, _, _ in CATEGORIES if "/" not in f]
+    for folder, label, description in CATEGORIES:
+        parent, _, sub = folder.partition("/")
+        position = tops.index(folder) + 1 if not sub else 200 + [f for f, _, _ in CATEGORIES].index(folder)
         os.makedirs(os.path.join(OUT, folder))
+        category = {"label": label, "position": position, "collapsed": folder != "getting-started"}
+        if folder not in ("getting-started", "about"):  # a page with a card for each of the section's pages
+            category["link"] = {"type": "generated-index", "description": description}
         with open(os.path.join(OUT, folder, "_category_.json"), "w") as f:
-            json.dump({"label": labels[folder], "position": i + 1, "collapsed": folder != "getting-started"}, f)
+            json.dump(category, f)
 
     # the wiki: its links are page names (Installation-of-the-NLP-Suite); they become links to the page's file
     where = {name: (folder, slug(name.replace("-", " "))) for folder, names in WIKI_SECTIONS.items() for name in names}
@@ -162,10 +216,12 @@ def main():
     if missing:
         sys.exit("wiki pages with no section in WIKI_SECTIONS: " + ", ".join(missing))
     for name, (folder, s) in where.items():
-        md = open(os.path.join(WIKI, name + ".md"), encoding="utf-8").read()
+        md = drop_banner(open(os.path.join(WIKI, name + ".md"), encoding="utf-8").read())
         md = re.sub(
             r"\]\(([A-Z][\w-]*)(#[\w-]+)?\)",
-            lambda m: wiki_link(m, where),
+            lambda m, src=folder: (
+                link(src, *where[m.group(1)], m.group(2) or "") if m.group(1) in where else m.group(0)
+            ),
             md,
         )
         title = WIKI_TITLES.get(name, name.replace("-", " "))
@@ -174,38 +230,39 @@ def main():
         with open(os.path.join(OUT, folder, s + ".md"), "w", encoding="utf-8") as f:
             f.write(front(title, pos, "slug: /\n" if name == "Home" else "") + md)
 
-    # the TIPS, after the wiki's pages in Getting started, alphabetical in each section
+    # the TIPS, after the wiki's pages, alphabetical by title in each folder
     unplaced, placed = [], {}
     for name in sorted(f[:-3] for f in os.listdir(TIPS) if f.endswith(".md")):
         short = re.sub(r"^TIPS_NLP_", "", name)
-        folder = next((f for f, _, rule in SECTIONS if re.search(rule, short)), None)
+        folder = next((f for f, rule in SECTIONS if re.search(rule, short)), None)
         if folder is None:
             unplaced.append(name)
         else:
             placed[name] = (folder, slug(short.replace("_", ": ")))
-
-    def tips_link(m):
-        # a link to another TIPS pdf (TIPS_NLP_Statistical%20measures.pdf) goes to its page
-        target = placed.get(unquote(m.group(1)))
-        return f"](../{target[0]}/{target[1]}.md)" if target else m.group(0)
+    if unplaced:
+        sys.exit("TIPS with no section (add a rule to SECTIONS): " + ", ".join(unplaced))
 
     pages = []
     for name, (folder, s) in placed.items():
         md = open(os.path.join(TIPS, name + ".md"), encoding="utf-8").read()
         for d in set(re.findall(r"\]\(media/([^/)]+)/", md)):
             shutil.copytree(os.path.join(TIPS, "media", d), os.path.join(OUT, folder, "media", d), dirs_exist_ok=True)
+
+        def tips_link(m, src=folder):
+            # a link to another TIPS pdf (TIPS_NLP_Statistical%20measures.pdf) goes to its page
+            target = placed.get(unquote(m.group(1)))
+            return link(src, *target) if target else m.group(0)
+
         md = re.sub(r"\]\(<(?:\.\./TIPS/)?(TIPS_NLP_[^>]+?)\.pdf>\)", tips_link, md)
         md = re.sub(r"\]\((?:\.\./TIPS/)?(TIPS_NLP_[^)\s]+?)\.pdf\)", tips_link, md)
         meta, md = split_front(md)
         page_title = meta.get("title") or re.sub(r"^TIPS_NLP_", "", name).replace("_", ": ")
         pages.append((folder, page_title.lower(), page_title, s, headings_down(first_heading(page_title, md))))
     counts = {}
-    for folder, _, page_title, s, md in sorted(pages):  # by title in each section
+    for folder, _, page_title, s, md in sorted(pages):
         counts[folder] = counts.get(folder, 0) + 1
         with open(os.path.join(OUT, folder, s + ".md"), "w", encoding="utf-8") as f:
             f.write(front(page_title, 100 + counts[folder]) + md)
-    if unplaced:
-        sys.exit("TIPS with no section (add a rule to SECTIONS): " + ", ".join(unplaced))
     summary = ", ".join(f"{folder} {n}" for folder, n in counts.items())
     sys.stdout.write(f"{sum(counts.values())} TIPS and {len(where)} wiki pages: {summary}\n")
 

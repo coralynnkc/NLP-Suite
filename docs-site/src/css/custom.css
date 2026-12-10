@@ -71,3 +71,10 @@ a:hover { color: #000; text-decoration-color: currentColor; }
 .theme-doc-sidebar-container { border-right-color: var(--suite-line) !important; }
 .menu__link--active:not(.menu__link--sublist) { background: var(--suite-card); }
 .markdown img { max-width: 100%; height: auto; border: 1px solid var(--suite-line); border-radius: 8px; }
+
+/* search, as the menu's search field: a light field with a line, near-black when it has the focus */
+.navbar__search-input { background: var(--suite-field); border: 1px solid var(--suite-line); border-radius: 8px; }
+.navbar__search-input:focus { border-color: #2b2d33; }
+/* a section's index: its pages as white cards */
+.card { border: 1px solid var(--suite-line); box-shadow: none; }
+.card:hover { border-color: var(--suite-button-line); }

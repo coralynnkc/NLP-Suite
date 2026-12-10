@@ -18,7 +18,7 @@ def _sync():
 def test_every_tips_file_has_a_section():
     sync = _sync()
     names = [f[:-3].removeprefix("TIPS_NLP_") for f in os.listdir(sync.TIPS) if f.endswith(".md")]
-    unplaced = [n for n in names if not any(re.search(rule, n) for _, _, rule in sync.SECTIONS)]
+    unplaced = [n for n in names if not any(re.search(rule, n) for _, rule in sync.SECTIONS)]
     assert not unplaced, "add a rule to SECTIONS in docs-site/sync.py for: " + ", ".join(unplaced)
 
 
@@ -43,3 +43,22 @@ def test_a_link_to_another_tips_pdf_becomes_a_link_to_its_page(tmp_path, monkeyp
     text = (tmp_path / "docs" / "ideas" / "things-to-do-with-words-frame-analysis.md").read_text(encoding="utf-8")
     assert "TIPS_NLP_Sentiment analysis.pdf" not in text
     assert "](../sentiment/sentiment-analysis.md)" in text
+
+
+def test_every_rule_goes_to_a_section_of_the_sidebar():
+    sync = _sync()
+    folders = {f for f, _, _ in sync.CATEGORIES}
+    assert {f for f, _ in sync.SECTIONS} <= folders
+    assert set(sync.WIKI_SECTIONS) <= folders
+
+
+def test_a_link_between_groups_is_relative_to_the_page():
+    sync = _sync()
+    assert sync.link("maps/qgis", "sentiment", "sentiment-analysis") == "](../../sentiment/sentiment-analysis.md)"
+    assert sync.link("maps", "maps", "gis-distances", "#a") == "](gis-distances.md#a)"
+
+
+def test_the_wiki_banner_goes():
+    sync = _sync()
+    md = "### NLP Suite  ![GitHub release (latest by date)](https://img.shields.io/x)  \n\n**A freeware**"
+    assert sync.drop_banner(md) == "**A freeware**"
