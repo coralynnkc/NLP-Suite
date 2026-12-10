@@ -25,8 +25,9 @@ def run():
     outputPath = GUI_util.output_dir_path.get()
     selectedCsvFile_var = globals()["selectedCsvFile_var"].get()
     openOutputFiles = GUI_util.open_csv_output_checkbox.get()
-    source_extension_var = source_file_type_menu_var.get()
-    target_extension_var = target_file_type_menu_var.get()
+    # "Any" in the menus, "*" for the util (Cora, 10 Dec: show * as Any)
+    source_extension_var = "*" if source_file_type_menu_var.get() in ("Any", "") else source_file_type_menu_var.get()
+    target_extension_var = "*" if target_file_type_menu_var.get() in ("Any", "") else target_file_type_menu_var.get()
     matching_var = globals()["matching_var"].get()
     copy_var = globals()["copy_var"].get()
     move_var = globals()["move_var"].get()
@@ -157,8 +158,8 @@ copy_var = tk.IntVar()
 move_var = tk.IntVar()
 
 find_var.set(1)
-source_file_type_menu_var.set("*")
-target_file_type_menu_var.set("*")
+source_file_type_menu_var.set("Any")
+target_file_type_menu_var.set("Any")
 matching_var.set(1)
 character_value_var.set("_")
 number_of_items_var.set(2)
@@ -167,7 +168,7 @@ copy_var.set(0)
 move_var.set(0)
 
 EXTENSIONS = [
-    "*",
+    "Any",
     "bmp",
     "csv",
     "doc",
@@ -189,8 +190,7 @@ types_row = theme.row_frame(P)
 pack(theme.label(types_row, "Match files of type"), 6)
 source_file_type_menu = pack(theme.menu_button(types_row, EXTENSIONS, source_file_type_menu_var), 10)
 pack(theme.label(types_row, "with files of type"), 6)
-target_file_type_menu = pack(theme.menu_button(types_row, EXTENSIONS, target_file_type_menu_var), 10)
-pack(theme.label(types_row, "(* for any)", muted=True), 0)
+target_file_type_menu = pack(theme.menu_button(types_row, EXTENSIONS, target_file_type_menu_var), 0)
 place_row(types_row, "types")
 
 # Exact match / Partial match was one tick that changed its own label (1.6.58: a menu writing matching_var)
@@ -233,8 +233,8 @@ place_row(then_row, "copy_move")
 
 
 def clear(e):
-    source_file_type_menu_var.set("*")
-    target_file_type_menu_var.set("*")
+    source_file_type_menu_var.set("Any")
+    target_file_type_menu_var.set("Any")
     matching_choice_var.set("The whole filename")
     then_var.set("List them only")
     GUI_util.tips_dropdown_field.set("Open TIPS files")

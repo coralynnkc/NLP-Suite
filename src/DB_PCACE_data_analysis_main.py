@@ -226,7 +226,7 @@ def _run_analysis():
                     IO_files_util.openFile(window, output_file)
         # Checkbox 4: export comments for the selected complex
         elif comments_var == 1:
-            comment_type_str = comments_type if comments_type != "" else "*"
+            comment_type_str = comments_type if comments_type not in ("", "All comments") else "*"
             comment_files = DB_PCACE_data_analysis_util.get_comment_info(
                 "", setup_complex, comment_type_str, inputDir, outputDir
             )
@@ -1416,7 +1416,9 @@ document_sources_checkbox = tk.Checkbutton(
 comments_checkbox = tk.Checkbutton(
     complex_options_frame, text="Comments", variable=comments_var, onvalue=1, offvalue=0, state="disabled"
 )
-comments_menu = tk.OptionMenu(complex_options_frame, comments_type_var, "*", "Users comments", "Verifiers comments")
+comments_menu = tk.OptionMenu(
+    complex_options_frame, comments_type_var, "All comments", "Users comments", "Verifiers comments"
+)
 comments_menu.configure(state="disabled")
 identifiers_checkbox.grid(row=0, column=0, sticky="w", padx=4, pady=1)
 extended_headers_checkbox.grid(row=0, column=1, sticky="w", padx=4, pady=1)
@@ -3790,7 +3792,7 @@ valid_y = GUI_IO_util.placeWidget(
 _AGG_MODE_NONE = ""
 _AGG_MODE_CROSS_DB = "Cross-DB code comparison"
 _AGG_MODE_SIDE_BY_SIDE = "Side-by-side code mapping"
-_AGG_MODE_BOTH = "*"
+_AGG_MODE_BOTH = "Both"  # was "*" (Cora, 10 Dec: * as Any or All)
 
 agg_mode_var = tk.StringVar()
 agg_mode_menu = ttk.Combobox(

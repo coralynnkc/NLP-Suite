@@ -302,10 +302,10 @@
   "counts_checkbox": [
    "COUNTS, MEASURES, & VOCABULARY",
    "COUNTS & MEASURES: how big and how varied the corpus is. Statistics (sentences/words/syllables)",
-   "VOCABULARY: a snapshot of the corpus's lexical character: vocabulary richness (TTR / Yule's K), lexical diversity (MTLD / vocd-D), word frequency (Zipf), TF-IDF distinctive words, hapax legomena, unusual words (NLTK), abstract/concrete, iconic vocabulary, proper nouns, language detection. Select '*' to run all; each runs with defaults.",
+   "VOCABULARY: a snapshot of the corpus's lexical character: vocabulary richness (TTR / Yule's K), lexical diversity (MTLD / vocd-D), word frequency (Zipf), TF-IDF distinctive words, hapax legomena, unusual words (NLTK), abstract/concrete, iconic vocabulary, proper nouns, language detection. Select All to run them all; each runs with defaults.",
    "This is a curated subset. For the FULL set of ~20 vocabulary & style options (short/vowel words, punctuation-as-pathos, objectivity/subjectivity, repetition, unigram variants, and more), open the dedicated STYLE ANALYSIS GUI.",
    "ENTITIES: people, organizations and locations (Named-Entity Recognition), extracted with the parser you set as your default NLP package (Stanza, spaCy or Stanford CoreNLP). This always runs, and needs no Java unless CoreNLP is your chosen parser. Gender, dialogue and dates are separate: they are the 'Who said what, and when?' row, which needs CoreNLP + Java.",
-   "n-grams, sentence & line length. Select '*' to run all, or pick one. Runs with defaults."
+   "n-grams, sentence & line length. Select All to run them all, or pick one. Runs with defaults."
   ],
   "entities_checkbox": "GENDER, DIALOGUE & DATES (Stanford CoreNLP). Three enrichments that exist ONLY in CoreNLP: character GENDER (coreference-based), speaker-attributed DIALOGUE/QUOTES (who said what), and normalized DATES & TIMES (SUTime resolves 'the next morning' to an actual date). This row RUNS only when CoreNLP + Java are installed, and uses CoreNLP whenever present REGARDLESS of your default parser, because there is no Stanza/spaCy equivalent. If CoreNLP/Java are absent it is skipped and the summary tells you how to enable it. Your people/organizations/locations are unaffected, because NER extracts them in the Counts row above with the parser you selected as the default NLP package (Stanza, spaCy or CoreNLP).",
   "spatial_checkbox": "WHERE DOES IT ALL HAPPEN? The space of the corpus, in two senses. Geocodable space now runs in the batch as a quick snapshot: the place names your text mentions (from NER) are geocoded and drawn as a proportional-symbol map (bubble size = mentions). Only the top 40 distinct places are geocoded, so an unattended run can't stall. Geocoder: Google if you have configured a geocode API key, otherwise Nominatim/OpenStreetMap with folium, which needs no key or download and is chosen silently. As with other dimensions, the dedicated GIS GUI offers far more control (geocoder choice, API key for speed, Google Earth / folium / distances, manual correction of bad geocodes); the profiler is the quick snapshot. Symbolic space, the non-geocodable, culturally-coded space of a narrative (kitchen vs. field, inside vs. outside, women's vs. men's space) analysed by typology and cross-tabulated with gender, is interactive and still opens the Symbolic-Space GUI.",
@@ -855,11 +855,12 @@
   "emotions": "How the characters feel: Sentiment analysis (each character's emotional arc, by Stanza NER and NRC) and Shape of stories (the story's overall shape, rise, fall or rise-fall, after Kurt Vonnegut)."
  },
  "syntactic_analysis_ALL": {
-  "input_csv": "The CoNLL table to analyze. The button first lists the CoNLL tables found for your corpus (in the output directory, the input directory and the default output directory), each labelled by its parser and corpus, so you can pick one without hunting for the file; or Browse for another csv.",
   "other_tools": "Open a related tool: Corpus statistics, N-grams & Co-Occurrences or the Corpus profiler. It opens at once, without Run.",
   "parsers": "Parse your corpus with the NLP package chosen in Setup (Stanford CoreNLP, Stanza or spaCy). The CoNLL table it writes, a csv with each word's part of speech (POSTAG), dependency relation (DEPREL), lemma and named entity, is the input most syntactic tools need. You can also run single annotators.",
   "conll": "Count parts of speech and dependency relations, analyze clauses, and report on nouns, verbs, adjectives, adverbs and function words (pronouns, prepositions, articles, conjunctions, auxiliaries). You can also search the table by word, POS tag or dependency relation.",
-  "svo": "Extract Subject-Verb-Object triples via dependency parsing, with CoreNLP, Stanza or spaCy, optionally adding Semantic Role Labelling. It writes csv files and charts, and can map the places and movements of the actors it finds."
+  "svo": "Extract Subject-Verb-Object triples via dependency parsing, with CoreNLP, Stanza or spaCy, optionally adding Semantic Role Labelling. It writes csv files and charts, and can map the places and movements of the actors it finds.",
+  "sentence": "Measure each sentence's length and complexity, score its readability, and draw its structure as a dependency tree.",
+  "style": "Count the stylistic features of each document (vocabulary, word and sentence length, repetition, punctuation) for stylometry and authorship questions."
  },
  "file_merger": {
   "save_filename": "Write each file's name into the merged file, before its text, so you can find where each file starts. Between separators puts it inside unique start and end strings (<@# and #@> unless you type others), easy to search for. The name is saved with its path, unless the subdirectory's name is added to it (Process subdirectories).",
@@ -924,7 +925,7 @@
  "file_matcher": {
   "types": [
    "Find files with the same name and different extensions, in the INPUT folder and all its subfolders: The Atlanta Journal_3-12-1956_8_2.pdf and The Atlanta Journal_3-12-1956_8_2.txt, a pdf and its transcription.",
-   "* and * match any two files with the same name, whatever their extensions."
+   "Any and Any match any two files with the same name, whatever their extensions."
   ],
   "matching": "Match the whole filename, or only its first items: with _ as the separator and 2 items, Alexandria Gazette_04-16-1910_3_1 and Alexandria Gazette_04-16-1910_5_2 match on Alexandria Gazette_04-16-1910. File manager's List, with the filter by number of embedded items, lists files this way.",
   "copy_move": "List the matched files only, or copy or move them to OUTPUT, into a subfolder file_matcher_OUTPUT (overwritten if it exists) with three subfolders: matched, unmatched and duplicates."

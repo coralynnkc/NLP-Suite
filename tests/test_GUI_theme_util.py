@@ -208,3 +208,39 @@ def test_tooltip_fit_widens_then_scrolls_a_help_taller_than_the_screen():
 def test_a_text_field_is_as_wide_as_its_characters_plus_padding():
     assert theme.entry_width(30, 8) == 30 * 8 + 2 * theme.ENTRY_PAD
     assert theme.entry_width(0, 8) == 8 + 2 * theme.ENTRY_PAD  # never zero wide
+
+
+def test_a_whole_number_field_takes_digits_only():
+    # a number field took letters, and only Run said why it waited (Cora, 10 Dec)
+    assert theme.whole_number_text("") and theme.whole_number_text("250")
+    assert not any(theme.whole_number_text(text) for text in ("25a", "-1", "2.5"))
+    root = _real_tk()
+    try:
+        import tkinter as tk
+
+        var = tk.StringVar()
+        field = theme.text_field(root, var, 8, digits=True)
+        field.insert("end", "12")
+        field.insert("end", "x")
+        assert var.get() == "12"
+        steps = tk.IntVar(value=3)
+        stepper = theme.stepper(root, steps, low=1)
+        stepper.entry.insert("end", "k")
+        assert stepper.entry.get() == "3"
+    finally:
+        root.destroy()
+
+
+def test_all_ticks_every_option_of_a_tick_menu():
+    root = _real_tk()
+    try:
+        chosen = []
+        menu = theme.tick_menu(root, ["A", "B", "C"], chosen, defaults=[])
+        menu.invoke()  # opens the popup
+        root.update_idletasks()
+        popup = [w for w in menu.winfo_children() if w.winfo_class() == "Toplevel"][0]
+        buttons = [w for w in popup.winfo_children()[0].winfo_children()[-1].winfo_children()]
+        next(b for b in buttons if b.cget("text") == "All").invoke()
+        assert chosen == ["A", "B", "C"]
+    finally:
+        root.destroy()

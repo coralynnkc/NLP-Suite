@@ -44,6 +44,8 @@ def run():
     rename_new_entry = rename_new_entry_var.get()
     by_file_type_var = globals()["by_file_type_var"].get()
     file_type_menu_var = globals()["file_type_menu_var"].get()
+    if file_type_menu_var == "Any":  # "*" for the util (Cora, 10 Dec: show * as Any)
+        file_type_menu_var = "*"
     by_creation_date_var = globals()["by_creation_date_var"].get()
     by_author_var = globals()["by_author_var"].get()
     before_date_var = globals()["before_date_var"].get()
@@ -730,7 +732,7 @@ include_subdir_checkbox = pack(theme.checkbox(operation_row, "Include subdirecto
 place_row(operation_row, "operation")
 
 EXTENSIONS = [
-    "*",
+    "Any",
     "bmp",
     "csv",
     "doc",

@@ -727,12 +727,6 @@ add(
         ),
     ),
     R("nominalization", "nominalization_main", set=dict(check_nom_verb_ending_var=1)),
-    R(
-        "syntactic_WSD",
-        "syntactic_analysis_ALL_main",
-        input=CONLL_STANZA,
-        set=dict(extra_GUIs_var=0, WSD_var=1, SRL_var=0, SSC_var=0, vocabulary_analysis_var=0),
-    ),
 )
 
 # ------------------------------------------------------------------ PC-ACE (a synthetic database: tests/fixtures/pcace_mock.py)
@@ -1064,6 +1058,7 @@ NOT_COVERED = {
     "corpus_checker_PCACE_data_main": "needs PC-ACE data",
     "SRL_main": "SRL runs in its own Python 3.8 env, not in the zip",
     "narrative_analysis_ALL_main": "opens other GUIs only",
+    "syntactic_analysis_ALL_main": "opens other GUIs only",
     "data_manipulation_main": "its operations are built one + click at a time; not written yet",
     "file_classifier_main": "needs a second folder of classified documents; not written yet",
     "file_matcher_main": "matches files of two types across folders; not written yet",

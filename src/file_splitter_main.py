@@ -398,7 +398,7 @@ fields_row = theme.row_frame(P)
 
 split_docLength_var.set("")
 words_label = pack(theme.label(fields_row, "Words per file"), 10)
-split_docLength = pack(theme.text_field(fields_row, split_docLength_var, 8), 10)
+split_docLength = pack(theme.text_field(fields_row, split_docLength_var, 8, digits=True), 10)
 current_docLength_label = pack(theme.label(fields_row, "", muted=True), 0)
 GUI_IO_util.show_when(method_is("Number of words"), [method_var], words_label, split_docLength, current_docLength_label)
 

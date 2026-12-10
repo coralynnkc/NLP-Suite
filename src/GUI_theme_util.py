@@ -416,6 +416,11 @@ def tick_menu(parent, options, chosen, *, switches=None, defaults=None, command=
         if command:
             command(list(chosen))
 
+    def tick_all():
+        for option in options:
+            variables[option].set(1)
+        write()
+
     def reset():
         chosen[:] = defaults
         refresh()
@@ -454,6 +459,9 @@ def tick_menu(parent, options, chosen, *, switches=None, defaults=None, command=
         foot.pack(fill="x", padx=14, pady=12)
         button(foot, "Done", command=close).pack(side="right")
         button(foot, "Reset", command=reset).pack(side="right", padx=(0, 8))
+        # Cora, 10 Dec: is All an option. Not where a tick is a switch: it stands for its opposite, so "all" means nothing
+        if not switches:
+            button(foot, "All", command=tick_all).pack(side="left")
         popup.update_idletasks()
         x, y = clamp_tooltip(
             b.winfo_rootx(),
@@ -532,6 +540,8 @@ def stepper(parent, variable, *, low=0, high=None):
                 justify="center",
             )
             self.entry.pack(side="left", padx=(6, 0), pady=1)
+            if low is None or low >= 0:
+                digits_only(self.entry)
             # plain labels, not buttons: a CTk button keeps inner padding that set its two arrows apart (Cora)
             arrows = tk.Frame(self, background=CARD)
             arrows.pack(side="left", padx=(0, 4), pady=1)
@@ -601,9 +611,22 @@ def entry_width(chars, char_px):
 ENTRY_PAD = 10
 
 
-def text_field(parent, variable, width=20):
+def whole_number_text(text):
+    """True for what a whole-number field may hold while typing: digits, or nothing yet."""
+    return text == "" or text.isdigit()
+
+
+def digits_only(entry):
+    """Typing anything but a digit does nothing in entry (Cora, 10 Dec: a number field took letters, and Run only said
+    why it waited)."""
+    check = entry.register(whole_number_text)
+    entry.configure(validate="key", validatecommand=(check, "%P"))
+
+
+def text_field(parent, variable, width=20, *, digits=False):
     """A field to type in (a location, keywords, a title), in place of a tk.Entry: rounded and outlined like the menu
-    buttons. width counts characters, as a tk.Entry's did. configure(state=...) and config(...) work as they did."""
+    buttons. width counts characters, as a tk.Entry's did. configure(state=...) and config(...) work as they did.
+    digits: a whole number only (digits_only)."""
     import customtkinter as ctk
 
     f = font(13)
@@ -632,6 +655,8 @@ def text_field(parent, variable, width=20):
 
     setattr(entry, "configure", configure_chars)  # noqa: B010
     setattr(entry, "config", configure_chars)  # noqa: B010
+    if digits:
+        digits_only(entry)
     return entry
 
 

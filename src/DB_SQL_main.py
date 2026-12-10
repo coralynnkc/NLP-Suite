@@ -1016,7 +1016,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     False,
     90,
     GUI_IO_util.labels_x_coordinate + 310,
-    "Object 2 (SIMPLEX): select the simplex to be displayed for Object 1 (e.g., Name of individual; * for all simplex)",
+    "Object 2 (SIMPLEX): select the simplex to be displayed for Object 1 (e.g., Name of individual; Any for every simplex)",
 )
 
 # OBJECT 3 ---------------------------------------------------------------------------------------
@@ -1051,7 +1051,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     False,
     90,
     GUI_IO_util.labels_x_coordinate + 500,
-    "Object 4 (SIMPLEX): select the simplex to be displayed for Object 3 (e.g., Verbal phrase; * for all simplex)",
+    "Object 4 (SIMPLEX): select the simplex to be displayed for Object 3 (e.g., Verbal phrase; Any for every simplex)",
 )
 
 # + ADD OBJECTS ---------------------------------------------------------------------------------------
@@ -1195,14 +1195,14 @@ def _update_extra_targets_label(*args):
     if src:
         parts.append(f"{obj_num}:{src}")
         obj_num += 1
-        src_sx = source_simplex_var.get() or "*"
+        src_sx = _simplex(source_simplex_var) or "*"
         parts.append(f"{obj_num}:{src_sx}")
         obj_num += 1
     tgt = target_complex_var.get()
     if tgt:
         parts.append(f"{obj_num}:{tgt}")
         obj_num += 1
-        tgt_sx = target_simplex_var.get() or "*"
+        tgt_sx = _simplex(target_simplex_var) or "*"
         parts.append(f"{obj_num}:{tgt_sx}")
     text = ", ".join(parts) if parts else ""
     extra_targets_var.set(text)
@@ -1236,10 +1236,10 @@ def _add_object():
     if not src or not tgt:
         mb.showwarning(title="Warning", message="Please select both Object 1 and Object 2 before clicking +.")
         return
-    src_sx = source_simplex_var.get() or None
+    src_sx = _simplex(source_simplex_var) or None
     if src_sx == "*":
         src_sx = None
-    tgt_sx = target_simplex_var.get() or None
+    tgt_sx = _simplex(target_simplex_var) or None
     if tgt_sx == "*":
         tgt_sx = None
     _saved_pairs.append((src, src_sx, tgt, tgt_sx))
@@ -1313,10 +1313,10 @@ def _generate_cross_complex_query():
     cur_src = source_complex_var.get()
     cur_tgt = target_complex_var.get()
     if cur_src and cur_tgt:
-        src_sx = source_simplex_var.get() or None
+        src_sx = _simplex(source_simplex_var) or None
         if src_sx == "*":
             src_sx = None
-        tgt_sx = target_simplex_var.get() or None
+        tgt_sx = _simplex(target_simplex_var) or None
         if tgt_sx == "*":
             tgt_sx = None
         all_pairs.append((cur_src, src_sx, cur_tgt, tgt_sx))
@@ -1326,7 +1326,7 @@ def _generate_cross_complex_query():
         return
 
     # Collect WHERE filter (optional)
-    _where_simplex = where_simplex_var.get() or None
+    _where_simplex = _simplex(where_simplex_var) or None
     _where_value = where_value_var.get().strip() or None
     _where_operator = where_operator_var.get() or "LIKE"
 
@@ -1446,6 +1446,15 @@ def _populate_cross_complex_menus(*args):
         print(f"  WARNING populating cross-complex menus: {e}")
 
 
+ANY_SIMPLEX = "Any"  # shown for "*", any simplex of the complex (Cora, 10 Dec: * as Any or All)
+
+
+def _simplex(var):
+    """A simplex box's value, with "Any" read back as the "*" the query code expects."""
+    value = var.get()
+    return "*" if value == ANY_SIMPLEX else value
+
+
 def _populate_simplex_menu(complex_var, simplex_combo, simplex_var):
     """Populate a simplex Combobox based on the selected complex type."""
     simplex_combo["values"] = ()
@@ -1473,8 +1482,8 @@ def _populate_simplex_menu(complex_var, simplex_combo, simplex_var):
             )
             names = [r[0] for r in cur.fetchall()]
             if names:
-                simplex_combo["values"] = ["*"] + names
-                simplex_var.set("*")
+                simplex_combo["values"] = [ANY_SIMPLEX] + names
+                simplex_var.set(ANY_SIMPLEX)
         cur.close()
         conn.close()
     except Exception as e:

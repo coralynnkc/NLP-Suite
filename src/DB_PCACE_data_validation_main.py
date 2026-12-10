@@ -1371,7 +1371,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 _AGG_MODE_NONE = ""
 _AGG_MODE_CROSS_DB = "Cross-DB code comparison"
 _AGG_MODE_SIDE_BY_SIDE = "Side-by-side code mapping"
-_AGG_MODE_BOTH = "*"
+_AGG_MODE_BOTH = "Both"  # was "*" (Cora, 10 Dec: * as Any or All)
 
 agg_mode_var = tk.StringVar()
 agg_mode_menu = ttk.Combobox(
