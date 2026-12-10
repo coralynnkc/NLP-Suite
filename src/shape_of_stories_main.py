@@ -808,7 +808,7 @@ def check_IO_requirements(inputFilename, inputDir):
 
         # get headers so as to check that it is a sentiment score file
         str1 = " "
-        str2 = str1.join(IO_csv_util.get_csvfile_headers(inputFilename))
+        str2 = str1.join(IO_csv_util.get_csvfile_headers(inputFilename) or [])  # an empty csv has no headers (None)
         if not ("Document" in str2 and "Sentence" in str2 and "Sentiment" in str2):
             mb.showwarning(title="csv file error", message=csv_fileErr)
             Error = True

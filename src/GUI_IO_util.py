@@ -1891,8 +1891,7 @@ def message_box_widget(window, message_title, message_text, buttonType="OK", tim
         Yes.place(x=0, y=screen_height - 35)
         No.place(x=50, y=screen_height - 35)
         Cancel.place(x=100, y=screen_height - 35)
-        question.place(x=0, y=screen_height - 60)
-
+        # created before it is placed: it was placed first, which stopped this dialog with UnboundLocalError (9 Dec)
         question = tk.Label(top_message, text="Do you want to see this message again?", fg="red")
         countdownLabel1 = tk.Label(top_message, text="Countdown to automatic closing:")
         countdownLabel2 = tk.Label(top_message, text=f"{int(timeout / 1000)}", fg="red")
