@@ -12,7 +12,7 @@ It has two parts. **Open work** is the to-do pool: delete an item, or the fixed 
 - [Documentation site](#documentation-site)
 - [Performance](#performance)
 - [Python 3.14 and gensim](#python-314-and-gensim)
-- [Outdated flows and copy](#outdated-flows-and-copy) (Google Earth Pro, INPUT and OUTPUT in capitals, TIPS)
+- [Outdated flows and copy](#outdated-flows-and-copy) (Google Earth Pro, INPUT and OUTPUT in capitals, N-grams hapax entries, TIPS)
 - [Open issues](#open-issues)
 - [Tech debt](#tech-debt)
 - [Bundle size](#bundle-size)
@@ -196,6 +196,10 @@ Keep until June 2027, then remove (Cora, 3 Dec), on its own branch, swept: the G
 Cora, 10 Dec: write them in sentence case after 1.6.58 ("Select input files directory", "Setup input/output configuration"), on its own branch, not in 1.6.58, where every window's screenshot would then differ from the baseline. The copy pass of 10 Dec kept them as the one exception to "no capitals for emphasis" (`docs/copy-style.md`), but the app already mixes the two (about 268 lines in `src/` in capitals, about 299 in lower case), and the I/O rows stand apart by their place, not their letters.
 
 - **What it touches:** about 70 files in `src/`, 164 places in `lib/help_text.json`, the GOLDEN labels in `tests/gui_smoke.py` ("Select INPUT csv file"), the TIPS and wiki pages that quote the labels, `docs/copy-style.md` (drop the exception) and `tests/test_copy_style.py` (then fail on INPUT/OUTPUT in labels). A CHANGELOG line, as every window changes.
+
+### N-grams: two hapax entries
+
+Found rewriting the N-grams TIPS (Cora, 10 Dec). The Options menu of **N-grams & co-occurrences** has two entries, "Hapax legomena (once-occurring words)" and "Hapax legomena (once-occurring unigrams)". The hapax list is always written (`NGrams_util.hapax_words_only` keeps words only unless "unigrams" is chosen), so the "words" entry does nothing: in `NGrams_CoOccurrences_main.run` it sets `frequency = 1` only when it is the sole option, and in `statistics_txt_util` that only renames the output folder `N-grams_hapax` when N-grams is 1. Drop it, and name the other for what it does ("Hapax: keep numbers and symbols"); update the ⓘ text in `lib/help_text.json` (`ngrams_number_menu_lb`, which also says the files hold N-grams "between 1 and 3", though the menu goes to 6), the GOLDEN labels if any, and the N-grams TIPS.
 
 ### TIPS files
 

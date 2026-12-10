@@ -18,6 +18,7 @@ Decided by Cora on 7 Dec: two releases and the documentation site are the goal; 
 
 ## Later, or not at all
 
+- **N-grams: one hapax entry, not two** (the "once-occurring words" one does nothing), with its ⓘ text (Cora, 10 Dec) [N-grams: two hapax entries].
 - **TIPS edits from forks**: the stale-PDF test only on `roberto`, PDFs rebuilt after a merge; after `docs-site` is merged (Cora, 10 Dec) [TIPS files].
 - **INPUT and OUTPUT in sentence case**, after 1.6.58, on its own branch (Cora, 10 Dec) [INPUT and OUTPUT in capitals].
 - **SRL** (#129) [SRL, SVO, OpenIE].
