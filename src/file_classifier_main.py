@@ -19,6 +19,7 @@ import tkinter.messagebox as mb
 
 import file_classifier_date_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_files_util
 import IO_user_interface_util
 
@@ -144,7 +145,8 @@ config_filename = scriptName.replace("_main.py", "_config.csv")
 #   input dir
 #   input secondary dir
 #   output dir
-config_input_output_numeric_options = [1, 1, 1, 1]
+# no input file: run() reads the two folders (it asked for a CoNLL table, 1.6.58)
+config_input_output_numeric_options = [0, 1, 1, 1]
 
 GUI_util.set_window(GUI_size, GUI_label, config_filename, config_input_output_numeric_options)
 
@@ -156,6 +158,22 @@ inputFilename = GUI_util.inputFilename
 GUI_util.GUI_top(config_input_output_numeric_options, config_filename, IO_setup_display_brief, scriptName)
 
 
+P = GUI_IO_util.tool_parent(window)
+
+
+def place_row(row, key, x=GUI_IO_util.labels_x_coordinate):
+    global y_multiplier_integer
+    y_multiplier_integer = GUI_IO_util.placeWidget(
+        window, x, y_multiplier_integer, row, row_help=GUI_IO_util.help_text("file_classifier", key)
+    )
+    return row
+
+
+def pack(widget, gap=16):
+    widget.pack(side="left", padx=(0, gap))
+    return widget
+
+
 by_date_var = tk.IntVar()
 date_format = tk.StringVar()
 items_separator_var = tk.StringVar()
@@ -165,111 +183,73 @@ date_type_var = tk.StringVar()
 by_NER_var = tk.IntVar()
 similarityIndex_var = tk.DoubleVar()
 
-# applies to list files only
-# character_count_var.set(0)
-# character_count_checkbox = tk.Checkbutton(window, text='By count of character(s) embedded in filename', variable=character_count_var, onvalue=1, offvalue=0)
-# y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.labels_x_coordinate+50,y_multiplier_integer, character_count_checkbox)
-
 by_date_var.set(0)
 date_format.set("mm-dd-yyyy")
 items_separator_var.set("_")
 date_position_var.set(2)
 by_NER_var.set(0)
 
-by_date_checkbox = tk.Checkbutton(
-    window, text="By date embedded in filenames", variable=by_date_var, onvalue=1, offvalue=0
+# each option's settings show when it is ticked (1.6.58), in place of fields always shown
+date_row = theme.row_frame(P)
+by_date_checkbox = pack(theme.checkbox(date_row, "By the date in the filenames", by_date_var))
+format_label = pack(theme.label(date_row, "Format"), 6)
+date_format_menu = pack(
+    theme.menu_button(
+        date_row, ["mm-dd-yyyy", "dd-mm-yyyy", "yyyy-mm-dd", "yyyy-dd-mm", "yyyy-mm", "yyyy"], date_format
+    )
 )
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, by_date_checkbox, True
+separator_label = pack(theme.label(date_row, "Separator"), 6)
+date_separator = pack(theme.text_field(date_row, items_separator_var, 2))
+position_label = pack(theme.label(date_row, "Position"), 6)
+date_position_menu = pack(theme.menu_button(date_row, ["1", "2", "3", "4", "5"], date_position_var), 0)
+place_row(date_row, "by_date")
+
+distance_row = theme.row_frame(P)
+distance_label = pack(theme.label(distance_row, "Within"), 6)
+date_distance_value = pack(theme.text_field(distance_row, date_distance_value_var, 4), 6)
+date_type = pack(theme.menu_button(distance_row, ["day", "month", "year"], date_type_var, placeholder="unit"), 10)
+distance_note = pack(theme.label(distance_row, "of a TARGET file's date", muted=True), 0)
+place_row(distance_row, "distance", GUI_IO_util.labels_x_indented_coordinate)
+GUI_IO_util.show_when(
+    lambda: bool(by_date_var.get()),
+    [by_date_var],
+    format_label,
+    date_format_menu,
+    separator_label,
+    date_separator,
+    position_label,
+    date_position_menu,
+    distance_label,
+    date_distance_value,
+    date_type,
+    distance_note,
 )
 
-date_format_lb = tk.Label(window, text="Date format ")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 270, y_multiplier_integer, date_format_lb, True
+similarityIndex_var.set(0.25)
+ner_row = theme.row_frame(P)
+by_NER_checkbox = pack(theme.checkbox(ner_row, "By NER values", by_NER_var))
+similarity_label = pack(theme.label(ner_row, "Similarity threshold"), 6)
+similarityIndex_menu = pack(
+    theme.menu_button(ner_row, [f"{v / 100:g}" for v in range(10, 95, 5)], similarityIndex_var), 0
 )
-date_format_menu = tk.OptionMenu(
-    window, date_format, "mm-dd-yyyy", "dd-mm-yyyy", "yyyy-mm-dd", "yyyy-dd-mm", "yyyy-mm", "yyyy"
-)
-date_format_menu.configure(state="normal", width=10)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 350, y_multiplier_integer, date_format_menu, True
-)
+place_row(ner_row, "by_NER")
+GUI_IO_util.show_when(lambda: bool(by_NER_var.get()), [by_NER_var], similarity_label, similarityIndex_menu)
 
-date_separator_lb = tk.Label(window, text="Date character separator ")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate + 210, y_multiplier_integer, date_separator_lb, True
-)
-date_separator = tk.Entry(window, state="normal", textvariable=items_separator_var)
-date_separator.configure(width=2)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate + 350, y_multiplier_integer, date_separator, True
-)
 
-date_position_menu_lb = tk.Label(window, state="normal", text="Date position ")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate + 400, y_multiplier_integer, date_position_menu_lb, True
-)
-date_position_menu = tk.OptionMenu(window, date_position_var, 1, 2, 3, 4, 5)
-date_position_menu.configure(width=2)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate + 490, y_multiplier_integer, date_position_menu
-)
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement): the warnings run() gave after starting, before."""
+    if not (by_date_var.get() or by_NER_var.get()):
+        return "Tick an option"
+    if by_date_var.get():
+        if not date_distance_value_var.get().strip().isnumeric():
+            return "Type the date distance"
+        if not date_type_var.get():
+            return "Choose day, month or year"
+    return ""
 
-date_distance_value_lb = tk.Label(window, text="Date distance ")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 270, y_multiplier_integer, date_distance_value_lb, True
-)
 
-date_distance_value = tk.Entry(window, textvariable=date_distance_value_var)
-date_distance_value.configure(width=4)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 350, y_multiplier_integer, date_distance_value, True
-)
+GUI_util.run_requirement = run_reason
 
-date_type_lb = tk.Label(window, text="Date type ")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate + 210, y_multiplier_integer, date_type_lb, True
-)
-
-date_type = tk.OptionMenu(window, date_type_var, "day", "month", "year")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate + 300, y_multiplier_integer, date_type
-)
-
-by_NER_checkbox = tk.Checkbutton(window, text="By NER values", variable=by_NER_var, onvalue=1, offvalue=0)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, by_NER_checkbox, True
-)
-
-similarityIndex_var.set(0.25)  # or 0.3
-similarityIndex_menu_lb = tk.Label(window, text="Relativity index threshold ")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 270, y_multiplier_integer, similarityIndex_menu_lb, True
-)
-similarityIndex_menu = tk.OptionMenu(
-    window,
-    similarityIndex_var,
-    0.1,
-    0.15,
-    0.2,
-    0.25,
-    0.3,
-    0.35,
-    0.4,
-    0.45,
-    0.5,
-    0.55,
-    0.6,
-    0.65,
-    0.7,
-    0.75,
-    0.8,
-    0.85,
-    0.9,
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 450, y_multiplier_integer, similarityIndex_menu
-)
 
 videos_lookup = {"No videos available": ""}
 videos_options = "No videos available"
@@ -283,64 +263,14 @@ TIPS_lookup = {
 TIPS_options = "Classify files (By date)", "Classify files (By NER)", "NER (Named Entity Recognition)", "CoNLL Table"
 
 
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_CoNLL
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, select the directory that contains the set of SOURCE unclassified documents that require classification into TARGET directories.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, select the directory that contains the set of TARGET subdirectories.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to classify files by dates embedded in the filenames.\n\nThe script can only work if the filename embeds a date (e.g., The New York Time_2-18-1872).\n\nEnter the appropriate values for the date options.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, enter the number of units (e.g., 1, 2, ..., 5, ...) and select the date type from the dropdown menu (day, month, year) that you wish to consider as the date distance for classification (e.g., the SOURCE date being + or - 5 days around the dates of the TARGET filename dates).\n\nAny SOURCE file within the selected date distance will be copied to the appropriate TARGET subdirectory.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to classify files by social actors and NER (Named Entity Recognition) values: location, date, person, organization, as computed by the NLP package you selected in the NLP Suite setup (Stanford CoreNLP, Stanza, or spaCy).\n\nThe script will first build a dictionary of NER values for the documents in each subfolder, then process each unclassified document.\n\nPlease, using the dropdown menu, select a value for the similarity index. The similarity index is used to compute the degree of similarity between documents. The default value is set as 0.25. If you set a high value >.6, then fewer documents will be classified; if you set the valuue <.25 you may end up with too many repeated documents. The recommended value should be >.2 and <.4.\n\nIn INPUT the script expects 2 directories\n   1. path to a directory containing a set of SOURCE documents to be classified;\n   2. path to a TARGET directory containing several folders, each folder containing a set of related documents (e.g., all describing the same event).\n\nIn OUTPUT, the script creates a csv file that provides a classification of all unclassified source documents. For documents classified as repeated (i.e., they potentially belong to several target folders), the  script marks with an * the highest value Relativity index, signaling the record as the best target.",
-    )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
-
 # change the value of the readMe_message
 readMe_message = "The Python 3 script provides a way to classify unsorted files into the proper subdirectory using either a naive approach based on dates embedded in the filenames or a more sophisticated approach based on social actors and the NER (Named Entity Recognition) values of location, date, person, organization computed by the NLP package you selected in the NLP Suite setup (Stanford CoreNLP, Stanza, or spaCy). You are asked for the Stanford CoreNLP directory only when CoreNLP is the package you selected.\n\nThe NER classifier \n\nThe script will first build a dictionary of NER values for the documents in each subfolder, then process each unclassified document.\n\nIn INPUT the script takes two directories:\n  1. a main directory containing a list of SOURCE files with a date embedded in the filename;\n  2. a secondary directory containing a set of TARGET subdirectories, each with a set of files also with embedded dates.\n\nIn OUTPUT the sript produces a 2-columns csv file with: SOURCE filename; TARGET subdirectory.\n\nThe csv output file, after inspection, can be used to move the SOURCE files to the TARGET subdirectory.\n\nThe script processes each file in the SOURCE directory against each file in each sub-directory in the TARGET directory to compare embedded dates."
-readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+
+
+def readMe_command():
+    GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+
+
 GUI_util.GUI_bottom(
     config_filename,
     config_input_output_numeric_options,

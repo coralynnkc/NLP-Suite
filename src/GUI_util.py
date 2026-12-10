@@ -321,6 +321,10 @@ run_button.bind("<ButtonRelease-1>", _track_run_click, add="+")
 # of starting and warning, or running nothing (Cora, 8 Dec: N-grams ran with nothing ticked).
 run_requirement = None
 _run_held = False  # Run disabled by run_requirement (not by the I/O)
+# the state Run goes back to when run_requirement lets go: what the I/O checks last set, or Run's own state when the
+# requirement took hold. It went back to normal, so a window whose options were filled in after its I/O check had
+# greyed Run showed it red with no folder chosen (File classifier, 10 Dec)
+_run_state_unheld = "normal"
 
 
 def tool_run_reason():
@@ -355,16 +359,17 @@ def show_run_status(beside=None):
     status.bind("<Button-1>", lambda e: _explain_disabled_run_message())
 
     def update():
-        global _run_held
+        global _run_held, _run_state_unheld
         try:
             why = tool_run_reason()
             state = str(run_button.cget("state"))
             if why and state != "disabled":
+                _run_state_unheld = state  # set by the tool itself, not through _set_run_state
                 run_button.configure(state="disabled")
                 _run_held = True
             elif not why and _run_held:
                 _run_held = False
-                run_button.configure(state="normal")
+                run_button.configure(state=_run_state_unheld)
             disabled = str(run_button.cget("state")) == "disabled"
             if _run_held:
                 text = why
@@ -372,6 +377,8 @@ def show_run_status(beside=None):
                 text = run_disabled_reason_util.short(last_missing_IO, last_input_problem) if disabled else ""
             if status.cget("text") != text:
                 status.configure(text=text)
+            if text and beside is not None:
+                status.configure(wraplength=_status_room(beside))
             window.after(500, update)
         except tk.TclError:  # the window was closed
             return
@@ -379,10 +386,26 @@ def show_run_status(beside=None):
     update()
 
 
+_STATUS_MIN_ROOM = 300  # width kept free in the footer for the "RUN is disabled" line: three lines at most
+
+
+def _status_room(beside):
+    """The width the "RUN is disabled" line may take left of Run: up to the footer's buttons on the left, at most 360.
+    At a fixed 360 it ran over Open TIPS files in a narrow window (File classifier, 10 Dec)."""
+    room = 360
+    if footer is not None and footer.winfo_exists():
+        left = [w for w in footer.pack_slaves() if w is not beside and w.winfo_ismapped()]
+        if left:
+            right_edge = max(w.winfo_rootx() + w.winfo_width() for w in left)
+            room = min(room, beside.winfo_rootx() - right_edge - 2 * GUI_IO_util.BUTTON_GAP)
+    return max(room, 120)
+
+
 def _set_run_state(state):
     """Run's state from the I/O checks, kept grey while the tool's own condition holds it (run_requirement):
     set normal, it showed red until the next status check greyed it again."""
-    global _run_held
+    global _run_held, _run_state_unheld
+    _run_state_unheld = str(state)
     if str(state) == "normal" and tool_run_reason():
         _run_held = True
         state = "disabled"
@@ -2816,6 +2839,12 @@ def GUI_bottom(
                 # as wide as its widest row, not the old hand-tuned width (it was a bit wide, Cora 7 Dec), and left
                 # to follow its content: an option that shows more rows grows the window instead of clipping them
                 width = min(window.winfo_reqwidth(), window.winfo_screenwidth() - 20)
+                # with room for the "RUN is disabled" line between the footer's buttons: in a narrow window it
+                # ran over Open TIPS files, then past the footer (File classifier, 10 Dec)
+                if run_button.winfo_manager():
+                    room = footer.winfo_reqwidth() + _STATUS_MIN_ROOM  # pyright: ignore[reportOptionalMemberAccess]
+                    if room > width:  # a floor, so the window still follows its content above it
+                        window.minsize(min(room, window.winfo_screenwidth() - 20), 0)
                 if width < window.winfo_reqwidth() or height < window.winfo_reqheight():
                     window.geometry("%dx%d" % (width, height))
                 else:

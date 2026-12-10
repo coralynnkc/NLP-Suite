@@ -912,5 +912,13 @@
   "encoding": "Check that the files are utf-8: other encodings are likely to break the tools. Convert Word's slanted apostrophes and quotes to straight ones, which otherwise show as odd characters in a csv file, and % to the word percent: Stanford CoreNLP can break on a % sign. The conversion changes the input files.",
   "language": "Detect each file's language (LANGDETECT, LANGID, spaCy, Stanza); check spelling (pyspellchecker, TextBlob); and list NLTK's unusual words: not all are misspelled, but misspellings are among them.",
   "lengths": "Signs of text gone wrong in conversion. Lower-case words after a full stop, question or exclamation mark often show a sentence broken by a pdf conversion (Robert went to. Europe), which parsers then split wrongly. Unusually long words can be words run together (AbrahamLincoln); unusual sentence lengths, sentences joined or split."
+ },
+ "file_classifier": {
+  "by_date": "Classify the SOURCE files by the date in their names (The New York Times_2-18-1872): its format, the character that separates the parts of the name (_), and which part is the date (2: the second).",
+  "distance": "How far a SOURCE file's date may be from a TARGET file's date (5 days: up to 5 days before or after). A SOURCE file within that distance is copied to the TARGET file's subfolder.",
+  "by_NER": [
+   "Classify the SOURCE files by their named entities (locations, dates, persons, organizations), as tagged by the NLP package chosen in Setup: a dictionary of them is built for the documents of each TARGET subfolder, and each SOURCE document goes to the most similar.",
+   "The similarity threshold (0.25 by default): above 0.6 fewer documents are classified; below 0.25, many may go to more than one subfolder."
+  ]
  }
 }
