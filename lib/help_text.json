@@ -967,5 +967,18 @@
    "Only needed when the US Social Security Administration releases new data: download its National data and State-specific data from its website and unzip them, then make the files the NLP Suite reads from the two folders (names and namesbystate).",
    "The names are those on Social Security card applications for births after 1879."
   ]
+ },
+ "html_annotator": {
+  "other_tools": "Annotate the corpus in HTML with the knowledge graphs (DBpedia, YAGO, Wikipedia), with WordNet, or by gender: each has its own window.",
+  "action": [
+   "Annotate the INPUT texts with the words of a csv dictionary, coloring them in HTML; add the words of a dictionary to HTML files already annotated; or extract the annotations of HTML files to a csv file.",
+   "Adding and extracting take HTML files in INPUT."
+  ],
+  "dictionary": "The csv dictionary: a column of words, and, if you like, a column of categories for them (WordNet Category in lib/wordLists/social-actor-list.csv).",
+  "fields": "The column of words to annotate and, to color them by category, the column of categories (× clears it: every word then takes one color). Bold sets the colored words in bold.",
+  "colors": [
+   "Without categories, the color of every word annotated (red if none is chosen).",
+   "With categories, a color for each category value: choose the value and its color and press Add, for each. Reset starts the list again."
+  ]
  }
 }

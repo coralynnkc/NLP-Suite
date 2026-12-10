@@ -665,7 +665,7 @@ def add_csvFile(window, title, fileType):
         data, headers = IO_csv_util.get_csv_data(filePath, True)
         menu_values = [str(h) for h in headers]
         noHeaders = False
-    getattr(select_csv_field_menu, "set_values")(menu_values)
+    select_csv_field_menu.set_values(menu_values)  # pyright: ignore[reportAttributeAccessIssue]
 
 
 # a csv of filenames limits the operation to those files
