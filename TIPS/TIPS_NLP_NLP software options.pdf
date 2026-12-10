@@ -947,13 +947,13 @@ endobj
 <</Type/Annot/Subtype/Link/Rect[72 648.201 162.794 661.896]/Border[0 0 0]/A<</Type/Action/S/URI/URI(TIPS_NLP_Setup external software.pdf)>>/F 4/StructParent 32/Contents(TIPS_NLP_Setup external software.pdf)>>
 endobj
 316 0 obj
-<</Type/Annot/Subtype/Link/Rect[485.358 631.063 523.682 644.901]/Border[0 0 0]/A<</Type/Action/S/URI/URI(TIPS_NLP_Stanford CoreNLP memory issues.pdf)>>/F 4/StructParent 33/Contents(TIPS_NLP_Stanford CoreNLP memory issues.pdf)>>
+<</Type/Annot/Subtype/Link/Rect[485.358 631.063 523.682 644.901]/Border[0 0 0]/A<</Type/Action/S/URI/URI(TIPS_NLP_Stanford CoreNLP.pdf)>>/F 4/StructParent 33/Contents(TIPS_NLP_Stanford CoreNLP.pdf)>>
 endobj
 317 0 obj
-<</Type/Annot/Subtype/Link/Rect[72 617.225 200.359 631.063]/Border[0 0 0]/A<</Type/Action/S/URI/URI(TIPS_NLP_Stanford CoreNLP memory issues.pdf)>>/F 4/StructParent 34/Contents(TIPS_NLP_Stanford CoreNLP memory issues.pdf)>>
+<</Type/Annot/Subtype/Link/Rect[72 617.225 200.359 631.063]/Border[0 0 0]/A<</Type/Action/S/URI/URI(TIPS_NLP_Stanford CoreNLP.pdf)>>/F 4/StructParent 34/Contents(TIPS_NLP_Stanford CoreNLP.pdf)>>
 endobj
 318 0 obj
-<</Type/Annot/Subtype/Link/Rect[297.61 418.63995 430.017 432.47794]/Border[0 0 0]/A<</Type/Action/S/URI/URI(TIPS_NLP_Stanford CoreNLP supported languages.pdf)>>/F 4/StructParent 35/Contents(TIPS_NLP_Stanford CoreNLP supported languages.pdf)>>
+<</Type/Annot/Subtype/Link/Rect[297.61 418.63995 430.017 432.47794]/Border[0 0 0]/A<</Type/Action/S/URI/URI(TIPS_NLP_Stanford CoreNLP.pdf)>>/F 4/StructParent 35/Contents(TIPS_NLP_Stanford CoreNLP.pdf)>>
 endobj
 319 0 obj
 <</Type/Annot/Subtype/Link/Rect[489.417 356.98196 536.123 370.81995]/Border[0 0 0]/A<</Type/Action/S/URI/URI(http://www.laurenceanthony.net/software.html)>>/F 4/StructParent 36/Contents(http://www.laurenceanthony.net/software.html)>>
@@ -1558,12 +1558,12 @@ FßÎMkäIàπëRüB|ÍÍ&ÿ•énÇ‡§ã∏∫(∏HπrÎT≈≥¸À9`˘Å’®aî&Â ∫ª„Ó:Ÿl
 endstream
 endobj
 415 0 obj
-<</Title(NLP packages: CoreNLP, spaCy, Stanza and more)/Creator(Typst 0.15.1)/ModDate(D:20261210135014-05'00)/CreationDate(D:20261210135014-05'00)>>
+<</Title(NLP packages: CoreNLP, spaCy, Stanza and more)/Creator(Typst 0.15.1)/ModDate(D:20261210135741-05'00)/CreationDate(D:20261210135741-05'00)>>
 endobj
 416 0 obj
 <</Length 1122/Type/Metadata/Subtype/XML>>
 stream
-<?xpacket begin="Ôªø" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="xmp-writer"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"  xmlns:xmp="http://ns.adobe.com/xap/1.0/"  xmlns:xmpMM="http://ns.adobe.com/xap/1.0/mm/"  xmlns:xmpTPg="http://ns.adobe.com/xap/1.0/t/pg/"  xmlns:pdf="http://ns.adobe.com/pdf/1.3/" ><dc:title><rdf:Alt><rdf:li xml:lang="x-default">NLP packages: CoreNLP, spaCy, Stanza and more</rdf:li></rdf:Alt></dc:title><xmp:CreatorTool>Typst 0.15.1</xmp:CreatorTool><dc:language><rdf:Bag><rdf:li>en-US</rdf:li></rdf:Bag></dc:language><xmp:ModifyDate>2026-12-10T13:50:14-05:00</xmp:ModifyDate><xmp:CreateDate>2026-12-10T13:50:14-05:00</xmp:CreateDate><xmpTPg:NPages>8</xmpTPg:NPages><dc:format>application/pdf</dc:format><xmpMM:InstanceID>x89fZkAFySU/WZ07JoSbiQ==</xmpMM:InstanceID><xmpMM:DocumentID>x89fZkAFySU/WZ07JoSbiQ==</xmpMM:DocumentID><xmpMM:RenditionClass>proof</xmpMM:RenditionClass><pdf:PDFVersion>1.7</pdf:PDFVersion></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="r"?>
+<?xpacket begin="Ôªø" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="xmp-writer"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"  xmlns:xmp="http://ns.adobe.com/xap/1.0/"  xmlns:xmpMM="http://ns.adobe.com/xap/1.0/mm/"  xmlns:xmpTPg="http://ns.adobe.com/xap/1.0/t/pg/"  xmlns:pdf="http://ns.adobe.com/pdf/1.3/" ><dc:title><rdf:Alt><rdf:li xml:lang="x-default">NLP packages: CoreNLP, spaCy, Stanza and more</rdf:li></rdf:Alt></dc:title><xmp:CreatorTool>Typst 0.15.1</xmp:CreatorTool><dc:language><rdf:Bag><rdf:li>en-US</rdf:li></rdf:Bag></dc:language><xmp:ModifyDate>2026-12-10T13:57:41-05:00</xmp:ModifyDate><xmp:CreateDate>2026-12-10T13:57:41-05:00</xmp:CreateDate><xmpTPg:NPages>8</xmpTPg:NPages><dc:format>application/pdf</dc:format><xmpMM:InstanceID>zL2CiUnEnEsISbC/92ad3A==</xmpMM:InstanceID><xmpMM:DocumentID>zL2CiUnEnEsISbC/92ad3A==</xmpMM:DocumentID><xmpMM:RenditionClass>proof</xmpMM:RenditionClass><pdf:PDFVersion>1.7</pdf:PDFVersion></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="r"?>
 endstream
 endobj
 417 0 obj
@@ -1888,109 +1888,109 @@ xref
 0000038783 00000 n
 0000039014 00000 n
 0000039240 00000 n
-0000039485 00000 n
-0000039725 00000 n
-0000039985 00000 n
-0000040236 00000 n
-0000040482 00000 n
-0000040811 00000 n
-0000041048 00000 n
-0000041248 00000 n
-0000041457 00000 n
-0000041686 00000 n
-0000041948 00000 n
-0000042151 00000 n
-0000042372 00000 n
-0000042581 00000 n
-0000042828 00000 n
-0000042865 00000 n
-0000042902 00000 n
-0000042947 00000 n
-0000042991 00000 n
-0000043035 00000 n
-0000043079 00000 n
-0000043125 00000 n
-0000043171 00000 n
-0000043217 00000 n
-0000043263 00000 n
-0000043309 00000 n
-0000043353 00000 n
-0000043397 00000 n
-0000043441 00000 n
-0000043485 00000 n
-0000043531 00000 n
-0000043577 00000 n
-0000043623 00000 n
-0000043669 00000 n
-0000043712 00000 n
-0000043756 00000 n
-0000043800 00000 n
-0000043844 00000 n
-0000043888 00000 n
-0000043934 00000 n
-0000043976 00000 n
-0000044020 00000 n
-0000044064 00000 n
-0000044110 00000 n
-0000044154 00000 n
-0000044198 00000 n
-0000044244 00000 n
-0000044290 00000 n
-0000044334 00000 n
-0000044457 00000 n
-0000044580 00000 n
-0000044725 00000 n
-0000044848 00000 n
-0000044960 00000 n
-0000045083 00000 n
-0000045206 00000 n
-0000045318 00000 n
-0000045475 00000 n
-0000046245 00000 n
-0000046462 00000 n
-0000046622 00000 n
-0000047674 00000 n
-0000047893 00000 n
-0000048052 00000 n
-0000048481 00000 n
-0000048700 00000 n
-0000048840 00000 n
-0000049056 00000 n
-0000049295 00000 n
-0000049621 00000 n
-0000049795 00000 n
-0000049993 00000 n
-0000050151 00000 n
-0000050270 00000 n
-0000050428 00000 n
-0000050586 00000 n
-0000050705 00000 n
-0000050787 00000 n
-0000051481 00000 n
-0000058149 00000 n
-0000058230 00000 n
-0000059058 00000 n
-0000069160 00000 n
-0000069241 00000 n
-0000069788 00000 n
-0000073452 00000 n
-0000073534 00000 n
-0000074135 00000 n
-0000082211 00000 n
-0000095216 00000 n
-0000098920 00000 n
-0000103039 00000 n
-0000107197 00000 n
-0000111470 00000 n
-0000115680 00000 n
-0000119376 00000 n
-0000121584 00000 n
-0000121991 00000 n
-0000122334 00000 n
-0000122500 00000 n
-0000123700 00000 n
+0000039457 00000 n
+0000039669 00000 n
+0000039889 00000 n
+0000040140 00000 n
+0000040386 00000 n
+0000040715 00000 n
+0000040952 00000 n
+0000041152 00000 n
+0000041361 00000 n
+0000041590 00000 n
+0000041852 00000 n
+0000042055 00000 n
+0000042276 00000 n
+0000042485 00000 n
+0000042732 00000 n
+0000042769 00000 n
+0000042806 00000 n
+0000042851 00000 n
+0000042895 00000 n
+0000042939 00000 n
+0000042983 00000 n
+0000043029 00000 n
+0000043075 00000 n
+0000043121 00000 n
+0000043167 00000 n
+0000043213 00000 n
+0000043257 00000 n
+0000043301 00000 n
+0000043345 00000 n
+0000043389 00000 n
+0000043435 00000 n
+0000043481 00000 n
+0000043527 00000 n
+0000043573 00000 n
+0000043616 00000 n
+0000043660 00000 n
+0000043704 00000 n
+0000043748 00000 n
+0000043792 00000 n
+0000043838 00000 n
+0000043880 00000 n
+0000043924 00000 n
+0000043968 00000 n
+0000044014 00000 n
+0000044058 00000 n
+0000044102 00000 n
+0000044148 00000 n
+0000044194 00000 n
+0000044238 00000 n
+0000044361 00000 n
+0000044484 00000 n
+0000044629 00000 n
+0000044752 00000 n
+0000044864 00000 n
+0000044987 00000 n
+0000045110 00000 n
+0000045222 00000 n
+0000045379 00000 n
+0000046149 00000 n
+0000046366 00000 n
+0000046526 00000 n
+0000047578 00000 n
+0000047797 00000 n
+0000047956 00000 n
+0000048385 00000 n
+0000048604 00000 n
+0000048744 00000 n
+0000048960 00000 n
+0000049199 00000 n
+0000049525 00000 n
+0000049699 00000 n
+0000049897 00000 n
+0000050055 00000 n
+0000050174 00000 n
+0000050332 00000 n
+0000050490 00000 n
+0000050609 00000 n
+0000050691 00000 n
+0000051385 00000 n
+0000058053 00000 n
+0000058134 00000 n
+0000058962 00000 n
+0000069064 00000 n
+0000069145 00000 n
+0000069692 00000 n
+0000073356 00000 n
+0000073438 00000 n
+0000074039 00000 n
+0000082115 00000 n
+0000095120 00000 n
+0000098824 00000 n
+0000102943 00000 n
+0000107101 00000 n
+0000111374 00000 n
+0000115584 00000 n
+0000119280 00000 n
+0000121488 00000 n
+0000121895 00000 n
+0000122238 00000 n
+0000122404 00000 n
+0000123604 00000 n
 trailer
-<</Size 418/Root 417 0 R/Info 415 0 R/ID[(x89fZkAFySU/WZ07JoSbiQ==)(x89fZkAFySU/WZ07JoSbiQ==)]>>
+<</Size 418/Root 417 0 R/Info 415 0 R/ID[(zL2CiUnEnEsISbC/92ad3A==)(zL2CiUnEnEsISbC/92ad3A==)]>>
 startxref
-125119
+125023
 %%EOF

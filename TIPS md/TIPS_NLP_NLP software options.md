@@ -62,7 +62,7 @@ Klein, Dan and Christopher D. Manning. 2003. “Accurate Unlexicalized Parsing.�
 
 **Stanford CoreNLP is optional. The downloaded NLP Suite comes with Java, so you only download Stanford CoreNLP, from the menu’s Setup for external software. See [Installing Stanford CoreNLP](<TIPS_NLP_Setup external software.pdf>).**
 
-If Java stops with the error below, CoreNLP was given more memory than Java can use; see [Stanford CoreNLP: memory problems](<TIPS_NLP_Stanford CoreNLP memory issues.pdf>).
+If Java stops with the error below, CoreNLP was given more memory than Java can use; see [Stanford CoreNLP: memory problems](<TIPS_NLP_Stanford CoreNLP.pdf>).
 
 ```
 Invalid maximum heap size: -Xmx4g
@@ -77,7 +77,7 @@ Stanford CoreNLP integrates many of our NLP tools, including the part-of-speech 
 
 ## CoreNLP and the languages it can deal with
 
-The basic distribution provides model files for the analysis of English, but the engine is compatible with models for other languages. Stanford also distributes models for other languages (Arabic, Chinese, French, German, Hungarian, Italian, Spanish); see [Stanford CoreNLP: languages](<TIPS_NLP_Stanford CoreNLP supported languages.pdf>).
+The basic distribution provides model files for the analysis of English, but the engine is compatible with models for other languages. Stanford also distributes models for other languages (Arabic, Chinese, French, German, Hungarian, Italian, Spanish); see [Stanford CoreNLP: languages](<TIPS_NLP_Stanford CoreNLP.pdf>).
 
 ## FURTHER TEXTUAL ANALYSIS  TOOLS
 

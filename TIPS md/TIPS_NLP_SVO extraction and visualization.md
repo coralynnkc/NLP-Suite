@@ -30,7 +30,7 @@ Automatic coreference is far from a perfect tool with only about 65% accuracy. Y
 
 ## Stanford CoreNLP date extractor
 
-The CoreNLP date extractor extracts any temporal expression mentioned in the text in standardized, uniform ways (“normalized dates”) that can be compared, sorted, and analyzed to bring out a text’s narrative strategy (to learn more about CoreNLP date extractor, normalized dates, and story vs plot narrative strategies, read [Dates (CoreNLP SUTime)](<TIPS_NLP_Stanford CoreNLP date extractor.pdf>)).
+The CoreNLP date extractor extracts any temporal expression mentioned in the text in standardized, uniform ways (“normalized dates”) that can be compared, sorted, and analyzed to bring out a text’s narrative strategy (to learn more about CoreNLP date extractor, normalized dates, and story vs plot narrative strategies, read [Dates (CoreNLP SUTime)](<TIPS_NLP_Stanford CoreNLP annotators.pdf>)).
 
 ## The SVO extractors
 
@@ -50,7 +50,7 @@ Please, see *[Enhanced dependencies and SVO (CoreNLP)](<TIPS_NLP_Stanford CoreNL
 
 ### Stanford CoreNLP OpenIE (Open Information Extraction)
 
-Please, see *[Open information extraction (CoreNLP OpenIE)](<TIPS_NLP_Stanford CoreNLP OpenIE.pdf>)*.
+Please, see *[Open information extraction (CoreNLP OpenIE)](<TIPS_NLP_Stanford CoreNLP annotators.pdf>)*.
 
 ### Filtering SVOs via dictionary files
 
@@ -138,7 +138,7 @@ The SVO pipeline also produces several kinds of Excel bar and line charts to hel
 
 [Installing Java](<TIPS_NLP_Running from source.pdf>)
 
-[The Stanford CoreNLP parser](<TIPS_NLP_Stanford CoreNLP parser.pdf>)
+[The Stanford CoreNLP parser](<TIPS_NLP_Stanford CoreNLP.pdf>)
 
 [The CoNLL table](<TIPS_NLP_Stanford CoreNLP CoNLL table.pdf>)
 
@@ -148,11 +148,11 @@ The SVO pipeline also produces several kinds of Excel bar and line charts to hel
 
 [Coreference resolution](<TIPS_NLP_Coreference resolution.pdf>)
 
-[Dates (CoreNLP SUTime)](<TIPS_NLP_Stanford CoreNLP date extractor.pdf>)
+[Dates (CoreNLP SUTime)](<TIPS_NLP_Stanford CoreNLP annotators.pdf>)
 
 [Enhanced dependencies and SVO (CoreNLP)](<TIPS_NLP_Stanford CoreNLP enhanced dependencies parser (SVO).pdf>)
 
-[Open information extraction (CoreNLP OpenIE)](<TIPS_NLP_Stanford CoreNLP OpenIE.pdf>)
+[Open information extraction (CoreNLP OpenIE)](<TIPS_NLP_Stanford CoreNLP annotators.pdf>)
 
 [Geocoding: from place names to coordinates](<TIPS_NLP_GIS_Geocoding.pdf>)
 

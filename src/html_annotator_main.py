@@ -467,7 +467,7 @@ TIPS_lookup = {
     "W3C, OWL, RDF, SPARQL": "TIPS_NLP_W3C OWL RDF SPARQL.pdf",
     "Annotator dictionary": "TIPS_NLP_Annotator dictionary.pdf",
     "Annotator extractor": "TIPS_NLP_Annotator extractor.pdf",
-    "Gender annotator": "TIPS_NLP_Stanford CoreNLP gender annotator.pdf",
+    "Stanford CoreNLP annotators (dates, gender, OpenIE)": "TIPS_NLP_Stanford CoreNLP annotators.pdf",
 }
 TIPS_options = (
     "csv files - Problems & solutions",
@@ -479,7 +479,7 @@ TIPS_options = (
     "W3C, OWL, RDF, SPARQL",
     "Annotator dictionary",
     "Annotator extractor",
-    "Gender annotator",
+    "Stanford CoreNLP annotators (dates, gender, OpenIE)",
 )
 
 

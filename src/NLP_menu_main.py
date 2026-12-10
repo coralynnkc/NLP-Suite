@@ -1081,13 +1081,11 @@ videos_lookup = {"Setup the NLP Suite": "https://www.youtube.com/watch?v=W56SU9o
 videos_options = "Setup the NLP Suite"
 
 TIPS_lookup = {
-    "NLP Suite: Package description": "TIPS_NLP_NLP Suite Package description.pdf",
+    "About the NLP Suite package": "TIPS_NLP_NLP Suite Package description.pdf",
     "Running from source (Python, Java)": "TIPS_NLP_Running from source.pdf",
     "Things to do with words: NLP approach": "TIPS_NLP_Things to do with words NLP approach.pdf",
     "Setup Input/Output configuration for your corpus": "TIPS_NLP_Setup INPUT-OUTPUT options.pdf",
     "Setup external software (e.g., Gephi)": "TIPS_NLP_Setup external software.pdf",
-    "NLP Suite: General tools": "TIPS_NLP_NLP Suite General tools.pdf",
-    "NLP Suite: Tools of linguistic analysis": "TIPS_NLP_NLP Suite Tools of linguistic analysis.pdf",
     "NLP basic language": "TIPS_NLP_NLP Basic language.pdf",
     "English Language Benchmarks": "TIPS_NLP_English Language Benchmarks.pdf",
     "Things to do with words: Overall view": "TIPS_NLP_Things to do with words Overall view.pdf",
@@ -1107,7 +1105,7 @@ TIPS_lookup = {
 }
 # the downloaded NLP Suite needs neither Python nor Anaconda: those TIPS are for running from source code, last
 TIPS_options = (
-    "NLP Suite: Package description",
+    "About the NLP Suite package",
     "Text encoding (utf-8)",
     "Excel - Enabling Macros",
     "csv files - Problems & solutions",
@@ -1116,8 +1114,6 @@ TIPS_options = (
     "Setup external software (e.g., Gephi)",
     "Things to do with words: NLP approach",
     "English Language Benchmarks",
-    "NLP Suite: General tools",
-    "NLP Suite: Tools of linguistic analysis",
     "NLP basic language",
     "Things to do with words: Overall view",
     "Things to do with words: Content analysis",
