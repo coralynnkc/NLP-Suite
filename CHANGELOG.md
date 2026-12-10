@@ -4,6 +4,9 @@ The most recent release is at the top. Each release's bullets are shown as **"Wh
 on the corresponding GitHub Release page (the top section is added automatically by the
 release workflow). Keep the newest version's section at the very top and update it before tagging.
 
+## Unreleased
+- **Data visualization: Excel/Plotly charts run again.** RUN stopped with an error for this chart, in every release since 2023 (the chart was asked for in a form the chart code no longer took). Each Y-axis is plotted against the X-axis, in the chart package and type chosen at the bottom of the window; an X-axis is now required, as the help said.
+
 ## v1.6.56
 - **Menu: two tools no longer shown as "not available yet".** "Spelling checker cleaner" and WordNet (Semantic aggregation) were greyed out because their menu labels did not match the tools; they open again. "Hedge/uncertainty annotator", which has no tool behind it, is gone from the menu. A test now checks every menu label. Also fixed: typos in messages ("currently", "Setup INPUT/OUTPUT", "Square root", "subdirectory"), the menu's missing-input warnings titled "Warning" rather than "Fatal error", and tooltips that described a red/black colour code the buttons no longer use.
 - **Corpus Profiler: every choice in a group's drop-down list runs.** The Where, Syntax, Semantics and Topics lists offered choices whose names no longer matched the analyses they stood for, so picking one ran nothing for that group; only * worked. The lists now show the analyses by their own names, including two that * ran but the list never offered (symbolic space, and BERT word embeddings).

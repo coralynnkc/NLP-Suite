@@ -796,6 +796,15 @@ def visualize_chart(
 #   plotList is the list of fields to be plotted
 
 
+def x_y_column_pairs(headers, x_field, y_fields):
+    """run_all's columns_to_be_plotted for one X-axis against each Y-axis: [[x, y], ...] as column numbers. A field
+    the file does not have is left out (no X-axis: no pairs)."""
+    if x_field not in headers:
+        return []
+    x = headers.index(x_field)
+    return [[x, headers.index(y)] for y in y_fields if y in headers]
+
+
 def run_all(
     columns_to_be_plotted,
     inputFilename,
