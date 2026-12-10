@@ -970,10 +970,10 @@ def close_GUI(IO_configuration_upon_entry):
     if missing_input and missing_output:
         msg = (
             msg
-            + "\n\nYou MUST select either an INPUT TXT file or an INPUT files directory.\n\nYou MUST also select an OUTPUT files directory where all output files from the NLP Suite algorithms will be saved."
+            + "\n\nYou MUST select either an INPUT txt file or an INPUT files directory.\n\nYou MUST also select an OUTPUT files directory where all output files from the NLP Suite algorithms will be saved."
         )
     if missing_input and not missing_output:
-        msg = msg + "You MUST select either an INPUT TXT file or an INPUT files directory."
+        msg = msg + "You MUST select either an INPUT txt file or an INPUT files directory."
     if not missing_input and missing_output:
         msg = (
             msg

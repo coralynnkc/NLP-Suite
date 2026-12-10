@@ -591,7 +591,7 @@ best_topic_estimation_var = tk.IntVar()
 IO_widget = (
     "\n\nPlease, use the 'Select INPUT/OUTPUT configuration' button to select the appropriate input/output options."
 )
-inputDirTXTMsg = "\n\nIn INPUT the algorithms expect a directory with a LARGE set of TXT files."
+inputDirTXTMsg = "\n\nIn INPUT the algorithms expect a directory with a LARGE set of txt files."
 inputDirCSVMsg = "\n\nIn INPUT the algorithms expect a csv file containing sentiment scores for a LARGE set of documents or a directory containing a LARGE set of csv files of sentiment scores."
 outputDirMsg = (
     "\n\nIn OUTPUT all results of the analyses will be saved in a double subdirectory of the output directory - Shape of Stories/Last part of input directory name/sentiment_analysis_results_last part of input directory name."
@@ -962,7 +962,7 @@ TIPS_options = (
 readMe_message = (
     "The Python 3 scripts provide ways of analyzing the emotional arc of a set of stories and of visualizing common patterns of behavior among the stories.\n\nThe shape of stories algorithms are fundamentally based on sentiment analysis of the input stories and on data reduction of the calculated sentiment scores.\n\nThe data reduction algorithms rely heavily on Andrew Reagan et al. work on the emotional arc of stories. Andrew J. Reagan et al. 2016. The emotional arcs of stories are dominated by six basic shapes. https://epjdatascience.springeropen.com/articles/10.1140/epjds/s13688-016-0093-1 For code, see Reagan's GitHub repository at https://github.com/andyreagan \n\n"
     "In INPUT the algorithms expect either\n 1. a csv file of sentiment scores or a directory of csv files of sentiment scores\n"
-    " 2. a set of TXT files or csv files in a directory depending upon the options selected: compute sentiment scores (txt files); compute data-reduction shape-of-stories visuals (csv files).\n\n"
+    " 2. a set of txt files or csv files in a directory depending upon the options selected: compute sentiment scores (txt files); compute data-reduction shape-of-stories visuals (csv files).\n\n"
     "In OUTPUT the algorithms will produce sentiment analysis scores (if the option is selected) and a number of visual plots (e.g., sentiment arcs). "
     "\n\nPlease, use the 'Select INPUT/OUTPUT configuration' button to select the appropriate options. "
     "Output files will be saved in a sub-directory called 'Shape of Stories' itself a subdirectory of the current default output directory; inside this 'Shape of Stories' subdirectory all files will be saved inside a further subdirectory with the name of the final part of the input directory.\n\n"

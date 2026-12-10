@@ -1610,7 +1610,7 @@ readMe_message = (
     "\n\nThe WHY and HOW of narrative are still beyond the reach of the current set of SVO scripts."
     "\n\nIn INPUT the scripts expect either a single txt file or a set of txt files in a directory (the corpus). "
     "You can also enter a csv file, the output of a previous run with any of the NLP packages (_svo.csv/_SVO_Result) marked file) if all you want to do is to visualize results."
-    "\n\nIn OUTPUT, the scripts will produce tens of files (txt, csv, png, HTML, KML), depending upon the options selected. "
+    "\n\nIn OUTPUT, the scripts will produce tens of files (txt, csv, png, HTML, kml), depending upon the options selected. "
     "Given the large number of files produced, the output is organized in several subfolders:"
     "\nSVO, containing the main SVO csv files, along with the network graphs and wordclouds if these visualization options are selected. spaCy and Stanza also export the CoNLL table."
     "\nSVO_lemma, containing all the csv files (and xlsx, if Excel charts are selected) for the LEMMATIZED SVO values"

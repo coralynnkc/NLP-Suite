@@ -1454,7 +1454,7 @@ def correlation_heatmap(inputFilename, outputDir, columns=None):
     try:
         df = csv_words_util.read_csv(inputFilename, encoding="utf-8", on_bad_lines="skip")
     except Exception as e:
-        print(f"  WARNING: Could not read CSV: {e}")
+        print(f"  WARNING: Could not read csv: {e}")
         return ""
 
     if columns:
@@ -1513,7 +1513,7 @@ def heatmap_calendar(inputFilename, outputDir, date_col, value_col=None, date_fo
     try:
         df = csv_words_util.read_csv(inputFilename, encoding="utf-8", on_bad_lines="skip")
     except Exception as e:
-        print(f"  WARNING: Could not read CSV: {e}")
+        print(f"  WARNING: Could not read csv: {e}")
         return ""
 
     if date_col not in df.columns:
@@ -1623,7 +1623,7 @@ def waffle_chart(inputFilename, outputDir, category_col, top_n=10, grid_size=10)
     try:
         df = csv_words_util.read_csv(inputFilename, encoding="utf-8", on_bad_lines="skip")
     except Exception as e:
-        print(f"  WARNING: Could not read CSV: {e}")
+        print(f"  WARNING: Could not read csv: {e}")
         return ""
 
     if category_col not in df.columns:
@@ -2737,7 +2737,7 @@ def network_graph_visjs(inputFilename, outputDir, col1, col2, col3, date_col=Non
     try:
         df = csv_words_util.read_csv(inputFilename, encoding="utf-8", on_bad_lines="skip")
     except Exception as e:
-        print(f"  WARNING: Could not read CSV: {e}")
+        print(f"  WARNING: Could not read csv: {e}")
         return []
 
     svo_cols = [col1, col2, col3]
@@ -3291,7 +3291,7 @@ def hierarchical_tree(inputFilename, outputDir, parent_col, child_col, label_col
     except UnicodeDecodeError:
         df = csv_words_util.read_csv(inputFilename, encoding="ISO-8859-1", on_bad_lines="skip")
     except Exception as e:
-        print(f"  WARNING: Could not read CSV: {e}")
+        print(f"  WARNING: Could not read csv: {e}")
         return []
 
     if parent_col not in df.columns or child_col not in df.columns:
@@ -3699,12 +3699,12 @@ def animated_migration_map(
     except UnicodeDecodeError:
         df = csv_words_util.read_csv(inputFilename, encoding="ISO-8859-1", on_bad_lines="skip")
     except Exception as e:
-        print(f"  WARNING: Could not read CSV: {e}")
+        print(f"  WARNING: Could not read csv: {e}")
         return []
 
     for c in [entity_col, location_col]:
         if c not in df.columns:
-            print(f"  WARNING: Column '{c}' not found in CSV.")
+            print(f"  WARNING: Column '{c}' not found in csv.")
             return []
 
     has_coords = lat_col and lon_col and lat_col in df.columns and lon_col in df.columns
@@ -4110,7 +4110,7 @@ def proportional_circle_map(inputFilename, outputDir, location_col, Google_API="
     try:
         df = csv_words_util.read_csv(inputFilename, encoding="utf-8", on_bad_lines="skip")
     except Exception as e:
-        print(f"  WARNING: Could not read CSV: {e}")
+        print(f"  WARNING: Could not read csv: {e}")
         return ""
 
     if location_col not in df.columns:
@@ -4245,7 +4245,7 @@ def stacked_bar_from_csv(inputFilename, outputDir, group_col, segment_col, top_n
     try:
         df = csv_words_util.read_csv(inputFilename, encoding="utf-8", on_bad_lines="skip")
     except Exception as e:
-        print(f"  WARNING: Could not read CSV: {e}")
+        print(f"  WARNING: Could not read csv: {e}")
         return ""
 
     for c in [group_col, segment_col]:
@@ -4314,7 +4314,7 @@ def _auto_chart_cross_complex(csv_path, outputDir, chartPackage, filesToOpen, fa
     try:
         df = csv_words_util.read_csv(csv_path, encoding="utf-8", on_bad_lines="skip")
     except Exception as e:
-        print(f"  WARNING: Could not read CSV for charting: {e}")
+        print(f"  WARNING: Could not read csv for charting: {e}")
         failed.append(("Charts (the csv could not be read)", e))
         return
 

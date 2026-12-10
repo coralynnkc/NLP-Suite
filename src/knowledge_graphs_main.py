@@ -68,7 +68,7 @@ def run():
             "File Number Warning",
             "Your input directory contains more than 10 files. The annotation will take a significantly longer time (especially for YAGO), and the output will contain "
             + str(fileNum)
-            + " html files.\n\n Do you want to proceed? ",
+            + " HTML files.\n\n Do you want to proceed? ",
         )
         # stop the process if user click cancel
         if not res:

@@ -63,7 +63,7 @@ def run():
         if inputFilename != "" and inputFilename[-5:] != ".html":
             mb.showwarning(
                 title="Warning",
-                message="You have selected to run an option that requires an input file of type .html.\n\nPlease, select an .html file (or a directory) and try again.",
+                message="You have selected to run an option that requires an input file of type .html.\n\nPlease, select an HTML file (or a directory) and try again.",
             )
             return
 

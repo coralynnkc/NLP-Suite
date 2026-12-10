@@ -80,7 +80,7 @@ def get_hover_column_numbers(withHeader_var, headers, hover_info_column_list):
                         title="Series No." + str(i + 1) + " " + hover_info_column_list[i] + "Hover Data Warning",
                         message="The hover-over data column for series No."
                         + str(i + 1)
-                        + " will be empty.\n\nYou may have entered a column name which does not exist in the input CSV file.\n\nPlease, exit the program, check your input and try again.",
+                        + " will be empty.\n\nYou may have entered a column name which does not exist in the input csv file.\n\nPlease, exit the program, check your input and try again.",
                     )
                 x = -1
             # y=headers.index(selected_series[i][1])

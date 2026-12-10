@@ -314,7 +314,7 @@ def run_Gensim(
     try:
         pyLDAvis.save_html(vis, outputFilename)
     except Exception:
-        mb.showerror(title="Output html file error", message="Gensim failed to generate the html output file.")
+        mb.showerror(title="Output HTML file error", message="Gensim failed to generate the HTML output file.")
         return
     filesToOpen.append(outputFilename)
 

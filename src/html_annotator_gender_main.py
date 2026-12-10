@@ -208,7 +208,7 @@ def run():
                 title="Warning",
                 message="There are too many output files ("
                 + str(nFile)
-                + ") to be opened automatically.\n\nPlease, do not forget to check the html files in your selected output directory.",
+                + ") to be opened automatically.\n\nPlease, do not forget to check the HTML files in your selected output directory.",
             )
             return
         else:

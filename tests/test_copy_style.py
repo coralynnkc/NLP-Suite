@@ -104,3 +104,33 @@ def test_help_text_follows_the_copy_style(where, paragraph):
     for run in re.finditer(r"\b[A-Z]{3,}(?: [A-Z]{3,}){2,}\b", paragraph):
         words = run.group(0).split()
         assert all(re.fullmatch(acronyms, w) for w in words) and len(words) < 4, (where, run.group(0))
+
+
+def _visible_strings(path):
+    """The string literals of a module, without its docstrings and the TIPS titles (named after their pdf files)."""
+    import io
+    import tokenize
+
+    text = open(path, encoding="utf-8-sig").read().replace("\r\n", "\n").replace("\r", "\n")
+    docs = set()
+    for n in ast.walk(ast.parse(text)):
+        if isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str):
+            docs.update(range(n.lineno, n.end_lineno + 1))
+    lines = text.split("\n")
+    kinds = {tokenize.STRING, getattr(tokenize, "FSTRING_MIDDLE", tokenize.STRING)}
+    for tok in tokenize.generate_tokens(io.StringIO(text).readline):
+        row = tok.start[0]
+        if tok.type in kinds and row not in docs and "TIPS" not in lines[row - 1] and ".pdf" not in lines[row - 1]:
+            yield row, tok.string
+
+
+def test_file_types_are_written_in_lower_case():
+    found = []
+    for path in sorted(glob.glob(os.path.join(SRC, "*.py"))):
+        for row, s in _visible_strings(path):
+            if re.search(r"(?<![.\w])(CSV|TXT|KML)\b|\bhtml (file|report|page)", s):
+                found.append(f"{os.path.basename(path)}:{row}")
+    for where, paragraph in _help_paragraphs():
+        if re.search(r"(?<![.\w])(CSV|TXT|KML)\b|\bhtml (file|report|page)", paragraph):
+            found.append(where)
+    assert not found, "write csv, txt, kml and HTML: " + ", ".join(found)

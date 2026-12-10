@@ -582,7 +582,7 @@ def spelling_checker_cleaner(window, inputFilename, inputDir, outputDir, openOut
         pairs = file_cleaner_util.replacement_pairs(list(csv.reader(f)))
     if not pairs:
         mb.showwarning(
-            title="CSV file error",
+            title="csv file error",
             message="The selected csv file\n\n"
             + csv_file
             + "\n\nhas no strings to replace. Find & Replace reads the old strings from the first column and the new "
@@ -864,7 +864,7 @@ def spellcheck(inputFilename, inputDir, checker_value_var, check_withinDir):
 
     mb.showwarning(
         title="Spell checking",
-        message="Spell checker algorithms are not very accurate, perhaps pyspellchecker perfoming better than autocorrect and textblob performing the worse.\n\nThe spell checkers generate in output\n  1. corrected txt file(s) in a subdirectory 'spell_checked' of the input file and/or input directory;\n  2. csv files (one for each of the 3 available algorithms if run together) with the headers 'Original' and 'Corrected' that list all the words that would have been edited for misspellings in the output files.\n\nPLEASE, CAREFULLY INSPECT THE OUTPUT CSV FILE(S), DELETE ANY WRONGLY CORRECTED WORDS FROM EACH CELL UNDER THE 'Corrected' COLUMN, THEN, RUN THE 'Find & Replace string (Spelling checker cleaner)' SCRIPT TO EDIT THE ORIGINAL INPUT FILE(S).",
+        message="Spell checker algorithms are not very accurate, perhaps pyspellchecker perfoming better than autocorrect and textblob performing the worse.\n\nThe spell checkers generate in output\n  1. corrected txt file(s) in a subdirectory 'spell_checked' of the input file and/or input directory;\n  2. csv files (one for each of the 3 available algorithms if run together) with the headers 'Original' and 'Corrected' that list all the words that would have been edited for misspellings in the output files.\n\nPLEASE, CAREFULLY INSPECT THE OUTPUT csv FILE(S), DELETE ANY WRONGLY CORRECTED WORDS FROM EACH CELL UNDER THE 'Corrected' COLUMN, THEN, RUN THE 'Find & Replace string (Spelling checker cleaner)' SCRIPT TO EDIT THE ORIGINAL INPUT FILE(S).",
     )
     return autocorrect_df, pyspellchecker_df, textblob_df
 
@@ -1164,7 +1164,7 @@ def language_detection(
                 else:
                     filesToOpen.extend(outputFiles)
         except Exception as _chart_e:
-            print("Language detection: chart step skipped (" + str(_chart_e) + "); returning the CSV.")
+            print("Language detection: chart step skipped (" + str(_chart_e) + "); returning the csv.")
 
     # if openOutputFiles:
     #     IO_files_util.OpenOutputFiles(GUI_util.window, openOutputFiles, filesToOpen, outputDir)

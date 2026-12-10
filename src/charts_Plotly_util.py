@@ -380,7 +380,7 @@ def bubble_chart(inputFilename, outputDir, y_column, X_axis_var="", color_column
     y_col = y_column
 
     if x_col not in df.columns or y_col not in df.columns:
-        print(f"   ERROR: column '{x_col}' or '{y_col}' not found in CSV.")
+        print(f"   ERROR: column '{x_col}' or '{y_col}' not found in csv.")
         return None
 
     # color_column may be EITHER a csv column name (color-code the bubbles BY that category)

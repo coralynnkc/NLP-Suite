@@ -1873,7 +1873,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     False,
     90,
     GUI_IO_util.open_setup_x_coordinate,
-    "Click to clear the INPUT CSV file field.",
+    "Click to clear the INPUT csv file field.",
 )
 
 # SQL query name — no longer on a separate row.
@@ -2121,7 +2121,7 @@ def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
         help_button_x_coordinate,
         y_multiplier_integer,
         "NLP Suite Help",
-        "The INPUT CSV file widget displays a csv filename. There are two ways to fill it:\n\n   1. Click 'Select INPUT csv file' to choose a file of your choice.\n\n   2. It is filled AUTOMATICALLY with the query result after you click RUN.\n\nClick the small button between the 'Select...' button and the text widget to open the file and view its content.\n\nClick 'Clear' to empty the field."
+        "The INPUT csv file widget displays a csv filename. There are two ways to fill it:\n\n   1. Click 'Select INPUT csv file' to choose a file of your choice.\n\n   2. It is filled AUTOMATICALLY with the query result after you click RUN.\n\nClick the small button between the 'Select...' button and the text widget to open the file and view its content.\n\nClick 'Clear' to empty the field."
         + GUI_IO_util.msg_openFile,
     )
     y_multiplier_integer = GUI_IO_util.place_help_button(

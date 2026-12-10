@@ -135,8 +135,8 @@
   ]
  },
  "NLP_setup_IO": {
-  "INPUT_DIR_HELP": "Please, select the main INPUT directory of the TXT files to be analyzed.{msg_openExplorer}{msg_save_uponClose}",
-  "SECONDARY_DIR_HELP": "Please, select the secondary INPUT directory of the TXT files to be analyzed.{msg_openExplorer}{msg_save_uponClose}",
+  "INPUT_DIR_HELP": "Please, select the main INPUT directory of the txt files to be analyzed.{msg_openExplorer}{msg_save_uponClose}",
+  "SECONDARY_DIR_HELP": "Please, select the secondary INPUT directory of the txt files to be analyzed.{msg_openExplorer}{msg_save_uponClose}",
   "OUTPUT_DIR_HELP": "{msg_outputDirectory}{msg_save_uponClose}",
   "MULTIPLE_ITEMS_HELP": [
    "Tick the checkbox \"Filename embeds multiple items\" if the filenames contain different pieces of information.",
@@ -511,7 +511,7 @@
    "Choose the topic modeling method.",
    "BERTopic (Maarten Grootendorst, 2022) clusters BERT embeddings of the documents and names each cluster by its most distinctive words; it finds its own number of topics.",
    "MALLET (Andrew McCallum, University of Massachusetts Amherst, 2002) is the Java LDA (Latent Dirichlet Allocation) topic model; it has no visual display of its own.",
-   "Gensim runs its own LDA in Python and shows the topics in an interactive html display (pyLDAvis)."
+   "Gensim runs its own LDA in Python and shows the topics in an interactive HTML display (pyLDAvis)."
   ],
   "num_topics_row": [
    "Enter the number of topics to be used (recommended default = 20).",
@@ -556,7 +556,7 @@
   ],
   "stopwords_row": "Tick 'Remove stopwords & punctuation' to leave out determiners, personal and possessive pronouns, auxiliaries and the like.\nTick 'Lemmatize' to use lemmas: the singular of nouns (ox for oxen, child for children) and the infinitive of verbs (go for going, went, goes).",
   "vis_row": [
-   "Plot the word vectors in 2 or 3 dimensions (t-SNE), in an interactive html file.",
+   "Plot the word vectors in 2 or 3 dimensions (t-SNE), in an interactive HTML file.",
    "Depending upon the number of words in your corpus, a plot is computationally very demanding: it can take many hours on a standard laptop, particularly with BERT. Compressing an n-dimensional space into 2 or 3 dimensions can also mislead: cosine similarities are a better guide."
   ],
   "distances_row": [
@@ -732,7 +732,7 @@
   ],
   "rel_dynamic": "Optionally a date column, for a dynamic network that changes over time. Without one the network is static.",
   "rel_sankey": "The most items the Sankey chart shows for each field, in the order of the fields above.",
-  "tmp_chart": "Choose the chart. Time mapper: an interactive html timeline. Timeline plot: a line chart (Excel or Plotly). Calendar heatmap: a grid of days by weeks colored by value, which shows seasonal patterns.",
+  "tmp_chart": "Choose the chart. Time mapper: an interactive HTML timeline. Timeline plot: a line chart (Excel or Plotly). Calendar heatmap: a grid of days by weeks colored by value, which shows seasonal patterns.",
   "tmp_mapper": "Time mapper: the column shown over time, the date column (when None: a Date column, or the dates in the filenames of the Document column), the time step (daily, monthly, yearly), and whether the counts add up over time (Cumulative).",
   "tmp_plot": "Timeline plot: the column plotted and the date column on the X-axis. The Charts package option at the bottom of the window picks Excel or Plotly.",
   "tmp_calendar": "Calendar heatmap: the date column and, optionally, a numeric value column; without one it counts the events of each day.",
@@ -812,7 +812,7 @@
    "No INPUT is needed. In OUTPUT, a csv word list (for WordNet also a file with each word's definition, sense frequency and examples). {msg_Esc}"
   ],
   "annotate": [
-   "Annotates your txt corpus in an html file with the words of a zoom in/down csv (for example, every WordNet 'person'), chosen as the INPUT csv file.",
+   "Annotates your txt corpus in an HTML file with the words of a zoom in/down csv (for example, every WordNet 'person'), chosen as the INPUT csv file.",
    "Inflected forms are tagged too: an entry 'attack' also tags 'attacked', 'attacking', 'Attack', each kept as written."
   ],
   "zoom_out_csv": [
@@ -962,7 +962,7 @@
   "graph": [
    "The knowledge graph to annotate the INPUT txt files with, in HTML. DBpedia and YAGO annotate the words of the ontology classes you choose (Person, Place, Organization...): nouns, adjectives and adverbs, never verbs, determiners, prepositions, pronouns or auxiliaries. Wikipedia has no ontology: it links the names that have an article.",
    "DBpedia and YAGO lay an ontology over the knowledge in Wikipedia and Wikidata (https://wiki.DBpedia.org/, https://yago-knowledge.org/); annotating with Wikipedia only asks whether a name has an article.",
-   "DBpedia's confidence (0.5 recommended): the higher, the fewer words found; the lower, the more extraneous ones. Each INPUT file gives an annotated html file."
+   "DBpedia's confidence (0.5 recommended): the higher, the fewer words found; the lower, the more extraneous ones. Each INPUT file gives an annotated HTML file."
   ],
   "classes": [
    "The ontology class: type part of its name to narrow the list, then choose it. The list holds the main classes; for more specific ones, type sub-classes separated by commas, from the TIPS files DBpedia ontology classes and YAGO (schema.org) ontology classes. YAGO uses a reduced list of the schema classes.",

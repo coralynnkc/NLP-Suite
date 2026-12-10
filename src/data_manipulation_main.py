@@ -1297,7 +1297,7 @@ if __name__ == "__main__":
             help_button_x_coordinate,
             y_multiplier_integer,
             "NLP Suite Help",
-            "Tick the 'GUIs available for more analyses' checkbox, then use the dropdown menu to open a related tool for further csv analysis:\n\n   CSV data manipulation with SQL: manipulate csv files using SQL queries;\n   CSV data visualization: visualize your data in a variety of ways;\n   Statistics on csv files: compute frequencies, cross-tabulations, and statistics on csv data.\n\nThe selected GUI will open as soon as you pick it from the menu, without having to press the RUN button.",
+            "Tick the 'GUIs available for more analyses' checkbox, then use the dropdown menu to open a related tool for further csv analysis:\n\n   csv data manipulation with SQL: manipulate csv files using SQL queries;\n   csv data visualization: visualize your data in a variety of ways;\n   Statistics on csv files: compute frequencies, cross-tabulations, and statistics on csv data.\n\nThe selected GUI will open as soon as you pick it from the menu, without having to press the RUN button.",
         )
 
         y_multiplier_integer = GUI_IO_util.place_help_button(

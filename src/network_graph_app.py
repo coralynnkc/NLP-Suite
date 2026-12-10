@@ -75,7 +75,7 @@ def _build_network_html(inputFilename, outputDir, col1, col2, col3, date_col=Non
     svo_cols = [col1, col2, col3]
     for c in svo_cols:
         if c not in df.columns:
-            raise ValueError(f"Column '{c}' not found in CSV")
+            raise ValueError(f"Column '{c}' not found in csv")
 
     _has_dates = date_col and date_col in df.columns
     _has_images = image_col and image_col in df.columns
@@ -531,7 +531,7 @@ def main():
     root.withdraw()
 
     csv_path = filedialog.askopenfilename(
-        title="Select CSV file for Network Graph", filetypes=[("CSV files", "*.csv"), ("All files", "*.*")]
+        title="Select csv file for Network Graph", filetypes=[("csv files", "*.csv"), ("All files", "*.*")]
     )
 
     if not csv_path:
@@ -549,7 +549,7 @@ def main():
 
         messagebox.showerror(
             "Error",
-            f"Could not detect 3 columns in CSV.\n"
+            f"Could not detect 3 columns in csv.\n"
             f"Found columns: {list(df.columns)}\n\n"
             f"Expected: Subject/S, Verb/V, Object/O (or at least 3 columns).",
         )

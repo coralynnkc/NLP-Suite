@@ -282,7 +282,7 @@ def check_missing(fileName):
         # Try csv fallback (swap .xlsx → .csv)
         csv_path = os.path.splitext(fileName)[0] + ".csv"
         if os.path.isfile(csv_path):
-            print(f"  Reading CSV fallback: {os.path.basename(csv_path)}")
+            print(f"  Reading csv fallback: {os.path.basename(csv_path)}")
             fileName_lib = csv_words_util.read_csv(csv_path, encoding="utf-8", on_bad_lines="skip")
             return fileName_lib
         mb.showwarning(
@@ -1039,8 +1039,8 @@ def export_df_to_excel(df, inputDir, outputDir, outputFilename, create_pkl_file=
         IO_user_interface_util.timed_alert(
             GUI_util.window,
             2000,
-            "Saving dataframe to CSV",
-            "Saving dataframe to CSV file "
+            "Saving dataframe to csv",
+            "Saving dataframe to csv file "
             + CSVoutputFilename
             + f"\n\n(Too large for Excel: {len(df):,} rows exceeds the {EXCEL_MAX_ROWS:,} Excel limit)"
             "\n\nPlease, be patient... Depending upon the size of the dataframe this may take a few minutes.",
@@ -3909,14 +3909,14 @@ def apply_lemmatization_corrections(review_csv_path, inputDir):
         inputDir = inputDir.get()
 
     if not os.path.isfile(review_csv_path):
-        print(f"  ERROR: Review CSV not found: {review_csv_path}")
+        print(f"  ERROR: Review csv not found: {review_csv_path}")
         return -1
 
     review_df = csv_words_util.read_csv(review_csv_path, encoding="utf-8")
 
     required = {"Original value", "Lemmatized form", "Accept?"}
     if not required.issubset(set(review_df.columns)):
-        print(f"  ERROR: Review CSV missing required columns. Expected: {required}")
+        print(f"  ERROR: Review csv missing required columns. Expected: {required}")
         return -1
 
     accepted = review_df[review_df["Accept?"].astype(str).str.strip().str.upper() == "Y"]
@@ -4190,7 +4190,7 @@ def apply_spell_check_corrections(review_csv_path, inputDir):
         inputDir = inputDir.get()
 
     if not os.path.isfile(review_csv_path):
-        print(f"  ERROR: Review CSV not found: {review_csv_path}")
+        print(f"  ERROR: Review csv not found: {review_csv_path}")
         return -1
 
     review_df = csv_words_util.read_csv(review_csv_path, encoding="utf-8")
@@ -4198,7 +4198,7 @@ def apply_spell_check_corrections(review_csv_path, inputDir):
     # Validate required columns
     required = {"Value", "Suggested correction", "Accept?"}
     if not required.issubset(set(review_df.columns)):
-        print(f"  ERROR: Review CSV missing required columns. Expected: {required}")
+        print(f"  ERROR: Review csv missing required columns. Expected: {required}")
         return -1
 
     # Filter to accepted corrections only
@@ -4310,13 +4310,13 @@ def apply_aggregate_corrections(edited_csv_path, inputDir, original_csv_path=Non
 
     edited_df = csv_words_util.read_csv(edited_csv_path, encoding="utf-8")
     if "ID_data_complex" not in edited_df.columns:
-        print("  ERROR: edited CSV missing ID_data_complex column")
+        print("  ERROR: edited csv missing ID_data_complex column")
         return -1
 
     meta_cols = {"Complex", "ID_data_complex", "Identifier"}
     simplex_cols = [c for c in edited_df.columns if c not in meta_cols]
     if not simplex_cols:
-        print("  ERROR: no simplex columns found in edited CSV")
+        print("  ERROR: no simplex columns found in edited csv")
         return -1
 
     if original_csv_path and os.path.isfile(original_csv_path):
@@ -4539,7 +4539,7 @@ def prepare_gis_locations_csv(inputDir, outputDir, simplex_name):
     """
     global data_simplex_values_ALL_lib
     if data_simplex_values_ALL_lib is None or data_simplex_values_ALL_lib.empty:
-        print("  WARNING: data_simplex_values_ALL_lib not built yet – cannot prepare GIS CSV.")
+        print("  WARNING: data_simplex_values_ALL_lib not built yet – cannot prepare GIS csv.")
         return None
     if simplex_name == "":
         return None
@@ -4547,7 +4547,7 @@ def prepare_gis_locations_csv(inputDir, outputDir, simplex_name):
     # ── Filter to the requested simplex ──────────────────────────────
     filtered = data_simplex_values_ALL_lib[data_simplex_values_ALL_lib["Simplex name"] == simplex_name]
     if filtered.empty:
-        print(f"  No data values found for simplex '{simplex_name}' – GIS CSV not created.")
+        print(f"  No data values found for simplex '{simplex_name}' – GIS csv not created.")
         return None
 
     # ── Map simplex name → NER tag (language-agnostic) ───────────────
@@ -4570,7 +4570,7 @@ def prepare_gis_locations_csv(inputDir, outputDir, simplex_name):
     # Remove blanks / whitespace-only
     values = [v for v in values if str(v).strip()]
     if not values:
-        print(f"  All values for simplex '{simplex_name}' are empty – GIS CSV not created.")
+        print(f"  All values for simplex '{simplex_name}' are empty – GIS csv not created.")
         return None
 
     # ── Build GIS-compatible DataFrame ───────────────────────────────
@@ -4583,7 +4583,7 @@ def prepare_gis_locations_csv(inputDir, outputDir, simplex_name):
     )
     gis_df.to_csv(output_file_name, index=False, encoding="utf-8")
     print(
-        f"  GIS locations CSV: {len(gis_df)} unique locations for '{simplex_name}' "
+        f"  GIS locations csv: {len(gis_df)} unique locations for '{simplex_name}' "
         f"(NER={ner_tag}) saved to {output_file_name}"
     )
     return output_file_name

@@ -232,7 +232,7 @@ def run():
             else:
                 result = mb.askokcancel(
                     title="Missing required information",
-                    message="You have selected to run the option 'Zoom OUT/UP to find higher-level aggregates' with the 'NOUN' option but the csv file currently selected does not contain the expected subscript 'nouns_lemma'.\n\nIf this an overshigth, click on the Select INPUT CSV file button to select a different csv file and try again.",
+                    message="You have selected to run the option 'Zoom OUT/UP to find higher-level aggregates' with the 'NOUN' option but the csv file currently selected does not contain the expected subscript 'nouns_lemma'.\n\nIf this an overshigth, click on the Select INPUT csv file button to select a different csv file and try again.",
                 )
                 if result == False:
                     return
@@ -242,7 +242,7 @@ def run():
             else:
                 result = mb.askokcancel(
                     title="Missing required information",
-                    message="You have selected to run the option 'Zoom OUT/UP to find higher-level aggregates' with the 'VERB' option but the csv file currently selected does not contain the expected subscript 'verbs_lemma'.\n\nIf this an overshigth, click on the Select INPUT CSV file button to select a different csv file and try again.",
+                    message="You have selected to run the option 'Zoom OUT/UP to find higher-level aggregates' with the 'VERB' option but the csv file currently selected does not contain the expected subscript 'verbs_lemma'.\n\nIf this an overshigth, click on the Select INPUT csv file button to select a different csv file and try again.",
                 )
                 if result == False:
                     return
@@ -331,7 +331,7 @@ def run():
                 title="Word sense disambiguation",
                 message="Word sense disambiguation needs a CoNLL table in input (it disambiguates each "
                 "noun/verb using its sentence as context).\n\nPlease select a CoNLL table via the "
-                "Select INPUT CSV file button and try again.",
+                "Select INPUT csv file button and try again.",
             )
             return
         outputFiles = semantic_aggregation_util.wsd_aggregate_WordNet(

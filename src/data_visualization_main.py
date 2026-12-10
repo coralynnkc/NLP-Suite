@@ -1680,7 +1680,7 @@ TIPS_options = (
 )
 
 
-readMe_message = "The Python 3 script provides access to different types of data visualization: network graphs (Gephi, vis.js), Sankey charts, sunburst, treemap, colormap/heatmap, stacked bar charts, time mapper, boxplots, bubble charts, comparative bar charts, and Excel/Plotly charts.\n\nIn INPUT the algorithms expect a csv file.\n\nIn OUTPUT the algorithms produce different types of interactive html charts."
+readMe_message = "The Python 3 script provides access to different types of data visualization: network graphs (Gephi, vis.js), Sankey charts, sunburst, treemap, colormap/heatmap, stacked bar charts, time mapper, boxplots, bubble charts, comparative bar charts, and Excel/Plotly charts.\n\nIn INPUT the algorithms expect a csv file.\n\nIn OUTPUT the algorithms produce different types of interactive HTML charts."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 # the file fields have their own ↗ (1.6.58)
 

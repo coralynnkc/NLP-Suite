@@ -226,11 +226,11 @@ def run():
         except UnicodeDecodeError:
             df = csv_words_util.read_csv(inputFilename, encoding="ISO-8859-1", engine="python")
     except Exception as e:
-        mb.showerror(title="Could not read CSV", message=f"Failed to read the input CSV:\n{e}")
+        mb.showerror(title="Could not read csv", message=f"Failed to read the input csv:\n{e}")
         return
 
     if location_col not in df.columns:
-        mb.showwarning(title="Column not found", message=f"The location column '{location_col}' is not in the CSV.")
+        mb.showwarning(title="Column not found", message=f"The location column '{location_col}' is not in the csv.")
         return
 
     # ---- STATIC: distribution of the attribute across space-types ----------

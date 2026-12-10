@@ -634,10 +634,10 @@ def GIS_pipeline(
         )
         coordList = []
 
-        print(f"  Google Maps heatmap: reading geocoded CSV: {geocodedLocationsOutputFilename}")
+        print(f"  Google Maps heatmap: reading geocoded csv: {geocodedLocationsOutputFilename}")
         df = csv_words_util.read_csv(geocodedLocationsOutputFilename, encoding="utf-8", on_bad_lines="skip")
-        print(f"  Google Maps heatmap: CSV columns: {list(df.columns)}")
-        print(f"  Google Maps heatmap: CSV rows: {len(df)}")
+        print(f"  Google Maps heatmap: csv columns: {list(df.columns)}")
+        print(f"  Google Maps heatmap: csv rows: {len(df)}")
 
         if "Latitude" in df and "Longitude" in df:
             # reset_index(drop=True) is REQUIRED: dropna leaves gaps in the row index, but the loop
@@ -654,9 +654,9 @@ def GIS_pipeline(
             if len(coordList) > 0:
                 print(f"  Google Maps heatmap: first coord = [{coordList[0][0]}, {coordList[0][1]}]")
             else:
-                print("  WARNING: Google Maps heatmap: coordList is EMPTY after reading CSV!")
+                print("  WARNING: Google Maps heatmap: coordList is EMPTY after reading csv!")
         else:
-            print("  WARNING: Google Maps heatmap: 'Latitude' or 'Longitude' column NOT found in CSV!")
+            print("  WARNING: Google Maps heatmap: 'Latitude' or 'Longitude' column NOT found in csv!")
             mb.showwarning(
                 "Warning",
                 "The input csv file\n\n"

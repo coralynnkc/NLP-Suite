@@ -110,7 +110,7 @@ def run():
             groupBy_list,
             False,
             chart_title=chart_title,
-            fileNameType="CSV",
+            fileNameType="csv",
             chartType="line",
             pivot=False,
         )

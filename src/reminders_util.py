@@ -35,7 +35,7 @@ title_options_narrative_analysis_ALL = ["Narrative analysis: every option opens 
 message_narrative_analysis_ALL = 'Every checkbox in this Narrative analysis GUI is an "Open GUI" option: ticking one and clicking RUN opens a separate, dedicated GUI (NER, gender, sentiment arcs, coreference, GIS, SVO, shape of stories, ...) where you carry out that specific task with its own options.\n\nThis GUI does not run the analyses itself; it is a launcher that takes you to the right tool.'
 
 title_options_NLP_Suite_architecture = ["NLP Suite architecture & filenames"]
-message_NLP_Suite_architecture = "The Python scripts in the NLP Suite have filenames that clearly identify the Suite architecture.\n\nThe filename suffix designates two different types of files: _main and _util.\n\nThe _main files, with their GUI options, lay out on the screen the widgets of a tool; you open them from the NLP Suite menu. They may call _util files, which hold the algorithms.\n\nThe filename prefix clusters together scripts used for the same purpose. Thus GIS_ identifies all files dealing with maps and html_annotator_ all files dealing with html annotation.\n\nIf you run the NLP Suite from source code, every _main script can also be started on its own, e.g., python src/knowledge_graphs_main.py."
+message_NLP_Suite_architecture = "The Python scripts in the NLP Suite have filenames that clearly identify the Suite architecture.\n\nThe filename suffix designates two different types of files: _main and _util.\n\nThe _main files, with their GUI options, lay out on the screen the widgets of a tool; you open them from the NLP Suite menu. They may call _util files, which hold the algorithms.\n\nThe filename prefix clusters together scripts used for the same purpose. Thus GIS_ identifies all files dealing with maps and html_annotator_ all files dealing with HTML annotation.\n\nIf you run the NLP Suite from source code, every _main script can also be started on its own, e.g., python src/knowledge_graphs_main.py."
 
 title_options_NLP_Suite_reminders = ["NLP Suite reminders"]
 message_NLP_Suite_reminders = "Several NLP Suite scripts will fire up reminders for the user. You can turn them off once you are familiar with a script. You can always turn any reminder back ON (or OFF for that matter) if you select the reminders dropdown menu at the bottom of each GUI and then select a specific reminder (if reminders are available for that GUI)."
@@ -212,7 +212,7 @@ title_options_NGrams = ["subprocess.call(cmd) error"]
 message_NGrams = "subprocess.call(cmd) error\n\nIf the VIEWER you are running exits with an error code about a file not found, most likely your selected INPUT & OUTPUT directory options are too long for Windows to handle.\n\nYou may need to move your input and output folders so as to have a shorter path (e.g., desktop)."
 
 title_options_GIS_GUI = ["GIS default GUI options"]
-message_GIS_GUI = "The options available on the GUI have been automatically set for you depending upon the type of input file selected: txt or csv.\n\nWith a TXT file, locations are first extracted by the NER annotator of your NLP package (Stanza, BERT, spaCy or Stanford CoreNLP).\n\nWith a CSV file, the script checks whether the file is a CoNLL table, a geocoded file containing latitude and longitude values, or a file containing a list of locations that need to be geocoded."
+message_GIS_GUI = "The options available on the GUI have been automatically set for you depending upon the type of input file selected: txt or csv.\n\nWith a txt file, locations are first extracted by the NER annotator of your NLP package (Stanza, BERT, spaCy or Stanford CoreNLP).\n\nWith a csv file, the script checks whether the file is a CoNLL table, a geocoded file containing latitude and longitude values, or a file containing a list of locations that need to be geocoded."
 
 title_options_GIS_default = ["GIS default visualization options"]
 message_GIS_default = "The Google Earth Pro visualization options in the GIS GUI are set by default. If you want to customize Google Earth Pro, please, use the GIS Google Earth GUI with the list of locations or of geocoded locations produced by the GIS pipeline as csv files."
@@ -281,7 +281,7 @@ title_options_date_embedded = ["Date embedded in filename"]
 message_date_embedded = "The function that extracts the date embedded in a filename always returns the date in the format yyyy-mm-dd or yyyy-mm or yyyy, regardless of the date format.\n\nThis is done so that a date string returned by gthe function can be sorted properly in Excel, if necessary"
 
 title_options_GIS_timing = ["GIS timing"]
-message_GIS_timing = "Beware that geocoding some 30,000 locations via Nominatim and preparing the KML file for map visualization in Goodgle Earth Pro takes approximately 15 minutes on a standard laptop."
+message_GIS_timing = "Beware that geocoding some 30,000 locations via Nominatim and preparing the kml file for map visualization in Goodgle Earth Pro takes approximately 15 minutes on a standard laptop."
 
 title_options_data_manager_merge = ["Merge option"]
 message_data_manager_merge1 = "Please, select next the field to be used as KEY for merging files."

@@ -22,7 +22,7 @@ How the words in the NLP Suite's windows are written (1.6.58). The tool list of 
   text: "N-grams & co-occurrences", "Corpus profiler", "Word clouds", "Semantic role labeling (SRL)". An entry of
   "Open another tool" is the tool's name alone: the menu's own label says it opens a tool, so no "(Open GUI)".
 - American spelling: labeling, modeling, analyze, color.
-- File types in lower case: csv, txt, docx, pdf, rtf, kml, png.
+- File types in lower case: csv, txt, docx, pdf, rtf, kml, png ("a csv file", "Select INPUT csv file"). Markup languages keep their capitals: HTML, JSON, XML ("an HTML file", "annotate in HTML"); an extension is written as it is typed (.html).
 - "&" inside a tool's name ("N-grams & co-occurrences") and in short menu entries; "and" in sentences.
 - An ellipsis (…) ends a button only when it opens a dialog that asks for more ("Make new Social Security
   files…").

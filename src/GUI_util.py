@@ -1112,7 +1112,7 @@ def set_IO_brief_values(config_filename, y_multiplier_integer):
             config_filename, config_input_output_numeric_options
         )
 
-    date_hover_over_label = "CONFIG CSV FILE: " + config_filename
+    date_hover_over_label = "CONFIG csv FILE: " + config_filename
 
     if len(config_input_output_alphabetic_options[0]) == 0:  # the I/O config csv file is a wrong file
         return
@@ -1653,14 +1653,14 @@ def IO_config_setup_full(window, y_multiplier_integer):
             select_inputFilename_button = theme.button(
                 parent,
                 width=230,
-                text="Select INPUT TXT file",
+                text="Select INPUT txt file",
                 command=lambda: selectFile_set_options(
                     window,
                     True,
                     False,
                     inputFilename,
                     input_main_dir_path,
-                    "Select INPUT TXT file",
+                    "Select INPUT txt file",
                     [("text file", ".txt")],
                     ".txt",
                 ),
@@ -1701,7 +1701,7 @@ def IO_config_setup_full(window, y_multiplier_integer):
                         ("pdf file", "*.pdf"),
                         ("docx file", "*.docx"),
                         ("rtf file", "*.rtf"),
-                        ("html file", "*.html"),
+                        ("HTML file", "*.html"),
                         ("CoNLL table", "*.conll"),
                     ],
                     "*.*",
@@ -1720,7 +1720,7 @@ def IO_config_setup_full(window, y_multiplier_integer):
                     inputFilename,
                     input_main_dir_path,
                     "Select INPUT file (txt, html); switch extension type below near File name:",
-                    [("txt file", "*.txt"), ("html file", "*.html")],
+                    [("txt file", "*.txt"), ("HTML file", "*.html")],
                     "*.*",
                 ),
             )
@@ -1849,7 +1849,7 @@ def IO_config_setup_full(window, y_multiplier_integer):
             width=230,
             text="Select INPUT secondary directory",
             command=lambda: selectDirectory_set_options(
-                window, input_main_dir_path, input_secondary_dir_path, "Select INPUT secondary TXT directory"
+                window, input_main_dir_path, input_secondary_dir_path, "Select INPUT secondary txt directory"
             ),
         )
         y_multiplier_integer = GUI_IO_util.placeWidget(

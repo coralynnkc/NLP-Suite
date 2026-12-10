@@ -665,7 +665,7 @@ def compute_csv_column_frequencies(
     group_cols,
     complete_sid,
     chart_title,
-    fileNameType="CSV",
+    fileNameType="csv",
     chartType="line",
     pivot=True,
 ):

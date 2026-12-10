@@ -89,7 +89,7 @@ def buildcsv(
     i = 0
 
     startTime = IO_user_interface_util.timed_alert(
-        GUI_util.window, 2000, "Analysis start", "Started running html annotator extractor at", True, "", True, "", True
+        GUI_util.window, 2000, "Analysis start", "Started running HTML annotator extractor at", True, "", True, "", True
     )
 
     csvFile = os.path.join(outputDir, outputFilename)
@@ -100,7 +100,7 @@ def buildcsv(
     writer.writerow(["Word", "Annotation Type", "Document ID", "Document"])
     for file in annotatedHtmlFiles:
         i = i + 1
-        print("Processing html annotated file " + str(i) + "/" + str(nFile), file)
+        print("Processing HTML annotated file " + str(i) + "/" + str(nFile), file)
         DBpediaWordList = gatherAnnotations(file, ['">', "</a"], "", False)
         dictionaryWordList = gatherAnnotations(file, ["<span", "</span>"], "", True)
         fileName = ntpath.basename(file)
@@ -136,7 +136,7 @@ def buildcsv(
     #         filesToOpen.append(chart_outputFilename_1)
 
     IO_user_interface_util.timed_alert(
-        GUI_util.window, 2000, "Analysis end", "Finished running html annotator extractor at", True, "", True, startTime
+        GUI_util.window, 2000, "Analysis end", "Finished running HTML annotator extractor at", True, "", True, startTime
     )
 
     if openOutputFiles == True:

@@ -878,8 +878,8 @@ def open_kmlFile(window, inputFilename):
         # fall back to the file association
         if not open_in_desktop(inputFilename):
             mb.showwarning(
-                "Cannot open KML map",
-                "Could not open the KML map automatically.\n\nGoogle Earth Pro was not found at its "
+                "Cannot open kml map",
+                "Could not open the kml map automatically.\n\nGoogle Earth Pro was not found at its "
                 "standard install location, and the .kml file type is not associated with it on this PC.\n\n"
                 "Open Google Earth Pro manually and use File > Open to load:\n\n"
                 + str(inputFilename)

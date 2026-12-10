@@ -195,10 +195,10 @@ def run():
                             f'"{simplex_name}".\n\n'
                             f"The review file has been saved to:\n{dupes_csv}\n\n"
                             f"To apply corrections:\n"
-                            f"  1. Open the CSV and review each row.\n"
+                            f"  1. Open the csv and review each row.\n"
                             f'  2. Edit the "Suggested correction" column if needed.\n'
                             f'  3. Set "Accept?" to N for rows you want to skip.\n'
-                            f'  4. Save the CSV, then click the "Apply changes" button.',
+                            f'  4. Save the csv, then click the "Apply changes" button.',
                         )
                     else:
                         mb.showinfo(
@@ -224,10 +224,10 @@ def run():
                         message="Spell-check scanned ALL text simplexes in the database.\n\n"
                         f"The review file has been saved to:\n{dupes_csv}\n\n"
                         "To apply corrections:\n"
-                        "  1. Open the CSV and review each row.\n"
+                        "  1. Open the csv and review each row.\n"
                         '  2. Edit the "Suggested correction" column if needed.\n'
                         '  3. Set "Accept?" to N for rows you want to skip.\n'
-                        '  4. Save the CSV, then click the "Apply changes" button.',
+                        '  4. Save the csv, then click the "Apply changes" button.',
                     )
                 else:
                     mb.showinfo(
@@ -318,10 +318,10 @@ def run():
                     title="Lemmatization review",
                     message=f"Lemmatization produced {len(all_lemma_files)} review file(s).\n\n"
                     f"To apply:\n"
-                    f"  1. Open each CSV and review the rows.\n"
+                    f"  1. Open each csv and review the rows.\n"
                     f'  2. Edit the "Lemmatized form" column if needed.\n'
                     f'  3. Set "Accept?" to N for rows you want to skip.\n'
-                    f'  4. Save the CSV, then click the "Apply changes" button.',
+                    f'  4. Save the csv, then click the "Apply changes" button.',
                 )
             else:
                 mb.showinfo(
@@ -479,8 +479,8 @@ def run():
                         mb.showinfo(
                             title="Side-by-side mapping",
                             message=f"Side-by-side mapping produced files for {len(db_dirs)} database(s).\n\n"
-                            f"Each CSV shows original values alongside their aggregate codes.\n\n"
-                            f'To update aggregate codes: edit the CSV, then click the "Apply changes" button.',
+                            f"Each csv shows original values alongside their aggregate codes.\n\n"
+                            f'To update aggregate codes: edit the csv, then click the "Apply changes" button.',
                         )
 
         IO_user_interface_util.timed_alert(
@@ -744,7 +744,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     False,
     90,
     GUI_IO_util.run_button_x_coordinate,
-    "Click to clear the INPUT CSV file.",
+    "Click to clear the INPUT csv file.",
 )
 
 
@@ -763,7 +763,7 @@ def _apply_changes():
     if not csv_path or not os.path.isfile(csv_path):
         mb.showwarning(
             title="Apply changes",
-            message="No CSV file loaded.\n\nRun a validation task first, then load or select the output CSV.",
+            message="No csv file loaded.\n\nRun a validation task first, then load or select the output csv.",
         )
         return
     inputDir_val = inputDir.get() if hasattr(inputDir, "get") else inputDir
@@ -779,7 +779,7 @@ def _apply_changes():
     try:
         cols = set(csv_words_util.read_csv(csv_path, nrows=0).columns)
     except Exception as e:
-        mb.showerror(title="Apply changes", message=f"Could not read CSV headers:\n\n{e}")
+        mb.showerror(title="Apply changes", message=f"Could not read csv headers:\n\n{e}")
         return
     if "Suggested correction" in cols:
         _apply_spell_check_corrections(csv_path)
@@ -802,14 +802,14 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     False,
     90,
     GUI_IO_util.open_reminders_x_coordinate,
-    "Apply corrections from the loaded CSV back to the PC-ACE database.\n\n"
-    "Automatically detects the CSV type:\n"
+    "Apply corrections from the loaded csv back to the PC-ACE database.\n\n"
+    "Automatically detects the csv type:\n"
     "  - Spell-check (has 'Suggested correction' column)\n"
     "  - Lemmatization (has 'Lemmatized form' column)\n"
-    "  - Aggregate codes (side-by-side mapping CSV)\n\n"
+    "  - Aggregate codes (side-by-side mapping csv)\n\n"
     "Steps:\n"
-    "  1. Run a validation task to produce a review CSV.\n"
-    "  2. Open and edit the CSV as needed.\n"
+    "  1. Run a validation task to produce a review csv.\n"
+    "  2. Open and edit the csv as needed.\n"
     "  3. Save it, then click this button.",
 )
 
@@ -841,7 +841,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "using language-independent character similarity.\n\n"
     "Select a specific simplex from the dropdown or leave as 'ALL text simplexes'\n"
     "to scan every text simplex in the database.\n\n"
-    "Produces a review CSV with suggested corrections and an Accept?/Reject column.",
+    "Produces a review csv with suggested corrections and an Accept?/Reject column.",
 )
 
 
@@ -875,9 +875,9 @@ def _apply_spell_check_corrections(csv_path=None):
     if not csv_path:
         outputDir_val = outputDir.get() if hasattr(outputDir, "get") else outputDir
         csv_path = filedialog.askopenfilename(
-            title="Select the reviewed spell-check CSV",
+            title="Select the reviewed spell-check csv",
             initialdir=outputDir_val if outputDir_val else inputDir_val,
-            filetypes=[("CSV files", "*.csv"), ("All files", "*.*")],
+            filetypes=[("csv files", "*.csv"), ("All files", "*.*")],
         )
         if not csv_path:
             return
@@ -970,9 +970,9 @@ def _apply_lemmatization_corrections(csv_path=None):
     if not csv_path:
         outputDir_val = outputDir.get() if hasattr(outputDir, "get") else outputDir
         csv_path = filedialog.askopenfilename(
-            title="Select the reviewed lemmatization CSV",
+            title="Select the reviewed lemmatization csv",
             initialdir=outputDir_val if outputDir_val else inputDir_val,
-            filetypes=[("CSV files", "*.csv"), ("All files", "*.*")],
+            filetypes=[("csv files", "*.csv"), ("All files", "*.*")],
         )
         if not csv_path:
             return
@@ -1396,7 +1396,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "  * = run BOTH Cross-DB comparison AND Side-by-side mapping\n\n"
     "  Cross-DB code comparison: compares aggregate code vocabularies\n"
     "    across all databases in the list. Requires 2+ databases.\n"
-    "    Produces a full comparison CSV and a gaps report.\n\n"
+    "    Produces a full comparison csv and a gaps report.\n\n"
     "  Side-by-side code mapping: for each complex instance, shows\n"
     "    original values alongside aggregate codes.",
 )
@@ -1558,8 +1558,8 @@ def _apply_aggregate_corrections():
     if not edited_path or not os.path.isfile(edited_path):
         mb.showwarning(
             title="Apply corrections",
-            message="No CSV file selected.\n\n"
-            "Run side-by-side mapping first, edit the output CSV,\n"
+            message="No csv file selected.\n\n"
+            "Run side-by-side mapping first, edit the output csv,\n"
             "then click this button.",
         )
         return
@@ -1588,7 +1588,7 @@ def _apply_aggregate_corrections():
             )
         elif n_applied == 0:
             mb.showinfo(
-                title="No changes", message="No changes detected between the edited CSV and the original values."
+                title="No changes", message="No changes detected between the edited csv and the original values."
             )
         else:
             mb.showerror(title="Error", message="An error occurred. Check the console output for details.")
@@ -1772,14 +1772,14 @@ def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
         "   1. Click on the button 'Select INPUT csv file' to select a file of your choice.\n\n"
         "   2. The text widget is filled automatically after running a validation task.\n\n"
         "Click the small button between the 'Select...' button and the text widget to open the file.\n\n"
-        "Click 'Clear' to remove the loaded CSV.\n\n"
-        "APPLY CHANGES: writes corrections from the loaded CSV back to the PC-ACE database.\n"
-        "   The button auto-detects the CSV type and applies the appropriate corrections:\n\n"
-        "   - Spell-check CSV (has 'Suggested correction' column):\n"
+        "Click 'Clear' to remove the loaded csv.\n\n"
+        "APPLY CHANGES: writes corrections from the loaded csv back to the PC-ACE database.\n"
+        "   The button auto-detects the csv type and applies the appropriate corrections:\n\n"
+        "   - Spell-check csv (has 'Suggested correction' column):\n"
         "       Overwrites misspelled/duplicate values in data_SimplexText.\n\n"
-        "   - Lemmatization CSV (has 'Lemmatized form' column):\n"
+        "   - Lemmatization csv (has 'Lemmatized form' column):\n"
         "       Adds a 'Lemma' column to data_SimplexText (original Value is preserved).\n\n"
-        "   - Side-by-side mapping CSV (aggregate code corrections):\n"
+        "   - Side-by-side mapping csv (aggregate code corrections):\n"
         "       Overwrites aggregate code values in data_SimplexText.\n\n"
         "All three modify data_SimplexText.xlsx and data_SimplexText.pkl.\n"
         "NLP_data_Simplex_values_ALL.pkl is also invalidated and will rebuild on next run.\n\n"
@@ -1797,8 +1797,8 @@ def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
         "algorithm (Ratcliff/Obershelp) that is independent of any specific language.\n\n"
         "  1. Tick the 'Run spell-check' checkbox.\n"
         "  2. Select a specific simplex or leave as 'ALL text simplexes'.\n"
-        "  3. Click RUN to produce a review CSV.\n"
-        "  4. Review the CSV, edit corrections, set Accept? to N for rows to skip.\n"
+        "  3. Click RUN to produce a review csv.\n"
+        "  4. Review the csv, edit corrections, set Accept? to N for rows to skip.\n"
         "  5. Click 'Apply changes' to write accepted changes back to the database.\n\n"
         "A BACKUP OF THE ORIGINAL FILES IS RECOMMENDED BEFORE APPLYING." + GUI_IO_util.msg_Esc,
     )
@@ -1857,7 +1857,7 @@ def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
         y_multiplier_integer,
         "NLP Suite Help",
         "Cross-DB comparison: compares aggregate code vocabularies across databases.\n"
-        "  Produces a full comparison CSV and a gaps report. Requires 2+ databases.\n\n"
+        "  Produces a full comparison csv and a gaps report. Requires 2+ databases.\n\n"
         "Side-by-side mapping: for each complex instance, shows original values\n"
         "  alongside aggregate codes.\n\n"
         "  1st dropdown (Original values): the simplex with the raw values\n"
