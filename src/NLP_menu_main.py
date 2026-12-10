@@ -571,7 +571,7 @@ external_software_setup_help = (
 
 # the card is as tall as its content, so the start buttons sit right under the setup rows, not at the
 # bottom of a half-empty card
-panel.grid_columnconfigure(0, minsize=380)
+panel.grid_columnconfigure(0, minsize=330)  # 380 until 10 Dec: Cora found it still a little wide
 setup_card = ctk.CTkFrame(panel, fg_color=CARD_COLOR, border_color=CARD_BORDER, border_width=1, corner_radius=12)
 setup_card.grid(row=0, column=0, sticky="new", padx=(0, 14))
 setup_card.grid_columnconfigure(1, weight=1)
@@ -616,9 +616,10 @@ def _setup_row(row, title, *, status_var, setup_command, config_file, help_messa
     text = ctk.CTkFrame(setup_card, fg_color="transparent")
     text.grid(row=row, column=1, sticky="w", pady=(8, 0))
     ctk.CTkLabel(text, text=title, font=_font(14, "bold"), text_color=TEXT_COLOR, height=20).pack(anchor="w")
-    status = ctk.CTkLabel(text, text="", font=_font(12), height=18)
+    # a long status ("Missing: Stanford CoreNLP, Gephi, ...") wraps instead of widening the card
+    status = ctk.CTkLabel(text, text="", font=_font(12), height=18, wraplength=150, justify="left")
     status.pack(anchor="w")
-    _outline_button(setup_card, "Set up\u2026", setup_command, width=78).grid(
+    _outline_button(setup_card, "Set up\u2026", setup_command, width=68).grid(
         row=row, column=2, padx=(8, 4), pady=(8, 0)
     )
     theme.open_button(
