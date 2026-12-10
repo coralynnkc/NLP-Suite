@@ -256,9 +256,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     search_distances_checkbox,
-    row_help="Tick the checkbox to search a word-distance csv file computed by an earlier run "
-    "(..._Cos_Similarity.csv or ..._Euclidean_dist.csv) for the Keywords below, closest pairs first, "
-    "without running BERT or Word2Vec again.",
+    row_help=GUI_IO_util.help_text("word2vec", "search_distances_checkbox"),
 )
 
 
@@ -282,8 +280,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     distance_file_row,
-    row_help="Select the word-distance csv file of an earlier run. Its name shows beside the button; point at it "
-    "for the whole path, and its ↗ opens it.",
+    row_help=GUI_IO_util.help_text("word2vec", "distance_file_row"),
 )
 
 # one Method menu in place of two ticks that excluded one another (batch 2 review question 4); it sets BERT_var and
@@ -300,13 +297,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     method_row,
-    row_help="BERT encodes each distinct word of your corpus ON ITS OWN, as a one-word sentence, with the "
-    "Embedding model chosen in Setup > Parser and language (all-distilroberta-v1, English, unless you chose "
-    "another): the vector of 'bank' is the same whatever your corpus and however your corpus uses the word. Your "
-    "corpus decides only WHICH words get a vector, not where they sit (GitHub issue #1671). With an English model, "
-    "BERT is greyed for a corpus in another language: choose a 50+ language model in Setup for it.\n\n"
-    "Gensim Word2Vec (Tomas Mikolov and his team at Google, 2013) is trained on your corpus, so its vectors "
-    "describe how YOUR corpus uses each word. Comparing the two compares general language with your corpus.",
+    row_help=GUI_IO_util.help_text("word2vec", "method_row"),
 )
 
 
@@ -361,10 +352,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     sg_row,
-    row_help="The model architecture for training Word2Vec: Skip-Gram or CBOW (Continuous Bag of Words).\n\n"
-    "According to Mikolov et al. (2013), Skip-Gram works well with small datasets and better represents less "
-    "frequent words; CBOW trains faster and better represents more frequent words.\n\nMikolov, Tomas, Kai Chen, Greg "
-    "Corrado, and Jeffrey Dean. 2013. 'Efficient Estimation of Word Representations in Vector Space' arXiv:1301.3781.",
+    row_help=GUI_IO_util.help_text("word2vec", "sg_row"),
 )
 
 ## Gensim's vector size, window size and minimum count: whole numbers with ▲ ▼, in one frame
@@ -384,10 +372,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     sizes_row,
-    row_help="'Vector size' is the number of dimensions of the word vectors: up to 100-300 for a large corpus "
-    "(billions of tokens); more dimensions generally give better results.\n\n'Window size' is the largest distance "
-    "between the current and the predicted word within a sentence: how many words before and after it.\n\n"
-    "'Minimum count' is the frequency threshold: words less frequent are ignored.",
+    row_help=GUI_IO_util.help_text("word2vec", "sizes_row"),
 )
 
 ## stopwords and Lemmatization, one frame so Lemmatize sits beside it
@@ -403,9 +388,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     stopwords_row,
-    row_help="Tick 'Remove stopwords & punctuation' to leave out determiners, personal and possessive pronouns, "
-    "auxiliaries and the like.\nTick 'Lemmatize' to use lemmas: the singular of nouns (ox for oxen, child for "
-    "children) and the infinitive of verbs (go for going, went, goes).",
+    row_help=GUI_IO_util.help_text("word2vec", "stopwords_row"),
 )
 
 # the plot menu and its 2D/3D in one frame; 2D/3D shows only when there is a plot. No plot by default, and no
@@ -422,10 +405,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     vis_row,
-    row_help="Plot the word vectors in 2 or 3 dimensions (t-SNE), in an interactive html file.\n\nDepending upon the "
-    "number of words in your corpus, a plot is computationally VERY demanding: it can take many hours on a standard "
-    "laptop, particularly with BERT. Compressing an n-dimensional space into 2 or 3 dimensions can also mislead: "
-    "cosine similarities are a better guide.",
+    row_help=GUI_IO_util.help_text("word2vec", "vis_row"),
 )
 
 
@@ -457,11 +437,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     distances_row,
-    row_help="Tick 'Compute word distances' to compute the Euclidean distances (in the 2-dimensional plot and in the "
-    "n-dimensional space) and the cosine similarity between pairs of the top words: VERY useful to locate words in a "
-    "semantic space, but slow for many words. Untick it and only the cosine similarities are computed.\n\n"
-    "'Top words for distances' is how many of the corpus's most frequent words are paired: the more words, the longer "
-    "it takes.\n\nCosine similarity varies between 0 (words far apart in the semantic space) and 1 (words close).",
+    row_help=GUI_IO_util.help_text("word2vec", "distances_row"),
 )
 
 keywords_var.set("")
@@ -475,9 +451,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     keywords_row,
-    row_help="Enter comma-separated, case-sensitive keywords to focus on: their distances and cosine similarities "
-    "with every other word. The words MUST be in the file(s) being analyzed, as lemma or as the original word; "
-    "words not present are skipped.",
+    row_help=GUI_IO_util.help_text("word2vec", "keywords_row"),
 )
 
 videos_lookup = {"Word2Vec": "https://www.youtube.com/watch?v=Yjj50_l9sd8"}

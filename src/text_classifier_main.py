@@ -116,8 +116,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     template_checkbox,
-    row_help="Tick the checkbox to write a csv of the INPUT folder's .txt files with an empty Label column, to fill "
-    "in.\n\nGive a label to some of them, then untick the checkbox, select the csv file and RUN.",
+    row_help=GUI_IO_util.help_text("text_classifier", "template_checkbox"),
 )
 
 labels_row = theme.row_frame(GUI_IO_util.tool_parent(window))
@@ -130,13 +129,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     labels_row,
-    row_help="Please, select the csv file of labeled documents: a Document column with the documents' paths (a path "
-    "relative to the INPUT folder or to the csv file's folder works too) and a Label column. Give a label to "
-    "the documents you have read and classified yourself (at least two labels, at least two documents each; "
-    "the more the better) and leave it empty for the documents you want the classifier to label.\n\n"
-    "lib/sampleData/classifier_labels_sample.csv is an example: 4 book reviews and 4 stories labeled, one of "
-    "each left for the classifier.\n\nThe file's name shows beside the button; point at it for the whole path, "
-    "and its ↗ opens it.",
+    row_help=GUI_IO_util.help_text("text_classifier", "labels_row"),
 )
 
 features_row = theme.row_frame(GUI_IO_util.tool_parent(window))
@@ -148,15 +141,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     features_row,
-    row_help="Please, using the dropdown menu, select what the classifier learns from.\n\n"
-    "Words (TF-IDF, the default): each document is counted as words and two-word phrases. The top words "
-    "table lists, for each label, the words that weigh most for it, so you can check what the classifier "
-    "learned against your own reading.\n\n"
-    "Meaning (sentence embeddings): each document becomes a vector from a sentence-embedding model (the "
-    "Embedding model of the Parser & language setup, else bge-small-en-v1.5, about 130 MB, downloaded on first "
-    "use). Documents about the same thing get similar vectors even when they use different words, so it "
-    "needs fewer labeled documents: on four newsgroup topics with 5 labeled documents each, its F1 was 0.94 "
-    "against 0.65 for TF-IDF. But a vector's dimensions are not words, so there is no top words table.",
+    row_help=GUI_IO_util.help_text("text_classifier", "features_row"),
 )
 
 # only what applies shows (1.6.58)

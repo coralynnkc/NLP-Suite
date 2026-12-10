@@ -30,7 +30,7 @@ def test_lexicon_is_the_warriner_norms():
 
 def test_ANEW_is_cited_as_Warriner():
     for path in (
-        "src/sentiment_analysis_main.py",
+        "lib/help_text.json",  # the Sentiment GUI's help, out of sentiment_analysis_main.py since 9 Dec
         "src/sentiment_analysis_ANEW_util.py",
         "TIPS md/TIPS_NLP_Sentiment analysis.md",
     ):

@@ -369,8 +369,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     earlier_file_checkbox,
-    row_help="Tick the checkbox to split, or to go on editing by hand, a txt file coreferenced by an earlier run, "
-    "without resolving the corpus again.",
+    row_help=GUI_IO_util.help_text("coreference", "earlier_file_checkbox"),
 )
 
 COREF_PACKAGES = ["Stanford CoreNLP", "Stanza", "BERT", "Maverick"]
@@ -387,20 +386,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     coref_row,
-    row_help="Select the NLP package for coreference resolution.\n\nStanford CoreNLP: requires Java and CoreNLP "
-    "installed; supports English and Chinese.\nStanza: pure Python, no Java needed; a large model, accurate but slow "
-    "(minutes per document on a laptop); English only.\nBERT (fastcoref, the default for English): English only, and "
-    "much faster than Stanza; the first run downloads its model (about 500 MB).\nMaverick (ACL 2024, trained on "
-    "LitBank's novels): English only, the most accurate on fiction (75 CoNLL F1 on LitBank's held-out novels, against "
-    "61 for BERT and 71 for Stanza), and as slow as Stanza (about 30 seconds per 2,000 words on a laptop); a long "
-    "text is read in chunks of about 2,000 words, so a chain does not cross from one chunk into the next. The first "
-    "run downloads its model (about 2 GB). Maverick is for non-commercial use only (licence CC BY-NC-SA 4.0).\n\nA package that does not resolve "
-    "the corpus language set in Setup > Parser and language is greyed.\n\nOnly pronominal, and not nominal, "
-    "coreference resolution is implemented, for four types of PRONOUNS:\n   nominative: I, you, he/she, it, we, they;"
-    "\n   possessive: my, mine, our(s), his/her(s), their, its, yours;\n   objective: me, you, him, her, it, them;\n"
-    "   reflexive: myself, yourself, himself, herself, oneself, itself, ourselves, yourselves, themselves.\n\nPlease, "
-    "BE PATIENT. Depending upon size and number of documents the algorithm may take a long a time.\n\nIn OUTPUT the "
-    "algorithm produces coreferenced copies of the input txt files.",
+    row_help=GUI_IO_util.help_text("coreference", "coref_row"),
 )
 
 
@@ -462,12 +448,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     manual_Coref_checkbox,
-    row_help="Tick the checkbox if you wish to resolve manually cases of unresolved or wrongly resolved "
-    "coreferences.\n\nThe option is greyed with a directory in INPUT.\n\nMANUAL EDITING REQUIRES A LOT OF MEMORY "
-    "SINCE BOTH ORIGINAL AND CO-REFERENCED FILE ARE BROUGHT IN MEMORY. DEPENDING UPON FILE SIZES, YOU MAY NOT HAVE "
-    "ENOUGH MEMORY FOR THIS STEP.\n\nIn output, the manual coreference algorithm will display the original text on "
-    "the left, highlighting in BLUE the pronouns not coreferenced, and in YELLOW the coreferenced pronouns, and the "
-    "coreferenced text on the right, highlighting in RED the coreferenced pronoun.",
+    row_help=GUI_IO_util.help_text("coreference", "manual_Coref_checkbox"),
 )
 
 
@@ -500,8 +481,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     corefed_file_row,
-    row_help="Select a txt file coreferenced by an earlier run. Its name shows beside the button; point at it for the "
-    "whole path, and its ↗ opens it.",
+    row_help=GUI_IO_util.help_text("coreference", "corefed_file_row"),
 )
 
 split_coreferenced_files_var.set(0)
@@ -515,10 +495,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     split_coreferenced_files_checkbox,
-    row_help="Tick the checkbox if you wish to automatically split files that may be too long to bring in memory for "
-    "original vs. coreferenced files.\n\nIn INPUT the algorithm expects the coreferenced merged file (selected via "
-    "the button 'Select coreferenced txt file').\n\nIn OUTPUT the algorithm will save the split individual files into "
-    "a subfolder of the the output directory.",
+    row_help=GUI_IO_util.help_text("coreference", "split_coreferenced_files_checkbox"),
 )
 
 continue_manual_Coref_var.set(0)
@@ -532,10 +509,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     continue_manual_Coref_var_checkbox,
-    row_help="Tick the checkbox if you wish to go on coreferencing by hand a previously coreferenced file.\n\nIn "
-    "INPUT the algorithm expects the original txt file (selected in the INPUT/OUTPUT configuration) and the "
-    "previously coreferenced file (selected via the button 'Select coreferenced txt file').\n\nIn OUTPUT the "
-    "algorithm will save the same newly manually coreferenced file.",
+    row_help=GUI_IO_util.help_text("coreference", "continue_manual_Coref_var_checkbox"),
 )
 
 

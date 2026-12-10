@@ -356,6 +356,31 @@ def prune_help_marks():
                 mark.destroy()
 
 
+_help_texts_cache = {}
+
+
+def help_texts(path=None):
+    """lib/help_text.json (1.6.58): every window's row help, keyed window -> row. Read once."""
+    import json
+
+    path = path or os.path.join(libPath, "help_text.json")
+    if path not in _help_texts_cache:
+        with open(path, encoding="utf-8") as f:
+            _help_texts_cache[path] = json.load(f)
+    return _help_texts_cache[path]
+
+
+def help_text(window, row, texts=None, **values):
+    """The help of a window's row from lib/help_text.json, so the copy lives in one file, not in the code (Cora,
+    9 Dec). A text is a string or a list of paragraphs (joined by a blank line). {msg_Esc} and the other shared
+    msg_ strings of this module fill in by name; anything else, e.g. {outputDirMsg}, is passed in values."""
+    entry = (texts if texts is not None else help_texts())[window][row]
+    text = "\n\n".join(entry) if isinstance(entry, list) else entry
+    fields = {name: value for name, value in globals().items() if name.startswith("msg_")}
+    fields.update(values)
+    return text.format_map(fields)
+
+
 def help_mark(parent, text_title, text_info):
     """The ⓘ after a row's label: its help shows on hover, and a click keeps it open until the ⓘ or the help is
     clicked again, or another ⓘ is (1.6.58: no popup, Cora, 7 Dec). The caller places it."""

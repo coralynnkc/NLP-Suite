@@ -609,9 +609,9 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     sentiment_analysis_checkbox,
-    row_help="Please, tick the checkbox if you wish to run sentiment analysis on the txt files of the INPUT folder "
-    "before the data reduction. Without it, the data reduction reads the sentiment scores of an earlier run (a csv "
-    "file, or a folder of csv files)." + inputDirTXTMsg + outputDirMsg,
+    row_help=GUI_IO_util.help_text(
+        "shape_of_stories", "sentiment_analysis_checkbox", inputDirTXTMsg=inputDirTXTMsg, outputDirMsg=outputDirMsg
+    ),
 )
 
 # the dictionary methods (ANEW, hedonometer, SentiWordNet, VADER) are in the Sentiment analysis GUI only: Shape of
@@ -641,9 +641,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     sentiment_row,
-    row_help="Please, using the dropdown menu, select the Sentiment Analysis algorithm (BERT or another neural "
-    "network approach recommended; spaCy uses the TextBlob dictionary).\n\nStanford CoreNLP takes the memory set in "
-    "Setup > Parser and language.",
+    row_help=GUI_IO_util.help_text("shape_of_stories", "sentiment_row"),
 )
 
 corpus_analysis_var.set(0)
@@ -655,9 +653,9 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     corpus_analysis_checkbox,
-    row_help="Please, tick the checkbox if you wish to compute & visualize corpus statistics. This will help you "
-    "identify any document outlier in terms of number of words and, particularly relevant for the analysis of the "
-    "shape of stories, number of sentences." + inputDirTXTMsg + outputDirMsg,
+    row_help=GUI_IO_util.help_text(
+        "shape_of_stories", "corpus_analysis_checkbox", inputDirTXTMsg=inputDirTXTMsg, outputDirMsg=outputDirMsg
+    ),
 )
 
 # the three data reduction methods were three ticks, one row each: ticks in one menu, as N-grams' options (1.6.58).
@@ -688,9 +686,9 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     reduction_row,
-    row_help="Please, tick in the menu the algorithms of data reduction to run on the sentiment scores (all three by "
-    "default): Hierarchical Clustering (HC), Singular Value Decomposition (SVD), Non-Negative Matrix Factorization "
-    "(NMF). None ticked runs none." + inputDirCSVMsg + outputDirMsg,
+    row_help=GUI_IO_util.help_text(
+        "shape_of_stories", "reduction_row", inputDirCSVMsg=inputDirCSVMsg, outputDirMsg=outputDirMsg
+    ),
 )
 
 best_topic_estimation_var.set(0)
@@ -702,9 +700,9 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     best_topic_row,
-    row_help="Please, tick the checkbox if you wish to estimate the best number of topics providing graphical "
-    "visualization.\n\nIt is no longer slow: since 1.6.45 it compares all the documents at once (on 958 documents it "
-    "took 9 to 12 hours)." + inputDirCSVMsg + outputDirMsg,
+    row_help=GUI_IO_util.help_text(
+        "shape_of_stories", "best_topic_row", inputDirCSVMsg=inputDirCSVMsg, outputDirMsg=outputDirMsg
+    ),
 )
 
 # only what applies shows (1.6.58)

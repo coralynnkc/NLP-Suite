@@ -77,8 +77,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     y_multiplier_integer,
     missing_software_lb,
     True,
-    row_help="The text widget, always disabled, displays the FREEWARE external software that has not been installed yet in the NLP Suite. All missing software will need to be downloaded/installed or some functionality will be lost for some of the scripts (e.g., you cannot do any textual analysis based on Stanford CoreNLP without Stanford CoreNLP or produce any geographic maps without Google Earth Pro).\n\nClick on the button to the far right to open the config file for inspection."
-    + GUI_IO_util.msg_Esc,
+    row_help=GUI_IO_util.help_text("NLP_setup_external_software", "missing_software_lb"),
 )
 
 y_multiplier_integer_SV = y_multiplier_integer
@@ -130,9 +129,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     y_multiplier_integer,
     software_download_lb,
     True,
-    row_help="Please, using the dropdown menu, select the FREEWARE external software that you wish to download.\n\nYou do not need to download/install all external software at once. Different algorithms in the NLP Suite require different packages (e.g., you cannot do any textual analysis based on Stanford CoreNLP without Stanford CoreNLP or produce any geographic maps without Google Earth Pro).\n\nStanford CoreNLP, Gephi, and MALLET (and some other NLP Suite scripts) require a copy of the FREEWARE Java downloaded and installed on your machine."
-    + GUI_IO_util.msg_Esc
-    + GUI_IO_util.msg_save_uponClose,
+    row_help=GUI_IO_util.help_text("NLP_setup_external_software", "software_download_lb"),
 )
 software_download_var.set("")
 # temporarily excluded '*'
@@ -225,9 +222,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     y_multiplier_integer,
     software_install_lb,
     True,
-    row_help="Please, using the dropdown menu, select the FREEWARE external software that you wish to install on your machine after downloading it.\n\nGephi and Google Earth Pro on a Mac are installed in Applications."
-    + GUI_IO_util.msg_Esc
-    + GUI_IO_util.msg_save_uponClose,
+    row_help=GUI_IO_util.help_text("NLP_setup_external_software", "software_install_lb"),
 )
 software_install_var.set("")
 # temporarily excluded '*'

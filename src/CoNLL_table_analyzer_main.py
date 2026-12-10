@@ -910,14 +910,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     csv_file_row,
-    row_help="Click the button to choose the CoNLL table to analyze.\n\nThe button first LISTS all CoNLL tables found "
-    "for your current corpus - searching the output directory, the input directory, and the default output directory "
-    "- so you can pick one directly (each is labelled by its parser/corpus subfolder, e.g. a Stanza dependency parse "
-    "vs a CoreNLP parse). You can also choose 'Browse for another file'. If no CoNLL table is found, a file dialog "
-    "opens directly.\n\nA CoNLL table is a csv file produced by a parser (spaCy, Stanford CoreNLP, or Stanza) via the "
-    "Parsers & annotators GUI, in which each token is labeled with a part-of-speech tag (POSTAG), a Dependency "
-    "Relation tag (DEPREL), and other linguistic information. No CoNLL table yet? 'Parse your texts first' in Open "
-    "another tool.",
+    row_help=GUI_IO_util.help_text("CoNLL_table_analyzer", "csv_file_row"),
 )
 
 PARSE_FIRST = "Parse your texts first (Parsers & annotators)"
@@ -982,17 +975,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     basic_row,
-    row_help="Tick the checkbox to analyze the CoNLL table for different types of clauses (e.g., noun-phrase, NP, verb "
-    "phrase, VP), nouns (singular, plural, proper nouns, subject and object), verbs (modality, tense, voice), "
-    "functions words (articles/determinants, auxiliaries, conjunctions, prepositions, pronouns), adjectives, adverbs, "
-    "ratios of word classes (content vs. junk words), named entities (whole names: New York, not New and York) and "
-    "dependency relations (DepRel), without running the parser or the NER GUI again; 'All analyses' runs them all. Basic and "
-    "Advanced analyses can run together.\n\nDEPENDENCY vs. CONSTITUENCY PARSING\nAll parsers produce dependency parse "
-    "trees (nsubj, obj, advmod), which power noun, verb, function word, and search analyses. ONLY the Stanford "
-    "CoreNLP PCFG parser and the Stanza constituency parser produce clause tags (S, SBAR, NP, VP, PP); without them, "
-    "the Clause analysis is skipped.\n\nTHE 'feats' COLUMN (Stanza only) holds morphological features (Mood=Ind, "
-    "Tense=Past, VerbForm=Fin, Number=Sing), used for verb mood, tense and form and noun number; neither spaCy nor "
-    "Stanford CoreNLP export it.",
+    row_help=GUI_IO_util.help_text("CoNLL_table_analyzer", "basic_row"),
 )
 
 advanced_row = theme.row_frame(GUI_IO_util.tool_parent(window))
@@ -1027,23 +1010,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     advanced_row,
-    row_help="Tick 'Advanced CoNLL analyses' and pick an option from the menu ('All analyses' runs them all):\n\n- Classification of "
-    "Nouns & Verbs: aggregate the nouns/verbs in the CoNLL table into FrameNet, VerbNet, and WordNet categories.\n- "
-    "Word Sense Disambiguation (WSD): disambiguate each noun/verb in its sentence context (Lesk algorithm) and "
-    "aggregate to the context-correct WordNet category.\n- Zoom OUT/UP by Sentence Index: using an aggregation "
-    "dictionary (a Zoom OUT/UP output mapping words to categories), plot where those categories occur across the "
-    "sentences.\n- Beginning-End K sentences (repetition finder): content words that repeat in BOTH the first K and "
-    "the last K sentences of a document (bookend repetition), plus counts/proportions of word classes in those "
-    "sentences; Begin K and End K, beside the menu, are how many sentences.\n- Character network: the characters "
-    "(PERSON names, with variants such as Harry, Mr. Potter and Harry Potter folded into one) named in the same "
-    "sentence, as an interactive network in your browser and a Gephi file, with tables of the pairs and of the "
-    "characters and their name variants; also the pairs named within five words of each other (Hutchinson, Datla and "
-    "Louwerse 2012). The CoNLL table must have NER tags.\n- Quote attribution: the quotations in the text and who says "
-    'them, from the subject of a speech verb next to the quotation ("Hawkshaw said", "said the barber"), the last '
-    "subject of the narration for he or she, or the previous speaker when the attribution sits between two "
-    "quotations; the Method column says which. A table of the speakers and how much each says goes with it.\n\n"
-    "CAVEAT: For VERBS, the WordNet 'stative' category includes the auxiliary 'be' and 'possession' includes "
-    "'have'/'get'; you may wish to exclude these auxiliaries from frequencies.",
+    row_help=GUI_IO_util.help_text("CoNLL_table_analyzer", "advanced_row"),
 )
 
 search_token_var = tk.IntVar()
@@ -1053,10 +1020,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     searchToken_checkbox,
-    row_help="Tick the checkbox to search the CoNLL table for a token/word and the tokens related to it in each "
-    "dependency tree (i.e., each sentence). The search is greyed while an analysis is ticked, and the analyses while "
-    "it is.\n\nIn OUTPUT the algorithm will produce several charts and a Gephi network graph of the relationship "
-    "between searched and co-occurring words.",
+    row_help=GUI_IO_util.help_text("CoNLL_table_analyzer", "searchToken_checkbox"),
 )
 
 search_row = theme.row_frame(GUI_IO_util.tool_parent(window))
@@ -1073,10 +1037,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     search_row,
-    row_help="Enter the CASE SENSITIVE token (i.e., word) to be searched, ONE WORD ONLY, without quotes; * searches any "
-    "token. The EXACT word is searched (with 'American', 'America' is not found), WITHIN EACH SENTENCE.\n\nThe menu "
-    "is the CoNLL field searched: with brother in FORM, brothers is NOT found; in LEMMA, both brother and brothers "
-    "are.",
+    row_help=GUI_IO_util.help_text("CoNLL_table_analyzer", "search_row"),
 )
 
 
@@ -1101,8 +1062,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     searched_tags_row,
-    row_help="Select the POSTAG value of the searched token (e.g., NN for noun; Any for any POSTAG value; NN* types any noun) and its DEPREL "
-    "value (e.g., nsubj:pass for passive nouns that are subjects; Any for any DEPREL value).",
+    row_help=GUI_IO_util.help_text("CoNLL_table_analyzer", "searched_tags_row"),
 )
 co_postag_var.set(ANY_TAG)
 co_deprel_var.set(ANY_TAG)
@@ -1112,9 +1072,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     co_tags_row,
-    row_help="Select the POSTAG value of the tokens co-occurring in the same sentence (e.g., NN for noun; Any for any "
-    "POSTAG value) and their DEPREL value (e.g., nsubj:pass for passive nouns that are subjects; Any for any DEPREL "
-    "value).",
+    row_help=GUI_IO_util.help_text("CoNLL_table_analyzer", "co_tags_row"),
 )
 # the 'Before-After K words' row went (1.6.58): its ⓘ said "THE OPTION IS NOT AVAILABLE YET" and run() never read it
 

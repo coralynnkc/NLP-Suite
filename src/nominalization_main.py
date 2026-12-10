@@ -128,8 +128,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     y_multiplier_integer,
     csv_file_button,
     True,
-    row_help="Please, use the 'Select INPUT CSV file' button to choose the CoNLL table to analyze.\n\nThe button first LISTS all CoNLL tables found for your current corpus - searching the output directory, the input directory, and the default output directory - so you can pick one directly without hunting for the file (each is labelled by its parser/corpus subfolder, e.g. a Stanza dependency parse vs a CoreNLP parse). You can also choose 'Browse for another file' to select any other CoNLL csv. If no CoNLL table is found, a file dialog opens directly.\n\nA CoNLL table is a csv file produced by a parser (spaCy, Stanford CoreNLP, or Stanza) via the Parsers & annotators GUI, in which each token is labeled with a part-of-speech tag (POSTAG), a Dependency Relation tag (DEPREL), and other linguistic information.\n\nThe selected file is validated to ensure it is a properly formatted CoNLL table.\n\nWhen a CoNLL table is chosen, Nominalization reads its words and tags, from the parser that made it, in place of the INPUT files; the outputs are named after the table. Without one, it tags the INPUT files with the package set in Parser and language."
-    + GUI_IO_util.msg_openFile,
+    row_help=GUI_IO_util.help_text("nominalization", "csv_file_button"),
 )
 
 # setup a button to open Windows Explorer on the selected input directory
@@ -214,7 +213,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     "The checkbox, when ticked, checks nominalized verbs (i.e., nouns) for the typical ending of nominalized verbs (nment, ing, ion, ance, ence)\n"
     "and for the values listed in the nominalized-verbs-list.csv in the lib/wordList subdirectory that users can edit",
-    row_help="Please, untick the checkbox if you do not want to check nominalized verbs for their typical ending (e.g., ing, ion; see TIPS file).\n\nWhen the checkbox is ticked, nomanilized verbs will also be checked against the values listed in the nominalized-verbs-list.csv in the lib/wordLists subdirectory that users can edit.",
+    row_help=GUI_IO_util.help_text("nominalization", "check_nom_verb_ending_checkbox"),
 )
 
 # y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.labels_x_coordinate,y_multiplier_integer,check_nom_verb_ending_checkbox)

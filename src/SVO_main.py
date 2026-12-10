@@ -1269,13 +1269,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     CoRef_checkbox,
-    row_help="Please, tick the checkbox to run pronominal coreference resolution and run the SVO extractor on the "
-    "coreferenced files. The package is the one the Coreference GUI preselects for the corpus language: BERT "
-    "(fastcoref) for English, Stanford CoreNLP for Chinese, Stanza otherwise.\n\nOnly pronominal, and not nominal, coreference resolution "
-    "is implemented for four different types of PRONOUNS:\n   nominative: I, you, he/she, it, we, they;\n   "
-    "possessive: my, mine, our(s), his/her(s), their, its, yours;\n   objective: me, you, him, her, it, them;\n   "
-    "reflexive: myself, yourself, himself, herself, oneself, itself, ourselves, yourselves, themselves.\n\nFor another "
-    "package, use Coreference Resolution in Open another tool.",
+    row_help=GUI_IO_util.help_text("SVO", "CoRef_checkbox"),
 )
 
 manual_coref_var.set(0)
@@ -1287,9 +1281,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     manual_coref_row,
-    row_help="Please, tick the checkbox if you wish to resolve manually cases of unresolved or wrongly resolved "
-    "coreferences.\n\nThe row shows for a single INPUT file, not a directory. You can always use the Coreference "
-    "Resolution GUI to\n   1. open a merged coreferenced file;\n   2. split merged coreferenced files.",
+    row_help=GUI_IO_util.help_text("SVO", "manual_coref_row"),
 )
 
 
@@ -1331,11 +1323,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     package_row,
-    row_help="Please, using the dropdown menu, select the NLP package to be used to extract SVOs from your corpus.\n"
-    "Your package selection is independent of the NLP package currently selected in Setup.\n\nAll three parsers "
-    "runs spaCy, Stanford CoreNLP and Stanza on your corpus and automatically compares the SVO results across all "
-    "pairs of parsers. This may take a very long time depending on corpus size.\n\nThe SVO extraction is rule "
-    "based, on the Part-Of-Speech values of the English language: use it with caution for other languages.",
+    row_help=GUI_IO_util.help_text("SVO", "package_row"),
 )
 
 # Subjects, Verbs, Objects: one row each, with its Lemmatize and Filter ticks and its dictionary, in place of a 3 x 3
@@ -1374,19 +1362,7 @@ def choose_dict(role):
 role_rows = {}
 filter_checkboxes = {}
 lemmatize_checkboxes = {}
-ROLE_HELP = {
-    "Subject": "When lemmatizing subjects, WordNet will be used to aggregate subjects into top synsets noun categories."
-    "\n\nFilter subjects list EXCLUDING subjects that are not social actors. When S and V and O filters are selected "
-    "all conditions must be met. By default the filter is social-actor-list.csv, created via WordNet with the "
-    "keywords act, group, person and saved in the 'lib/wordLists' subfolder.",
-    "Verb": "When lemmatizing verbs, WordNet will be used to aggregate verbs into top synsets verb categories.\n\n"
-    "Filter verbs list EXCLUDING verbs that are not social actions. When S and V and O filters are selected all "
-    "conditions must be met. By default the filter is social-action-list.csv, in the 'lib/wordLists' subfolder.",
-    "Object": "When lemmatizing objects, WordNet will be used to aggregate objects into top synsets noun categories."
-    "\n\nFilter objects list EXCLUDING objects that are not social actors. When S and V and O filters are selected "
-    "all conditions must be met. Objects share the subjects' dictionary, social-actor-list.csv, by default; the "
-    "filter is off by default.",
-}
+ROLE_HELP = {role: GUI_IO_util.help_text("SVO", "role_" + role) for role in ("Subject", "Verb", "Object")}
 for _role, _lemma_default, _filter_default in (("Subject", 1, 1), ("Verb", 1, 1), ("Object", 1, 0)):
     _filter_var, _path_var, _lemma_var = filter_dicts[_role]
     _lemma_var.set(_lemma_default)
@@ -1448,12 +1424,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     annotators_row,
-    row_help="Please, tick the S & O gender checkbox if you wish to run Stanford CoreNLP neural network gender "
-    "annotator to extract the gender (female, male) for every Subject and Object extracted by the SVO script.\n\n"
-    "Tick the S & O quote/speaker checkbox if you wish to run Stanford CoreNLP neural network quote annotator to "
-    "extract the speaker involved in direct discourse for every Subject and Object extracted by the SVO script.\n\n"
-    "THE GENDER AND QUOTE/SPEAKER ANNOTATORS ARE AVAILABLE FOR STANFORD CORENLP AND ENGLISH LANGUAGE ONLY: ticking "
-    "either sets the SVO package to Stanford CoreNLP, and both are greyed for another language.",
+    row_help=GUI_IO_util.help_text("SVO", "annotators_row"),
 )
 
 
@@ -1477,13 +1448,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     gephi_checkbox,
-    row_help="Please, tick the checkbox to visualize SVO relations in Gephi and Sankey network graphs, Sunburst and "
-    "Treemap charts, and a wordcloud (Subjects in red; Verbs in blue; Objects in green).\n\nSankey graphs display "
-    "only top 10 Subject (S), 20 Verb (V), 20 Object (O); Sunburst and Treemap charts display only top 15 values. To "
-    "change these default values, use the Data visualization GUI.\n\nWhen filtering subjects/verbs/objects, Gephi "
-    "network graphs will be produced for both unfiltered and filtered SVOs and saved respectively in the SVO and "
-    "SVO_filtered subdirectories. When lemmatizing, network graphs will also be produced for lemmatized unfiltered and "
-    "filtered SVOs and saved in the WordNet subdirectory.",
+    row_help=GUI_IO_util.help_text("SVO", "gephi_checkbox"),
 )
 # 'Visualize SVO relations in wordcloud' checkbox removed: conflated into the single 'Visualize SVO
 # relations' checkbox above, which now drives both the network graphs and the wordcloud (see run()).
@@ -1500,11 +1465,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     where_row,
-    row_help="Visualize GIS maps as pin and heat maps. Google Earth Pro and Google Maps will be used as mapping "
-    "software if you have obtained a free Google API key. Otherwise, Python folium will be used.\nRead the TIPS file "
-    "'Google API Key' on how to get the API key.\nMaps are exported to the SVO subdirectory only, whether filtering "
-    "or lemmatizing to avoid missing locations.\n\nThe maps need the NER annotator: the checkbox is greyed when the "
-    "package has none for the corpus language.",
+    row_help=GUI_IO_util.help_text("SVO", "where_row"),
 )
 
 
@@ -1542,10 +1503,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     map_characters_checkbox,
-    row_help="Produce an animated map showing how SVO subjects (social actors) move across locations over the course "
-    "of the narrative.\nUses the Subject (S) column as the moving entity and the Location column from the SVO output "
-    "to track movement.\nUnlike the GIS NER approach, this captures common-noun actors (e.g., 'the mob', 'soldiers') "
-    "not just proper names." + GUI_IO_util.msg_Esc,
+    row_help=GUI_IO_util.help_text("SVO", "map_characters_checkbox"),
 )
 compare_svo_var = tk.IntVar()
 compare_svo_checkbox = theme.checkbox(
@@ -1556,11 +1514,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     compare_svo_checkbox,
-    row_help="Please, tick the checkbox to compare two existing SVO csv files produced by different NLP packages "
-    "(e.g., CoreNLP vs Stanza vs spaCy).\n\nWhen you click RUN with this option checked, two file dialogs will "
-    "prompt you to select the first SVO csv file (e.g., from CoreNLP) and the second SVO csv file (e.g., from "
-    "Stanza).\n\nThe comparison produces a summary csv of triple overlap and a list of differences."
-    + GUI_IO_util.msg_Esc,
+    row_help=GUI_IO_util.help_text("SVO", "compare_svo_checkbox"),
 )
 
 

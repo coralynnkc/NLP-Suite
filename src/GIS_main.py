@@ -695,15 +695,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     csv_file_row,
-    row_help="With txt files in INPUT the pipeline goes from text to map: it extracts the locations, geocodes and maps "
-    "them. The csv file of locations it produces shows here; edit it and Run again to geocode from it.\n\nYou can also "
-    "select\n   1. a csv file, however created (e.g., NER annotator), with a column of locations (header 'Location'; "
-    "Atlanta, New York City, Paris, South Korea); when a DATE field is present, the GIS algorithms will create dynamic "
-    "maps;\n   2. a csv file of geocoded locations (with fields LATITUDE and LONGITUDE) created by this algorithm or "
-    "externally; 'Document', 'Sentence', 'Summary' or 'Date' fields are displayed when clicking on a pin;\n   3. a "
-    "CoNLL table with NER location tags: highly discouraged, since the CoNLL table has one record per word and "
-    "'United States of America' would not be geocoded as a single entity.\n\nThe options below follow what the file "
-    "holds. TO RERUN THE PIPELINE FROM TEXT TO MAPS, PRESS ESC TO CLEAR THE FILE. Its ↗ opens it.",
+    row_help=GUI_IO_util.help_text("GIS", "csv_file_row"),
 )
 
 map_characters_var = tk.IntVar()
@@ -715,13 +707,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     map_characters_checkbox,
-    row_help="This option extracts person entities and locations from your text files using Stanza NER, then produces "
-    "an animated map showing how characters move across GEOGRAPHIC space (real places that resolve to map "
-    "coordinates: cities, counties, countries) over the course of the narrative.\n\nThe map shows dashed lines "
-    "connecting successive locations for each person, with a timeline slider when dates or document sequence are "
-    "available.\n\nREQUIREMENT: Text file(s) in input (not a csv file).\n\nFor SYMBOLIC / SOCIAL space that has NO map "
-    "coordinates - e.g. house vs. field, or how a social attribute (gender, race, class) maps onto types of space - "
-    "use 'Symbolic (non-geocodable) space' in Open another tool.",
+    row_help=GUI_IO_util.help_text("GIS", "map_characters_checkbox"),
 )
 
 # the locations are extracted from txt files only: the EXTRACT tick was always greyed, ticked or not by the input,
@@ -738,14 +724,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     extract_row,
-    row_help="The NLP package that EXTRACTS the locations from your txt files using NER (Named Entity Recognition):\n\n"
-    "   BERT: a RoBERTa model trained on OntoNotes, English only; the first run downloads the model.\n\n   Stanza "
-    "(recommended): modern neural network (BiLSTM-CRF), 30+ languages; multi-word entities are pre-joined ('United "
-    "States of America' is returned as a single entity).\n\n   spaCy: fast, 20+ languages.\n\n   Stanford CoreNLP: "
-    "fine-grained location types (CITY, STATE_OR_PROVINCE, COUNTRY, LOCATION), primarily English, requires Java.\n\n"
-    "The row shows with txt file(s) in INPUT and no csv file chosen.\n\nLocations known under different names ('United "
-    "States', 'US', 'USA') are geocoded under a single name with the entries of lib/wordLists/multi_name_locations.csv; "
-    "edit the file to suit your needs.",
+    row_help=GUI_IO_util.help_text("GIS", "extract_row"),
 )
 
 location_row = theme.row_frame(GUI_IO_util.tool_parent(window))
@@ -757,8 +736,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     location_row,
-    row_help="Select the column of the csv file containing the location names (e.g., New York) to be geocoded and "
-    "mapped.\n\nGREYED FOR A CoNLL TABLE: ITS NER COLUMN IS USED.",
+    row_help=GUI_IO_util.help_text("GIS", "location_row"),
 )
 
 geocode_row = theme.row_frame(GUI_IO_util.tool_parent(window))
@@ -774,11 +752,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     geocode_row,
-    row_help="Tick the checkbox to GEOCODE the locations. It is set by the INPUT: greyed for a csv file already "
-    "geocoded.\n\nThe geocoder: Nominatim, or Google, more accurate but needing an API key (read the TIPS file on how "
-    "to obtain a free Google API key).\n\n'Split' locations (e.g. South America, Atlantic City) are joined together "
-    "for geocoding using the prefixes south, north, west, east, los, new, san, las, la, hong and the suffixes city, "
-    "island. WITH A CoNLL TABLE IN INPUT, ONLY TWO CONSECUTIVE VALUES ARE JOINED ('New South Wales' would not be).",
+    row_help=GUI_IO_util.help_text("GIS", "geocode_row"),
 )
 
 
@@ -815,12 +789,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     bias_row,
-    row_help="To obtain more accurate geocoded results, select (or type) a country where most locations are expected "
-    "to be. Locations in that country are PREFERRED over locations with the same name in other countries: with "
-    "United States, Florence, Rome or Venice are geocoded in the United States rather than in Italy.\n\nFor "
-    "locations mostly in a specific area, enter the latitude and longitude of the upper left-hand and lower "
-    "right-hand corners of a rectangle, e.g. (34.98527, -85.59790), (30.770444, -81.521974). Tick Restrict to search "
-    "ONLY that area (otherwise it is just a preference).\n\nAREA AND RESTRICT ARE FOR NOMINATIM ONLY.",
+    row_help=GUI_IO_util.help_text("GIS", "bias_row"),
 )
 
 map_row = theme.row_frame(GUI_IO_util.tool_parent(window))
@@ -848,13 +817,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     map_row,
-    row_help="Tick the checkbox to MAP the geocoded locations, with the software chosen in the menu: by default a "
-    "Python folium pin map & heatmap.\n\nGoogle Maps requires an API key, asked for when you choose it. When applying "
-    "for an API key you need to enter billing information, although it is VERY unlikely you will be charged since you "
-    "are not producing maps on a massive scale "
-    "(https://developers.google.com/maps/documentation/embed/get-api-key).\n\nQGIS: the NLP Suite does not drive "
-    "QGIS; choose any of the options to geocode your locations and write the kml file, then import that file into "
-    "QGIS. The TIPS menu carries 24 QGIS documents covering the whole process.",
+    row_help=GUI_IO_util.help_text("GIS", "map_row"),
 )
 
 
@@ -949,8 +912,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     API_row,
-    row_help="Select the Google API key you wish to see, then click on the ↗ to open its config file and view or "
-    "change the key. The row shows while Google geocodes or maps.",
+    row_help=GUI_IO_util.help_text("GIS", "API_row"),
 )
 
 

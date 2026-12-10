@@ -691,7 +691,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     y_multiplier_integer,
     complexity_readability_analysis_checkbox,
     True,
-    row_help='Please, tick the \'Complexity/readability analysis\' checkbox if you wish to analyze the complexity or readability of sentences and documents.\n\nUse the dropdown menu to select the type of analysis to run.\n\n   1. Sentence complexity to provide different measures of sentence complexity: Yngve Depth, Frazier Depth, and Frazier Sum. These measures are closely associated to the sentence clause structure. The Frazier and Yngve scores are very similar, with one key difference: while the Frazier score measures the depth of a syntactic tree, the Yngve score measures the breadth of the tree.\n\nTHE SENTENCE COMPLEXITY ALGORITHM IS BASED ON STANZA.\n\n   2. Text readability to compute various measures of text readability.\n 12 readability score requires HIGHSCHOOL education;\n 16 readability score requires COLLEGE education;\n 18 readability score requires MASTER education;\n 24 readability score requires DOCTORAL education;\n >24 readability score requires POSTDOC education.\n\nTHE TEXT READABILITY ALGORITHM IS BASED ON TEXTSTAT.\n\nWHY READABILITY SCORES CAN BE NEGATIVE OR EXTREME\n\nThe readability formulas (Flesch Reading Ease, Flesch-Kincaid Grade, Gunning Fog, Coleman-Liau, ARI) were calibrated in the 1940s-1970s for typical English prose. Edge cases can produce unexpected values:\n\n• Flesch Reading Ease uses the formula 206.835 - 1.015*(words/sentences) - 84.6*(syllables/words). Very long sentences with many polysyllabic words push the score below zero. Academic and legal texts routinely produce low or negative raw scores.\n\n• Flesch-Kincaid Grade can go negative for extremely short, simple texts (e.g., one-word sentences like "Stop. Go. Run.").\n\n• Gunning Fog penalizes polysyllabic words (3+ syllables). Scientific writing with technical vocabulary (e.g., "electromagnetic", "photosynthesis") produces very high Fog scores, even when the prose is otherwise clear.\n\nThe NLP Suite clamps all scores to sensible ranges (Flesch Reading Ease: 0-121; grade-level indices: 0-30). A score of 0 may indicate the raw formula produced a negative value that was clamped.\n\nReadability scores are most useful for COMPARING documents within a corpus, not for absolute judgments. Look at the range, trends, and outliers across your documents.',
+    row_help=GUI_IO_util.help_text("style_analysis", "complexity_readability_analysis_checkbox"),
 )
 
 complexity_readability_analysis_menu_var.set("All")
@@ -730,7 +730,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     y_multiplier_integer,
     vocabulary_analysis_checkbox,
     True,
-    row_help="Please, tick the 'Vocabulary analysis' checkbox if you wish to analyze the vocabulary used in your corpus.\n\nUse the dropdown menu to select the type of analysis to run.\n\n   1. Abstract/concrete vocabulary, The script uses the concreteness ratings by Brysbaert, Warriner, Kuperman, Concreteness Ratings for 40 Thousand Generally Known English Word Lemmas, Behavioral Research (2014) 46:904–911.\nMean/median Concreteness values are calculated for each sentence on a 5-point scale going from abstract (0) to concrete (5).\n\n   2. Vocabulary richness (word type/token ratio or Yule’s K). C.U. Yule. 1944. The statistical study of literary vocabulary. Cambridge: Cambridge University Press. The larger Yule K, the smaller the diversity of the vocabulary (and thus, arguably, the easier the text).\n\n   3. Word length to compute the number of characters per word and list the words.\n\n   4. Vowel words to compute the number of words that start with a vowel (vowel words) and list them.\n\n   5. Unusual, or misspelled, words (via NLTK).\n\n   6. Language detection. Language detection is carried out via LANGDETECT, LANGID, SPACY. Languages are exported via the ISO 639 two-letter code. ISO 639 is a standardized nomenclature used to classify languages (check here for the list https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes).\nAll language detection algorithms, except for Stanza, export the probability of detection of a specific detected language.",
+    row_help=GUI_IO_util.help_text("style_analysis", "vocabulary_analysis_checkbox"),
 )
 
 # # vocabulary_analysis_menu_var.set('*')
@@ -791,7 +791,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     gender_guesser_checkbox,
-    row_help="Please, tick the 'Who wrote the text' checkbox if you wish to run the Gender Guesser algorithm to determine an author's gender based on the words used.\n\nYou will need to copy and paste a document content to the website http://www.hackerfactor.com/GenderGuesser.php#About\n\nYou need to be connected to the internet.",
+    row_help=GUI_IO_util.help_text("style_analysis", "gender_guesser_checkbox"),
 )
 gender_guesser_checkbox.configure(state="normal")
 

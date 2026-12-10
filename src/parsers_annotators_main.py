@@ -602,11 +602,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     task_row,
-    row_help="Parse your texts into a CoNLL table, or run one annotator.\n\nThe parser produces a CoNLL table (CoNLL U "
-    "format), the basis of many of the NLP analyses: noun & verb analysis, function words, clause analysis, query "
-    "CoNLL. The NLP package (spaCy, Stanford CoreNLP, Stanza) is the one chosen at the top right, in Parser and "
-    "language.\n\nThe annotators tag sentences, lemmas, POS, NER, coreference, sentiment, relation triples, SVO, "
-    "gender, dates and quotes.",
+    row_help=GUI_IO_util.help_text("parsers_annotators", "task_row"),
 )
 
 
@@ -630,19 +626,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     parser_row,
-    row_help="The parsers of the NLP package chosen in Parser and language (top right); change the package there.\n\n"
-    "Two types of parsers are available:\n   1. Dependency parser: produces a tree where each word is connected to "
-    "its head word via a grammatical relation (e.g., nsubj, dobj, amod). It answers 'which word modifies/depends on "
-    "which?' Useful for SVO extraction, relation analysis, and the CoNLL table.\n   2. Constituency parser: produces "
-    "a phrase-structure tree that groups words into nested constituents (e.g., NP, VP, S). It answers 'what are the "
-    "phrases?' Useful for clause analysis.\n\nStanza (the default NLP package) provides both, and exports the 'feats' "
-    "column with verb Mood and Tense. spaCy provides dependency parsing only. Stanford CoreNLP offers the recommended "
-    "Probabilistic Context Free Grammar (PCFG) parser, or a slower, more accurate Neural-network dependency parser, "
-    "which does not produce clausal tags; tick 'Export json file' for CoreNLP's json too.\n\nRECORD NUMBER, DOCUMENT "
-    "ID, SENTENCE ID, DOCUMENT (INPUT filename) and DATE (if the filename embeds a date) are added to the standard "
-    "fields.\n\nPERFORMANCE TIP: On machines without an NVIDIA GPU, spaCy is 3-5x faster than Stanza for dependency "
-    "parsing and produces the same CoNLL table. Stanza's unique advantage is constituency parsing (for clause "
-    "analysis).",
+    row_help=GUI_IO_util.help_text("parsers_annotators", "parser_row"),
 )
 
 CoNLL_table_analyzer_var.set(0)
@@ -654,8 +638,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     CoNLL_table_analyzer_checkbox,
-    row_help="Tick the checkbox to open the CoNLL table analyzer GUI on the new CoNLL table once the parser is done.\n\n"
-    "The CoNLL table analyzer can be used with CoNLL tables produced by any parser (spaCy, Stanford CoreNLP, Stanza).",
+    row_help=GUI_IO_util.help_text("parsers_annotators", "CoNLL_table_analyzer_checkbox"),
 )
 
 annotator_row = theme.row_frame(GUI_IO_util.tool_parent(window))
@@ -671,19 +654,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     annotator_row,
-    row_help="Select the annotator to run. Those marked CoreNLP only run via Stanford CoreNLP whatever the package "
-    "chosen in Parser and language.\n\n1. PRONOMINAL coreference resolution refers to such cases as 'John said that "
-    "he would...'; 'he' would be substituted by 'John'. It runs here via Stanford CoreNLP; with another package it "
-    "opens the Coreference GUI (Stanza, BERT).\n\n2. The CoreNLP NER annotator recognizes named (PERSON, LOCATION, "
-    "ORGANIZATION, MISC), numerical (MONEY, NUMBER, ORDINAL, PERCENT) and temporal (DATE, TIME, DURATION, SET) values; "
-    "via regexner also EMAIL, URL, CITY, STATE_OR_PROVINCE, COUNTRY, NATIONALITY, RELIGION, (job) TITLE, IDEOLOGY, "
-    "CRIMINAL_CHARGE, CAUSE_OF_DEATH.\n\n3. The NER NORMALIZED DATE annotator extracts standard dates in the "
-    "yyyy-mm-dd format (e.g., 'the day before Christmas' extracted as 'xxxx-12-24').\n\n4. The GENDER annotator "
-    "extracts the gender of first names and personal pronouns; it requires a great deal of memory.\n\n5. The QUOTE "
-    "annotator extracts quotes and attributes them to the speaker.\n\n6. The SENTIMENT ANALYSIS annotator computes the "
-    "sentiment (negative, neutral, positive) of each sentence.\n\n7. The OpenIE (Open Information Extraction) "
-    "annotator extracts relation triples: a subject, a relation, and the object of the relation.\n\nANNOTATORS MARKED "
-    "AS NEURAL NETWORK ARE MORE ACCURATE, BUT SLOW AND REQUIRE A GREAT DEAL OF MEMORY.",
+    row_help=GUI_IO_util.help_text("parsers_annotators", "annotator_row"),
 )
 
 # what the chosen annotator offers, each shown only for it (they were placed over one another on a fixed row)
@@ -698,11 +669,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     annotator_options_row,
-    row_help="'Manually edit the coreferenced document' (coreference): resolve by hand cases of unresolved or wrongly "
-    "resolved coreferences; greyed with a directory in INPUT. MANUAL EDITING REQUIRES A LOT OF MEMORY SINCE BOTH "
-    "ORIGINAL AND CO-REFERENCED FILE ARE BROUGHT IN MEMORY.\n\n'Include single quotes' (quotes): CoreNLP's quote "
-    "annotator takes DOUBLE quotes; tick it for single quotes too.\n\n'Export json file' (Stanford CoreNLP): CoreNLP's "
-    "json output besides the csv files.",
+    row_help=GUI_IO_util.help_text("parsers_annotators", "annotator_options_row"),
 )
 
 

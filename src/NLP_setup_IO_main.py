@@ -173,34 +173,11 @@ FILE_HELP = {
     5: GUI_IO_util.msg_txt_htmlFile,
     6: GUI_IO_util.msg_csv_txtFile,
 }
-INPUT_DIR_HELP = (
-    "Please, select the main INPUT directory of the TXT files to be analyzed."
-    + GUI_IO_util.msg_openExplorer
-    + GUI_IO_util.msg_save_uponClose
-)
-SECONDARY_DIR_HELP = (
-    "Please, select the secondary INPUT directory of the TXT files to be analyzed."
-    + GUI_IO_util.msg_openExplorer
-    + GUI_IO_util.msg_save_uponClose
-)
-OUTPUT_DIR_HELP = GUI_IO_util.msg_outputDirectory + GUI_IO_util.msg_save_uponClose
-MULTIPLE_ITEMS_HELP = (
-    'Tick the the checkbox "Filename embeds multiple items" if the filenames contain different pieces of information.'
-    "\n\nFor example, in the filenames New York Time_01-15-1999_4_3 or sotu#lincoln#12-03-1861.txt "
-    "\n   the first filename of a newspaper article contains four different items: the newspaper name, the date of publication, the page number, and the column number separated by the _ character, "
-    "\n   the second filename of a State of the Union address by a United States president contains three items: type of speech (e.g., sotu as opposed to ina, inaugural), president, date of delivery separated by the # sign."
-    '\n\nIn the "Character separator" widget, enter the type of character used to separate the various pieces of information emmbedded in the filename: _ or # in these two examples.'
-    '\n\nIn the "Sort order" widget, enter the default comma-separated item number for sorting the filenames when read into into any NLP Suite algorithms, e.g., 1, 2, 3, 4 for newspaper articles or 1, 3, 2 for sotu speeches. '
-    "IF YOU WANT TO SORT BY A SPECIFIC ITEMS (e.g., 4), JUST ENTER 4 AND THE OTHER ITEMS WILL BE ADDED AUTOMATICALLY IN THE ORDER THEY OCCUPY IN THE FILENAME."
-    + GUI_IO_util.msg_save_uponClose
-)
-DATE_HELP = (
-    'Tick the the checkbox "Filename embeds date" if the filenames contain a date. '
-    "For example, both filenames New York Time_01-15-1999_4_3 or sotu#lincoln#12-03-1861.txt contain a date."
-    "\n\nUsing the dropdown menu, select the date format used in the filenames (default mm-dd-yyyy)."
-    '\n\nUsing the dropdown menu, select the position in the filename of the date field. For example, in the filename sotu#lincoln#12-03-1861.txt the date is the third item (starting with 1 for the first item).\n\nIf filenames contain only a date and no other items, e.g., 1981.txt or 12-21-1995, select the appropriate date format and 1 as date position, with  need to tick the checkbox "Filename embeds multiple items" and the options "Separator" and "Sort order".'
-    + GUI_IO_util.msg_save_uponClose
-)
+INPUT_DIR_HELP = GUI_IO_util.help_text("NLP_setup_IO", "INPUT_DIR_HELP")
+SECONDARY_DIR_HELP = GUI_IO_util.help_text("NLP_setup_IO", "SECONDARY_DIR_HELP")
+OUTPUT_DIR_HELP = GUI_IO_util.help_text("NLP_setup_IO", "OUTPUT_DIR_HELP")
+MULTIPLE_ITEMS_HELP = GUI_IO_util.help_text("NLP_setup_IO", "MULTIPLE_ITEMS_HELP")
+DATE_HELP = GUI_IO_util.help_text("NLP_setup_IO", "DATE_HELP")
 
 Error = False
 # FILE INPUT

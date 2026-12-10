@@ -63,10 +63,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     y_multiplier_integer,
     current_package_lb,
     True,
-    row_help=(
-        "The text widget displays the currently selected default NLP package and language values.\n\nClick on the button to the far right to open the config file for inspection."
-        + GUI_IO_util.msg_Esc
-    ),
+    row_help=(GUI_IO_util.help_text("NLP_setup_package_language", "current_package_lb")),
 )
 
 error = False
@@ -272,11 +269,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     y_multiplier_integer,
     package_lb,
     True,
-    row_help=(
-        "Please, using the dropdown menu, select the NLP package to be used as the default package for parser and annotators.\n\nspaCy uses statistical models. spaCy (transformer) uses transformer-based models (e.g., RoBERTa) for higher accuracy but slower speed. Stanford CoreNLP and Stanza are also available."
-        + GUI_IO_util.msg_Esc
-        + GUI_IO_util.msg_save_uponClose
-    ),
+    row_help=(GUI_IO_util.help_text("NLP_setup_package_language", "package_lb")),
 )
 package_var.set("")  # Stanza
 package_menu = theme.menu_button(parent, ["spaCy", "spaCy (transformer)", "Stanford CoreNLP", "Stanza"], package_var)
@@ -298,13 +291,7 @@ GUI_IO_util.placeWidget(
     y_multiplier_integer_SV2,
     parsers_lb,
     True,
-    row_help=(
-        "The text widget displays the available parsers for the selected NLP package "
-        + package_var.get()
-        + ".\n\nspaCy uses a statistical pipeline (e.g., en_core_web_sm/md/lg). spaCy (transformer) uses a transformer-based pipeline (e.g., en_core_web_trf with RoBERTa) for higher accuracy at the cost of slower speed and more memory.\n\nPERFORMANCE TIP: On machines without an NVIDIA GPU, spaCy is 3-5x faster than Stanza for dependency parsing and produces the same CoNLL table output. Stanza's unique advantage is constituency parsing (for clause analysis), which spaCy does not provide. If you only need dependency parsing (CoNLL table, SVO extraction), spaCy or spaCy (transformer) will be significantly faster. Stanza and spaCy (transformer) benefit greatly from NVIDIA GPU acceleration (CUDA)."
-        + GUI_IO_util.msg_Esc
-        + GUI_IO_util.msg_save_uponClose
-    ),
+    row_help=(GUI_IO_util.help_text("NLP_setup_package_language", "parsers_lb", package=package_var.get())),
 )
 parsers_display_area = theme.value_field(parent, parsers_display_var, width=0)
 GUI_IO_util.placeWidget(window, GUI_IO_util.all_widget_pos, y_multiplier_integer_SV2, parsers_display_area)
@@ -347,11 +334,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     90,
     GUI_IO_util.labels_x_coordinate,
     "Use the dropdown menu to select the package (spaCy, Stanza) to be used for basic NLP operations: sentence splitting, tokenizing, lemmatizing, POS tagging.\nOption saved in /config/NLP_default_package_language_config.csv",
-    row_help=(
-        "Please, using the dropdown menu, select the NLP package to be used as the default package for basic functions, namely, sentence splitter, tokenizer, lemmatizer, and POS tagger."
-        + GUI_IO_util.msg_Esc
-        + GUI_IO_util.msg_save_uponClose
-    ),
+    row_help=(GUI_IO_util.help_text("NLP_setup_package_language", "package_basics_lb")),
 )
 # y_multiplier_integer = GUI_IO_util.placeWidget(window,GUI_IO_util.labels_x_coordinate,
 #                                                y_multiplier_integer, package_basics_lb, True)
@@ -380,10 +363,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     y_multiplier_integer,
     language_lb,
     True,
-    row_help=(
-        "Please, using the dropdown menu, select the language(s) your input txt file(s) are written in. Different NLP packages support a different range of languages.\n\nFor those NLP packages that support multiple languages (e.g., texts written in both English and Chinese), such as Stanza, hit the + button multiple times to add multiple languages.\n\nHit the Reset buttons to start fresh.\n\nHit the Show button to display the current language selection."
-        + GUI_IO_util.msg_save_uponClose
-    ),
+    row_help=(GUI_IO_util.help_text("NLP_setup_package_language", "language_lb")),
 )
 
 menu_values = []
@@ -479,11 +459,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     y_multiplier_integer,
     encoding_lb,
     True,
-    row_help=(
-        "Please, using the dropdown menu, select the type of encoding you wish to use.\n\nLocations in different languages may require encodings (e.g., latin-1 for French or Italian) different from the standard (and default) utf-8 encoding."
-        + GUI_IO_util.msg_Esc
-        + GUI_IO_util.msg_save_uponClose
-    ),
+    row_help=(GUI_IO_util.help_text("NLP_setup_package_language", "encoding_lb")),
 )
 
 encoding_var.set("utf-8")
@@ -513,11 +489,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     90,
     GUI_IO_util.labels_x_coordinate,
     "Tick the checkbox to export json files for every input file processed\nDepending upon the number of input files processed, the option may considerably affect disk space and processing speed",
-    row_help=(
-        "Tick the checkbox to export or not export the Json file(s) in txt format produced by the selected NLP package."
-        + GUI_IO_util.msg_Esc
-        + GUI_IO_util.msg_save_uponClose
-    ),
+    row_help=(GUI_IO_util.help_text("NLP_setup_package_language", "export_json_label")),
 )
 # memory options
 memory_var_lb = theme.label(parent, "Memory")
@@ -527,11 +499,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     y_multiplier_integer,
     memory_var_lb,
     True,
-    row_help=(
-        "The performance of different NLP tools (e.g., Stanford CoreNLP) is affected by various issues: memory size of your computer, document size, sentence length\n\nPlease, select the memory size Stanford CoreNLP will use. Default memory is 4. Lower this value if CoreNLP runs out of resources.\n   For CoreNLP co-reference resolution you may wish to increase the memory size when processing larger files (compatibly with the memory size of your machine).\n\nLonger documents affect performace. Stanford CoreNLP has a limit of 100,000 characters processed (the NLP Suite limits this to 90,000 as default). If you run into performance issues you may wish to further reduce the document size.\n\nSentence length also affect performance. The Stanford CoreNLP recommendation is to limit sentence length to 70 or 100 words.\n   You may wish to compute the sentence length of your document(s) so that perhaps you can edit the longer sentences.\n\nOn these issues, please, read carefully the TIPS_NLP_Stanford CoreNLP memory issues.pdf."
-        + GUI_IO_util.msg_Esc
-        + GUI_IO_util.msg_save_uponClose
-    ),
+    row_help=(GUI_IO_util.help_text("NLP_setup_package_language", "memory_var_lb")),
 )
 
 memory_var = GUI_IO_util.Slider(parent, 1, 16)
@@ -603,14 +571,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     y_multiplier_integer,
     embedding_model_lb,
     True,
-    row_help=(
-        "Please, using the dropdown menu, select the sentence-embedding model used by four tools: BERTopic topic modeling, semantic similarity, BERT word embeddings and the text classifier (its Meaning features).\n\n"
-        "Each tool's own model (the default): bge-small-en-v1.5 for BERTopic, semantic similarity and the text classifier (all-MiniLM-L6-v2 before 1.6.57: choose it here to get the results of earlier releases), all-distilroberta-v1 for word embeddings.\n\n"
-        "Any other choice is used by all four tools. The multilingual models handle 50+ languages; the BGE models (2023) are newer and usually better on English. "
-        "You can also type the ID of any Hugging Face sentence-transformers model. A model is downloaded the first time a tool uses it.\n\n"
-        "Word sense induction (WSI) is not affected: it needs a BERT model and keeps bert-base-uncased.\n\n"
-        "The choice is saved as soon as you make it, in config/NLP_embedding_model_config.csv." + GUI_IO_util.msg_Esc
-    ),
+    row_help=(GUI_IO_util.help_text("NLP_setup_package_language", "embedding_model_lb")),
 )
 
 embedding_model_var = tk.StringVar()
@@ -651,14 +612,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     y_multiplier_integer,
     wordnet_lb,
     True,
-    row_help=(
-        "Please, using the dropdown menu, select the WordNet used by the WordNet aggregation tools (zoom in to the words under a category, zoom out from words to their categories), which SVO and the corpus profiler also use.\n\n"
-        "WordNet 3.0 (Princeton, 2006) is the default: your results do not change.\n\n"
-        "Open English WordNet (2025) continues WordNet 3.0 with about 3,000 more synsets, words 3.0 does not have (e.g., emoji, hashtag) and revised hierarchies. Two differences change the results: many roles (worker, protester, the professions) are no longer under person but under actor (someone who acts), so zooming in from person finds far fewer words; and a word's senses are not ordered by how common they are, so the first sense, which zoom out uses, can be a rare one (the first doctor is a Doctor of the Church). It is downloaded (about 11 MB) the first time a tool uses it.\n\n"
-        "SentiWordNet sentiment always uses WordNet 3.0, whose synsets its scores belong to.\n\n"
-        "A corpus in another language: the WordNet tools read its words through the Open Multilingual WordNet, which has wordnets for about 30 languages (among them Italian, French, Spanish, Portuguese, Catalan, Dutch, Polish, Japanese, Chinese, Arabic; not German or Russian), linked to WordNet 3.0. Zoom out finds the category of an Italian word (cane: animal); zoom in lists the Italian words under a category. The categories keep their English names. These languages always use WordNet 3.0, and the Open Multilingual WordNet is downloaded (29 MB) the first time.\n\n"
-        "The choice is saved as soon as you make it, in config/NLP_wordnet_config.csv." + GUI_IO_util.msg_Esc
-    ),
+    row_help=(GUI_IO_util.help_text("NLP_setup_package_language", "wordnet_lb")),
 )
 
 wordnet_var = tk.StringVar()
@@ -696,13 +650,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     y_multiplier_integer,
     stopwords_lb,
     True,
-    row_help=(
-        "Please, using the dropdown menu, select the stopwords (the, of, and...) that the tools remove when you tick their stopword option (n-grams, word embeddings, topic modeling, word statistics and others).\n\n"
-        "Default: the list for the corpus language selected above. For English, each tool keeps the list it has always used (the NLP Suite's lib/wordLists/stopwords.txt; NLTK's for topic modeling with Gensim and collocations), so your results do not change. For another language, spaCy's list for that language (about 75 languages); a language spaCy has no list for gets the English one.\n\n"
-        "My own file: select a txt file with your stopwords, one per line or separated by spaces (lines starting with # are ignored). Every tool then uses it, whatever the language. Start from lib/wordLists/stopwords.txt to add or remove words.\n\n"
-        "Lexicon-based sentiment and concreteness tools (ANEW, hedonometer, SentiWordNet, VADER, concreteness, iconicity) score English word lists and keep the English stopwords.\n\n"
-        "The choice is saved as soon as you make it, in config/NLP_stopwords_config.csv." + GUI_IO_util.msg_Esc
-    ),
+    row_help=(GUI_IO_util.help_text("NLP_setup_package_language", "stopwords_lb")),
 )
 
 stopwords_var = tk.StringVar()

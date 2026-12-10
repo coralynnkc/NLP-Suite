@@ -764,13 +764,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     SA_row,
-    row_help="Please, using the dropdown menu, select the algorithm to be used for computing sentiment analysis.\n\nSelect “All algorithms” to run every algorithm (all but Character Emotion Arcs).\n\nThe neural network approaches (BERT, Stanford CoreNLP, Stanza) typically achieve better results than the dictionary-based ones (ANEW, hedonometer, NRC, SentiWordNet, spaCy with TextBlob, VADER).\n\nBERT, spaCy, Stanford CoreNLP, and Stanza compute mean values only for each sentence on a scale 0-4 (minimum-maximum).\n\nANEW (Affective Norms for English Words) computes sentiment/arousal/dominance mean/median values for each sentence using ratings of SENTIMENT (VALENCE), AROUSAL, and DOMINANCE (CONTROL) for 13,915 English lemmas: the norms that extended Bradley & Lang's ANEW (about 1,000 words) on the same 1-9 scales, by Warriner, A.B., Kuperman, V. & Brysbaert, M. (2013). Norms of valence, arousal, and dominance for 13,915 English lemmas. Behavior Research Methods 45(4): 1191-1207.\n\nContrary to all other approaches, the ANEW script computes three different measures, for SENTIMENT, AROUSAL, and DOMINANCE:\nSENTIMENT or VALENCE measures how pleasant/unpleasant a word makes us feel;\nAROUSAL measures how calm/excited a word makes us feel;\nDOMINANCE or CONTROL measures how dominated/in control a word makes us feel.\n\nTHE SCRIPT EXPECTS TO FIND THE FILE EnglishShortenedANEW.csv IN A "
-    "lib"
-    "/sentimentLib SUBFOLDER OF THE NLP Suite FOLDER.\n\nIn OUTPUT, the script creates a csv file containing the calculated mean/median sentiment values for each sentence, where each rating can have a total of maximum 9 points.\n\nValues for sentiment, arousal, and dominance are classified on a scale 0-9, grouped in 5 categories: <3, >=3 and < 5, 5 (neutral), >5 and <8, >=8 and <=9.\n\nThe hedonometer algorithm uses the hedonometer.org rated dictionary to compute sentiment mean/median values for each sentence.\n\nThe script has been shown to work best with social media texts (e.g., Twitter), New York Times editorials, movie reviews, and product reviews.\n\nTHE SCRIPT EXPECTS TO FIND THE FILE hedonometer.json IN A "
-    "lib"
-    "/sentimentLib SUBFOLDER OF THE NLP Suite FOLDER.\n\nIn OUTPUT, the script creates a csv file containing the calculated mean/median sentiment values for each sentence.\n\nSentiment values are classified on a scale 0-10, grouped in 3 categories: negative (>=0 and <4), neutral (>=4 and <=6), and positive (>6 and <=10).\n\nThe NLTK VADER (VADER, Valence Aware Dictionary and sEntiment Reasoner) uses the NLTK rated dictionary to compute sentiment mean/median values for each sentence.\n\nThe script has been shown to work best with social media texts (e.g., Twitter).\n\nIn INPUT the script expects either a single text file or a set of text files stored in a directory. THE SCRIPT ALSO EXPECTS TO FIND THE VADER RATED DICTIONARY FILE vader_lexicon.txt IN A "
-    "lib"
-    "/sentimentLib SUBFOLDER OF THE NLP Suite FOLDER.\n\nIn OUTPUT, the script creates a csv file containing the calculated 'compound' sentiment values for each sentence.\n\nMean and Median calculations are not available for VADER; VADER computes 'compound' values for each sentence.\n\nSentiment values are classified on a scale -1 (most negative) to 1 as (most positive) grouped in 3 categories: negative (<-0.05), neutral (>=-0.05 and <=0.05), and positive (>0.05 and <=1).\n\nVADER heavily relies on a number of NLTK libraries. If VADER fails to run, make sure that in command line you run\n   python -m nltk.downloader all\n\nSpaCy sentiment analysis uses TextBlob, a pattern-based dictionary approach (not a neural network), with polarity scores from -1.0 (most negative) to +1.0 (most positive). VADER generally outperforms it.\n\nStanford CoreNLP needs Java 17 or later, which the downloaded NLP Suite includes.",
+    row_help=GUI_IO_util.help_text("sentiment_analysis", "SA_row"),
 )
 
 # mean and median were two ticks; with both unticked, ANEW, hedonometer, SentiWordNet, VADER, spaCy or Stanza picked
@@ -796,10 +790,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     score_row,
-    row_help="Please, select whether the output csv files give each sentence the mean or the median of its words' "
-    "values, or both (the default).\n\nThe row shows for ANEW and the hedonometer, which compute both. BERT, spaCy, "
-    "Stanford CoreNLP, and Stanza compute one value for each sentence, rather than for each word; VADER computes a "
-    "single 'compound' value for each sentence; SentiWordNet computes no sentence mean or median.",
+    row_help=GUI_IO_util.help_text("sentiment_analysis", "score_row"),
 )
 
 shape_of_stories_var.set(0)
@@ -813,11 +804,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     shape_of_stories_checkbox,
-    row_help="Please, tick the checkbox to open the 'Shape of stories' GUI on the new sentiment scores once the run "
-    "is done. The 'Shape of stories' algorithms will compute and visualize the 'shape of stories' of a set of "
-    "sentiment scores across different documents using different data reduction methods: Hierarchical Clustering, "
-    "Singular Value Decomposition, Non-Negative Matrix Factorization.\n\nThe row shows for a corpus of txt files in "
-    "an input directory, with BERT, spaCy, Stanford CoreNLP, Stanza or All algorithms.",
+    row_help=GUI_IO_util.help_text("sentiment_analysis", "shape_of_stories_checkbox"),
 )
 
 character_arcs_checkbox_var = tk.IntVar()
@@ -832,10 +819,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     character_arcs_checkbox,
-    row_help="Please, tick the checkbox to analyze, besides the algorithm chosen above, how sentiments fluctuate "
-    "across actors (people, organizations) and/or locations mentioned in your corpus.\n\nThe algorithm uses Stanza "
-    "NER to identify named entities, then computes NRC emotion scores associated with each entity across your "
-    "documents.\n\nAvailable only for the English language: the checkbox is greyed for a corpus in another language.",
+    row_help=GUI_IO_util.help_text("sentiment_analysis", "character_arcs_checkbox"),
 )
 
 # BERT, spaCy, CoreNLP and Stanza scores feed the Shape of stories (run() opens it only for them)

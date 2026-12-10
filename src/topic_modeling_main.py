@@ -226,12 +226,7 @@ if current_process().name == "MainProcess":
         GUI_IO_util.labels_x_coordinate,
         y_multiplier_integer,
         method_row,
-        row_help="Choose the topic modeling method.\n\n"
-        "BERTopic (Maarten Grootendorst, 2022) clusters BERT embeddings of the documents and names each cluster by its "
-        "most distinctive words; it finds its own number of topics.\n\n"
-        "MALLET (Andrew McCallum, University of Massachusetts Amherst, 2002) is the Java LDA (Latent Dirichlet "
-        "Allocation) topic model; it has no visual display of its own.\n\n"
-        "Gensim runs its own LDA in Python and shows the topics in an interactive html display (pyLDAvis).",
+        row_help=GUI_IO_util.help_text("topic_modeling", "method_row"),
     )
 
     # the label and its number in one frame, so the grid keeps them together
@@ -247,8 +242,7 @@ if current_process().name == "MainProcess":
         GUI_IO_util.labels_x_indented_coordinate,
         y_multiplier_integer,
         num_topics_row,
-        row_help="Enter the number of topics to be used (recommended default = 20).\n\n"
-        "Varying the number of topics may provide better results: try, say, 5 and 70 too.",
+        row_help=GUI_IO_util.help_text("topic_modeling", "num_topics_row"),
     )
 
     split_docs_var.set(0)
@@ -262,8 +256,7 @@ if current_process().name == "MainProcess":
         GUI_IO_util.labels_x_indented_coordinate,
         y_multiplier_integer,
         split_docs_checkbox,
-        row_help="Tick the checkbox to split long documents into sentences, which BERTopic then models one by one: "
-        "better topics for a corpus of a few long documents.",
+        row_help=GUI_IO_util.help_text("topic_modeling", "split_docs_checkbox"),
     )
 
     optimize_intervals_var.set(1)
@@ -275,9 +268,7 @@ if current_process().name == "MainProcess":
         GUI_IO_util.labels_x_indented_coordinate,
         y_multiplier_integer,
         optimize_intervals_checkbox,
-        row_help="Untick the checkbox if you do NOT wish to optimize intervals.\n\n"
-        "Optimization, however, seems to lead to better results "
-        "(https://programminghistorian.org/lessons/topic-modeling-and-mallet).",
+        row_help=GUI_IO_util.help_text("topic_modeling", "optimize_intervals_checkbox"),
     )
 
     remove_stopwords_var.set(1)
@@ -289,8 +280,7 @@ if current_process().name == "MainProcess":
         GUI_IO_util.labels_x_indented_coordinate,
         y_multiplier_integer,
         remove_stopwords_checkbox,
-        row_help="Tick the checkbox to remove stopwords (the, of, and...) before modeling.\n\n"
-        "Removing stopwords may provide better results.",
+        row_help=GUI_IO_util.help_text("topic_modeling", "remove_stopwords_checkbox"),
     )
 
     lemmatize_var.set(1)
@@ -302,8 +292,7 @@ if current_process().name == "MainProcess":
         GUI_IO_util.labels_x_indented_coordinate,
         y_multiplier_integer,
         lemmatize_checkbox,
-        row_help="Tick the checkbox to model lemmas (child for children, go for went) of nouns, verbs, adjectives and "
-        "adverbs.\n\nLemmatizing words may provide better results.",
+        row_help=GUI_IO_util.help_text("topic_modeling", "lemmatize_checkbox"),
     )
 
     nounsOnly_var.set(0)
@@ -313,10 +302,7 @@ if current_process().name == "MainProcess":
         GUI_IO_util.labels_x_indented_coordinate,
         y_multiplier_integer,
         nounsOnly_checkbox,
-        row_help="Tick the checkbox to model lemmatized nouns only.\n\nFocusing on nouns only may provide better "
-        "results.\n\nhttps://msaxton.github.io/topic-model-best-practices/compare_noun_and_regular.html\n\n"
-        "Martin, Fiona and Mark Johnson. 2015. “More Efficient Topic Modelling Through a Noun Only Approach.” "
-        "Proceedings of the Australasian Language Technology Association Workshop, pp. 111−115.",
+        row_help=GUI_IO_util.help_text("topic_modeling", "nounsOnly_checkbox"),
     )
 
     def nothing_chosen():

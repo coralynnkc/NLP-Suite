@@ -351,10 +351,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     csv_file_row,
-    row_help="Use 'Select INPUT CSV file' to choose the CoNLL table that Word Sense Disambiguation (WSD) reads.\n\n"
-    "The button first LISTS the CoNLL tables found for your current corpus (in the output and input directories); "
-    "pick one, or browse for another. Its name shows beside the button; point at it for the whole path, and its ↗ "
-    "opens it.",
+    row_help=GUI_IO_util.help_text("semantic_analysis", "csv_file_row"),
 )
 
 # every tool this window opens in its own window, in one menu (batch 2 review question 1, Cora, 9 Dec): it had the
@@ -404,10 +401,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     WSI_row,
-    row_help="Tick the checkbox to run word sense induction (WSI): it finds the different senses in which your "
-    "corpus uses each keyword, from the BERT embeddings of the sentences it occurs in (Lucy & Bamman, 2021).\n\n"
-    "The model is bert-base-uncased (English) whatever the Embedding model chosen in Setup > Parser and language, "
-    "so WSI is greyed for a corpus in another language.",
+    row_help=GUI_IO_util.help_text("semantic_analysis", "WSI_row"),
 )
 
 # WSI's settings on their own row, each with its name
@@ -439,9 +433,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     WSI_settings_row,
-    row_help="K-means from/to: the range of numbers of senses WSI tries for each keyword; it keeps the one that "
-    "clusters the keyword's uses best.\n\nKey terms: the N-grams that name each sense, taken from the sentences in its "
-    "cluster, and Top key terms: how many to return for each sense.",
+    row_help=GUI_IO_util.help_text("semantic_analysis", "WSI_settings_row"),
 )
 
 # the keywords typed, and on its own row the csv dictionary of keywords (batch 2 review question 3): the file's
@@ -456,8 +448,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     WSI_keywords_row,
-    row_help="Enter the comma-separated words whose senses WSI should find (case does not matter: the corpus is "
-    "lowercased), or select a csv dictionary of them on the next line; the dictionary is used when there is one.",
+    row_help=GUI_IO_util.help_text("semantic_analysis", "WSI_keywords_row"),
 )
 
 
@@ -481,8 +472,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     WSIdictionary_row,
-    row_help="Select a csv file listing the words whose senses WSI should find, one per row. When a file is chosen, "
-    "WSI uses it in place of the Keywords typed above; Escape clears it.",
+    row_help=GUI_IO_util.help_text("semantic_analysis", "WSIdictionary_row"),
 )
 
 WSD_var.set(0)
@@ -492,9 +482,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     WSD_checkbox,
-    row_help="Tick 'Word Sense Disambiguation (WSD)' to give each NOUN and VERB its sense in context, from WordNet. "
-    "Unlike the WordNet aggregation options, which give each word its FIRST (most common) sense whatever the "
-    "context, WSD reads the sentence. It needs a CoNLL table: select it on the first line.",
+    row_help=GUI_IO_util.help_text("semantic_analysis", "WSD_checkbox"),
 )
 
 SSC_var.set(0)
@@ -506,9 +494,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     SSC_checkbox,
-    row_help="Tick the checkbox to embed each document with SBERT (sentence-transformers, the Embedding model chosen "
-    "in Setup > Parser and language) and compute a document-by-document semantic similarity matrix (csv and an "
-    "interactive heatmap), then cluster the documents by meaning.",
+    row_help=GUI_IO_util.help_text("semantic_analysis", "SSC_checkbox"),
 )
 
 vocabulary_analysis_var.set(0)
@@ -527,9 +513,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     vocabulary_row,
-    row_help="Tick 'More semantic analyses' and choose one, or All for both:\n\n"
-    "Abstract/concrete vocabulary: how concrete the words of each sentence are, from the Brysbaert norms (English "
-    "only).\n\nObjectivity/subjectivity (via spaCy): how objective or subjective each sentence is.",
+    row_help=GUI_IO_util.help_text("semantic_analysis", "vocabulary_row"),
 )
 
 

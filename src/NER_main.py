@@ -551,11 +551,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     package_row,
-    row_help="Select the NER package you wish to use as NER annotator. 'All packages' runs the five, each with all "
-    "its tags; for a corpus not in English it leaves out BERT and GLiNER, English models, which are greyed then.\n\n"
-    "All NER annotators handle multi-word expressions (MWE), such as 'Harry Potter' as a single PERSON or 'United "
-    "States of America' as a single COUNTRY/GPE.\n\n'Entity timeline only' extracts no tags: it runs only the "
-    "entity timeline (below), with Stanza.",
+    row_help=GUI_IO_util.help_text("NER", "package_row"),
 )
 
 # the tags as a menu of ticks (1.6.58), in place of a menu, +, Reset and a greyed list of the tags added: one menu
@@ -590,13 +586,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     tags_row,
-    row_help="Tick the NER tags you wish to extract; with none ticked, all the package's tags are extracted. The menu "
-    "stays open while you tick; Reset unticks them all.\n\nThe tags follow the package's own scheme:\n   - Stanford "
-    "CoreNLP: its own fine-grained scheme: named (PERSON, LOCATION, ORGANIZATION, MISC); numerical (MONEY, NUMBER, "
-    "ORDINAL, PERCENT); temporal (DATE, TIME, DURATION, SET); and, via regexner, EMAIL, URL, CITY, "
-    "STATE_OR_PROVINCE, COUNTRY, NATIONALITY, RELIGION, (job) TITLE, IDEOLOGY, CRIMINAL_CHARGE, CAUSE_OF_DEATH;\n"
-    "   - spaCy, Stanza, BERT and GLiNER: the OntoNotes scheme (PERSON, NORP, ORG, GPE, LOC, FAC, DATE, TIME, MONEY, "
-    "QUANTITY, ...).\n\nStanza for a corpus not in English, with no tag ticked, extracts its language's own tags.",
+    row_help=GUI_IO_util.help_text("NER", "tags_row"),
 )
 
 # GLiNER finds any type of entity named in plain words (1.6.57): the user's own types, beside the tags ticked above
@@ -613,13 +603,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_indented_coordinate,
     y_multiplier_integer,
     own_types_row,
-    row_help="GLiNER only: type the kinds of entity you want found, in plain words, separated by commas, for example: "
-    "ship name, disease, political party, weapon.\n\nGLiNER is a zero-shot model: it was not trained on a fixed list "
-    "of entity types, so it can look for types no other package knows. Each of your types is written in the output "
-    "csv as a tag in capitals (SHIP_NAME, DISEASE), beside the OntoNotes tags.\n\nYour types are searched together "
-    "with the NER tags; tick 'Only these' to search only your own types.\n\nSpecific, concrete words work best "
-    "('ship name' rather than 'vessel'). Try your types on a few documents and read the results before running them "
-    "on a whole corpus. See the TIPS 'NER with GLiNER'.",
+    row_help=GUI_IO_util.help_text("NER", "own_types_row"),
 )
 
 NER_entity_timeline_var = tk.IntVar()
@@ -633,16 +617,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     GUI_IO_util.labels_x_coordinate,
     y_multiplier_integer,
     NER_entity_timeline_checkbox,
-    row_help="Tick the checkbox to run the NER Entity Timeline tool.\n\nThis tool uses Stanza NER to extract named "
-    "entities (PERSON, GPE, LOC, ORG, etc.) and track WHEN they appear across the narrative.\n\nThe tool produces:\n"
-    "   - Entity timeline CSV with every mention, its sentence, and narrative position (0 = beginning, 1 = end)\n"
-    "   - Frequency bar chart of the top 20 entities across all types\n   - Per-type scatter timelines showing when "
-    "each PERSON, GPE, ORG, or LOC appears\n   - Entity presence heatmap showing the density of mentions across 10 "
-    "narrative segments\n   - Per-document entity counts (when processing multiple documents)\n\nThis tool runs "
-    "independently of the NER package selected above: it always uses Stanza.\n\nNOTE: The heatmap divides the text "
-    "into 10 narrative-position bins (0-10%, 10-20%, ... 90-100%). With very short texts all entities will cluster in "
-    "one bin, producing a single dark column. This is expected: the heatmap is designed for longer documents where "
-    "entity mentions spread across the narrative arc.",
+    row_help=GUI_IO_util.help_text("NER", "NER_entity_timeline_checkbox"),
 )
 
 
