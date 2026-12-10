@@ -30,3 +30,22 @@ def test_every_linked_picture_exists():
                 if not link.startswith("http") and not os.path.isfile(os.path.join(MD_DIR, link)):
                     missing.append((name, link))
     assert missing == []
+
+
+def test_updated_date_reads_in_words():
+    assert build_tips.as_words("2026-12-10") == "December 10, 2026"
+    assert build_tips.as_words("2027-01-04") == "January 4, 2027"
+
+
+def test_a_file_not_in_git_counts_as_changed_today(tmp_path):
+    import datetime
+
+    f = tmp_path / "TIPS_NLP_New.md"
+    f.write_text("new", encoding="utf-8")
+    assert build_tips.last_changed(str(f)) == datetime.date.today().isoformat()
+
+
+def test_a_committed_file_has_its_last_commit_date():
+    path = os.path.join(ROOT, "CLAUDE.md")
+    date = build_tips.last_changed(path)
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", date)

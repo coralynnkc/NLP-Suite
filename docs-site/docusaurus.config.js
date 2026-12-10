@@ -20,7 +20,7 @@ const config = {
       'classic',
       /** @type {import('@docusaurus/preset-classic').Options} */
       ({
-        docs: {routeBasePath: '/', sidebarPath: './sidebars.js'},
+        docs: {routeBasePath: '/', sidebarPath: './sidebars.js', showLastUpdateTime: true},
         blog: false,
         theme: {customCss: './src/css/custom.css'},
       }),

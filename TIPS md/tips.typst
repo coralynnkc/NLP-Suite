@@ -4,7 +4,7 @@
 #let muted = luma(110)
 #let hairline = 0.5pt + luma(215)
 
-#let conf(title: none, doc) = {
+#let conf(title: none, updated: none, doc) = {
   set document(title: title)
   set page(
     paper: "us-letter",
@@ -78,6 +78,7 @@
       spacing: 9pt,
       text(size: 8.5pt, weight: "bold", fill: accent, tracking: 0.1em, upper[NLP Suite · TIPS]),
       text(size: 21pt, weight: "bold", fill: luma(15), hyphenate: false, title),
+      ..if updated != none { (text(size: 8.5pt, fill: muted)[Updated #updated],) },
       line(length: 100%, stroke: hairline),
     ))
   }
@@ -94,6 +95,9 @@ $endfor$
 #show: doc => conf(
 $if(title)$
   title: [$title$],
+$endif$
+$if(updated)$
+  updated: [$updated$],
 $endif$
   doc,
 )

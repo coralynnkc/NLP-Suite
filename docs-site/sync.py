@@ -15,6 +15,9 @@ import shutil
 import sys
 from urllib.parse import unquote
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "TIPS md"))
+import build_tips  # noqa: E402 (last_changed: the date a page's source last changed, as on its pdf)
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 TIPS = os.path.join(ROOT, "TIPS md")
@@ -198,8 +201,11 @@ def headings_down(md):
     return "\n".join(out)
 
 
-def front(title, position, extra=""):
-    return f"---\ntitle: {json.dumps(title)}\nsidebar_position: {position}\n{extra}---\n\n"
+def front(title, position, extra="", source=None):
+    # last_update: the date the page's source (TIPS md/ or docs/wiki/) last changed, shown at the foot of the page;
+    # the generated files are not in git, so Docusaurus could not find it itself
+    updated = f"last_update:\n  date: {build_tips.last_changed(source)}\n" if source else ""
+    return f"---\ntitle: {json.dumps(title)}\nsidebar_position: {position}\n{extra}{updated}---\n\n"
 
 
 # The site has four tabs, each with its own sidebar (sidebars.js): a section is a folder under its tab's folder.
@@ -274,7 +280,7 @@ def main():
         md = headings_down(first_heading(title, md))
         pos = WIKI_SECTIONS[folder].index(name) + 1
         with open(os.path.join(OUT, path(folder), s + ".md"), "w", encoding="utf-8") as f:
-            f.write(front(title, pos, "slug: /\n" if name == "Home" else "") + md)
+            f.write(front(title, pos, "slug: /\n" if name == "Home" else "", os.path.join(WIKI, name + ".md")) + md)
 
     # the TIPS, after the wiki's pages, alphabetical by title in each folder
     unplaced, placed = [], {}
@@ -305,12 +311,12 @@ def main():
         md = re.sub(r"\]\((?:\.\./TIPS/)?(TIPS_NLP_[^)\s]+?)\.pdf\)", tips_link, md)
         meta, md = split_front(md)
         page_title = meta.get("title") or re.sub(r"^TIPS_NLP_", "", name).replace("_", ": ")
-        pages.append((folder, page_title.lower(), page_title, s, headings_down(first_heading(page_title, md))))
+        pages.append((folder, page_title.lower(), page_title, s, headings_down(first_heading(page_title, md)), name))
     counts = {}
-    for folder, _, page_title, s, md in sorted(pages):
+    for folder, _, page_title, s, md, name in sorted(pages):
         counts[folder] = counts.get(folder, 0) + 1
         with open(os.path.join(OUT, path(folder), s + ".md"), "w", encoding="utf-8") as f:
-            f.write(front(page_title, 100 + counts[folder]) + md)
+            f.write(front(page_title, 100 + counts[folder], source=os.path.join(TIPS, name + ".md")) + md)
     summary = ", ".join(f"{folder} {n}" for folder, n in counts.items())
     sys.stdout.write(f"{sum(counts.values())} TIPS and {len(where)} wiki pages: {summary}\n")
 
