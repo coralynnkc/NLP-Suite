@@ -709,7 +709,7 @@
   ],
   "num_chart": "Choose the chart. The correlation heatmap uses every numeric column, so it needs no Y-axis.",
   "num_y": "The numeric column the chart plots, e.g. a sentiment score. Excel/Plotly charts can plot more columns beside it (More Y-axes, below).",
-  "num_excel": "EXCEL/PLOTLY CHARTS: the X-axis column, and any more columns to plot as Y-axes beside the one above. The Charts package option at the bottom of the window picks Excel or Plotly.",
+  "num_excel": "EXCEL/PLOTLY CHARTS: the X-axis column (required), and any more columns to plot as Y-axes beside the one above. The Charts package option at the bottom of the window picks Excel or Plotly.",
   "num_box": "BOXPLOTS: which data points to draw (all, none, outliers). Tick Split by category to draw one box per value of a column, optionally colored by another column.",
   "num_bubble": "BUBBLE CHART: the X-axis column, and the bubbles' color.",
   "num_histogram": "HISTOGRAM: the distribution of the Y-axis column. Bins 0 lets the chart choose; Group by colors the bars by a column; Marginal adds a rug, box or violin plot on the side.",

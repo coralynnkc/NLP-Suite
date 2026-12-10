@@ -1415,6 +1415,8 @@ def run_reason():
             return "Choose the Y-axis"
         if chart == "Bubble chart" and not X_axis_bubble_var.get():
             return "Choose the X-axis"
+        if chart == "Excel/Plotly charts" and not X_axis_var.get():
+            return "Choose the X-axis"
         if chart == "Boxplots" and split_data_byCategory_var.get() and not csv_field_boxplot_var.get():
             return "Choose a category"
     elif kind == "Categorical":
