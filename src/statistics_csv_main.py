@@ -454,47 +454,34 @@ def refresh_run_button():
         print("refresh_run_button: could not re-evaluate RUN button:", e)
 
 
-input_csv_file_button = tk.Button(
-    window,
-    width=GUI_IO_util.select_file_directory_button_width,
-    text="Select INPUT CSV file",
-    command=lambda: get_input_csv_file(window, "Select INPUT csv file", [("csv files", "*.csv")]),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, input_csv_file_button, True
-)
+P = GUI_IO_util.tool_parent(window)
 
-open_input_csv_file_button = theme.open_button(
-    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, input_csv_file_var.get())
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
-    y_multiplier_integer,
-    open_input_csv_file_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Open INPUT csv file",
-)
 
-input_csv_file_entry = theme.file_field(GUI_IO_util.tool_parent(window), input_csv_file_var)
+def place_row(row, key, x=GUI_IO_util.labels_x_indented_coordinate):
+    global y_multiplier_integer
+    y_multiplier_integer = GUI_IO_util.placeWidget(
+        window, x, y_multiplier_integer, row, row_help=GUI_IO_util.help_text("statistics_csv", key)
+    )
+    return row
+
+
+def pack(widget, gap=16):
+    widget.pack(side="left", padx=(0, gap))
+    return widget
+
+
+input_row = theme.row_frame(P)
+input_csv_file_button = pack(
+    theme.button(
+        input_row,
+        "Select INPUT csv file",
+        lambda: get_input_csv_file(window, "Select INPUT csv file", [("csv files", "*.csv")]),
+    ),
+    10,
+)
+input_csv_file_entry = pack(theme.file_field(input_row, input_csv_file_var), 0)
 input_csv_file_entry.config(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, input_csv_file_entry
-)
-
-# corpus_statistics_var = tk.IntVar()
-# corpus_statistics_options_menu_var = tk.StringVar()
-# corpus_text_options_menu_var = tk.StringVar()
-#
-# n_grams_var = tk.IntVar()
-# n_grams_menu_var = tk.StringVar()
-# csv_options_menu_var = tk.StringVar()
-# n_grams_options_menu_var = tk.StringVar()
+place_row(input_row, "input_csv", GUI_IO_util.labels_x_coordinate)
 
 script_to_run = ""
 
@@ -529,177 +516,42 @@ window.bind("<Escape>", clear)
 
 
 all_csv_stats_var.set(0)
-all_csv_field_checkbox = tk.Checkbutton(
-    window,
-    text="Compute statistics on all csv-file fields (numeric fields only)",
-    variable=all_csv_stats_var,
-    onvalue=1,
-    offvalue=0,
+all_csv_field_checkbox = theme.checkbox(
+    P,
+    "Compute statistics on all csv-file fields (numeric fields only)",
+    all_csv_stats_var,
     command=lambda: get_script_to_run("Compute statistics on all csv-file fields (numeric fields only)"),
 )
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    all_csv_field_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Tick the checkbox then the RUN button to compute basic statistics for all the NUMERIC fields in the input csv file"
-    "\nCount, Mean, Mode, Median, Standard deviation, Minimum, Maximum, Skewness, Kurtosis, 25% quantile, 50% quantile; 75% quantile",
-)
+place_row(all_csv_field_checkbox, "all_csv_stats", GUI_IO_util.labels_x_coordinate)
 
 csv_field_freq_var.set(0)
-csv_field_checkbox = tk.Checkbutton(
-    window,
-    text="Compute frequencies of csv-file field(s)",
-    variable=csv_field_freq_var,
-    onvalue=1,
-    offvalue=0,
+csv_field_checkbox = theme.checkbox(
+    P,
+    "Compute frequencies of a csv-file field",
+    csv_field_freq_var,
     command=lambda: get_script_to_run("Compute frequencies of selected csv-file field"),
 )
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    csv_field_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Tick the checkbox to compute the frequency of a selected csv field"
-    "\nONLY ONE FIELD CAN BE SELECTED (although multiple group-by and hover-over fields can be selected)",
-)
-
-
-def activate_viewer_options(*args):
-    print()
-    # if csv_field_var.get()!='':
-    #     if csv_field_var.get() in csv_field_list:
-    #         mb.showwarning(title='Warning', message='The option has already been selected. Selection ignored.\n\nYou can see your current selections by clicking the Show button.')
-    #         return
-    #     if 'Partial match' in viewer_options_menu_var.get() or \
-    #             'Normalize' in viewer_options_menu_var.get() or \
-    #             'Scale' in viewer_options_menu_var.get():
-    #             mb.showwarning(title='Warning', message='The option is not available yet.\n\nSorry!')
-    #             return
-    #     # remove the case option, when a different one is selected
-    #     if 'insensitive' in viewer_options_menu_var.get() and 'sensitive' in str(viewer_options_list):
-    #         viewer_options_list.remove('Case sensitive (default)')
-    #     if 'sensitive' in viewer_options_menu_var.get() and 'insensitive' in str(viewer_options_list):
-    #         viewer_options_list.remove('Case insensitive')
-    #     viewer_options_list.append(viewer_options_menu_var.get())
-    #     viewer_options_menu.configure(state="disabled")
-    #     add_viewer_button.configure(state='normal')
-    #     reset_viewer_button.configure(state='normal')
-    #     show_viewer_button.configure(state='normal')
-    # else:
-    #     add_viewer_button.configure(state='disabled')
-    #     reset_viewer_button.configure(state='disabled')
-    #     show_viewer_button.configure(state='disabled')
-    #     viewer_options_menu.configure(state="normal")
-
-
-activate_viewer_options()
-
-add_csv_field_button = tk.Button(
-    window,
-    text="+",
-    width=GUI_IO_util.add_button_width,
-    height=1,
-    state="normal",
-    command=lambda: activate_viewer_options(),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.open_TIPS_x_coordinate + 20,
-    y_multiplier_integer,
-    add_csv_field_button,
-    True,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.open_reminders_x_coordinate,
-    "Click on the + button to add another csv file field",
-)
+place_row(csv_field_checkbox, "csv_field_freq", GUI_IO_util.labels_x_coordinate)
 
 menu_values = [""]
-reset_csv_button = tk.Button(
-    window,
-    text="Reset ",
-    width=GUI_IO_util.reset_button_width,
-    height=1,
-    state="disabled",
-    command=lambda: reset_csv_list(),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.statistics_csv_reset_csv_button_pos,
-    y_multiplier_integer,
-    reset_csv_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.statistics_csv_reset_csv_button_pos,
-    "Click the 'Reset ' button to clear all selected csv field, group-by field and hover-over field, and start fresh",
-)
+freq_row = theme.row_frame(P)
+pack(theme.label(freq_row, "csv field"), 10)
+csv_field_menu = pack(theme.menu_button(freq_row, [], csv_field_var), 24)
+reset_csv_button = pack(theme.button(freq_row, "Reset", lambda: reset_csv_list()), 8)
+show_csv_button = pack(theme.button(freq_row, "Show", lambda: show_csv_list()), 0)
+place_row(freq_row, "freq_row")
 
-show_csv_button = tk.Button(
-    window,
-    text="Show",
-    width=GUI_IO_util.show_button_width,
-    height=1,
-    state="disabled",
-    command=lambda: show_csv_list(),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.statistics_csv_show_csv_button_pos,
-    y_multiplier_integer,
-    show_csv_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.statistics_csv_show_csv_button_pos,
-    "Click the 'Show' button to display the currently selected csv field, group-by field and hover-over field",
-)
-
-csv_field_lb = tk.Label(window, text="csv field")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.statistics_csv_csv_field_lb_pos, y_multiplier_integer, csv_field_lb, True
-)
-
-csv_field_menu = tk.OptionMenu(window, csv_field_var, *menu_values)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.open_reminders_x_coordinate + 110,
-    y_multiplier_integer,
-    csv_field_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_TIPS_x_coordinate,
-    "Use the dropdown menu to select the csv file field to be used to compute frequencies"
-    "\nONLY ONE FIELD CAN BE SELECTED (although multiple group-by and hover-over fields can be selected)",
-)
+by_row = theme.row_frame(P)
+pack(theme.label(by_row, "Group by"), 10)
+csv_groupBy_field_menu = pack(theme.menu_button(by_row, [], csv_groupBy_field_var), 8)
+add_field3_button = pack(theme.button(by_row, "+", lambda: activate_groupBy_field_menu()), 24)
+pack(theme.label(by_row, "Hover-over"), 10)
+csv_hover_over_field_menu = pack(theme.menu_button(by_row, [], csv_hover_over_field_var), 8)
+add_field2_button = pack(theme.button(by_row, "+", lambda: activate_hover_over_field_menu()), 0)
+for _b in (add_field2_button, add_field3_button):
+    _b.configure(state="disabled")
+place_row(by_row, "by_row")
+GUI_IO_util.show_when(lambda: csv_field_freq_var.get() == 1, [csv_field_freq_var], freq_row, by_row)
 
 
 def reset_csv_list():
@@ -752,100 +604,6 @@ def activate_hover_over_field_menu():
 
 
 # add extra group_by field
-add_field3_button = tk.Button(
-    window,
-    text="+",
-    width=GUI_IO_util.add_button_width,
-    height=1,
-    state="disabled",
-    command=lambda: activate_groupBy_field_menu(),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_indented_coordinate,
-    y_multiplier_integer,
-    add_field3_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Click the + button, when available, to add another group-by field to aggregate the data",
-)
-
-csv_groupBy_field_lb = tk.Label(window, text="Group-by field")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.statistics_csv_csv_groupBy_field_lb_pos, y_multiplier_integer, csv_groupBy_field_lb, True
-)
-
-csv_groupBy_field_menu = tk.OptionMenu(window, csv_groupBy_field_var, *menu_values)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.statistics_csv_csv_groupBy_field_menu_pos,
-    y_multiplier_integer,
-    csv_groupBy_field_menu,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Use the dropdown menu to select the csv file field to be used to group the selected csv file field"
-    "\nMULTIPLE GROUP-BY FIELDS CAN BE SELECTED",
-)
-
-# add extra hover_over field
-add_field2_button = tk.Button(
-    window,
-    text="+",
-    width=GUI_IO_util.add_button_width,
-    height=1,
-    state="disabled",
-    command=lambda: activate_hover_over_field_menu(),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.open_reminders_x_coordinate + 110,
-    y_multiplier_integer,
-    add_field2_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_reminders_x_coordinate,
-    "Click the + button, when available, to add another hover-over field",
-)
-
-csv_hover_over_field_lb = tk.Label(window, text="Hover-over field")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.open_setup_x_coordinate, y_multiplier_integer, csv_hover_over_field_lb, True
-)
-
-csv_hover_over_field_menu = tk.OptionMenu(window, csv_hover_over_field_var, *menu_values)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.open_setup_x_coordinate + 120,
-    y_multiplier_integer,
-    csv_hover_over_field_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_reminders_x_coordinate,
-    "Use the dropdown menu to select the csv file field to be used to display hover-over information"
-    "\nMULTIPLE HOVER-OVER FIELDS CAN BE SELECTED"
-    "\nTHE OPTION IS AVAILABLE FOR EXCEL CHARTS ONLY",
-)
-
-
-# groupBy_list=[]
 def activate_plus2(*args):
     if csv_hover_over_field_var.get() in hover_over_list:
         mb.showwarning(
@@ -974,34 +732,25 @@ activate_all_options(menu_values)
 
 # the first call is placed at the buttom of this script so that all widgets would have been dispayed
 def changed_filename(*args):
+    chosen = input_csv_file_var.get()
     clear("Escape")
+    input_csv_file_var.set(chosen)  # clear() emptied the csv file just chosen: the field showed none (1.6.58)
     global menu_values
     csv_file = input_csv_file_var.get() if input_csv_file_var.get() else inputFilename.get()
     if csv_file != "" and csv_file[-4:] == ".csv":
         menu_values = IO_csv_util.get_csvfile_headers(csv_file)
-        m = csv_field_menu["menu"]
-        m1 = csv_hover_over_field_menu["menu"]
-        m2 = csv_groupBy_field_menu["menu"]
-        m.delete(0, "end")
-        m1.delete(0, "end")
-        m2.delete(0, "end")
-        for s in menu_values:
-            m.add_command(label=s, command=lambda value=s: csv_field_var.set(value))
-            m1.add_command(label=s, command=lambda value=s: csv_hover_over_field_var.set(value))
-            m2.add_command(label=s, command=lambda value=s: csv_groupBy_field_var.set(value))
-        # populate stat test column menus
-        for stat_menu, stat_var in [
-            (stat_value_col_menu, stat_value_col_var),
-            (stat_group_col_menu, stat_group_col_var),
-            (stat_word_col_menu, stat_word_col_var),
-            (stat_freq_col1_menu, stat_freq_col1_var),
-            (stat_freq_col2_menu, stat_freq_col2_var),
-            (stat_corpus_col_menu, stat_corpus_col_var),
-        ]:
-            sm = stat_menu["menu"]
-            sm.delete(0, "end")
-            for s in menu_values:
-                sm.add_command(label=s, command=lambda value=s, sv=stat_var: sv.set(value))
+        for menu in (
+            csv_field_menu,
+            csv_hover_over_field_menu,
+            csv_groupBy_field_menu,
+            stat_value_col_menu,
+            stat_group_col_menu,
+            stat_word_col_menu,
+            stat_freq_col1_menu,
+            stat_freq_col2_menu,
+            stat_corpus_col_menu,
+        ):
+            menu.set_values(menu_values)  # pyright: ignore[reportAttributeAccessIssue]
     activate_all_options(menu_values)
 
 
@@ -1021,22 +770,8 @@ stat_freq_col1_var = tk.StringVar()
 stat_freq_col2_var = tk.StringVar()
 stat_corpus_col_var = tk.StringVar()
 
-stat_test_checkbox = tk.Checkbutton(window, text="Hypothesis tests", variable=stat_test_var, onvalue=1, offvalue=0)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    stat_test_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Tick the checkbox to run statistical hypothesis tests on the selected csv file.\n\n"
-    "Use the dropdown menu to select a specific test or * for all available tests.",
-)
-
+test_row = theme.row_frame(P)
+stat_test_checkbox = pack(theme.checkbox(test_row, "Hypothesis tests", stat_test_var), 16)
 stat_test_options = [
     "*",
     "Mann-Whitney U / Kruskal-Wallis",
@@ -1052,150 +787,45 @@ stat_test_options = [
     "Log-likelihood (corpus comparison)",
     "Inter-annotator agreement (Cohen's / Fleiss' kappa)",
 ]
-stat_test_menu = tk.OptionMenu(window, stat_test_menu_var, *stat_test_options)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.statistics_csv_csv_groupBy_field_menu_pos,
-    y_multiplier_integer,
-    stat_test_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Select which hypothesis test to run. Most tests use two columns: the Value column (first variable) and the Group column (second variable).\n\n"
-    "* = run Mann-Whitney/Kruskal-Wallis AND Log-likelihood.\n\n"
-    "Mann-Whitney U / Kruskal-Wallis (Value=numeric, Group=category): compare a numeric variable across groups "
-    "(2 groups → Mann-Whitney; 3+ groups → Kruskal-Wallis with Dunn's post-hoc).\n\n"
-    "Chi-square (independence) (Value=category A, Group=category B): test whether two categorical variables are associated (+ Cramer's V).\n\n"
-    "Cross-tabulation (contingency table) (Value=category A=rows, Group=category B=columns): the A x B counts table (with row/column totals) plus a row-percentage table and a grouped-bar chart. Descriptive only -- no significance test (use Chi-square for that).\n\n"
-    "Correlation (Spearman / Kendall) (Value=Y numeric, Group=X numeric): test monotonic association between two numeric variables.\n\n"
-    "Mann-Kendall (temporal trend) (Value=numeric series, Group=date/time): test for a significant increasing/decreasing trend over time (+ Sen's slope).\n\n"
-    "Change-point detection (temporal) (Value=numeric series, Group=date/time): find a single abrupt shift in the series (Pettitt's test) and the mean before/after.\n\n"
-    "Permutation test (two groups) (Value=numeric, Group=2 categories): distribution-free test of the difference in group means by shuffling labels (+ Cohen's d).\n\n"
-    "Bayes factor (two groups) (Value=numeric, Group=2 categories): Bayesian evidence for a difference vs none. BF10>3 is moderate, >10 strong evidence FOR a difference; BF10<1/3 evidence for NO difference (+ Cohen's d).\n\n"
-    "Adjusted Rand index (clustering agreement) (Value=labeling/clustering A, Group=labeling/clustering B): chance-corrected agreement between two clusterings (1=identical, 0=chance, <0=worse than chance; + NMI). The clustering equivalent of kappa.\n\n"
-    "Silhouette (cluster cohesion) (Group=cluster labels; all numeric columns used as features): how tight and well-separated the clusters are (-1..1; ~1=strong, ~0=overlapping), with per-cluster means.\n\n"
-    "Log-likelihood (corpus comparison): identify words statistically over/under-represented in one corpus vs another (uses Word / Freq / Corpus columns below).\n\n"
-    "Inter-annotator agreement (Cohen's / Fleiss' kappa): measure how well 2+ annotators/tools agree. Each selected column (Value, Group, and optionally Word / Freq / Corpus) is one annotator's labels; 2 columns → Cohen's, 3+ → Fleiss'.",
+stat_test_menu = pack(theme.menu_button(test_row, stat_test_options, stat_test_menu_var), 0)
+place_row(test_row, "stat_test", GUI_IO_util.labels_x_coordinate)
+
+
+def column_row(key, *labelled):
+    """An indented row of column menus, each after its label; returns the row and its menus."""
+    row = theme.row_frame(P)
+    menus = []
+    for text, var in labelled:
+        pack(theme.label(row, text), 10)
+        menus.append(pack(theme.menu_button(row, [], var), 24))
+    place_row(row, key)
+    return row, menus
+
+
+value_group_row, (stat_value_col_menu, stat_group_col_menu) = column_row(
+    "value_group_row", ("Value column", stat_value_col_var), ("Group column", stat_group_col_var)
+)
+word_row, (stat_word_col_menu, stat_freq_col1_menu) = column_row(
+    "word_row", ("Word column", stat_word_col_var), ("Freq column 1", stat_freq_col1_var)
+)
+corpus_row, (stat_freq_col2_menu, stat_corpus_col_menu) = column_row(
+    "corpus_row", ("Freq column 2", stat_freq_col2_var), ("Corpus ID column", stat_corpus_col_var)
 )
 
-# Mann-Whitney / Kruskal-Wallis field selectors
-stat_value_col_lb = tk.Label(window, text="Value column")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, stat_value_col_lb, True
-)
-stat_value_col_menu = tk.OptionMenu(window, stat_value_col_var, *menu_values)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.statistics_csv_csv_groupBy_field_menu_pos,
-    y_multiplier_integer,
-    stat_value_col_menu,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Select the numeric column to compare across groups (e.g., Sentiment score, Frequency)",
-)
+KAPPA = "Inter-annotator agreement (Cohen's / Fleiss' kappa)"
+LOG_LIKELIHOOD = ("*", "Log-likelihood (corpus comparison)")
 
-stat_group_col_lb = tk.Label(window, text="Group column")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.open_reminders_x_coordinate, y_multiplier_integer, stat_group_col_lb, True
-)
-stat_group_col_menu = tk.OptionMenu(window, stat_group_col_var, *menu_values)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.open_reminders_x_coordinate + 110,
-    y_multiplier_integer,
-    stat_group_col_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.statistics_csv_csv_groupBy_field_lb_pos,
-    "Select the categorical column that defines groups to compare (e.g., Document, Corpus)",
-)
 
-# Log-likelihood field selectors
-stat_word_col_lb = tk.Label(window, text="Word column")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, stat_word_col_lb, True
-)
-stat_word_col_menu = tk.OptionMenu(window, stat_word_col_var, *menu_values)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.statistics_csv_csv_groupBy_field_menu_pos,
-    y_multiplier_integer,
-    stat_word_col_menu,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Select the column containing words/tokens for corpus comparison",
-)
+def uses_value_group():
+    return stat_test_var.get() == 1 and stat_test_menu_var.get() != LOG_LIKELIHOOD[1]
 
-stat_freq_col1_lb = tk.Label(window, text="Freq column 1")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.open_reminders_x_coordinate, y_multiplier_integer, stat_freq_col1_lb, True
-)
-stat_freq_col1_menu = tk.OptionMenu(window, stat_freq_col1_var, *menu_values)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.open_reminders_x_coordinate + 110,
-    y_multiplier_integer,
-    stat_freq_col1_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.statistics_csv_csv_groupBy_field_lb_pos,
-    "Select the frequency column for corpus 1 (or the shared frequency column when using a corpus identifier)",
-)
 
-stat_freq_col2_lb = tk.Label(window, text="Freq column 2")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.open_reminders_x_coordinate, y_multiplier_integer, stat_freq_col2_lb, True
-)
-stat_freq_col2_menu = tk.OptionMenu(window, stat_freq_col2_var, *menu_values)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.open_reminders_x_coordinate + 110,
-    y_multiplier_integer,
-    stat_freq_col2_menu,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Select the frequency column for corpus 2 (leave empty if using a corpus identifier column)",
-)
+def uses_log_likelihood():
+    return stat_test_var.get() == 1 and stat_test_menu_var.get() in (*LOG_LIKELIHOOD, KAPPA)
 
-stat_corpus_col_lb = tk.Label(window, text="Corpus ID column")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, stat_corpus_col_lb, True
-)
-stat_corpus_col_menu = tk.OptionMenu(window, stat_corpus_col_var, *menu_values)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.statistics_csv_csv_groupBy_field_menu_pos,
-    y_multiplier_integer,
-    stat_corpus_col_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.statistics_csv_csv_groupBy_field_lb_pos,
-    "Select the column identifying which corpus each row belongs to (alternative to two separate frequency columns)",
-)
+
+GUI_IO_util.show_when(uses_value_group, [stat_test_var, stat_test_menu_var], value_group_row)
+GUI_IO_util.show_when(uses_log_likelihood, [stat_test_var, stat_test_menu_var], word_row, corpus_row)
 
 
 def activate_stat_test_options(*args):
@@ -1241,6 +871,32 @@ stat_test_var.trace_add("write", activate_stat_test_options)
 stat_test_menu_var.trace_add("write", activate_stat_test_options)
 activate_stat_test_options()
 
+
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement), or "" when it can start: the popups run() showed."""
+    if not (all_csv_stats_var.get() or csv_field_freq_var.get() or stat_test_var.get()):
+        return "Tick an option"
+    if csv_field_freq_var.get() and not csv_field_var.get():
+        return "Choose a csv field"
+    if stat_test_var.get():
+        option = stat_test_menu_var.get()
+        value, group = stat_value_col_var.get(), stat_group_col_var.get()
+        columns = (value, group, stat_word_col_var.get(), stat_freq_col1_var.get(), stat_freq_col2_var.get())
+        if option == KAPPA:
+            return "" if len([c for c in (*columns, stat_corpus_col_var.get()) if c]) >= 2 else "Choose 2 columns"
+        if option == "Silhouette (cluster cohesion)":
+            return "" if group else "Choose the Group column"
+        if option != LOG_LIKELIHOOD[1] and not (value and group):
+            return "Choose the Value and Group columns"
+        if option in LOG_LIKELIHOOD:
+            two_corpora = (stat_freq_col1_var.get() and stat_freq_col2_var.get()) or stat_corpus_col_var.get()
+            if not (stat_word_col_var.get() and two_corpora):
+                return "Choose the Word and Freq columns"
+    return ""
+
+
+GUI_util.run_requirement = run_reason
+
 videos_lookup = {"No videos available": ""}
 videos_options = "No videos available"
 
@@ -1267,111 +923,10 @@ TIPS_options = (
 # add all the lines to the end to every special GUI
 # change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
 # any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_txtFile
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_corpusData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click the 'Select INPUT CSV file' button to select a csv file to analyze.\n\nThe csv file headers will be used to populate the dropdown menus for selecting the fields to be used for statistical analyses.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to compute basic statistics on all the numeric fields of a csv file.\n\nIn INPUT the script expects a csv file.\n\nIn OUTPUT, the script generates a csv file of statistics for each numeric field in the input csv file: Count, Mean, Mode, Median, Standard deviation, Minimum, Maximum, Skewness, Kurtosis, 25% quantile, 50% quantile; 75% quantile.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to compute the frequency of a specific field of a csv file. ONLY ONE FIELD CAN BE CURRENTLY SELECTED. But multiple group-by fields and hover-over fields can be selected.\n\nYou can select to group the frequencies by specific field(s) and/or have hover-over field(s) if you wish to display information in an Excel chart.\n\nIn INPUT the script expects a csv file.\n\nIn OUTPUT, the script generates a csv file of frequencies for the selected field.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, using the dropdown menu, for the selected csv field, selected  one or more group-by fields (e.g., compute the frequencies of POSTAG values by DocumentID in a CoNLL table displaying both words and lemmas in hover over.) \n\nMultiple fields can be selected by pressing the + button.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to run statistical hypothesis tests.\n\n"
-        "Most tests use two columns: the Value column (first variable) and the Group column (second variable).\n\n"
-        "Use the dropdown menu to select:\n"
-        "   * = run Mann-Whitney/Kruskal-Wallis AND Log-likelihood\n"
-        "   Mann-Whitney U / Kruskal-Wallis (Value=numeric, Group=category): compare a numeric variable across groups "
-        "(2 groups → Mann-Whitney U; 3+ groups → Kruskal-Wallis with Dunn's post-hoc).\n"
-        "   Chi-square (independence) (Value=category A, Group=category B): test association between two categorical variables (+ Cramer's V).\n"
-        "   Cross-tabulation (contingency table) (Value=category A=rows, Group=category B=columns): the A x B counts table (with row/column totals), a row-percentage table, and a grouped-bar chart. Descriptive only - no significance test.\n"
-        "   Correlation (Spearman / Kendall) (Value=Y, Group=X, both numeric): test monotonic association between two numeric variables.\n"
-        "   Mann-Kendall (temporal trend) (Value=numeric series, Group=date/time): test for a significant trend over time (+ Sen's slope).\n"
-        "   Change-point detection (temporal) (Value=numeric series, Group=date/time): find a single abrupt shift in the series (Pettitt's test).\n"
-        "   Permutation test (two groups) (Value=numeric, Group=2 categories): distribution-free test of the difference in group means (+ Cohen's d).\n"
-        "   Bayes factor (two groups) (Value=numeric, Group=2 categories): Bayesian evidence for a difference vs none (BF10>3 moderate, >10 strong evidence FOR a difference; BF10<1/3 evidence for NO difference; + Cohen's d).\n"
-        "   Adjusted Rand index (clustering agreement) (Value=clustering A, Group=clustering B): chance-corrected agreement between two clusterings (1=identical, 0=chance, <0=worse than chance; + NMI). The clustering equivalent of kappa.\n"
-        "   Silhouette (cluster cohesion) (Group=cluster labels; all numeric columns used as features): how tight and well-separated the clusters are (-1..1; ~1=strong, ~0=overlapping), with per-cluster means.\n"
-        "   Log-likelihood (corpus comparison): identify words statistically over/under-represented in one corpus vs another.\n"
-        "   Inter-annotator agreement (Cohen's / Fleiss' kappa): measure how well 2+ annotators/tools agree; each selected column is one annotator (2 → Cohen's, 3+ → Fleiss').",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Mann-Whitney / Kruskal-Wallis fields: select the numeric Value column (e.g., Sentiment score) and the categorical Group column (e.g., Document, Corpus).",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Log-likelihood fields: select the Word column and the Freq column 1.\n\n"
-        "Then EITHER select Freq column 2 (pre-computed frequencies for a second corpus) OR select a Corpus ID column (to split one frequency column by corpus).",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Log-likelihood fields (continued): Freq column 2 and Corpus ID column.\n\n"
-        "Use Freq column 2 when your csv has separate frequency columns for each corpus.\n"
-        "Use Corpus ID column when your csv has one frequency column and a column identifying which corpus each row belongs to.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
 
 # change the value of the readMe_message
 readMe_message = "The Python 3 scripts provide ways of analyzing csv files and obtain basic descriptive statistics."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
-# the file fields have their own ↗ (1.6.58)
-GUI_IO_util.hide(open_input_csv_file_button)
-
 GUI_util.GUI_bottom(
     config_filename,
     config_input_output_numeric_options,

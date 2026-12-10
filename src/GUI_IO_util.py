@@ -1025,7 +1025,10 @@ def finalize_grid_layout(window):
             # the next DISTINCT x on this row -- widgets sharing an x share the cell, so they must not
             # cut each other's span down to zero
             next_x = next((other_x for other_x, _ in ordered[i + 1 :] if other_x > x), None)
-            end_column = _grid_columns[next_x] if next_x is not None else last_column
+            # the last widget of a row spans the empty, weighted column too: a row that grows once built (a long menu
+            # value, a chosen file) then widens that column, not the columns it shares with the rows below, which
+            # Tk widened evenly and so pushed every indented row right (Statistics csv's Log-likelihood, 10 Dec)
+            end_column = _grid_columns[next_x] if next_x is not None else last_column + 1
             column = _grid_columns[x]
             try:
                 widget.grid_configure(row=row, column=column, columnspan=max(1, end_column - column))
