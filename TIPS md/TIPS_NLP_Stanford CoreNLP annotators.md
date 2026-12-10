@@ -8,7 +8,7 @@ title: "Stanford CoreNLP annotators: dates, gender, OpenIE"
 
 ![](media/TIPS_NLP_Stanford_CoreNLP_annotators/01-0001-03.png)
 
-Stanford CoreNLP provides a way to extract a normalized date from a text (see Chang and Manning, 2012). In the NLP Suite, select “Normalized NER date annotator (via CoreNLP)” in the NLP parsers & annotators GUI.
+Stanford CoreNLP provides a way to extract a normalized date from a text (see Chang and Manning, 2012). In the NLP Suite, open **Parsers & annotators**, choose **Annotator** in its **Task** menu and **Normalized NER date annotator (CoreNLP)** in its **Annotator** menu.
 
 ### What does a normalized date look like?
 
@@ -81,7 +81,7 @@ The first rows of the csv file for Murphy - Miracles thicker than fog.txt (the D
 
 ### Excel charts
 
-Unless No charts is selected in the charts dropdown at the bottom of the GUI (the default is Excel; Plotly is also offered), the script will also produce in output two different types of charts:
+Unless charts are turned off (the **No charts** menu at the bottom of the window), it also writes two kinds of charts:
 
 1. a bar chart showing a frequency distribution of the temporal expressions used in a text;
 
@@ -101,9 +101,13 @@ See also [The Stanford CoreNLP parser](<TIPS_NLP_Stanford CoreNLP.pdf>)
 
 ## Gender Annotator
 
-### Two approaches to gender annotation
+Who are the people in a corpus, men or women? The **Gender Annotator: First Names and Pronouns** window guesses the gender of the people a text names, from their first names, and colors them in an HTML copy of the text: red for women, blue for men. In its **Annotate gender with** menu:
 
-The NLP Suite takes two different approaches to annotating the gender of proper names mentioned in a text. Thus, if “John” is mentioned, is “John” a male or female first name? One approach is based on the gender annotator of Stanford CoreNLP. The other uses different databases where first names are tagged as male or female first names.
+- **the CoreNLP gender annotator (names and pronouns)** tags first names and the pronouns *he*, *him*, *his*, *she*, *her*, *hers*. It needs Stanford CoreNLP and much memory, and is right about 60% of the time.
+- **a dictionary of first names** looks up the names NER tags as PERSON in a list chosen with **Select dictionary file** (below).
+- **US Social Security first names (by state or year)** charts how the names you type under **First names** were given to girls and boys, **By state or year**: **State**, **Year of birth**, or **State & Year of birth**.
+
+A first name is evidence, not a fact. Some names serve both genders (*Jamie*, *Leslie*), and some change with country (*Andrea* is a man's name in Italy) or century (*Leslie* was mostly a boy's name in 1900). Women in nineteenth-century newspapers are often named only as *Mrs. John Smith*, which a first-name lookup calls a man. Read the colored text before you count it.
 
 ### How is this different from _Gender Guesser_?
 
@@ -167,7 +171,7 @@ In the SS database, names are classified by year (year of birth, yob) giving use
 
 ![](media/TIPS_NLP_Stanford_CoreNLP_annotators/02-0003-04.png)
 
-The NLP Suite’s copy (lib/namesGender/SS_yearOfBirth.csv) covers the years of birth 1880 to 2021. To bring it up to date, download the latest files from the SSA and use “Generate new US Social Security files” in the gender annotator GUI.
+The NLP Suite’s copy (lib/namesGender/SS_yearOfBirth.csv) covers the years of birth 1880 to 2021. To bring it up to date, open the **US Social Security website**, download its National and State-specific data, unzip them, and click **Make new Social Security files…**.
 
 ### Carnegie Mellon
 
@@ -175,15 +179,15 @@ Mark Kantrowitz, at Carnegie Mellon, developed a [list of first names by gender]
 
 ### Proper noun first names
 
-The algorithm runs the NER (named entity recognition) of the NLP package selected in the setup (Stanford CoreNLP, Stanza or spaCy) and looks up only the words it tags **PERSON**, where they occur. Within each person’s name, the first word found in the selected list is taken as the first name: “Mr. Steve Jones” gives Steve. That word is coloured red when the list gives it as female and blue when it gives it as male.
+The algorithm runs the NER (named entity recognition) of the NLP package selected in the setup (Stanford CoreNLP, Stanza or spaCy) and looks up only the words it tags **PERSON**, where they occur. Within each person’s name, the first word found in the selected list is taken as the first name: “Mr. Steve Jones” gives Steve. That word is colored red when the list gives it as female and blue when it gives it as male.
 
-Words that are not tagged PERSON are never coloured, even when they are in a list. This matters because the lists hold everyday words: “In”, “My” and “May” are women’s names in the Census list, “Will” a man’s name in Carnegie Mellon’s. “Will” is coloured in “Will came home” and not in “it will rain”.
+Words that are not tagged PERSON are never colored, even when they are in a list. This matters because the lists hold everyday words: “In”, “My” and “May” are women’s names in the Census list, “Will” a man’s name in Carnegie Mellon’s. “Will” is colored in “Will came home” and not in “it will rain”.
 
-A name listed under both genders takes the gender with the larger frequency in the list (the Census percentages, the Social Security counts, the number of entries for Carnegie Mellon and NLTK). A name with equal frequency under both genders is not coloured.
+A name listed under both genders takes the gender with the larger frequency in the list (the Census percentages, the Social Security counts, the number of entries for Carnegie Mellon and NLTK). A name with equal frequency under both genders is not colored.
 
 ### Personal pronouns
 
-Personal pronouns (“he”, “she” and so on) are not coloured, even when NER tags them PERSON (Stanford CoreNLP does).
+Personal pronouns (“he”, “she” and so on) are not colored, even when NER tags them PERSON (Stanford CoreNLP does).
 
 ### INPUT
 
@@ -191,11 +195,11 @@ The algorithm can either process a single file or all the txt files in a directo
 
 ### OUTPUT
 
-- an html file with the text of every input file, the first names coloured by gender;
-- a csv file listing each first name coloured, its gender and the document it is in;
+- an html file with the text of every input file, the first names colored by gender;
+- a csv file listing each first name colored, its gender and the document it is in;
 - charts of how many first names of each gender were found and how often each name occurs.
 
-With “Process names via US SS”, the output is a table and a chart of each name’s female and male frequencies by year of birth or by state (“State & Year of birth” gives the table only).
+With **US Social Security first names (by state or year)**, the output is a table and a chart of each name’s female and male frequencies by year of birth or by state (“State & Year of birth” gives the table only).
 
 Because NER runs first, the dictionary option takes longer than a plain word lookup.
 
@@ -229,7 +233,7 @@ The Stanford CoreNLP OpenIE takes in input a single text file or a set of text f
 
 ### Passive sentences
 
-When you pick Stanford CoreNLP (not OpenIE) in the SVO GUI, the SVO script converts passive sentences to active ones; OpenIE triples are kept as OpenIE produces them. When the passive subject (the agent) of the sentence is not available, the script will insert the default unknown subject as **Inferred_Subject_Passive** (e.g., “A beautiful car was bought” gives Subject: Inferred_Subject_Passive, Verb: bought, Object: car).
+When you pick Stanford CoreNLP (not OpenIE) in the **SVO** window, the SVO script converts passive sentences to active ones; OpenIE triples are kept as OpenIE produces them. When the passive subject (the agent) of the sentence is not available, the script will insert the default unknown subject as **Inferred_Subject_Passive** (e.g., “A beautiful car was bought” gives Subject: Inferred_Subject_Passive, Verb: bought, Object: car).
 
 ## Output
 
