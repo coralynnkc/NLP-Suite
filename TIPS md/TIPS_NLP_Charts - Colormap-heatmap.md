@@ -22,7 +22,7 @@ Suppose that you have selected in input the CoNLL table csv file produced by the
 | 6 | American | American | JJ | NATIONALITY | 7 | amod | 1 | 1 | A Spool of Blue Thread_Anne Tyler_Rebecca Pepper Sinkler_02-13-2015.txt |
 | 7 | family | family | NN | O | 1 | obj | 1 | 1 | A Spool of Blue Thread_Anne Tyler_Rebecca Pepper Sinkler_02-13-2015.txt |
 
-When you select Colormap/heatmap in the Visualize categorical data menu of the Categorical tab, like all visualization options of the Suite, if the csv file contains a Document header, it will be automatically selected for convenience, since you may typically want to see how some field values change across documents.
+When you choose Categorical as the Kind of chart and Colormap/heatmap as the Chart, like all visualization options of the Suite, if the csv file contains a Document header, it will be automatically selected for convenience, since you may typically want to see how some field values change across documents.
 
 ![](media/TIPS_NLP_Charts_Colormap_heatmap/0002-02.png)
 

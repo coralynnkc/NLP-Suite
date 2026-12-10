@@ -20,11 +20,11 @@ In each value, the Time mapper looks for a date written in the format you select
 
 ![](media/TIPS_NLP_Charts_Time_mapper/0002-00.png)
 
-On the Temporal tab of the Data visualization GUI, select Time mapper in the Visualize temporal data dropdown. The Time mapper requires the selection of:
+In the Data visualization GUI, choose Temporal as the Kind of chart and Time mapper as the Chart. The Time mapper requires the selection of:
 
 1. the variable that you want to visualize, in the Y-axis field dropdown; **the selected variable should be categorical, or at least have only a few values not to clutter the output;**
 
-2. the field that holds the dates, in the Date field dropdown (optional), and the format of those dates (the date embedded in the filename under Document, or the Date field) in the Format dropdown (mm-dd-yyyy, dd-mm-yyyy, yyyy-mm-dd, yyyy-dd-mm, yyyy-mm or yyyy);
+2. the field that holds the dates, in the Date field dropdown (optional), and the format of those dates (the date embedded in the filename under Document, or the Date field) in the Date format dropdown (mm-dd-yyyy, dd-mm-yyyy, yyyy-mm-dd, yyyy-dd-mm, yyyy-mm or yyyy);
 
 3. the desired Timeline (Daily, Monthly or Yearly);
 

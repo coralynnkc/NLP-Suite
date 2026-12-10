@@ -699,5 +699,48 @@
    "Log-likelihood fields (continued): Freq column 2 and Corpus ID column.",
    "Use Freq column 2 when your csv has separate frequency columns for each corpus.\nUse Corpus ID column when your csv has one frequency column and a column identifying which corpus each row belongs to."
   ]
+ },
+ "data_visualization": {
+  "other_tools": "Open another tool for data visualization: Data manipulation, the map GUIs (Texts to maps, Google Earth Pro, Proportional circle map, Symbolic space for kinds of place with no map coordinates), the HTML annotator or Wordclouds. The tool opens without pressing RUN.",
+  "input_csv": "Select the csv file to visualize. Its columns fill every column menu below. A csv file chosen as INPUT file in the I/O configuration is used too.",
+  "kind": [
+   "Choose the kind of chart; only that kind's options show.",
+   "NUMERIC: Excel/Plotly charts, boxplots, bubble charts, correlation heatmap, histogram and violin plot.\nCATEGORICAL: colormap/heatmap, comparative bar charts, grouped and stacked bars, sunburst, treemap and waffle chart.\nRELATIONAL: network graphs (Gephi, vis.js) and Sankey flowcharts, e.g. of Subject-Verb-Object.\nTEMPORAL: time mapper, timeline plot and calendar heatmap.\nGEOGRAPHIC: an animated map of how people move across places.\nHIERARCHICAL TREE: an interactive tree from parent-child columns (genealogy, org charts, grammar hierarchies)."
+  ],
+  "num_chart": "Choose the chart. The correlation heatmap uses every numeric column, so it needs no Y-axis.",
+  "num_y": "The numeric column the chart plots, e.g. a sentiment score. Excel/Plotly charts can plot more columns beside it (More Y-axes, below).",
+  "num_excel": "EXCEL/PLOTLY CHARTS: the X-axis column, and any more columns to plot as Y-axes beside the one above. The Charts package option at the bottom of the window picks Excel or Plotly.",
+  "num_box": "BOXPLOTS: which data points to draw (all, none, outliers). Tick Split by category to draw one box per value of a column, optionally colored by another column.",
+  "num_bubble": "BUBBLE CHART: the X-axis column, and the bubbles' color.",
+  "num_histogram": "HISTOGRAM: the distribution of the Y-axis column. Bins 0 lets the chart choose; Group by colors the bars by a column; Marginal adds a rug, box or violin plot on the side.",
+  "num_violin": "VIOLIN PLOT: the shape of the Y-axis column's distribution, with a box plot inside. Choose the data points to draw, and optionally a column to split the violins by.",
+  "cat_chart": [
+   "Choose the chart, or * for all of them.",
+   "Grouped bar, stacked bar, sunburst, treemap and waffle charts need only the fields below. The colormap/heatmap and the comparative bar charts have their own row."
+  ],
+  "cat_levels": [
+   "Choose a field and, optionally, the values to look for in it (comma-separated; parts of filenames for the Document field), then press Add. Add at least two fields: each is a level of the chart, in the order added.",
+   "Case sensitive matches the values with their case. Reset clears the fields added."
+  ],
+  "cat_filter": "Filtering of sunburst and treemap charts. No filtering shows everything; Fixed parameter hides items below a fixed frequency; Propagating parameter uses a rate and a base that carry through the levels.",
+  "cat_colormap": "COLORMAP/HEATMAP: the most rows shown, the start and end colors of the gradient, and a transformation of the data (Min-Max, Z-score and others) before plotting.",
+  "cat_comparative": "COMPARATIVE BAR CHARTS: the same column compared across csv files. Choose the column, then add csv files: at least two, starting with the INPUT file. Reset goes back to the INPUT file alone.",
+  "rel_chart": "Choose the chart, or * for all of them. Gephi must be installed (Setup menu); when it is not, * skips it.",
+  "rel_fields": [
+   "The columns to connect, in order. Gephi and vis.js need three: node, edge, node (e.g. Subject, Verb, Object). Sankey needs two or three.",
+   "vis.js shows images for nodes: if the csv has an Image or Photo column with URLs, nodes show as portraits."
+  ],
+  "rel_dynamic": "Optionally a date column, for a DYNAMIC network that changes over time. Without one the network is static.",
+  "rel_sankey": "The most items the Sankey chart shows for each field, in the order of the fields above.",
+  "tmp_chart": "Choose the chart. Time mapper: an interactive html timeline. Timeline plot: a line chart (Excel or Plotly). Calendar heatmap: a grid of days by weeks colored by value, which shows seasonal patterns.",
+  "tmp_mapper": "TIME MAPPER: the column shown over time, the date column (when None: a Date column, or the dates in the filenames of the Document column), the time step (daily, monthly, yearly), and whether the counts add up over time (Cumulative).",
+  "tmp_plot": "TIMELINE PLOT: the column plotted and the date column on the X-axis. The Charts package option at the bottom of the window picks Excel or Plotly.",
+  "tmp_calendar": "CALENDAR HEATMAP: the date column and, optionally, a numeric value column; without one it counts the events of each day.",
+  "tmp_format": "How the dates in the date column are written: 03-21-2020 is mm-dd-yyyy, 2020-03 is yyyy-mm. The time mapper and the calendar heatmap both read it.",
+  "geo_extract": "Runs Stanza NER on the INPUT texts and pairs every PERSON with every LOCATION in the same sentence. The csv it writes becomes the input below, with its Entity and Location columns chosen.",
+  "geo_columns": "ANIMATED MOVEMENT MAP: how people (or characters) move across places over time. Choose the column of people and the column of places; places are geocoded with Nominatim.",
+  "geo_optional": "Optionally the column that orders the movements (a date or sequence), and Latitude and Longitude columns when the places are already geocoded.",
+  "tree_columns": "Each row of the csv is one edge, parent to child, and the tree is built from all of them. For a genealogy, the parent is the ancestor and the child the descendant.",
+  "tree_optional": "Optionally the name shown on each node (the child's value when not set), text shown when hovering over a node, and a column whose categories color the nodes (e.g. generation, department, type)."
  }
 }

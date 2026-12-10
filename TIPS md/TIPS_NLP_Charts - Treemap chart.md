@@ -4,7 +4,7 @@ title: "Treemaps"
 
 # The Treemap chart
 
-The Treemap chart is very similar to the Sunburst pie chart: it shows the same nested categories as boxes instead of rings. On the Categorical tab of the Data visualization GUI, select ‘Treemap’ in ‘Visualize categorical data’. Choose a ‘Search field’ (for instance Document) and type its ‘Search values’ (for instance parts of the filenames), press +, and repeat for at least one more field. ‘Filtering options’ can drop rare items. Each box’s size is the number of rows in that combination; the treemap writes an html chart and a csv of the counts (sunburst_treemap_intermediate.csv). The following Treemap example splits the Harry Potter corpus by book and by sentiment label.
+The Treemap chart is very similar to the Sunburst pie chart: it shows the same nested categories as boxes instead of rings. In the Data visualization GUI, choose ‘Categorical’ as the Kind of chart and ‘Treemap’ as the Chart. Choose a ‘Field’ (for instance Document) and type its ‘values’ (for instance parts of the filenames), press Add, and repeat for at least one more field. ‘Filtering’ can drop rare items. Each box’s size is the number of rows in that combination; the treemap writes an html chart and a csv of the counts (sunburst_treemap_intermediate.csv). The following Treemap example splits the Harry Potter corpus by book and by sentiment label.
 
 ![](media/TIPS_NLP_Charts_Treemap_chart/0001-05.png)
 

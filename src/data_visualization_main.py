@@ -751,19 +751,21 @@ csv_field_visualization_var_SV = ""
 # ── Shared widgets on window (GUIs available + csv file display) ──────────────
 
 
+OTHER_TOOLS = {  # the Geographic tab's buttons and the Wordclouds tab, which only opened these GUIs, are here
+    "Data manipulation": "data_manipulation_main.py",
+    "Texts to maps": "GIS_main.py",
+    "Google Earth Pro": "GIS_Google_Earth_main.py",
+    "Proportional circle map": "GIS_main.py",
+    "Symbolic (non-geocodable) space": "GIS_symbolic_main.py",
+    "HTML annotator": "html_annotator_main.py",
+    "Wordclouds": "wordclouds_main.py",
+}
+
+
 def open_GUI(*args):
-    if "manipulation" in extra_GUIs_menu_var.get():
-        run_script_util.run_script("data_manipulation_main.py")
-    elif "Texts to maps" in extra_GUIs_menu_var.get():
-        run_script_util.run_script("GIS_main.py")
-    elif "Google Earth" in extra_GUIs_menu_var.get():
-        run_script_util.run_script("GIS_Google_Earth_main.py")
-    elif "Proportional" in extra_GUIs_menu_var.get():
-        run_script_util.run_script("GIS_main.py")
-    elif "HTML" in extra_GUIs_menu_var.get():
-        run_script_util.run_script("html_annotator_main.py")
-    elif "Wordclouds" in extra_GUIs_menu_var.get():
-        run_script_util.run_script("wordclouds_main.py")
+    script = OTHER_TOOLS.get(extra_GUIs_menu_var.get())
+    if script:
+        run_script_util.run_script(script)
 
 
 extra_GUIs_menu_var.trace_add("write", open_GUI)
@@ -772,21 +774,13 @@ extra_GUIs_var.set(0)
 extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
     y_multiplier_integer,
-    [
-        "Data manipulation",
-        "Texts to maps (Open GUI)",
-        "Google Earth Pro (Open GUI)",
-        "Proportional circle map (Open GUI)",
-        "HTML annotator (Open GUI)",
-        "Wordclouds (Open GUI)",
-    ],
+    list(OTHER_TOOLS),
     extra_GUIs_menu_var,
     extra_GUIs_var,
-    text_info="Select other related types of analysis you wish to perform\nThe selected GUI will open without having to press RUN",
+    text_info=GUI_IO_util.help_text("data_visualization", "other_tools"),
 )
 
 
-# CSV file display row
 def get_input_csv_file(window_ref, title, fileType):
     if input_csv_file_var.get() != "":
         initialFolder = os.path.dirname(os.path.abspath(input_csv_file_var.get()))
@@ -807,40 +801,59 @@ def get_input_csv_file(window_ref, title, fileType):
     return filePath
 
 
-input_csv_file_button = tk.Button(
-    window,
-    width=GUI_IO_util.select_file_directory_button_width,
-    text="Select INPUT CSV file",
-    command=lambda: get_input_csv_file(window, "Select INPUT csv file", [("csv files", "*.csv")]),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, input_csv_file_button, True
-)
+P = GUI_IO_util.tool_parent(window)
 
-open_input_csv_file_button = theme.open_button(
-    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, input_csv_file_var.get())
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
-    y_multiplier_integer,
-    open_input_csv_file_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Open INPUT csv file",
-)
 
-input_csv_file_entry = theme.file_field(GUI_IO_util.tool_parent(window), input_csv_file_var)
+def place_row(row, key, x=GUI_IO_util.labels_x_indented_coordinate):
+    global y_multiplier_integer
+    y_multiplier_integer = GUI_IO_util.placeWidget(
+        window, x, y_multiplier_integer, row, row_help=GUI_IO_util.help_text("data_visualization", key)
+    )
+    return row
+
+
+def pack(widget, gap=16):
+    widget.pack(side="left", padx=(0, gap))
+    return widget
+
+
+def labelled(row, text, widget, gap=24):
+    pack(theme.label(row, text), 10)
+    return pack(widget, gap)
+
+
+column_menus = []  # every menu of the csv file's columns, refilled when another file is chosen
+
+
+def column_menu(row, variable, optional=False):
+    """A menu of the csv file's columns; an optional one starts with None, which leaves the variable empty."""
+
+    def pick(value):
+        if value == "None":
+            variable.set("")
+
+    menu = theme.menu_button(row, [], variable, command=pick, placeholder="None" if optional else "Choose")
+    setattr(menu, "optional", optional)  # noqa: B010
+    column_menus.append(menu)
+    return menu
+
+
+def note(row):
+    return pack(theme.label(row, "", muted=True), 0)
+
+
+input_row = theme.row_frame(P)
+input_csv_file_button = pack(
+    theme.button(
+        input_row,
+        "Select INPUT csv file",
+        lambda: get_input_csv_file(window, "Select INPUT csv file", [("csv files", "*.csv")]),
+    ),
+    10,
+)
+input_csv_file_entry = pack(theme.file_field(input_row, input_csv_file_var), 0)
 input_csv_file_entry.config(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, input_csv_file_entry
-)
-
-# ── Read initial csv headers ──────────────────────────────────────────────────
+place_row(input_row, "input_csv", GUI_IO_util.labels_x_coordinate)
 
 
 def get_csv_file_menu_values():
@@ -853,524 +866,281 @@ def get_csv_file_menu_values():
             data, headers = IO_csv_util.get_csv_data(GUI_util.inputFilename.get(), True)
             menu_values = headers
     else:
-        nColumns = 0
         menu_values = " "
-    if nColumns == -1:
-        pass
     return menu_values
 
 
 get_csv_file_menu_values()
 
-if GUI_util.inputFilename.get() != "" and GUI_util.inputFilename.get()[-4:] == ".csv":
-    file_menu_values = [inputFilename.get()]
-else:
-    file_menu_values = " "
-
-tab_help_x = GUI_IO_util.close_button_x_coordinate - GUI_IO_util.labels_x_coordinate
-
-
-def tab_help(parent, y, message):
-    btn = GUI_IO_util.help_mark(parent, "NLP Suite Help", message)
-    btn.place(x=tab_help_x, y=y)
+# the kind of chart, in place of seven tabs whose rows were placed by pixel (batch 5 review, question 1): only the
+# chosen kind's rows show, and within it only the chosen chart's. The Wordclouds tab only opened the Wordclouds
+# GUI and the Geographic tab's three buttons opened the map GUIs: they are in "Open another tool".
+KINDS = ("Numeric", "Categorical", "Relational", "Temporal", "Geographic", "Hierarchical tree")
+TAB_KINDS = ("Relational", "Categorical", "Temporal", "Numeric", "Geographic", None, "Hierarchical tree")  # old tabs
+kind_var = tk.StringVar(value="Numeric")
+kind_row = theme.row_frame(P)
+labelled(kind_row, "Kind of chart", theme.menu_button(kind_row, list(KINDS), kind_var), 0)
+place_row(kind_row, "kind", GUI_IO_util.labels_x_coordinate)
 
 
-# ── Notebook ──────────────────────────────────────────────────────────────────
+def kind_is(kind, chart_var=None, *charts):
+    """A row's condition: this kind chosen and, when charts are given, one of them (or All) in chart_var."""
 
-# Style the notebook tabs: the heading font (GUI_IO_util.heading_font), extra padding
-nb_style = ttk.Style()
-nb_style.theme_use("clam")
-nb_style.configure("Viz.TNotebook.Tab", font=GUI_IO_util.heading_font(), padding=[12, 4])
-nb_style.map(
-    "Viz.TNotebook.Tab",
-    background=[("selected", "#d0e0f0"), ("!selected", "#e8e8e8")],
-    foreground=[("selected", "black"), ("!selected", "#555555")],
+    def shown():
+        if kind_var.get() != kind:
+            return False
+        return not charts or (chart_var is not None and chart_var.get() in ("*", *charts))
+
+    return shown
+
+
+def show(condition, chart_var, *rows):
+    GUI_IO_util.show_when(condition, [kind_var] + ([chart_var] if chart_var is not None else []), *rows)
+
+
+# ---- Numeric
+visualizations_menu_var.set("Excel/Plotly charts")
+num_row = theme.row_frame(P)
+visualizations_menu = labelled(
+    num_row,
+    "Chart",
+    theme.menu_button(
+        num_row,
+        ["Boxplots", "Bubble chart", "Correlation heatmap", "Excel/Plotly charts", "Histogram", "Violin plot"],
+        visualizations_menu_var,
+    ),
+    0,
 )
+place_row(num_row, "num_chart")
 
-notebook = ttk.Notebook(window, style="Viz.TNotebook")
+num_y_row = theme.row_frame(P)
+csv_field_visualization_menu = labelled(num_y_row, "Y-axis", column_menu(num_y_row, csv_field_visualization_var), 0)
+place_row(num_y_row, "num_y")
 
-# The notebook used to be .place'd at a hard-coded y (90 + 40*row) matching the old absolute layout.
-# Under the grid layout the top rows no longer sit at that y, so the notebook landed on top of them.
-# The tabs hold .place'd children, which do NOT drive the frame's size, so give each tab an explicit
-# size; the notebook then has a size and can be handed to placeWidget, which grids it as its own row
-# below the top widgets on both platforms (and still .place's it correctly if this GUI is ever opted
-# out of grid).
-nb_width = GUI_IO_util.get_GUI_width(3) - GUI_IO_util.labels_x_coordinate - 20
-nb_height = 280
-tab_relational = ttk.Frame(notebook, width=nb_width, height=nb_height)
-tab_categorical = ttk.Frame(notebook, width=nb_width, height=nb_height)
-tab_temporal = ttk.Frame(notebook, width=nb_width, height=nb_height)
-tab_numeric = ttk.Frame(notebook, width=nb_width, height=nb_height)
-tab_geographic = ttk.Frame(notebook, width=nb_width, height=nb_height)
-tab_wordclouds = ttk.Frame(notebook, width=nb_width, height=nb_height)
-tab_tree = ttk.Frame(notebook, width=nb_width, height=nb_height)
-
-notebook.add(tab_relational, text=" Relational ")
-notebook.add(tab_categorical, text=" Categorical ")
-notebook.add(tab_temporal, text=" Temporal ")
-notebook.add(tab_numeric, text=" Numeric ")
-notebook.add(tab_geographic, text=" Geographic ")
-notebook.add(tab_wordclouds, text=" Wordclouds ")
-notebook.add(tab_tree, text=" Hierarchical tree ")
-
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, notebook, False, True
+extra_Y_axes = []  # Excel/Plotly's other Y-axes; run() puts the Y-axis first (csv_file_field_Y_axis_list)
+excel_row = theme.row_frame(P)
+X_axis_menu = labelled(excel_row, "X-axis", column_menu(excel_row, X_axis_var))
+extra_Y_axis_menu = labelled(
+    excel_row, "More Y-axes", theme.tick_menu(excel_row, [], extra_Y_axes, defaults=[], empty="None"), 0
 )
-# Advance past the notebook so widgets below it don't land on its (tall) row.
-y_multiplier_integer = y_multiplier_integer + 7
+place_row(excel_row, "num_excel")
 
-# ── Tab 1: Relational ────────────────────────────────────────────────────────
-
-r_y = 0  # each tab starts at y=0
-
-tab_help(
-    tab_relational,
-    10,
-    "Select a visualization type from the dropdown menu: * (all), Gephi network graph, Network graph (vis.js), or Sankey flowchart.\n\n"
-    "Select * to run all available options.",
+box_row = theme.row_frame(P)
+points_var.set("outliers")  # what an empty value meant (charts_util.boxplot)
+points_menu = labelled(box_row, "Data points", theme.menu_button(box_row, ["all", "None", "outliers"], points_var))
+split_data_byCategory_checkbox = pack(theme.checkbox(box_row, "Split by category", split_data_byCategory_var), 10)
+csv_field_boxplot_menu = pack(column_menu(box_row, csv_field_boxplot_var), 24)
+csv_field_boxplot_color_menu = labelled(
+    box_row, "Color field", column_menu(box_row, csv_field_boxplot_color_var, True), 0
 )
+place_row(box_row, "num_box")
 
-relations_lb = tk.Label(tab_relational, text="Visualize relations")
-relations_lb.place(x=10, y=10)
 
-relations_menu_var.set("Gephi")
-relations_menu = tk.OptionMenu(tab_relational, relations_menu_var, "*", "Gephi", "Network graph (vis.js)", "Sankey")
-relations_menu.place(x=160, y=7)
+def activate_split_options(*args):
+    state = "normal" if split_data_byCategory_var.get() else "disabled"
+    if not split_data_byCategory_var.get():
+        csv_field_boxplot_var.set("")
+        csv_field_boxplot_color_var.set("")
+    csv_field_boxplot_menu.configure(state=state)
+    csv_field_boxplot_color_menu.configure(state=state)
 
-tab_help(
-    tab_relational,
-    45,
-    "Select a csv file field from the dropdown menu, then press the + button to add it.\n\n"
-    "For Gephi/vis.js: select 3 fields in the order node, edge, node (e.g., Subject, Verb, Object).\n\n"
-    "For Sankey: select 2 or 3 fields.\n\n"
-    "Press Reset to clear your selections. The selected fields are shown in the entry area.\n\n"
-    "vis.js supports the display of images for nodes. If the CSV has an Image or Photo column with URLs, nodes render as circular portraits instead of colored dots.",
+
+split_data_byCategory_var.trace_add("write", activate_split_options)
+activate_split_options()
+
+
+def pick_color(style_var, start):
+    """The RGB palette, for one of the colors kept as "r, g, b" text (run() reads them as they were)."""
+    try:
+        from tkcolorpicker import askcolor
+    except ImportError as e:
+        mb.showwarning("Warning", f"The color palette is not available: {e}")
+        return
+    style = ttk.Style(window)
+    style.theme_use("clam")
+    rgb = askcolor(start, window)[0]
+    if rgb is not None:
+        style_var.set(", ".join(str(c) for c in rgb))
+
+
+def color_button(row, text, style_var, start):
+    pack(theme.button(row, text, lambda: pick_color(style_var, start)), 8)
+    swatch = pack(theme.label(row, "", muted=True), 24)
+    swatch.configure(textvariable=style_var)
+    return swatch
+
+
+color_1_style_var.set("135, 207, 236")
+color_2_style_var.set("0, 0, 255")
+bubble_row = theme.row_frame(P)
+X_axis_bubble_menu = labelled(bubble_row, "X-axis", column_menu(bubble_row, X_axis_bubble_var))
+color_button(bubble_row, "Color…", color_1_style_var, (135, 207, 236))
+place_row(bubble_row, "num_bubble")
+
+histogram_nbins_var.set("0")
+hist_row = theme.row_frame(P)
+histogram_nbins_entry = labelled(hist_row, "Bins", theme.stepper(hist_row, histogram_nbins_var, low=0))
+histogram_category_menu = labelled(hist_row, "Group by", column_menu(hist_row, histogram_category_var, True))
+histogram_marginal_var.set("")
+histogram_marginal_menu = labelled(
+    hist_row,
+    "Marginal",
+    theme.menu_button(
+        hist_row,
+        ["None", "rug", "box", "violin"],
+        histogram_marginal_var,
+        command=lambda v: histogram_marginal_var.set("") if v == "None" else None,
+        placeholder="None",
+    ),
+    0,
 )
+place_row(hist_row, "num_histogram")
 
-csv_field_lb = tk.Label(tab_relational, text="csv file field")
-csv_field_lb.place(x=10, y=45)
-
-csv_field_relational_menu = tk.OptionMenu(tab_relational, csv_field_relational_var, *menu_values)
-csv_field_relational_menu.place(x=120, y=42)
-
-selected_csv_fields_area = tk.Entry(tab_relational, width=30, state="disabled", textvariable=selected_csv_file_fields)
-selected_csv_fields_area.place(x=350, y=45)
-
-
-def display_selected_csv_fields():
-    if csv_field_relational_var.get() != "" and csv_field_relational_var.get() not in csv_file_relational_field_list:
-        csv_file_relational_field_list.append(csv_field_relational_var.get())
-        new_string = ", ".join(csv_file_relational_field_list)
-        selected_csv_file_fields.set(new_string.lstrip())
-    else:
-        mb.showwarning(
-            title="Warning",
-            message='The option "'
-            + csv_field_relational_var.get()
-            + '" has already been selected. Selection ignored.\n\nYou can see your current selections by clicking the Show button.',
-        )
-        csv_field_relational_menu.configure(state="normal")
-    selected_csv_file_fields_var.set(str(csv_file_relational_field_list))
-    activate_csv_fields_relational_selection(True)
-
-
-def reset_relational():
-    csv_file_relational_field_list.clear()
-    csv_field_relational_var.set("")
-    selected_csv_file_fields.set("")
-    dynamic_network_field_var.set("")
-    selected_csv_file_fields_var.set("")
-
-
-add_button_relational = tk.Button(
-    tab_relational, text="+", width=2, height=1, command=lambda: display_selected_csv_fields()
+violin_points_var.set("all")
+violin_row = theme.row_frame(P)
+violin_points_menu = labelled(
+    violin_row, "Data points", theme.menu_button(violin_row, ["all", "None", "outliers"], violin_points_var)
 )
-add_button_relational.place(x=580, y=42)
+violin_category_menu = labelled(violin_row, "Group by", column_menu(violin_row, violin_category_var, True), 0)
+place_row(violin_row, "num_violin")
 
-reset_button_relational = tk.Button(
-    tab_relational, text="Reset", width=4, height=1, state="disabled", command=lambda: reset_relational()
+show(kind_is("Numeric"), None, num_row)
+show(
+    lambda: kind_var.get() == "Numeric" and visualizations_menu_var.get() != "Correlation heatmap",
+    visualizations_menu_var,
+    num_y_row,
 )
-reset_button_relational.place(x=620, y=42)
+show(kind_is("Numeric", visualizations_menu_var, "Excel/Plotly charts"), visualizations_menu_var, excel_row)
+show(kind_is("Numeric", visualizations_menu_var, "Boxplots"), visualizations_menu_var, box_row)
+show(kind_is("Numeric", visualizations_menu_var, "Bubble chart"), visualizations_menu_var, bubble_row)
+show(kind_is("Numeric", visualizations_menu_var, "Histogram"), visualizations_menu_var, hist_row)
+show(kind_is("Numeric", visualizations_menu_var, "Violin plot"), visualizations_menu_var, violin_row)
 
-
-# Gephi/vis.js row
-tab_help(
-    tab_relational,
-    80,
-    "Optionally select a date field to create a DYNAMIC (time-varying) network graph.\n\n"
-    "If no date field is selected, a static network graph will be produced.",
-)
-
-Gephi_lb = tk.Label(tab_relational, text="Gephi/vis.js", font=GUI_IO_util.heading_font())
-Gephi_lb.place(x=10, y=80)
-
-csv_field_dynamic_network_lb = tk.Label(tab_relational, text="csv file field for dynamic graph")
-csv_field_dynamic_network_lb.place(x=140, y=83)
-
-dynamic_network_field_menu = tk.OptionMenu(tab_relational, dynamic_network_field_var, *menu_values)
-dynamic_network_field_menu.configure(state="disabled")
-dynamic_network_field_menu.place(x=360, y=80)
-
-# Sankey row
-tab_help(
-    tab_relational,
-    115,
-    "Adjust the maximum number of items displayed for each variable in the Sankey chart.\n\n"
-    "Variable 1, 2, and 3 correspond to the csv fields selected above in order.",
-)
-
-Sankey_lb = tk.Label(tab_relational, text="Sankey", font=GUI_IO_util.heading_font())
-Sankey_lb.place(x=10, y=115)
-
-Sankey_limit1_lb = tk.Label(tab_relational, text="Variable 1 max")
-Sankey_limit1_lb.place(x=140, y=118)
-
-Sankey_limit1_var = tk.IntVar()
-Sankey_limit1_var.set(5)
-Sankey_limit1_menu = tk.OptionMenu(tab_relational, Sankey_limit1_var, 5, 10)
-Sankey_limit1_menu.place(x=260, y=115)
-
-Sankey_limit2_lb = tk.Label(tab_relational, text="Variable 2 max")
-Sankey_limit2_lb.place(x=340, y=118)
-
-Sankey_limit2_var = tk.IntVar()
-Sankey_limit2_var.set(10)
-Sankey_limit2_menu = tk.OptionMenu(tab_relational, Sankey_limit2_var, 5, 10, 20)
-Sankey_limit2_menu.place(x=460, y=115)
-
-Sankey_limit3_lb = tk.Label(tab_relational, text="Variable 3 max")
-Sankey_limit3_lb.place(x=540, y=118)
-
-Sankey_limit3_var = tk.IntVar()
-Sankey_limit3_var.set(20)
-Sankey_limit3_menu = tk.OptionMenu(tab_relational, Sankey_limit3_var, 5, 10, 20, 30)
-Sankey_limit3_menu.place(x=660, y=115)
-
-
-def activate_csv_fields_relational_selection(comingFromPlus=False):
-    if csv_field_relational_var.get() != "":
-        if comingFromPlus:
-            csv_field_relational_menu.config(state="normal")
-        else:
-            csv_field_relational_menu.config(state="disabled")
-        add_button_relational.config(state="normal")
-        reset_button_relational.config(state="normal")
-        if len(csv_file_relational_field_list) == 3:
-            csv_field_relational_menu.configure(state="disabled")
-            dynamic_network_field_menu.config(state="normal")
-            if dynamic_network_field_var.get() == "":
-                mb.showwarning(
-                    title="Warning",
-                    message='You have selected the maximum number of fields (3) to visualize relations.\n\nPress the "Show" button to display your selection. Press the "Reset" button to clear your selection and start again.',
-                )
-    else:
-        csv_field_relational_menu.config(state="normal")
-        dynamic_network_field_menu.config(state="normal")
-        reset_button_relational.config(state="disabled")
-
-
-csv_field_relational_var.trace_add("write", callback=lambda x, y, z: activate_csv_fields_relational_selection())
-dynamic_network_field_var.trace_add("write", callback=lambda x, y, z: activate_csv_fields_relational_selection())
-
-
-# ── Tab 2: Categorical ───────────────────────────────────────────────────────
-
-tab_help(
-    tab_categorical,
-    10,
-    "Select a chart type from the dropdown menu: * (all), Colormap/heatmap, Comparative bar charts, Grouped bar, Stacked bar, Sunburst, Treemap, or Waffle chart.\n\n"
-    "STACKED BAR / GROUPED BAR / SUNBURST / TREEMAP / WAFFLE CHART: just select the chart type and press RUN; no extra options are needed.\n\n"
-    "COLORMAP/HEATMAP: configure Max rows, colors, and normalization on the Colormap row below.\n\n"
-    "COMPARATIVE BAR CHARTS: select csv files to compare on the Comparative row below.\n\n"
-    "Select * to run all available options.",
-)
-
-categorical_lb = tk.Label(tab_categorical, text="Visualize categorical data")
-categorical_lb.place(x=10, y=10)
-
+# ---- Categorical
 categorical_menu_var.set("Sunburst")
-categorical_menu = tk.OptionMenu(
-    tab_categorical,
-    categorical_menu_var,
-    "*",
-    "Colormap/heatmap",
-    "Comparative bar charts",
-    "Grouped bar",
-    "Stacked bar",
-    "Sunburst",
-    "Treemap",
-    "Waffle chart",
+cat_row = theme.row_frame(P)
+categorical_menu = labelled(
+    cat_row,
+    "Chart",
+    theme.menu_button(
+        cat_row,
+        [
+            "*",
+            "Colormap/heatmap",
+            "Comparative bar charts",
+            "Grouped bar",
+            "Stacked bar",
+            "Sunburst",
+            "Treemap",
+            "Waffle chart",
+        ],
+        categorical_menu_var,
+    ),
+    0,
 )
-categorical_menu.place(x=200, y=7)
+place_row(cat_row, "cat_chart")
 
-tab_help(
-    tab_categorical,
-    45,
-    "Select a csv file field from the dropdown, optionally enter search values (comma-separated), "
-    "then press the + button to add the combination.\n\n"
-    "Repeat for at least one more field. You need at least 2 field/value combinations.\n\n"
-    "Use Reset to clear and Show to display your current selections.",
-)
 
-csv_field_categorical_lb = tk.Label(tab_categorical, text="Search field")
-csv_field_categorical_lb.place(x=10, y=45)
+def categorical_levels():
+    """The levels added, for the line beside the buttons: "Document (1,2,3) → Sentiment label"."""
+    shown = []
+    for (entry,) in csv_file_categorical_field_list:
+        field, _, values = entry.partition("|")
+        shown.append(f"{field} ({values})" if values else field)
+    return " → ".join(shown)
 
-csv_field_categorical_menu = tk.OptionMenu(tab_categorical, csv_field_categorical_var, *menu_values)
-csv_field_categorical_menu.place(x=120, y=42)
 
-case_sensitive_var.set(1)
-case_sensitive_checkbox = tk.Checkbutton(tab_categorical, variable=case_sensitive_var, onvalue=1, offvalue=0)
-case_sensitive_checkbox.place(x=340, y=45)
-
-search_values_categorical_label_lb = tk.Label(tab_categorical, text="Search values")
-search_values_categorical_label_lb.place(x=370, y=48)
-
-search_values_categorical_var.set("")
-search_values_categorical = tk.Entry(
-    tab_categorical, state="disabled", textvariable=search_values_categorical_var, width=20
-)
-search_values_categorical.place(x=460, y=48)
+categorical_levels_var = tk.StringVar()
 
 
 def add_combination_csvField_searchValues():
     global csv_file_categorical_field_string
-    if (not search_values_categorical_var.get() == "") and (
-        search_values_categorical_var.get() in csv_file_categorical_field_string
-    ):
-        result = mb.askyesno(
-            "Warning",
-            'You have already entered the search value(s) "'
-            + search_values_categorical_var.get()
-            + '"\n\nAre you sure you want to use the same search values?',
-        )
-        if not result:
-            return
+    if csv_field_categorical_var.get() == "":
+        return
     csv_file_categorical_field_string = csv_field_categorical_var.get() + "|" + search_values_categorical_var.get()
     csv_file_categorical_field_list.append([csv_file_categorical_field_string])
     search_values_categorical_var.set("")
-    csv_field_categorical_menu.focus_set()
-    activate_all_options()
-
-
-add_button_categorical = tk.Button(
-    tab_categorical, text="+", width=2, height=1, command=lambda: add_combination_csvField_searchValues()
-)
-add_button_categorical.place(x=640, y=42)
+    categorical_levels_var.set(categorical_levels())
 
 
 def reset_categorical():
     csv_file_categorical_field_list.clear()
-    csv_field_categorical_var.set("")
     search_values_categorical_var.set("")
-    csv_field_categorical_menu.config(state="normal")
-    if csv_field_categorical_var.get() == "" and "Document" in menu_values:
-        csv_field_categorical_var.set("Document")
+    categorical_levels_var.set("")
 
 
-reset_button_categorical = tk.Button(
-    tab_categorical, text="Reset", width=4, height=1, command=lambda: reset_categorical()
+case_sensitive_var.set(1)
+search_row = theme.row_frame(P)
+csv_field_categorical_menu = labelled(search_row, "Field", column_menu(search_row, csv_field_categorical_var), 10)
+search_values_categorical = labelled(
+    search_row, "values", tk.Entry(search_row, textvariable=search_values_categorical_var, width=18), 10
 )
-reset_button_categorical.place(x=680, y=42)
-
-
-def show_categorical_list():
-    if len(csv_file_categorical_field_list) == 0:
-        mb.showwarning(
-            title="Warning", message="There are no currently selected combinations of csv file field and search words."
-        )
-    else:
-        mb.showwarning(
-            title="Warning",
-            message="The currently selected combination of csv file field and search word are:\n\n"
-            + str(csv_file_categorical_field_list)
-            + "\n\nPlease, press the Reset button (or ESCape) to start fresh.",
-        )
-
-
-show_button_categorical = tk.Button(
-    tab_categorical, text="Show", width=4, height=1, command=lambda: show_categorical_list()
-)
-show_button_categorical.place(x=730, y=42)
-
-# Filtering row
-tab_help(
-    tab_categorical,
-    80,
-    "Select a filtering option for Sunburst/Treemap charts.\n\n"
-    "No filtering: display all data.\n"
-    "Fixed parameter: filter items below a fixed frequency threshold.\n"
-    "Propagating parameter: filter using a rate and base that propagate through hierarchy levels.",
-)
-
-filter_lb = tk.Label(tab_categorical, text="Filtering options")
-filter_lb.place(x=10, y=80)
+case_sensitive_checkbox = pack(theme.checkbox(search_row, "Case sensitive", case_sensitive_var), 16)
+add_button_categorical = pack(theme.button(search_row, "Add", add_combination_csvField_searchValues), 8)
+reset_button_categorical = pack(theme.button(search_row, "Reset", reset_categorical), 16)
+pack(theme.label(search_row, "", muted=True), 0).configure(textvariable=categorical_levels_var)
+place_row(search_row, "cat_levels")
 
 filter_options_var.set("No filtering")
-filter_options_menu = tk.OptionMenu(
-    tab_categorical, filter_options_var, "No filtering", "Fixed parameter", "Propagating parameter"
-)
-filter_options_menu.place(x=140, y=77)
-
-fixed_param_lb = tk.Label(tab_categorical, text="Fixed")
-fixed_param_lb.place(x=320, y=80)
-
 fixed_param_var.set(15)
-fixed_param = tk.Entry(tab_categorical, state="disabled", textvariable=fixed_param_var, width=3)
-fixed_param.place(x=365, y=80)
-
-rate_param_lb = tk.Label(tab_categorical, text="Rate")
-rate_param_lb.place(x=400, y=80)
-
 rate_param_var.set(3)
-rate_param = tk.Entry(tab_categorical, state="disabled", textvariable=rate_param_var, width=3)
-rate_param.place(x=440, y=80)
-
-base_param_lb = tk.Label(tab_categorical, text="Base")
-base_param_lb.place(x=475, y=80)
-
 base_param_var.set(15)
-base_param = tk.Entry(tab_categorical, state="disabled", textvariable=base_param_var, width=3)
-base_param.place(x=515, y=80)
+filter_row = theme.row_frame(P)
+filter_options_menu = labelled(
+    filter_row,
+    "Filtering",
+    theme.menu_button(filter_row, ["No filtering", "Fixed parameter", "Propagating parameter"], filter_options_var),
+)
+fixed_param = labelled(filter_row, "Fixed", tk.Entry(filter_row, textvariable=fixed_param_var, width=4), 16)
+rate_param = labelled(filter_row, "Rate", tk.Entry(filter_row, textvariable=rate_param_var, width=4), 16)
+base_param = labelled(filter_row, "Base", tk.Entry(filter_row, textvariable=base_param_var, width=4), 0)
+place_row(filter_row, "cat_filter")
 
 
 def activate_filtering_options(*args):
-    fixed_param.configure(state="disabled")
-    rate_param.configure(state="disabled")
-    base_param.configure(state="disabled")
-    if "Fixed" in filter_options_var.get():
-        fixed_param.configure(state="normal")
-    if "Propagating" in filter_options_var.get():
-        rate_param.configure(state="normal")
-        base_param.configure(state="normal")
+    fixed_param.configure(state="normal" if "Fixed" in filter_options_var.get() else "disabled")
+    for entry in (rate_param, base_param):
+        entry.configure(state="normal" if "Propagating" in filter_options_var.get() else "disabled")
 
 
 filter_options_var.trace_add("write", activate_filtering_options)
-
-# Colormap row
-tab_help(
-    tab_categorical,
-    115,
-    "Colormap/heatmap options (only active when Colormap/heatmap is selected).\n\n"
-    "Max rows: maximum number of rows to display.\n"
-    "Color: click the checkbox to pick a custom color for the start/end of the color gradient.\n"
-    "Normalize: apply a data transformation (Min-Max, Z-score, etc.) before plotting.",
-)
-
-colormap_lb = tk.Label(tab_categorical, text="Colormap/heatmap", font=GUI_IO_util.heading_font())
-colormap_lb.place(x=10, y=115)
-
-max_rows_lb = tk.Label(tab_categorical, text="Max rows")
-max_rows_lb.place(x=200, y=118)
+activate_filtering_options()
 
 max_rows_var.set(20)
-max_rows = tk.Entry(tab_categorical, state="disabled", textvariable=max_rows_var, width=3)
-max_rows.place(x=265, y=118)
-
-color_1_var.set(0)
-color_1_style_var_list.append("")
-color_1_var_list.append(0)
-color_1_checkbox = tk.Checkbutton(tab_categorical, text="Color ", variable=color_1_var, onvalue=1, offvalue=0)
-color_1_checkbox.place(x=300, y=115)
-
-color_1_style_var.set("135, 207, 236")
-color_1_entry = tk.Entry(tab_categorical, width=10, textvariable=color_1_style_var)
-color_1_entry.configure(state="disabled")
-color_1_entry.place(x=370, y=118)
-
-
-def activate_color_1_palette(*args):
-    try:
-        from tkcolorpicker import askcolor
-
-        if color_1_var.get() == 1:
-            style = ttk.Style(window)
-            style.theme_use("clam")
-            color_1_list = askcolor((135, 207, 236), window)
-            color_1_style = color_1_list[0]
-            color_1_style_var.set(color_1_style)
-    except ImportError:
-        pass
-
-
-color_1_var.trace_add("write", activate_color_1_palette)
-
-color_2_var.set(0)
-color_2_style_var_list.append("")
-color_2_var_list.append(0)
-color_2_checkbox = tk.Checkbutton(tab_categorical, text="Color ", variable=color_2_var, onvalue=1, offvalue=0)
-color_2_checkbox.place(x=470, y=115)
-
-color_2_style_var.set("0, 0, 255")
-color_2_entry = tk.Entry(tab_categorical, width=10, textvariable=color_2_style_var)
-color_2_entry.configure(state="disabled")
-color_2_entry.place(x=540, y=118)
-
-
-def activate_color_2_palette(*args):
-    try:
-        from tkcolorpicker import askcolor
-
-        if color_2_var.get() == 1:
-            style = ttk.Style(window)
-            style.theme_use("clam")
-            color_2_list = askcolor((0, 0, 255), window)
-            color_2_style = color_2_list[0]
-            color_2_style_var.set(color_2_style)
-    except ImportError:
-        pass
-
-
-color_2_var.trace_add("write", activate_color_2_palette)
-
-data_transformation_lb = tk.Label(tab_categorical, text="Normalize")
-data_transformation_lb.place(x=640, y=118)
-
 data_transformation_var.set("No transform")
-data_transformation_menu = tk.OptionMenu(
-    tab_categorical, data_transformation_var, "No transform", "Min-Max", "Z-score", "Square root", "Log", "Ln"
+colormap_row = theme.row_frame(P)
+max_rows = labelled(colormap_row, "Max rows", theme.stepper(colormap_row, max_rows_var, low=1))
+color_button(colormap_row, "Start color…", color_1_style_var, (135, 207, 236))
+color_button(colormap_row, "End color…", color_2_style_var, (0, 0, 255))
+data_transformation_menu = labelled(
+    colormap_row,
+    "Normalize",
+    theme.menu_button(
+        colormap_row, ["No transform", "Min-Max", "Z-score", "Square root", "Log", "Ln"], data_transformation_var
+    ),
+    0,
 )
-data_transformation_menu.place(x=710, y=115)
+place_row(colormap_row, "cat_colormap")
 
-# Comparative bar charts row
-tab_help(
-    tab_categorical,
-    150,
-    "Comparative bar charts compare the same variable across multiple csv files.\n\n"
-    "Use the + button to add csv files (at least 2 required).\n"
-    "Select a Y-axis field from the main Y-axis dropdown above.\n"
-    "Press Reset to clear the file list.",
-)
 
-comparative_bar_lb = tk.Label(tab_categorical, text="Comparative bar charts", font=GUI_IO_util.heading_font())
-comparative_bar_lb.place(x=10, y=150)
+def comparative_files():
+    names = [os.path.basename(f) for f in csv_files_list]
+    return f"{len(names)} files: " + ", ".join(names) if names else "No files"
+
+
+comparative_files_var = tk.StringVar(value="No files")
 
 
 def add_csvFile_comparative(window_ref, title, fileType):
     initialFolder = GUI_util.output_dir_path.get()
     filePath = tk.filedialog.askopenfilename(title=title, initialdir=initialFolder, filetypes=fileType)
-    if len(filePath) > 0:
-        if filePath not in csv_files_list:
-            csv_files_list.append(filePath)
-            process_csv_file_menu_comparative(filePath)
-        else:
-            mb.showwarning(title="Warning", message="The file has already been selected. Selection ignored.")
+    if len(filePath) > 0 and filePath not in csv_files_list:
+        csv_files_list.append(filePath)
+    comparative_files_var.set(comparative_files())
 
 
 def process_csv_file_menu_comparative(InputFile):
-    m = csv_file_menu_comparative["menu"]
-    m.delete(0, "end")
-    for s in csv_files_list:
-        m.add_command(label=s, command=lambda value=s: csv_file_var.set(value))
-
-
-add_file = tk.Button(
-    tab_categorical,
-    text="+",
-    width=2,
-    height=1,
-    command=lambda: add_csvFile_comparative(window, "Select csv file", [("csv files", "*.csv")]),
-)
-add_file.place(x=230, y=150)
+    comparative_files_var.set(comparative_files())
 
 
 def reset_files():
@@ -1378,482 +1148,150 @@ def reset_files():
     csv_file_var.set("")
     if GUI_util.inputFilename.get().endswith(".csv"):
         csv_files_list.append(GUI_util.inputFilename.get())
-        process_csv_file_menu_comparative(GUI_util.inputFilename.get())
+    comparative_files_var.set(comparative_files())
 
 
-reset_file_button = tk.Button(tab_categorical, text="Reset", width=4, height=1, command=lambda: reset_files())
-reset_file_button.place(x=270, y=150)
-
-openInputFile_button_comparative = tk.Button(
-    tab_categorical, width=1, text="", command=lambda: IO_files_util.openFile(window, csv_file_var.get())
+comparative_row = theme.row_frame(P)
+labelled(comparative_row, "Y-axis", column_menu(comparative_row, csv_field_visualization_var))
+add_file = pack(
+    theme.button(
+        comparative_row,
+        "Add csv file…",
+        lambda: add_csvFile_comparative(window, "Select csv file", [("csv files", "*.csv")]),
+    ),
+    8,
 )
-openInputFile_button_comparative.place(x=330, y=150)
+reset_file_button = pack(theme.button(comparative_row, "Reset", reset_files), 16)
+pack(theme.label(comparative_row, "", muted=True), 0).configure(textvariable=comparative_files_var)
+place_row(comparative_row, "cat_comparative")
 
-select_csv_file_lb = tk.Label(tab_categorical, text="Select csv file")
-select_csv_file_lb.place(x=360, y=153)
-
-csv_file_menu_comparative = tk.OptionMenu(tab_categorical, csv_file_var, *file_menu_values)
-csv_file_menu_comparative.place(x=460, y=150)
-
-
-def activate_csv_fields_categorical_selection(comingFromPlus=True):
-    global csv_file_categorical_field_string
-    if csv_field_categorical_var.get() != "":
-        if csv_field_categorical_var.get() in csv_file_categorical_field_list:
-            mb.showwarning(
-                title="Warning",
-                message="The option has already been selected. Selection ignored.\n\nYou can see your current selections by clicking the Show button.",
-            )
-            return
-        else:
-            csv_file_categorical_field_string = (
-                csv_file_categorical_field_string + "|" + csv_field_categorical_var.get()
-            )
-    if csv_field_categorical_var.get() != "":
-        search_values_categorical.configure(state="normal")
-        if comingFromPlus:
-            csv_field_categorical_menu.config(state="normal")
-        else:
-            csv_field_categorical_menu.config(state="disabled")
-        add_button_categorical.config(state="normal")
-        reset_button_categorical.config(state="normal")
-    else:
-        search_values_categorical.configure(state="disabled")
-        csv_field_categorical_menu.config(state="normal")
-    activate_all_options()
-
-
-categorical_menu_var.trace_add("write", callback=lambda x, y, z: activate_csv_fields_categorical_selection())
-
-
-# ── Tab 3: Temporal ───────────────────────────────────────────────────────────
-
-tab_help(
-    tab_temporal,
-    10,
-    "Select a visualization type:\n  Calendar heatmap: days × weeks grid colored by value; reveals seasonal patterns.\n  Time mapper: interactive HTML timeline.\n  Timeline plot: line chart via Excel/Plotly.",
+show(kind_is("Categorical"), None, cat_row)
+show(
+    lambda: kind_var.get() == "Categorical" and "Comparative" not in categorical_menu_var.get(),
+    categorical_menu_var,
+    search_row,
 )
+show(kind_is("Categorical", categorical_menu_var, "Sunburst", "Treemap"), categorical_menu_var, filter_row)
+show(kind_is("Categorical", categorical_menu_var, "Colormap/heatmap"), categorical_menu_var, colormap_row)
+show(kind_is("Categorical", categorical_menu_var, "Comparative bar charts"), categorical_menu_var, comparative_row)
 
-temporal_options_lb = tk.Label(tab_temporal, text="Visualize temporal data")
-temporal_options_lb.place(x=10, y=10)
+# ---- Relational: the fields in order (node, edge, node), each its own menu, in place of a menu and a + that added
+# the picks to a list
+relations_menu_var.set("Gephi")
+rel_field_vars = (tk.StringVar(), tk.StringVar(), tk.StringVar())
+rel_row = theme.row_frame(P)
+relations_menu = labelled(
+    rel_row, "Chart", theme.menu_button(rel_row, ["*", "Gephi", "Network graph (vis.js)", "Sankey"], relations_menu_var)
+)
+gephi_note = note(rel_row)
+place_row(rel_row, "rel_chart")
 
+rel_fields_row = theme.row_frame(P)
+for _i, _var in enumerate(rel_field_vars):
+    labelled(
+        rel_fields_row, f"Field {_i + 1}", column_menu(rel_fields_row, _var, optional=_i == 2), 0 if _i == 2 else 24
+    )
+place_row(rel_fields_row, "rel_fields")
+
+dynamic_row = theme.row_frame(P)
+dynamic_network_field_menu = labelled(
+    dynamic_row, "Date field for a dynamic graph", column_menu(dynamic_row, dynamic_network_field_var, True), 0
+)
+place_row(dynamic_row, "rel_dynamic")
+
+Sankey_limit1_var = tk.IntVar(value=5)
+Sankey_limit2_var = tk.IntVar(value=10)
+Sankey_limit3_var = tk.IntVar(value=20)
+sankey_row = theme.row_frame(P)
+pack(theme.label(sankey_row, "Most items shown:"), 16)
+Sankey_limit1_menu = labelled(sankey_row, "field 1", theme.menu_button(sankey_row, ["5", "10"], Sankey_limit1_var))
+Sankey_limit2_menu = labelled(
+    sankey_row, "field 2", theme.menu_button(sankey_row, ["5", "10", "20"], Sankey_limit2_var)
+)
+Sankey_limit3_menu = labelled(
+    sankey_row, "field 3", theme.menu_button(sankey_row, ["5", "10", "20", "30"], Sankey_limit3_var), 0
+)
+place_row(sankey_row, "rel_sankey")
+
+show(kind_is("Relational"), None, rel_row, rel_fields_row)
+show(kind_is("Relational", relations_menu_var, "Gephi", "Network graph (vis.js)"), relations_menu_var, dynamic_row)
+show(kind_is("Relational", relations_menu_var, "Sankey"), relations_menu_var, sankey_row)
+
+
+def relational_fields():
+    """The fields chosen, in order; a recipe that sets csv_file_relational_field_list itself keeps it."""
+    chosen = [var.get() for var in rel_field_vars if var.get()]
+    return chosen or list(csv_file_relational_field_list)
+
+
+def gephi_missing():
+    try:
+        GephiDir, _, _ = IO_libraries_util.external_software_install(
+            "Gephi_util", "Gephi", "", silent=True, errorFound=False
+        )
+    except Exception:  # noqa: BLE001 (any failure means it cannot be used)
+        return True
+    return not GephiDir
+
+
+def activate_gephi_note(*args):
+    # a note on the row in place of a popup each time anything changed while All was chosen
+    missing = relations_menu_var.get() == "*" and gephi_missing()
+    gephi_note.configure(text="Gephi is not installed: All skips it" if missing else "")
+
+
+relations_menu_var.trace_add("write", activate_gephi_note)
+
+# ---- Temporal
 temporal_menu_var.set("Time mapper")
-temporal_menu = tk.OptionMenu(tab_temporal, temporal_menu_var, "Calendar heatmap", "Time mapper", "Timeline plot")
-temporal_menu.place(x=180, y=7)
-
-# Time mapper row
-tab_help(
-    tab_temporal,
-    45,
-    "TIME MAPPER: creates an interactive HTML timeline.\nSelect the Y-axis field (the variable to display over time).",
+tmp_row = theme.row_frame(P)
+temporal_menu = labelled(
+    tmp_row,
+    "Chart",
+    theme.menu_button(tmp_row, ["Calendar heatmap", "Time mapper", "Timeline plot"], temporal_menu_var),
+    0,
 )
+place_row(tmp_row, "tmp_chart")
 
-temporal_lb = tk.Label(tab_temporal, text="Time mapper", font=GUI_IO_util.heading_font())
-temporal_lb.place(x=10, y=45)
-
-csv_field_time_mapper_lb = tk.Label(tab_temporal, text="Y-axis field")
-csv_field_time_mapper_lb.place(x=140, y=48)
-
-csv_field_temporal_menu = tk.OptionMenu(tab_temporal, csv_field_relational_var, *menu_values)
-csv_field_temporal_menu.place(x=230, y=45)
-
-tab_help(
-    tab_temporal,
-    80,
-    "Select the Date field, date Format, Timeline granularity (Daily/Monthly/Yearly), and optionally check Cumulative.",
+mapper_row = theme.row_frame(P)
+csv_field_temporal_menu = labelled(mapper_row, "Y-axis", column_menu(mapper_row, csv_field_relational_var))
+time_mapper_field_menu = labelled(mapper_row, "Date field", column_menu(mapper_row, time_mapper_field_var, True))
+select_time_menu = labelled(
+    mapper_row, "Timeline", theme.menu_button(mapper_row, ["Daily", "Monthly", "Yearly"], time_var)
 )
-
-date_field_lb = tk.Label(tab_temporal, text="Date field")
-date_field_lb.place(x=10, y=80)
-
-time_mapper_field_menu = tk.OptionMenu(tab_temporal, time_mapper_field_var, *menu_values)
-time_mapper_field_menu.place(x=100, y=77)
-
-date_format_lb = tk.Label(tab_temporal, text="Format")
-date_format_lb.place(x=320, y=80)
-
-date_format_var.set("mm-dd-yyyy")
-date_format_menu = tk.OptionMenu(
-    tab_temporal, date_format_var, "mm-dd-yyyy", "dd-mm-yyyy", "yyyy-mm-dd", "yyyy-dd-mm", "yyyy-mm", "yyyy"
-)
-date_format_menu.place(x=380, y=77)
-
-select_time_lb = tk.Label(tab_temporal, text="Timeline")
-select_time_lb.place(x=520, y=80)
-
-time_var.set("Daily")
-select_time_menu = tk.OptionMenu(tab_temporal, time_var, "Daily", "Monthly", "Yearly")
-select_time_menu.place(x=585, y=77)
-
-cumulative_var.set(0)
-cumulative_checkbox = tk.Checkbutton(tab_temporal, text="Cumulative", variable=cumulative_var, onvalue=1, offvalue=0)
-cumulative_checkbox.place(x=680, y=77)
-
-# Timeline plot row
-tab_help(
-    tab_temporal,
-    115,
-    "TIMELINE PLOT: creates a line chart (Excel or Plotly).\nSelect the Y-axis field and the Date field for the X-axis.\nChart package is controlled by the Charts package option at the bottom of the GUI.",
-)
-
-timeline_plot_lb = tk.Label(tab_temporal, text="Timeline plot", font=GUI_IO_util.heading_font())
-timeline_plot_lb.place(x=10, y=115)
-
-timeline_Y_axis_lb = tk.Label(tab_temporal, text="Y-axis field")
-timeline_Y_axis_lb.place(x=140, y=118)
-
-timeline_Y_axis_menu = tk.OptionMenu(tab_temporal, timeline_Y_axis_var, *menu_values)
-timeline_Y_axis_menu.place(x=230, y=115)
-
-timeline_date_lb = tk.Label(tab_temporal, text="Date field (X-axis)")
-timeline_date_lb.place(x=420, y=118)
+cumulative_checkbox = pack(theme.checkbox(mapper_row, "Cumulative", cumulative_var), 0)
+place_row(mapper_row, "tmp_mapper")
 
 timeline_date_var = tk.StringVar()
-timeline_date_menu = tk.OptionMenu(tab_temporal, timeline_date_var, *menu_values)
-timeline_date_menu.place(x=560, y=115)
+plot_row = theme.row_frame(P)
+timeline_Y_axis_menu = labelled(plot_row, "Y-axis", column_menu(plot_row, timeline_Y_axis_var))
+timeline_date_menu = labelled(plot_row, "Date field (X-axis)", column_menu(plot_row, timeline_date_var), 0)
+place_row(plot_row, "tmp_plot")
 
-# Calendar heatmap row
-tab_help(
-    tab_temporal,
-    150,
-    "CALENDAR HEATMAP: shows daily values or event counts as a colored grid (days x weeks).\n"
-    "Select the Date field. Optionally select a Value field (numeric); if blank, counts events per day.\n"
-    "Date format is shared with the Time mapper row above.",
+calendar_row = theme.row_frame(P)
+calendar_date_menu = labelled(calendar_row, "Date field", column_menu(calendar_row, calendar_date_var))
+calendar_value_menu = labelled(calendar_row, "Value field", column_menu(calendar_row, calendar_value_var, True), 0)
+place_row(calendar_row, "tmp_calendar")
+
+format_row = theme.row_frame(P)
+date_format_menu = labelled(
+    format_row,
+    "Date format",
+    theme.menu_button(
+        format_row, ["mm-dd-yyyy", "dd-mm-yyyy", "yyyy-mm-dd", "yyyy-dd-mm", "yyyy-mm", "yyyy"], date_format_var
+    ),
+    0,
 )
+place_row(format_row, "tmp_format")
 
-calendar_lb = tk.Label(tab_temporal, text="Calendar heatmap", font=GUI_IO_util.heading_font())
-calendar_lb.place(x=10, y=150)
+show(kind_is("Temporal"), None, tmp_row)
+show(kind_is("Temporal", temporal_menu_var, "Time mapper"), temporal_menu_var, mapper_row)
+show(kind_is("Temporal", temporal_menu_var, "Timeline plot"), temporal_menu_var, plot_row)
+show(kind_is("Temporal", temporal_menu_var, "Calendar heatmap"), temporal_menu_var, calendar_row)
+show(kind_is("Temporal", temporal_menu_var, "Time mapper", "Calendar heatmap"), temporal_menu_var, format_row)
 
-calendar_date_lb = tk.Label(tab_temporal, text="Date field")
-calendar_date_lb.place(x=190, y=153)
 
-calendar_date_menu = tk.OptionMenu(tab_temporal, calendar_date_var, *menu_values)
-calendar_date_menu.place(x=265, y=150)
-
-calendar_value_lb = tk.Label(tab_temporal, text="Value field (optional)")
-calendar_value_lb.place(x=450, y=153)
-
-calendar_value_menu = tk.OptionMenu(tab_temporal, calendar_value_var, "", *menu_values)
-calendar_value_menu.place(x=600, y=150)
-
-
-# ── Tab 4: Numeric ────────────────────────────────────────────────────────────
-
-tab_help(
-    tab_numeric,
-    10,
-    "Select a visualization type: Boxplots, Bubble chart, Correlation heatmap, Excel/Plotly charts, Histogram, or Violin plot.\n\n"
-    "CORRELATION HEATMAP uses all numeric columns automatically, so no Y-axis selection is needed.",
-)
-
-visualization_basic_options_lb = tk.Label(tab_numeric, text="Visualization options")
-visualization_basic_options_lb.place(x=10, y=10)
-
-visualizations_menu_var.set("Excel/Plotly charts")
-visualizations_menu = tk.OptionMenu(
-    tab_numeric,
-    visualizations_menu_var,
-    "Boxplots",
-    "Bubble chart",
-    "Correlation heatmap",
-    "Excel/Plotly charts",
-    "Histogram",
-    "Violin plot",
-)
-visualizations_menu.place(x=170, y=7)
-
-tab_help(tab_numeric, 45, "Select the csv file field to use as the Y-axis for charts, boxplots, or bubble charts.")
-
-csv_field_visualization_lb = tk.Label(tab_numeric, text="csv file field for visualization (Y-axis)")
-csv_field_visualization_lb.place(x=10, y=45)
-
-csv_field_visualization_menu = tk.OptionMenu(tab_numeric, csv_field_visualization_var, *menu_values)
-csv_field_visualization_menu.place(x=280, y=42)
-
-
-def check_selected_csv_file_field_Y_axis_list(main_Y_axis):
-    global csv_field_visualization_var_SV
-    if "Excel" not in visualizations_menu_var.get():
-        return
-    if csv_field_visualization_var.get() != "":
-        if csv_field_visualization_var_SV == "":
-            csv_field_visualization_var_SV = csv_field_visualization_var.get()
-        elif main_Y_axis:
-            if csv_field_visualization_var_SV in str(", ".join(csv_file_field_Y_axis_list)):
-                csv_file_field_Y_axis_list.remove(csv_field_visualization_var_SV)
-            csv_field_visualization_var_SV = ""
-    if main_Y_axis:
-        field_value = csv_field_visualization_var.get()
-    else:
-        field_value = Y_axis_var.get()
-    if field_value == "":
-        return
-    if field_value in str(", ".join(csv_file_field_Y_axis_list)):
-        mb.showwarning(
-            title="Warning",
-            message='The option "'
-            + field_value
-            + '" has already been selected. Selection ignored.\n\nYou can see your current selections by using the dropdown menu.',
-        )
-    else:
-        csv_file_field_Y_axis_list.append(field_value)
-
-
-csv_field_visualization_var.trace_add("write", lambda x, y, z: check_selected_csv_file_field_Y_axis_list(True))
-
-# Excel/Plotly row
-tab_help(
-    tab_numeric,
-    80,
-    "EXCEL/PLOTLY CHARTS: Select an X-axis field. Use + to add additional Y-axis fields, Reset to clear, Show to view current selections.",
-)
-
-Excel_Plotly_lb = tk.Label(tab_numeric, text="Excel/Plotly", font=GUI_IO_util.heading_font())
-Excel_Plotly_lb.place(x=10, y=80)
-
-X_axis_lb = tk.Label(tab_numeric, text="X-axis")
-X_axis_lb.place(x=130, y=83)
-
-X_axis_menu = tk.OptionMenu(tab_numeric, X_axis_var, *file_menu_values)
-X_axis_menu.place(x=180, y=80)
-
-Y_axis_lb = tk.Label(tab_numeric, text="Additional Y-axis")
-Y_axis_lb.place(x=380, y=83)
-
-Y_axis_menu = tk.OptionMenu(tab_numeric, Y_axis_var, *file_menu_values)
-Y_axis_menu.place(x=500, y=80)
-
-add_Y_axis = tk.Button(
-    tab_numeric, text="+", width=2, height=1, command=lambda: check_selected_csv_file_field_Y_axis_list(False)
-)
-add_Y_axis.place(x=640, y=80)
-
-
-def reset_csv_field_Y_axis_values():
-    csv_file_field_Y_axis_list.clear()
-    csv_field_visualization_menu.configure(state="normal")
-    csv_field_visualization_var.set("")
-    Y_axis_var.set("")
-
-
-reset_Y_axis_button = tk.Button(
-    tab_numeric, text="Reset", width=4, height=1, state="normal", command=lambda: reset_csv_field_Y_axis_values()
-)
-reset_Y_axis_button.place(x=680, y=80)
-
-
-def show_Y_axis_list():
-    if len(csv_file_field_Y_axis_list) == 0:
-        mb.showwarning(title="Warning", message="There are no currently selected additional Y-axis variables.")
-    else:
-        mb.showwarning(
-            title="Warning",
-            message="The currently selected Y-axis variables are:\n\n"
-            + ", ".join(csv_file_field_Y_axis_list)
-            + "\n\nPlease, press the RESET button (or ESCape) to start fresh.",
-        )
-
-
-show_Y_axis_button = tk.Button(tab_numeric, text="Show", width=4, height=1, command=lambda: show_Y_axis_list())
-show_Y_axis_button.place(x=730, y=80)
-
-# Boxplot row
-tab_help(
-    tab_numeric,
-    115,
-    "BOXPLOT: Select data points to display (all, None, outliers). Optionally split by category and pick a category field and color field.",
-)
-
-boxplot_lb = tk.Label(tab_numeric, text="Boxplot", font=GUI_IO_util.heading_font())
-boxplot_lb.place(x=10, y=115)
-
-points_lb = tk.Label(tab_numeric, text="Data")
-points_lb.place(x=130, y=118)
-
-points_menu = tk.OptionMenu(tab_numeric, points_var, "all", "None", "outliers")
-points_menu.place(x=170, y=115)
-
-split_data_byCategory_checkbox = tk.Checkbutton(
-    tab_numeric,
-    variable=split_data_byCategory_var,
-    text="Split data by category",
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_split_options(),
-)
-split_data_byCategory_checkbox.place(x=290, y=115)
-
-csv_field2_lb = tk.Label(tab_numeric, text="csv file field")
-csv_field2_lb.place(x=460, y=118)
-
-csv_field_boxplot_menu = tk.OptionMenu(tab_numeric, csv_field_boxplot_var, *menu_values)
-csv_field_boxplot_menu.configure(state="disabled")
-csv_field_boxplot_menu.place(x=550, y=115)
-
-csv_field_boxplot_color_lb = tk.Label(tab_numeric, text="Color field")
-csv_field_boxplot_color_lb.place(x=680, y=118)
-
-csv_field_boxplot_color_menu = tk.OptionMenu(tab_numeric, csv_field_boxplot_color_var, *menu_values)
-csv_field_boxplot_color_menu.configure(state="disabled")
-csv_field_boxplot_color_menu.place(x=750, y=115)
-
-
-def activate_split_options(*args):
-    if split_data_byCategory_var.get():
-        csv_field_boxplot_menu.configure(state="normal")
-        csv_field_boxplot_color_menu.configure(state="normal")
-    else:
-        csv_field_boxplot_var.set("")
-        csv_field_boxplot_color_var.set("")
-        csv_field_boxplot_menu.configure(state="disabled")
-        csv_field_boxplot_color_menu.configure(state="disabled")
-
-
-split_data_byCategory_var.trace_add("write", activate_split_options)
-
-# Bubble chart row
-tab_help(
-    tab_numeric,
-    150,
-    "BUBBLE CHART: Select an X-axis field. Optionally enable Color and enter an RGB value (e.g., 135, 207, 236).",
-)
-
-bubble_chart_lb = tk.Label(tab_numeric, text="Bubble chart", font=GUI_IO_util.heading_font())
-bubble_chart_lb.place(x=10, y=150)
-
-X_axis_bubble_lb = tk.Label(tab_numeric, text="X-axis")
-X_axis_bubble_lb.place(x=130, y=153)
-
-X_axis_bubble_menu = tk.OptionMenu(tab_numeric, X_axis_bubble_var, *file_menu_values)
-X_axis_bubble_menu.place(x=180, y=150)
-
-num_color_1_var = tk.IntVar()
-num_color_1_style_var = tk.StringVar()
-num_color_1_checkbox = tk.Checkbutton(tab_numeric, text="Color", variable=num_color_1_var, onvalue=1, offvalue=0)
-num_color_1_checkbox.place(x=380, y=150)
-
-num_color_1_style_var.set("135, 207, 236")
-num_color_1_entry = tk.Entry(tab_numeric, width=10, textvariable=num_color_1_style_var)
-num_color_1_entry.configure(state="disabled")
-num_color_1_entry.place(x=440, y=153)
-
-# Histogram row
-tab_help(
-    tab_numeric,
-    185,
-    "HISTOGRAM: Shows the frequency distribution of a numeric variable.\n"
-    "Optionally select a category field to color bars by group, and a marginal plot (rug, box, or violin).",
-)
-
-histogram_lb = tk.Label(tab_numeric, text="Histogram", font=GUI_IO_util.heading_font())
-histogram_lb.place(x=10, y=185)
-
-histogram_nbins_lb = tk.Label(tab_numeric, text="Bins")
-histogram_nbins_lb.place(x=130, y=188)
-
-histogram_nbins_var.set("0")
-histogram_nbins_entry = tk.Entry(tab_numeric, width=4, textvariable=histogram_nbins_var)
-histogram_nbins_entry.place(x=170, y=188)
-
-histogram_category_lb = tk.Label(tab_numeric, text="Group by")
-histogram_category_lb.place(x=220, y=188)
-
-histogram_category_menu = tk.OptionMenu(tab_numeric, histogram_category_var, *menu_values)
-histogram_category_menu.place(x=290, y=185)
-
-histogram_marginal_lb = tk.Label(tab_numeric, text="Marginal")
-histogram_marginal_lb.place(x=480, y=188)
-
-histogram_marginal_var.set("")
-histogram_marginal_menu = tk.OptionMenu(tab_numeric, histogram_marginal_var, "", "rug", "box", "violin")
-histogram_marginal_menu.place(x=545, y=185)
-
-# Violin plot row
-tab_help(
-    tab_numeric,
-    220,
-    "VIOLIN PLOT: Shows the full distribution shape of a numeric variable.\n"
-    "A box plot is drawn inside the violin. Select data points (all, None, outliers).\n"
-    "Optionally split by a category field.",
-)
-
-violin_lb = tk.Label(tab_numeric, text="Violin plot", font=GUI_IO_util.heading_font())
-violin_lb.place(x=10, y=220)
-
-violin_points_lb = tk.Label(tab_numeric, text="Data")
-violin_points_lb.place(x=130, y=223)
-
-violin_points_var.set("all")
-violin_points_menu = tk.OptionMenu(tab_numeric, violin_points_var, "all", "None", "outliers")
-violin_points_menu.place(x=170, y=220)
-
-violin_category_lb = tk.Label(tab_numeric, text="Group by")
-violin_category_lb.place(x=290, y=223)
-
-violin_category_menu = tk.OptionMenu(tab_numeric, violin_category_var, *menu_values)
-violin_category_menu.place(x=360, y=220)
-
-
-# ── Tab 5: Geographic ───────────────────────────────────────────────────────
-
-tab_help(
-    tab_geographic,
-    10,
-    "Geographic visualization: map where your corpus's entities are, and how they move.\n\n"
-    "Geocodable space (real map coordinates) via the GIS / Google Earth GUIs; non-geocodable\n"
-    "space (house, field, forest - no coordinates) via the Symbolic Space GUI. Use the per-row\n"
-    "ⓘ for each option below.",
-)
-tab_help(
-    tab_geographic,
-    40,
-    "Open a full mapping GUI:\n\n"
-    "Open GIS GUI - geocodable geographic mapping (Google Earth Pro / Google Maps).\n"
-    "Open Google Earth GUI - build KML / Google Earth maps from a csv.\n"
-    "Open Symbolic (non-geocodable) Space GUI - the companion for kinds of place that carry\n"
-    "social meaning but have NO map coordinates (house vs. field; gender / race / class x space).",
-)
-tab_help(
-    tab_geographic,
-    75,
-    "Extract entity-location CSV from text (Stanza NER): runs NER on your text files and pairs\n"
-    "every PERSON with every LOCATION mentioned in the same sentence, producing a csv ready for\n"
-    "the animated movement map below. The result is auto-loaded into the input box.",
-)
-tab_help(
-    tab_geographic,
-    110,
-    "Animated movement map (from CSV): visualize how entities (people, characters) move across\n"
-    "locations over time. Pick the Entity, Location, and optional Date/sequence columns; locations\n"
-    "are auto-geocoded via Nominatim, or provide pre-geocoded Latitude / Longitude columns. Then RUN.",
-)
-
-geo_description = tk.Label(tab_geographic, text="Geographic visualization", font=GUI_IO_util.heading_font())
-geo_description.place(x=10, y=10)
-
-geo_open_button = tk.Button(
-    tab_geographic, text="Open GIS GUI", width=20, command=lambda: run_script_util.run_script("GIS_main.py")
-)
-geo_open_button.place(x=10, y=40)
-
-geo_open_ge_button = tk.Button(
-    tab_geographic,
-    text="Open Google Earth GUI",
-    width=22,
-    command=lambda: run_script_util.run_script("GIS_Google_Earth_main.py"),
-)
-geo_open_ge_button.place(x=200, y=40)
-
-# the non-geocodable sibling of GIS_main (kitchen/forest/threshold vs map coordinates)
-geo_open_symbolic_button = tk.Button(
-    tab_geographic,
-    text="Open Symbolic (non-geocodable) Space GUI",
-    width=40,
-    command=lambda: run_script_util.run_script("GIS_symbolic_main.py"),
-)
-geo_open_symbolic_button.place(x=400, y=40)
-
-
+# ---- Geographic: the animated movement map (the map GUIs are in "Open another tool")
 def run_entity_location_tracking():
     inputFile = GUI_util.inputFilename.get()
     inputDir = GUI_util.input_main_dir_path.get()
@@ -1868,294 +1306,84 @@ def run_entity_location_tracking():
             csv_path = csv_files[0]
             GUI_util.inputFilename.set(csv_path)
             input_csv_file_var.set(csv_path)
-            GUI_util.run_button.configure(state="normal")
             mig_entity_var.set("Entity")
             mig_location_var.set("Location")
         if openOutputFiles:
             IO_files_util.OpenOutputFiles(GUI_util.window, openOutputFiles, filesToOpen, outputDir)
 
 
-geo_gen_button = tk.Button(
-    tab_geographic,
-    text="Extract entity-location CSV from text (Stanza NER)",
-    width=50,
-    command=run_entity_location_tracking,
+extract_row = theme.row_frame(P)
+geo_gen_button = pack(
+    theme.button(
+        extract_row, "Extract an entity-location csv from the texts (Stanza NER)", run_entity_location_tracking
+    ),
+    0,
 )
-geo_gen_button.place(x=10, y=75)
+place_row(extract_row, "geo_extract")
 
-geo_sep = tk.Label(
-    tab_geographic, text="─── Animated movement map (from CSV) ───", font=GUI_IO_util.heading_font(), foreground="#555"
-)
-geo_sep.place(x=10, y=110)
-
-mig_entity_label = tk.Label(tab_geographic, text="Entity/person column:")
-mig_entity_label.place(x=10, y=140)
 mig_entity_var = tk.StringVar()
-mig_entity_menu = ttk.Combobox(tab_geographic, textvariable=mig_entity_var, width=25, state="readonly")
-mig_entity_menu.place(x=160, y=140)
-
-mig_location_label = tk.Label(tab_geographic, text="Location column:")
-mig_location_label.place(x=370, y=140)
 mig_location_var = tk.StringVar()
-mig_location_menu = ttk.Combobox(tab_geographic, textvariable=mig_location_var, width=25, state="readonly")
-mig_location_menu.place(x=490, y=140)
-
-mig_date_label = tk.Label(tab_geographic, text="Date/sequence column (optional):")
-mig_date_label.place(x=10, y=175)
 mig_date_var = tk.StringVar()
-mig_date_menu = ttk.Combobox(tab_geographic, textvariable=mig_date_var, width=25, state="readonly")
-mig_date_menu.place(x=220, y=175)
-
-mig_lat_label = tk.Label(tab_geographic, text="Latitude col (optional):")
-mig_lat_label.place(x=10, y=210)
 mig_lat_var = tk.StringVar()
-mig_lat_menu = ttk.Combobox(tab_geographic, textvariable=mig_lat_var, width=20, state="readonly")
-mig_lat_menu.place(x=165, y=210)
-
-mig_lon_label = tk.Label(tab_geographic, text="Longitude col (optional):")
-mig_lon_label.place(x=370, y=210)
 mig_lon_var = tk.StringVar()
-mig_lon_menu = ttk.Combobox(tab_geographic, textvariable=mig_lon_var, width=20, state="readonly")
-mig_lon_menu.place(x=535, y=210)
+geo_row = theme.row_frame(P)
+mig_entity_menu = labelled(geo_row, "Entity column", column_menu(geo_row, mig_entity_var))
+mig_location_menu = labelled(geo_row, "Location column", column_menu(geo_row, mig_location_var), 0)
+place_row(geo_row, "geo_columns")
 
+geo_optional_row = theme.row_frame(P)
+mig_date_menu = labelled(geo_optional_row, "Date/sequence", column_menu(geo_optional_row, mig_date_var, True))
+mig_lat_menu = labelled(geo_optional_row, "Latitude", column_menu(geo_optional_row, mig_lat_var, True))
+mig_lon_menu = labelled(geo_optional_row, "Longitude", column_menu(geo_optional_row, mig_lon_var, True), 0)
+place_row(geo_optional_row, "geo_optional")
 
-# ── Tab 6: Wordclouds ──────────────────────────────────────────────────────
+show(kind_is("Geographic"), None, extract_row, geo_row, geo_optional_row)
 
-tab_help(
-    tab_wordclouds,
-    10,
-    "Generate word clouds from text files or CSV word-frequency data.\n\n"
-    "The Wordclouds GUI provides options for customizing the cloud: max words, font, layout,\n"
-    "lemmatization, stopword removal, POS-tag coloring, and more.\n\n"
-    "Click 'Open Wordclouds GUI' to access the full set of options.",
-)
-
-wc_description = tk.Label(tab_wordclouds, text="Wordcloud visualization", font=GUI_IO_util.heading_font())
-wc_description.place(x=10, y=10)
-
-wc_info = tk.Label(
-    tab_wordclouds,
-    justify="left",
-    wraplength=700,
-    text="Generate word clouds to visualize word frequency and prominence.\n\n"
-    "Wordclouds can be produced from raw text files or from CSV files\n"
-    "containing word-frequency data.\n\n"
-    "Options include: max number of words, font selection, horizontal/free layout,\n"
-    "lemmatization, stopword/punctuation exclusion, POS-tag coloring, and MWE handling.",
-)
-wc_info.place(x=10, y=45)
-
-wc_open_button = tk.Button(
-    tab_wordclouds,
-    text="Open Wordclouds GUI",
-    width=20,
-    command=lambda: run_script_util.run_script("wordclouds_main.py"),
-)
-wc_open_button.place(x=10, y=170)
-
-
-# ── Tab 7: Hierarchical tree ──────────────────────────────────────────────────
-
-tab_help(
-    tab_tree,
-    10,
-    "Build an interactive hierarchical tree from a csv with parent-child columns - family\n"
-    "trees / genealogy, org charts, PC-ACE grammar hierarchies, narrative structure, dependency\n"
-    "trees. Map the columns below and click RUN. Use the per-row ⓘ for each column.",
-)
-tab_help(
-    tab_tree,
-    50,
-    "Parent column / Child column (required): each row of the csv is one edge, parent -> child;\n"
-    "the tree is assembled from all such edges. E.g. for a genealogy, Parent = the ancestor and\n"
-    "Child = their descendant.",
-)
-tab_help(
-    tab_tree,
-    85,
-    "Label column (optional): the display name shown on each node. Defaults to the child value\nwhen not set.",
-)
-tab_help(tab_tree, 120, "Info / tooltip column (optional): extra text shown when you hover over a node.")
-tab_help(
-    tab_tree,
-    155,
-    "Color-group column (optional): color the nodes by this column's category, to group them\n"
-    "visually (e.g. by generation, department, or type).",
-)
-
-tree_description = tk.Label(tab_tree, text="Hierarchical tree visualization", font=GUI_IO_util.heading_font())
-tree_description.place(x=10, y=10)
-
-tree_parent_label = tk.Label(tab_tree, text="Parent column:")
-tree_parent_label.place(x=10, y=50)
+# ---- Hierarchical tree
 tree_parent_var = tk.StringVar()
-tree_parent_menu = ttk.Combobox(tab_tree, textvariable=tree_parent_var, width=25, state="readonly")
-tree_parent_menu.place(x=120, y=50)
-
-tree_child_label = tk.Label(tab_tree, text="Child column:")
-tree_child_label.place(x=310, y=50)
 tree_child_var = tk.StringVar()
-tree_child_menu = ttk.Combobox(tab_tree, textvariable=tree_child_var, width=25, state="readonly")
-tree_child_menu.place(x=410, y=50)
-
-tree_label_label = tk.Label(tab_tree, text="Label column (optional):")
-tree_label_label.place(x=10, y=85)
 tree_label_var = tk.StringVar()
-tree_label_menu = ttk.Combobox(tab_tree, textvariable=tree_label_var, width=25, state="readonly")
-tree_label_menu.place(x=170, y=85)
-
-tree_info_label = tk.Label(tab_tree, text="Info/tooltip column (optional):")
-tree_info_label.place(x=10, y=120)
 tree_info_var = tk.StringVar()
-tree_info_menu = ttk.Combobox(tab_tree, textvariable=tree_info_var, width=25, state="readonly")
-tree_info_menu.place(x=200, y=120)
-
-tree_color_label = tk.Label(tab_tree, text="Color-group column (optional):")
-tree_color_label.place(x=10, y=155)
 tree_color_var = tk.StringVar()
-tree_color_menu = ttk.Combobox(tab_tree, textvariable=tree_color_var, width=25, state="readonly")
-tree_color_menu.place(x=200, y=155)
+tree_row = theme.row_frame(P)
+tree_parent_menu = labelled(tree_row, "Parent column", column_menu(tree_row, tree_parent_var))
+tree_child_menu = labelled(tree_row, "Child column", column_menu(tree_row, tree_child_var), 0)
+place_row(tree_row, "tree_columns")
 
+tree_optional_row = theme.row_frame(P)
+tree_label_menu = labelled(tree_optional_row, "Label", column_menu(tree_optional_row, tree_label_var, True))
+tree_info_menu = labelled(tree_optional_row, "Hover info", column_menu(tree_optional_row, tree_info_var, True))
+tree_color_menu = labelled(tree_optional_row, "Color group", column_menu(tree_optional_row, tree_color_var, True), 0)
+place_row(tree_optional_row, "tree_optional")
 
-# ── changed_filename (populates all menus across all tabs) ────────────────────
+show(kind_is("Hierarchical tree"), None, tree_row, tree_optional_row)
 
 
 def changed_filename(tracedInputFile):
     global error
-    if tracedInputFile.endswith(".csv"):
-        error = False
-    else:
-        error = True
-
+    error = not tracedInputFile.endswith(".csv")
     menu_values_local = []
     if tracedInputFile != "" and os.path.basename(tracedInputFile)[-4:] == ".csv":
         nRecords, nColumns = IO_csv_util.GetNumberOf_Records_Columns_inCSVFile(tracedInputFile)
         if nColumns == 0 or nColumns == None:
             return False
         if IO_csv_util.csvFile_has_header(tracedInputFile) == False:
-            menu_values_local = list(range(1, nColumns + 1))
+            menu_values_local = [str(i) for i in range(1, nColumns + 1)]
         else:
             data, headers = IO_csv_util.get_csv_data(tracedInputFile, True)
-            menu_values_local = headers
-
-        # Initialize csv_files_list for comparative bar charts
-        if tracedInputFile not in csv_files_list:
-            csv_files_list.clear()
-            csv_files_list.append(tracedInputFile)
-            process_csv_file_menu_comparative(tracedInputFile)
-    else:
-        menu_values_local = []
-
-    # Relational tab menus
-    m1 = csv_field_relational_menu["menu"]
-    m1.delete(0, "end")
-    for s in menu_values_local:
-        m1.add_command(label=s, command=lambda value=s: csv_field_relational_var.set(value))
-
-    m2 = dynamic_network_field_menu["menu"]
-    m2.delete(0, "end")
-    for s in menu_values_local:
-        m2.add_command(label=s, command=lambda value=s: dynamic_network_field_var.set(value))
-
-    # Categorical tab menus
-    m3 = csv_field_categorical_menu["menu"]
-    m3.delete(0, "end")
-    for s in menu_values_local:
-        m3.add_command(label=s, command=lambda value=s: csv_field_categorical_var.set(value))
-
-    # Temporal tab menus
-    m_tm = time_mapper_field_menu["menu"]
-    m_tm.delete(0, "end")
-    for s in menu_values_local:
-        m_tm.add_command(label=s, command=lambda value=s: time_mapper_field_var.set(value))
-
-    m_tc = csv_field_temporal_menu["menu"]
-    m_tc.delete(0, "end")
-    for s in menu_values_local:
-        m_tc.add_command(label=s, command=lambda value=s: csv_field_relational_var.set(value))
-
-    m_tly = timeline_Y_axis_menu["menu"]
-    m_tly.delete(0, "end")
-    for s in menu_values_local:
-        m_tly.add_command(label=s, command=lambda value=s: timeline_Y_axis_var.set(value))
-
-    m_tld = timeline_date_menu["menu"]
-    m_tld.delete(0, "end")
-    for s in menu_values_local:
-        m_tld.add_command(label=s, command=lambda value=s: timeline_date_var.set(value))
-
-    # Numeric tab menus
-    m4 = csv_field_visualization_menu["menu"]
-    m4.delete(0, "end")
-    for s in menu_values_local:
-        m4.add_command(label=s, command=lambda value=s: csv_field_visualization_var.set(value))
-
-    m5 = X_axis_menu["menu"]
-    m5.delete(0, "end")
-    for s in menu_values_local:
-        m5.add_command(label=s, command=lambda value=s: X_axis_var.set(value))
-
-    m6 = Y_axis_menu["menu"]
-    m6.delete(0, "end")
-    for s in menu_values_local:
-        m6.add_command(label=s, command=lambda value=s: Y_axis_var.set(value))
-
-    m7 = csv_field_boxplot_menu["menu"]
-    m7.delete(0, "end")
-    for s in menu_values_local:
-        m7.add_command(label=s, command=lambda value=s: csv_field_boxplot_var.set(value))
-
-    m8 = csv_field_boxplot_color_menu["menu"]
-    m8.delete(0, "end")
-    for s in menu_values_local:
-        m8.add_command(label=s, command=lambda value=s: csv_field_boxplot_color_var.set(value))
-
-    m9 = X_axis_bubble_menu["menu"]
-    m9.delete(0, "end")
-    for s in menu_values_local:
-        m9.add_command(label=s, command=lambda value=s: X_axis_bubble_var.set(value))
-
-    m10 = histogram_category_menu["menu"]
-    m10.delete(0, "end")
-    m10.add_command(label="", command=lambda: histogram_category_var.set(""))
-    for s in menu_values_local:
-        m10.add_command(label=s, command=lambda value=s: histogram_category_var.set(value))
-
-    m11 = violin_category_menu["menu"]
-    m11.delete(0, "end")
-    m11.add_command(label="", command=lambda: violin_category_var.set(""))
-    for s in menu_values_local:
-        m11.add_command(label=s, command=lambda value=s: violin_category_var.set(value))
-
-    # Calendar heatmap menus (Temporal tab)
-    m_cd = calendar_date_menu["menu"]
-    m_cd.delete(0, "end")
-    for s in menu_values_local:
-        m_cd.add_command(label=s, command=lambda value=s: calendar_date_var.set(value))
-
-    m_cv = calendar_value_menu["menu"]
-    m_cv.delete(0, "end")
-    m_cv.add_command(label="", command=lambda: calendar_value_var.set(""))
-    for s in menu_values_local:
-        m_cv.add_command(label=s, command=lambda value=s: calendar_value_var.set(value))
-
-    # Hierarchical tree tab menus
-    tree_vals = [""] + list(menu_values_local)
-    tree_parent_menu["values"] = tree_vals
-    tree_child_menu["values"] = tree_vals
-    tree_label_menu["values"] = tree_vals
-    tree_info_menu["values"] = tree_vals
-    tree_color_menu["values"] = tree_vals
-
-    # Migration map tab menus
-    mig_vals = [""] + list(menu_values_local)
-    mig_entity_menu["values"] = mig_vals
-    mig_location_menu["values"] = mig_vals
-    mig_date_menu["values"] = mig_vals
-    mig_lat_menu["values"] = mig_vals
-    mig_lon_menu["values"] = mig_vals
-
+            menu_values_local = list(headers)
+    # Escape clears the choices; the file chosen with this window's own button is kept (as in Statistics csv)
+    chosen_file = input_csv_file_var.get()
     clear("<Escape>")
+    input_csv_file_var.set(chosen_file)
+    if menu_values_local:  # the first of the comparative bar charts' files (after clear, which emptied the list)
+        csv_files_list.append(tracedInputFile)
+    if "Document" in menu_values_local:  # the categorical charts' usual first level (reset_categorical did this)
+        csv_field_categorical_var.set("Document")
+    for menu in column_menus:
+        menu.set_values((["None", None] if getattr(menu, "optional", False) else []) + menu_values_local)
+    extra_Y_axis_menu.set_options(menu_values_local)
+    comparative_files_var.set(comparative_files())
 
 
 def on_inputFilename_change(*args):
@@ -2168,178 +1396,84 @@ def on_inputFilename_change(*args):
 GUI_util.inputFilename.trace_add("write", lambda x, y, z: on_inputFilename_change())
 
 
-# ── activate_all_options ──────────────────────────────────────────────────────
-
-
 def activate_all_options(*args):
-    if error:
-        return
-
-    # Relational tab state based on relations_menu_var
-    current_rel = relations_menu_var.get()
-    dynamic_network_field_menu.configure(state="disabled")
-    Sankey_limit1_menu.configure(state="disabled")
-    Sankey_limit2_menu.configure(state="disabled")
-    Sankey_limit3_menu.configure(state="disabled")
-
-    if current_rel == "*":
-        dynamic_network_field_menu.configure(state="normal")
-        Sankey_limit1_menu.configure(state="normal")
-        Sankey_limit2_menu.configure(state="normal")
-        Sankey_limit3_menu.configure(state="normal")
-        try:
-            GephiDir, _, errorFound = IO_libraries_util.external_software_install(
-                "Gephi_util", "Gephi", "", silent=True, errorFound=False
-            )
-            if GephiDir is None or GephiDir == "":
-                mb.showwarning(
-                    "Warning",
-                    "Gephi is not installed on this machine.\n\nThe '*' option will run Network graph (vis.js) and Sankey but will skip Gephi.\n\nYou can install Gephi from the Setup menu.",
-                )
-        except Exception:
-            mb.showwarning(
-                "Warning",
-                "Gephi is not installed on this machine.\n\nThe '*' option will run Network graph (vis.js) and Sankey but will skip Gephi.\n\nYou can install Gephi from the Setup menu.",
-            )
-    elif current_rel == "Gephi" or current_rel == "Network graph (vis.js)":
-        dynamic_network_field_menu.configure(state="normal")
-    elif current_rel == "Sankey":
-        Sankey_limit1_menu.configure(state="normal")
-        Sankey_limit2_menu.configure(state="normal")
-        Sankey_limit3_menu.configure(state="normal")
-
-    # Categorical tab state
-    cat_sel = categorical_menu_var.get()
-    is_all = "*" in cat_sel
-    is_colormap = "Colormap" in cat_sel
-    is_comparative = "Comparative" in cat_sel
-    is_sunburst_treemap = "Sunburst" in cat_sel or "Treemap" in cat_sel
-
-    # Search field row: every chart reads it, Colormap included (its GroupBy, WHERE and displayed fields;
-    # greying it out for Colormap left RUN asking for fields that could not be entered: #1827)
-    search_state = "normal"
-    csv_field_categorical_menu.configure(state=search_state)
-    case_sensitive_checkbox.configure(state=search_state)
-    search_values_categorical.configure(state=search_state)
-    add_button_categorical.configure(state=search_state)
-    reset_button_categorical.configure(state=search_state)
-    show_button_categorical.configure(state=search_state)
-
-    # Filtering row — only for Sunburst/Treemap/*
-    filter_state = "normal" if (is_sunburst_treemap or is_all) else "disabled"
-    filter_options_menu.configure(state=filter_state)
-    if filter_state == "disabled":
-        fixed_param.configure(state="disabled")
-        rate_param.configure(state="disabled")
-        base_param.configure(state="disabled")
-    else:
-        activate_filtering_options()
-
-    # Colormap row
-    colormap_state = "normal" if (is_colormap or is_all) else "disabled"
-    max_rows.configure(state=colormap_state)
-    color_1_checkbox.configure(state=colormap_state)
-    color_2_checkbox.configure(state=colormap_state)
-    data_transformation_menu.configure(state=colormap_state)
-
-    # Comparative row
-    comp_state = "normal" if (is_comparative or is_all) else "disabled"
-    add_file.configure(state=comp_state)
-    reset_file_button.configure(state=comp_state)
-    openInputFile_button_comparative.configure(state=comp_state)
-    csv_file_menu_comparative.configure(state=comp_state)
-
-    # Temporal tab state
-    is_time_mapper = "Time mapper" in temporal_menu_var.get()
-    is_timeline_plot = "Timeline" in temporal_menu_var.get()
-    is_calendar = "Calendar" in temporal_menu_var.get()
-
-    csv_field_temporal_menu.configure(state="normal" if is_time_mapper else "disabled")
-    time_mapper_field_menu.configure(state="normal" if is_time_mapper else "disabled")
-    date_format_menu.configure(state="normal" if (is_time_mapper or is_calendar) else "disabled")
-    select_time_menu.configure(state="normal" if is_time_mapper else "disabled")
-    cumulative_checkbox.configure(state="normal" if is_time_mapper else "disabled")
-
-    timeline_Y_axis_menu.configure(state="normal" if is_timeline_plot else "disabled")
-    timeline_date_menu.configure(state="normal" if is_timeline_plot else "disabled")
-
-    calendar_date_menu.configure(state="normal" if is_calendar else "disabled")
-    calendar_value_menu.configure(state="normal" if is_calendar else "disabled")
-
-    # Numeric tab state — disable all, then enable per selection
-    num_sel = visualizations_menu_var.get().lower()
-
-    X_axis_menu.configure(state="disabled")
-    Y_axis_menu.configure(state="disabled")
-    add_Y_axis.configure(state="disabled")
-    reset_Y_axis_button.configure(state="disabled")
-    show_Y_axis_button.configure(state="disabled")
-    points_menu.configure(state="disabled")
-    split_data_byCategory_checkbox.configure(state="disabled")
-    csv_field_boxplot_menu.configure(state="disabled")
-    csv_field_boxplot_color_menu.configure(state="disabled")
-    X_axis_bubble_menu.configure(state="disabled")
-    histogram_nbins_entry.configure(state="disabled")
-    histogram_category_menu.configure(state="disabled")
-    histogram_marginal_menu.configure(state="disabled")
-    violin_points_menu.configure(state="disabled")
-    violin_category_menu.configure(state="disabled")
-
-    if "plotly" in num_sel:
-        X_axis_menu.configure(state="normal")
-        Y_axis_menu.configure(state="normal")
-        add_Y_axis.configure(state="normal")
-        reset_Y_axis_button.configure(state="normal")
-        show_Y_axis_button.configure(state="normal")
-    if "boxplot" in num_sel:
-        points_menu.configure(state="normal")
-        split_data_byCategory_checkbox.configure(state="normal")
-        csv_field_boxplot_menu.configure(state="normal")
-        csv_field_boxplot_color_menu.configure(state="normal")
-    if "bubble" in num_sel:
-        X_axis_bubble_menu.configure(state="normal")
-    if "histogram" in num_sel:
-        histogram_nbins_entry.configure(state="normal")
-        histogram_category_menu.configure(state="normal")
-        histogram_marginal_menu.configure(state="normal")
-    if "violin" in num_sel:
-        violin_points_menu.configure(state="normal")
-        violin_category_menu.configure(state="normal")
+    # which rows show is up to show_when; what is left is the Gephi note and the filter's fields
+    activate_gephi_note()
+    activate_filtering_options()
+    activate_split_options()
 
 
-activate_all_options()
+def run_reason():
+    """What Run waits for, in place of the warnings run_relational and the others give after RUN."""
+    inputFile = input_csv_file_var.get() or GUI_util.inputFilename.get()
+    if not inputFile.endswith(".csv"):
+        return "Choose a csv file"
+    kind = kind_var.get()
+    if kind == "Numeric":
+        chart = visualizations_menu_var.get()
+        if chart != "Correlation heatmap" and not csv_field_visualization_var.get():
+            return "Choose the Y-axis"
+        if chart == "Bubble chart" and not X_axis_bubble_var.get():
+            return "Choose the X-axis"
+        if chart == "Boxplots" and split_data_byCategory_var.get() and not csv_field_boxplot_var.get():
+            return "Choose a category"
+    elif kind == "Categorical":
+        if "Comparative" in categorical_menu_var.get():
+            if not csv_field_visualization_var.get():
+                return "Choose the Y-axis"
+            if len(csv_files_list) < 2:
+                return "Add a second csv file"
+        elif len(csv_file_categorical_field_list) < 2:
+            return "Add two fields"
+    elif kind == "Relational":
+        fields = relational_fields()
+        chart = relations_menu_var.get()
+        if chart == "Sankey" and len(fields) < 2:
+            return "Choose two fields"
+        if chart != "Sankey" and len(fields) < 3:
+            return "Choose three fields"
+    elif kind == "Temporal":
+        chart = temporal_menu_var.get()
+        if chart == "Time mapper" and not csv_field_relational_var.get():
+            return "Choose the Y-axis"
+        if chart == "Timeline plot" and not (timeline_Y_axis_var.get() and timeline_date_var.get()):
+            return "Choose the columns"
+        if chart == "Calendar heatmap" and not calendar_date_var.get():
+            return "Choose the date field"
+    elif kind == "Geographic":
+        if not (mig_entity_var.get() and mig_location_var.get()):
+            return "Choose the columns"
+    elif kind == "Hierarchical tree":
+        if not (tree_parent_var.get() and tree_child_var.get()):
+            return "Choose the columns"
+    return ""
 
-relations_menu_var.trace_add("write", activate_all_options)
-visualizations_menu_var.trace_add("write", activate_all_options)
-categorical_menu_var.trace_add("write", activate_all_options)
-temporal_menu_var.trace_add("write", activate_all_options)
 
-
-# ── Run command (tab-aware) ───────────────────────────────────────────────────
+GUI_util.run_requirement = run_reason
 
 
 def run_command():
     import charts_util
 
-    active_tab = notebook.index(notebook.select())
+    kind = kind_var.get()
     inputFile = input_csv_file_var.get() if input_csv_file_var.get() else GUI_util.inputFilename.get()
     outputDir = GUI_util.output_dir_path.get()
     openOutputFiles = GUI_util.open_csv_output_checkbox.get()
 
-    if active_tab == 0:  # Relational
+    if kind == "Relational":
         run_relational(
             inputFile,
             outputDir,
             openOutputFiles,
             relations_menu_var.get(),
             csv_field_relational_var.get(),
-            csv_file_relational_field_list,
+            relational_fields(),
             dynamic_network_field_var.get(),
             Sankey_limit1_var.get(),
             Sankey_limit2_var.get(),
             Sankey_limit3_var.get(),
         )
-    elif active_tab == 1:  # Categorical
+    elif kind == "Categorical":
         run_categorical(
             inputFile,
             outputDir,
@@ -2359,7 +1493,7 @@ def run_command():
             csv_files_list,
             csv_field_visualization_var.get(),
         )
-    elif active_tab == 2:  # Temporal
+    elif kind == "Temporal":
         run_temporal(
             inputFile,
             outputDir,
@@ -2375,13 +1509,18 @@ def run_command():
             calendar_date_var.get(),
             calendar_value_var.get(),
         )
-    elif active_tab == 3:  # Numeric
+    elif kind == "Numeric":
+        # the Y-axis first, then the other Y-axes ticked (what the Y-axis menu's trace and + built)
+        main_Y_axis = csv_field_visualization_var.get()
+        csv_file_field_Y_axis_list[:] = ([main_Y_axis] if main_Y_axis else []) + [
+            field for field in extra_Y_axes if field != main_Y_axis
+        ]
         run_numeric(
             inputFile,
             outputDir,
             openOutputFiles,
             visualizations_menu_var.get(),
-            csv_field_visualization_var.get(),
+            main_Y_axis,
             X_axis_var.get(),
             csv_file_field_Y_axis_list,
             points_var.get(),
@@ -2396,29 +1535,21 @@ def run_command():
             violin_points_var.get(),
             violin_category_var.get(),
         )
-    elif active_tab == 4:  # Geographic
-        if mig_entity_var.get() and mig_location_var.get():
-            outputFiles = charts_util.animated_migration_map(
-                inputFile,
-                outputDir,
-                mig_entity_var.get(),
-                mig_location_var.get(),
-                date_col=mig_date_var.get() or None,
-                lat_col=mig_lat_var.get() or None,
-                lon_col=mig_lon_var.get() or None,
-            )
-            if outputFiles:
-                filesToOpen = outputFiles if isinstance(outputFiles, list) else [outputFiles]
-                if openOutputFiles:
-                    IO_files_util.OpenOutputFiles(GUI_util.window, openOutputFiles, filesToOpen, outputDir)
-        else:
-            run_script_util.run_script("GIS_main.py")
-    elif active_tab == 5:  # Wordclouds
-        run_script_util.run_script("wordclouds_main.py")
-    elif active_tab == 6:  # Hierarchical tree
-        if not tree_parent_var.get() or not tree_child_var.get():
-            mb.showwarning("Warning", "Please select at least the Parent and Child columns for the hierarchical tree.")
-            return
+    elif kind == "Geographic":
+        outputFiles = charts_util.animated_migration_map(
+            inputFile,
+            outputDir,
+            mig_entity_var.get(),
+            mig_location_var.get(),
+            date_col=mig_date_var.get() or None,
+            lat_col=mig_lat_var.get() or None,
+            lon_col=mig_lon_var.get() or None,
+        )
+        if outputFiles:
+            filesToOpen = outputFiles if isinstance(outputFiles, list) else [outputFiles]
+            if openOutputFiles:
+                IO_files_util.OpenOutputFiles(GUI_util.window, openOutputFiles, filesToOpen, outputDir)
+    elif kind == "Hierarchical tree":
         outputFiles = charts_util.hierarchical_tree(
             inputFile,
             outputDir,
@@ -2437,45 +1568,60 @@ def run_command():
 GUI_util.run_button.configure(command=run_command)
 
 
-# ── Clear ─────────────────────────────────────────────────────────────────────
-
-
 def clear(e):
     extra_GUIs_var.set(0)
     extra_GUIs_menu_var.set("")
     input_csv_file_var.set("")
-    relations_menu_var.set("Gephi")
-    categorical_menu_var.set("Sunburst")
-    csv_field_relational_var.set("")
-    dynamic_network_field_var.set("")
-    selected_csv_file_fields.set("")
-    selected_csv_file_fields_var.set("")
+    for var in (
+        csv_field_relational_var,
+        dynamic_network_field_var,
+        selected_csv_file_fields,
+        selected_csv_file_fields_var,
+        csv_field_categorical_var,
+        search_values_categorical_var,
+        categorical_levels_var,
+        time_mapper_field_var,
+        timeline_Y_axis_var,
+        timeline_date_var,
+        calendar_date_var,
+        calendar_value_var,
+        X_axis_var,
+        Y_axis_var,
+        csv_field_visualization_var,
+        csv_field_boxplot_var,
+        csv_field_boxplot_color_var,
+        X_axis_bubble_var,
+        histogram_category_var,
+        violin_category_var,
+        mig_entity_var,
+        mig_location_var,
+        mig_date_var,
+        mig_lat_var,
+        mig_lon_var,
+        tree_parent_var,
+        tree_child_var,
+        tree_label_var,
+        tree_info_var,
+        tree_color_var,
+        *rel_field_vars,
+    ):
+        var.set("")
     csv_file_relational_field_list.clear()
-    csv_field_categorical_var.set("")
-    search_values_categorical_var.set("")
     csv_file_categorical_field_list.clear()
+    csv_files_list.clear()
+    csv_file_field_Y_axis_list.clear()
+    extra_Y_axes.clear()
+    extra_Y_axis_menu.refresh()
+    comparative_files_var.set(comparative_files())
     case_sensitive_var.set(1)
     fixed_param_var.set(15)
     rate_param_var.set(3)
     base_param_var.set(15)
-    temporal_menu_var.set("Time mapper")
-    time_mapper_field_var.set("")
     date_format_var.set("mm-dd-yyyy")
     time_var.set("Daily")
     cumulative_var.set(0)
-    timeline_Y_axis_var.set("")
-    timeline_date_var.set("")
-    visualizations_menu_var.set("Excel/Plotly charts")
-    X_axis_var.set("")
-    Y_axis_var.set("")
-    csv_field_visualization_var.set("")
-    csv_field_boxplot_var.set("")
-    points_var.set("")
+    points_var.set("outliers")
     split_data_byCategory_var.set(0)
-    csv_field_boxplot_color_var.set("")
-    csv_files_list.clear()
-    csv_file_field_Y_axis_list.clear()
-    activate_filtering_options()
     activate_all_options()
     GUI_util.clear("Escape")
 
@@ -2525,64 +1671,9 @@ TIPS_options = (
 )
 
 
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_CoNLL
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_corpusData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the 'GUIs available' checkbox if you wish to see and select the range of other available tools suitable for data visualization.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click the 'Select INPUT CSV file' button to select a csv file to visualize.\n\nThe csv file headers will be used to populate the dropdown menus for selecting the fields to be used for visualization.",
-    )
-    # One help button at the top of the notebook area, then skip the rest
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Select a tab to choose the type of visualization you wish to produce.\n\n"
-        "RELATIONAL tab: Network graphs (Gephi, vis.js) and Sankey charts to visualize relationships between entities (e.g., Subject-Verb-Object).\n\n"
-        "CATEGORICAL tab: Colormap/heatmap, Comparative bar charts, Grouped bar, Stacked bar, Sunburst, Treemap, and Waffle charts to visualize categorical data.\n\n"
-        "TEMPORAL tab: Time mapper, Calendar heatmap, and Timeline plot to visualize temporal data.\n\n"
-        "NUMERIC tab: Excel/Plotly charts, Boxplots, Bubble charts, Correlation heatmap, Histogram, and Violin plot to visualize numeric/statistical data.\n\n"
-        "GEOGRAPHIC tab: Open the GIS GUI to map locations, or build an animated movement map showing how entities move across locations over time.\n\n"
-        "WORDCLOUDS tab: Open the Wordclouds GUI to generate word clouds from text or CSV data.\n\n"
-        "HIERARCHICAL TREE tab: Build an interactive tree from parent-child CSV data (genealogy, grammar hierarchies, org charts).",
-    )
-    y_multiplier_integer += 6
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
-
 readMe_message = "The Python 3 script provides access to different types of data visualization: network graphs (Gephi, vis.js), Sankey charts, sunburst, treemap, colormap/heatmap, stacked bar charts, time mapper, boxplots, bubble charts, comparative bar charts, and Excel/Plotly charts.\n\nIn INPUT the algorithms expect a csv file.\n\nIn OUTPUT the algorithms produce different types of interactive html charts."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 # the file fields have their own ↗ (1.6.58)
-GUI_IO_util.hide(open_input_csv_file_button)
 
 GUI_util.GUI_bottom(
     config_filename,

@@ -14,7 +14,7 @@ Use a bubble chart when you want to compare items on two measures and, at the sa
 
 ## The Bubble chart in the NLP Suite
 
-The bubble chart is available in the **Data visualization** GUI (on the **Numeric** tab, select **Bubble chart** from the Visualization options dropdown). It reads a csv file and expects:
+The bubble chart is available in the **Data visualization** GUI (choose **Numeric** as the Kind of chart and **Bubble chart** as the Chart). It reads a csv file and expects:
 
 - **X-axis**: a csv field you select for the horizontal position.
 

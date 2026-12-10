@@ -14,15 +14,15 @@ Suppose that you want to visualize the values of the NER PERSON for the corpus o
 
 ![](media/TIPS_NLP_Charts_Sunburst_pie_chart/0003-00.png)
 
-On the Categorical tab of the Data visualization GUI, start by selecting Document in the Search field menu and entering, as Search values, the names embedded in the filenames (Mao, Hu, Jiang, Deng, Xi).
+In the Data visualization GUI, choose Categorical as the Kind of chart and Sunburst as the Chart. Start by selecting Document in the Field menu and entering, as values, the names embedded in the filenames (Mao, Hu, Jiang, Deng, Xi), then press Add.
 
 ![](media/TIPS_NLP_Charts_Sunburst_pie_chart/0003-02.png)
 
-Then you hit +
+Then you press Add (the + in the older window shown here)
 
 ![](media/TIPS_NLP_Charts_Sunburst_pie_chart/0003-04.png)
 
-Using the Search field dropdown menu, you select NER and enter PERSON as Search value. Then hit + again and select Word, the field that contains the actual instances of NER PERSON. **You leave the Search values field blank so that ALL PERSON values will be used.**
+Using the Field menu, you select NER, enter PERSON as value and press Add. Then select Word, the field that contains the actual instances of NER PERSON. **You leave the values field blank, so that ALL PERSON values will be used, and press Add.**
 
 ![](media/TIPS_NLP_Charts_Sunburst_pie_chart/0003-06.png)
 

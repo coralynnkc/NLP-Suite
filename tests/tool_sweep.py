@@ -401,7 +401,10 @@ def run_one(name, bundle, sweep, external_config=None):
                 else:  # a plain module-level list or string the GUI's run() reads
                     setattr(gui, var, value)
             if r.tab >= 0:
-                gui.notebook.select(r.tab)
+                if hasattr(gui, "notebook"):  # a release before 1.6.58: Data visualization's tabs
+                    gui.notebook.select(r.tab)
+                else:  # the tab's kind of chart, chosen from a menu
+                    gui.kind_var.set(gui.TAB_KINDS[r.tab])
             if os.environ.get("SWEEP_PROFILE"):
                 # SWEEP_PROFILE=1: a cProfile of the run, in <sweep>/profiles/, outside the recipe's own outputs
                 import cProfile

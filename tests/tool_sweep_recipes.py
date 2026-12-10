@@ -19,7 +19,7 @@ input folder, '{lib}' the bundle's lib/).
 `own_input` gives the recipe its own copy of the input folder, for tools that write into it (the file
 splitter, cleaners, sample corpus); files they add there are moved to the recipe's _written_in_input/.
 `set` also takes module-level lists and strings (ngrams_options_list = [...]), which have no .set().
-`tab` selects that tab of a GUI's notebook before RUN (Data visualization runs the selected tab).
+`tab` selects that tab of Data visualization before RUN, or from 1.6.58 the tab's kind of chart (its TAB_KINDS).
 `known` notes a failure the baseline already has, so it is not mistaken for news.
 Inputs also include `docs`: one article as .docx, .pdf, .rtf and .csv (tests/fixtures/sweep_docs).
 
