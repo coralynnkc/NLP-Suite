@@ -219,7 +219,7 @@ pydict["Check sentence length (extracting sentences)"] = ["statistics_txt_util.c
 pydict["Language detector"] = ["file_spell_checker_util.language_detection"]
 pydict["Predict encoding (chardet)"] = ["file_checker_util.predict_encoding"]
 pydict["Unusual words (NLTK)"] = ["file_spell_checker_util.nltk_unusual_words"]
-pydict["Spelling checker (via SpellChecker)"] = ["file_spell_checker_util.check_for_typo"]
+pydict["Spelling checker (SpellChecker)"] = ["file_spell_checker_util.check_for_typo"]
 pydict["Change to ASCII non-ASCII apostrophes & quotes and % to percent"] = ["file_cleaner_util.convert_2_ASCII"]
 pydict["Remove blank lines from text file(s)"] = ["file_cleaner_util.remove_blank_lines"]
 pydict["Remove all characters between a set of characters (e.g., []) from text file(s)"] = [
@@ -282,7 +282,7 @@ def clear(e):
 
 window.bind("<Escape>", clear)
 
-# "Spelling checker (via SpellChecker)" is not offered: run() only said to use the Spell checker for it
+# "Spelling checker (SpellChecker)" is not offered: run() only said to use the Spell checker for it
 MENUS = (
     (
         "check",

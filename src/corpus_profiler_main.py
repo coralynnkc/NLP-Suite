@@ -442,7 +442,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(window, _dropdown_x, y_multiplier
 #                                 "Word frequency distribution (Zipf's law)",
 #                                 'TF-IDF (most distinctive words per document)',
 #                                 'Hapax legomena (once-occurring words)',
-#                                 'Unusual words (via NLTK)',
+#                                 'Unusual words (NLTK)',
 #                                 'Abstract / concrete vocabulary',
 #                                 'Iconic vocabulary',
 #                                 'Words with capital initial (proper nouns)',

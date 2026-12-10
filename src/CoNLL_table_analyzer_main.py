@@ -1181,7 +1181,7 @@ TIPS_lookup = {
     "Excel Enabling Macros": "TIPS_NLP_Excel Enabling macros.pdf",
     "Excel smoothing data series": "TIPS_NLP_Excel smoothing data series.pdf",
     "Statistical measures": "TIPS_NLP_Statistical measures.pdf",
-    "Network Graphs (via Gephi)": "TIPS_NLP_Gephi network graphs.pdf",
+    "Network Graphs (Gephi)": "TIPS_NLP_Gephi network graphs.pdf",
     "Character network": "TIPS_NLP_Character network.pdf",
     "Quote attribution": "TIPS_NLP_Quote attribution.pdf",
 }
@@ -1202,7 +1202,7 @@ TIPS_options = (
     "Excel Enabling Macros",
     "Excel smoothing data series",
     "Statistical measures",
-    "Network Graphs (via Gephi)",
+    "Network Graphs (Gephi)",
     "Character network",
     "Quote attribution",
 )

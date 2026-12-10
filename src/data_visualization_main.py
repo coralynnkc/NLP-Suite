@@ -1644,7 +1644,7 @@ videos_lookup = {"Data visualization": "https://youtu.be/EDKdurWa56g"}
 videos_options = "Data visualization"
 
 TIPS_lookup = {
-    "Network Graphs (via Gephi)": "TIPS_NLP_Gephi network graphs.pdf",
+    "Network Graphs (Gephi)": "TIPS_NLP_Gephi network graphs.pdf",
     "Network graph (vis.js)": "TIPS_NLP_Gephi network graphs.pdf",
     "Sankey chart": "TIPS_NLP_Charts - Sankey chart.pdf",
     "Stacked bar chart": "TIPS_NLP_Charts - Multiple bar charts.pdf",
@@ -1662,7 +1662,7 @@ TIPS_lookup = {
 }
 
 TIPS_options = (
-    "Network Graphs (via Gephi)",
+    "Network Graphs (Gephi)",
     "Network graph (vis.js)",
     "Sankey chart",
     "Stacked bar chart",

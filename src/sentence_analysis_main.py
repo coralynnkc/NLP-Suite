@@ -214,10 +214,10 @@ pydict = {}
 
 pydict["Annotated gender names (GUI)"] = ["html_annotator_gender_main.py", 1]
 pydict["Annotated words (DBpedia, YAGO, dictionary) GUI"] = ["html_annotator_main.py", 1]
-pydict["Clause analysis (via CoNLL) GUI"] = ["CoNLL_table_analyzer_main.py", 1]
-pydict["Noun analysis (via CoNLL) GUI"] = ["CoNLL_table_analyzer_main.py", 1]
-pydict["Verb analysis (via CoNLL) GUI"] = ["CoNLL_table_analyzer_main.py", 1]
-pydict["Function words analysis (via CoNLL) GUI"] = ["CoNLL_table_analyzer_main.py", 1]
+pydict["Clause analysis (CoNLL) GUI"] = ["CoNLL_table_analyzer_main.py", 1]
+pydict["Noun analysis (CoNLL) GUI"] = ["CoNLL_table_analyzer_main.py", 1]
+pydict["Verb analysis (CoNLL) GUI"] = ["CoNLL_table_analyzer_main.py", 1]
+pydict["Function words analysis (CoNLL) GUI"] = ["CoNLL_table_analyzer_main.py", 1]
 pydict["NER tags (e.g., Location, Time) (GUI)"] = ["NER_main.py", 1]
 pydict["Words/collocations (GUI)"] = ["file_search_byWord_main.py", 1]
 pydict["WordNet categories (GUI)"] = ["semantic_aggregation_main.py", 1]
@@ -239,7 +239,7 @@ pydict["Sentiment analysis (GUI)"] = ["sentiment_analysis_main.py", 1]
 pydict["Short words (<4 chars)"] = ["statistics_txt_util.process_words", 0, 3, "txt"]
 pydict["Initial-vowel words"] = ["statistics_txt_util.process_words", 0, 3, "txt"]
 pydict["Initial-capital words"] = ["statistics_txt_util.process_words", 0, 3, "txt"]
-pydict["Unusual words (via NLTK)"] = ["file_spell_checker_util.nltk_unusual_words", 0, 3, "txt"]
+pydict["Unusual words (NLTK)"] = ["file_spell_checker_util.nltk_unusual_words", 0, 3, "txt"]
 
 compute_sentence_length_var = tk.IntVar()
 visualize_bySentenceIndex_var = tk.IntVar()

@@ -258,7 +258,7 @@ def nltk_unusual_words(
         IO_user_interface_util.timed_alert(
             GUI_util.window,
             3000,
-            "Spelling checker (via nltk)",
+            "Spelling checker (NLTK)",
             str(len(text_vocab_lemmatized))
             + " distinct words in your corpus were compared to "
             + str(len(NLTK_english_vocab_lemmatized))
@@ -269,7 +269,7 @@ def nltk_unusual_words(
         )
     else:
         IO_user_interface_util.timed_alert(
-            GUI_util.window, 3000, "Spelling checker (via nltk)", "No misspelled-unusual words found in\n" + file, True
+            GUI_util.window, 3000, "Spelling checker (NLTK)", "No misspelled-unusual words found in\n" + file, True
         )
         if nFile == 1:
             return
@@ -632,7 +632,7 @@ def spellchecking_autocorrect(text: str, inputFilename) -> (str, DataFrame):
 
 
 # the library has an indexer problem
-# if checkIO_Filename_inputDir ("Spelling checker (via SpellChecker)",inputFilename, "NO input directory required", 'txt'):
+# if checkIO_Filename_inputDir ("Spelling checker (SpellChecker)",inputFilename, "NO input directory required", 'txt'):
 #     print("going to spell")
 #     outputFilename=IO_util.generate_output_file_name(inputFilename,outputDir,'.csv','Spell')
 #     misspelledWordsList=statistics_corpus_util.spellingChecker(GUI_util.window,inputFilename,outputFilename)
@@ -640,7 +640,7 @@ def spellchecking_autocorrect(text: str, inputFilename) -> (str, DataFrame):
 #         openOutputFiles=True
 #         filesToOpen.append(outputFilename)
 #     else:
-#         mb.showwarning(title='Spelling checker (via SpellChecker)', message='No misspelled/unusual words found in\n'+inputFilename)
+#         mb.showwarning(title='Spelling checker (SpellChecker)', message='No misspelled/unusual words found in\n'+inputFilename)
 # https://www.tutorialspoint.com/python_text_processing/python_spelling_check.htm
 # def spellingChecker(window,inputFilename,outputFilename):
 #     print("IN spellingChecker")

@@ -1366,9 +1366,7 @@ bold_var_list_update()
 
 heat_map_var = tk.IntVar()
 heat_map_var.set(1)
-heat_map_checkbox = tk.Checkbutton(
-    window, text="Heat map (via Google Maps)", variable=heat_map_var, onvalue=1, offvalue=0
-)
+heat_map_checkbox = tk.Checkbutton(window, text="Heat map (Google Maps)", variable=heat_map_var, onvalue=1, offvalue=0)
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, heat_map_checkbox, True
 )

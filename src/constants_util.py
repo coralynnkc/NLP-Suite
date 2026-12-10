@@ -960,8 +960,8 @@ YAGO_ontology_class_menu = (
 
 NLP_Suite_visualization_tools_menu = (
     "Excel charts",
-    "Geographic maps: From texts to maps via Google Earth Pro and Google Maps",
-    "Geographic maps: From csv file to maps via Google Earth Pro and Google Maps",
+    "Geographic maps: from texts to maps with Google Earth Pro and Google Maps",
+    "Geographic maps: from a csv file to maps with Google Earth Pro and Google Maps",
     "Geographic distances between locations",
     "HTML annotator - dictionary, gender, DBpedia, YAGO, WordNet - (All options GUI)",
     "Animated time-dependent bar plot (Plotly)",
@@ -985,12 +985,12 @@ NLP_Suite_data_file_handling_tools_menu = (
     "-----------------------------------------------------------------------------------------",
     "",
     "File checker (file name)",
-    "File classifier (file name) (dumb classifier via embedded date)",
+    "File classifier (file name) (dumb classifier by embedded date)",
     "File-type converter (csv, docx, pdf, rtf --> txt)",
     "File matcher (file name)",
     "File manager (file name) (List, Rename, Copy, Move, Delete, Count, Split)",
-    "PC-ACE database (via Pandas)",
-    "SQL database (via SQLite)",
+    "PC-ACE database (pandas)",
+    "SQL database (SQLite)",
 )
 
 NLP_Suite_pre_processing_tools_menu = (
@@ -1020,29 +1020,29 @@ NLP_Suite_pre_processing_tools_menu = (
     "Find non-related documents",
     "Language detection",
     "Newspaper article/Document titles",
-    "Similarities between documents (via TF-IDF)",
-    "Similarities between documents (via Python difflib)",
+    "Similarities between documents (TF-IDF)",
+    "Similarities between documents (Python difflib)",
     "Similarities between words (Levenshtein distance)",
     "Spelling checkers",
     "Spelling checker cleaner (Find & Replace string)",
 )
 
 # 'CoreNLP annotator - date (NER normalized date)',
-# 'CoreNLP annotator - gender (male & female names; via CoreNLP and dictionaries)',
+# 'CoreNLP annotator - gender (male & female names, from CoreNLP and dictionaries)',
 # 'CoreNLP annotator - quote',
 # 'CoreNLP Co-Reference PRONOMINAL resolution',
-# 'Spelling checker/Unusual words (via NLTK)',
-# 'Spelling checker (via autocorrect)',
+# 'Spelling checker/unusual words (NLTK)',
+# 'Spelling checker (autocorrect)',
 # 'Spelling checker (via pyspellchecker)',
 # 'Spelling checker (via textblob)')
 
 NLP_Suite_corpus_tools_menu = (
     "Co-occurrences viewer",
     "Shape of stories",
-    "Similarities between documents (via Python difflib)",
-    "Similarities between documents (via TF-IDF)",
+    "Similarities between documents (Python difflib)",
+    "Similarities between documents (TF-IDF)",
     "Text classifier (label some documents, classify the rest)",
-    "Topic modeling (via MALLET & Gensim)",
+    "Topic modeling (MALLET & Gensim)",
 )
 
 NLP_Suite_corpus_document_tools_menu = (
@@ -1059,14 +1059,14 @@ NLP_Suite_corpus_document_tools_menu = (
     "Special annotators ---------------------------------------------------------------------------",
     "",
     "CoreNLP annotator - date (normalized NER date)",
-    "CoreNLP annotator - gender (male & female names; via CoreNLP and dictionaries)",
+    "CoreNLP annotator - gender (male & female names, from CoreNLP and dictionaries)",
     "CoreNLP annotator - quote",
     "Coreference annotator (pronominal) (Stanza, BERT, CoreNLP)",
     "HTML annotator - dictionary, gender, DBpedia, YAGO, WordNet - (All options GUI)",
     "",
     "Specialized tools --------------------------------------------------------------------------------",
     "",
-    "Geographic maps: From texts to maps via Google Earth Pro and Google Maps",
+    "Geographic maps: from texts to maps with Google Earth Pro and Google Maps",
     "Knowledge graphs: DBpedia, YAGO & Wikipedia",
     "NER (Named Entity Recognition) annotator",
     "Narrative analysis (ALL options GUI)",
@@ -1079,8 +1079,8 @@ NLP_Suite_corpus_document_tools_menu = (
     "SVO (Subject-Verb-Object) extractor & visualization",
     "Wordclouds (ALL options GUI)",
     "Semantic aggregation (WordNet, VerbNet, FrameNet)",
-    "Word embeddings (Word2Vec) (via BERT & Gensim)",
-    "Document embeddings (Semantic similarity & clustering) (via SBERT)",
+    "Word embeddings (Word2Vec) (BERT & Gensim)",
+    "Document embeddings (semantic similarity & clustering) (SBERT)",
     "Word Sense Disambiguation (WSD) via CoNLL",
     "Word Sense Induction (WSI) via BERT",
     "",
@@ -1098,7 +1098,7 @@ NLP_Suite_corpus_document_tools_menu = (
     "Similarities between words (Levenshtein distance)",
     "Spelling checkers",
     "Spelling checker cleaner (Find & Replace string)",
-    "Who wrote the text? Man or woman? (via Gender guesser)",
+    "Who wrote the text? Man or woman? (Gender guesser)",
     "",
     "Search & extraction tools -----------------------------------------------------------------------",
     "",
@@ -1109,7 +1109,7 @@ NLP_Suite_corpus_document_tools_menu = (
 )
 
 
-# 'Spelling checker/Unusual words (via NLTK)',
-# 'Spelling checker (via autocorrect)',
+# 'Spelling checker/unusual words (NLTK)',
+# 'Spelling checker (autocorrect)',
 # 'Spelling checker (via pyspellchecker)',
 # 'Spelling checker (via textblob)',

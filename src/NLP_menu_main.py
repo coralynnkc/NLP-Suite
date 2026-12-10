@@ -235,7 +235,7 @@ pydict[""] = ["", 0]  # not available
 # https://stanfordnlp.github.io/CoreNLP/quote.html
 pydict["Parsers & annotators (CoreNLP, spaCy, Stanza)"] = ["parsers_annotators_main.py", 1]
 pydict["CoreNLP annotator - date (normalized NER date)"] = ["parsers_annotators_main.py", 1]
-pydict["CoreNLP annotator - gender (male & female names; via CoreNLP and dictionaries)"] = [
+pydict["CoreNLP annotator - gender (male & female names, from CoreNLP and dictionaries)"] = [
     "html_annotator_gender_main.py",
     1,
 ]
@@ -270,7 +270,7 @@ pydict["Data manipulation (ALL options GUI)"] = ["data_manipulation_main.py", 1]
 # The duplicate-detection tool is filed under 'Find the plagiarist' and 'Similarities between
 # documents', so a user searching this menu for 'duplicate' -- the plain word for what it does --
 # found nothing at all. Same synonym treatment the N-grams entries already get.
-pydict["Duplicate documents (find near-duplicates via TF-IDF)"] = ["corpus_checker_PCACE_data_main.py", 1]
+pydict["Duplicate documents (find near-duplicates with TF-IDF)"] = ["corpus_checker_PCACE_data_main.py", 1]
 pydict["Duplicates (documents that copy one another)"] = ["corpus_checker_PCACE_data_main.py", 1]
 pydict["File checker (A pre-processing pipeline of data quality control)"] = [
     "file_checker_pre_processing_pipeline_main.py",
@@ -292,9 +292,9 @@ pydict[
     "File cleaner (file content) (Add full stop . at the end of paragraphs without end-of-paragraph punctuation)"
 ] = ["file_checker_converter_cleaner_main.py", 1]
 pydict["File cleaner (file content) (Pronominal resolution)"] = ["coreference_main.py", 1]
-pydict["File classifier (dumb classifier via embedded date) (file name)"] = ["file_classifier_main.py", 1]
+pydict["File classifier (dumb classifier by embedded date) (file name)"] = ["file_classifier_main.py", 1]
 # the wording constants_util.NLP_Suite_data_file_handling_tools_menu lists it under
-pydict["File classifier (file name) (dumb classifier via embedded date)"] = ["file_classifier_main.py", 1]
+pydict["File classifier (file name) (dumb classifier by embedded date)"] = ["file_classifier_main.py", 1]
 pydict["File finder (file name)"] = ["file_manager_main.py", 1]
 pydict["File search (file content for words/collocations)"] = ["file_search_byWord_main.py", 1]
 pydict["File search (file content for n-grams & co-occurrences)"] = ["NGrams_CoOccurrences_main.py", 1]
@@ -314,8 +314,11 @@ pydict["Network graphs (Gephi)"] = ["data_visualization_main.py", 1]
 pydict["Sankey flowchart (Plotly)"] = ["data_visualization_main.py", 1]
 pydict["Sunburst pie chart (Plotly)"] = ["data_visualization_main.py", 1]
 pydict["Treemap (Plotly)"] = ["data_visualization_main.py", 1]
-pydict["Geographic maps: From texts to maps via Google Earth Pro and Google Maps"] = ["GIS_main.py", 1]
-pydict["Geographic maps: From csv file to maps via Google Earth Pro and Google Maps"] = ["GIS_Google_Earth_main.py", 1]
+pydict["Geographic maps: from texts to maps with Google Earth Pro and Google Maps"] = ["GIS_main.py", 1]
+pydict["Geographic maps: from a csv file to maps with Google Earth Pro and Google Maps"] = [
+    "GIS_Google_Earth_main.py",
+    1,
+]
 pydict["Geographic distances between locations"] = ["GIS_distance_main.py", 1]  # GIS_distance_main.py
 pydict["Symbolic space: characters in NON-geocodable space (house, field, forest, threshold)"] = [
     "GIS_symbolic_main.py",
@@ -349,17 +352,17 @@ pydict["Sentiment analysis (neural network/tensor options: BERT, spaCy, Stanford
 ]
 pydict["Sentiments/emotions (ALL options GUI)"] = ["sentiments_emotions_ALL_main.py", 1]
 pydict["Shape of stories"] = ["shape_of_stories_main.py", 1]
-pydict["Similarities between documents (via TF-IDF)"] = ["corpus_checker_PCACE_data_main.py", 1]
-pydict["Similarities between documents (via Python difflib)"] = ["", 0]  # not available
+pydict["Similarities between documents (TF-IDF)"] = ["corpus_checker_PCACE_data_main.py", 1]
+pydict["Similarities between documents (Python difflib)"] = ["", 0]  # not available
 pydict["Similarities between words (Levenshtein distance)"] = ["file_spell_checker_main.py", 1]
 pydict["Spelling checkers"] = ["file_spell_checker_main.py", 1]
 pydict["Spelling checker cleaner (Find & Replace string)"] = ["file_checker_converter_cleaner_main.py", 1]
-# pydict["Spelling checker/Unusual words (via NLTK)"] = ["file_spell_checker_main.py", 1]
-# pydict["Spelling checker (via autocorrect)"] = ["file_spell_checker_main.py", 1]
+# pydict["Spelling checker/unusual words (NLTK)"] = ["file_spell_checker_main.py", 1]
+# pydict["Spelling checker (autocorrect)"] = ["file_spell_checker_main.py", 1]
 # pydict["Spelling checker (via pyspellchecker)"] = ["file_spell_checker_main.py", 1]
 # pydict["Spelling checker (via textblob)"] = ["file_spell_checker_main.py", 1]
-pydict["PC-ACE database (via Pandas)"] = ["DB_PCACE_data_analysis_main.py", 1]
-pydict["SQL database (via SQLite)"] = ["DB_SQL_main.py", 1]
+pydict["PC-ACE database (pandas)"] = ["DB_PCACE_data_analysis_main.py", 1]
+pydict["SQL database (SQLite)"] = ["DB_SQL_main.py", 1]
 pydict["Stanford CoreNLP"] = ["parsers_annotators_main.py", 1]
 pydict["Semantic analysis"] = ["semantic_analysis_main.py", 1]
 pydict["Syntactic analysis (ALL)"] = ["syntactic_analysis_ALL_main.py", 1]
@@ -367,7 +370,7 @@ pydict["Semantic analysis (ALL)"] = ["semantic_analysis_ALL_main.py", 1]
 # SRL needs its own conda Python 3.8 environment, which the downloaded NLP Suite cannot set up
 pydict["SRL Semantic Role Labeling"] = ["", 0] if IO_libraries_util.downloaded_build() else ["SRL_main.py", 1]
 pydict["Dictionary items by sentence index"] = ["sentence_analysis_util.dictionary_items_bySentenceID", 0, 3, "txt"]
-pydict["Topic modeling (via MALLET & Gensim)"] = ["topic_modeling_main.py", 1]
+pydict["Topic modeling (MALLET & Gensim)"] = ["topic_modeling_main.py", 1]
 pydict["utf-8 compliance"] = ["file_checker_converter_cleaner_main.py", 1]
 pydict["Style analysis (ALL options GUI)"] = ["style_analysis_main.py", 1]
 pydict["Narrative analysis (ALL options GUI)"] = ["narrative_analysis_ALL_main.py", 1]
@@ -375,12 +378,12 @@ pydict["CORPUS PROFILER. WHAT'S IN YOUR CORPUS? A SWEEPING VIEW."] = ["corpus_pr
 pydict["Corpus/document(s) statistics (Sentences, words, lines)"] = ["statistics_txt_main.py", 1]
 pydict["Corpus/document(s) statistics (Nouns, verbs, adjectives, pronouns, ...)"] = ["statistics_txt_main.py", 1]
 pydict["N-grams & Co-Occurrences"] = ["NGrams_CoOccurrences_main.py", 1]
-pydict["Who wrote the text? Man or woman? (via Gender guesser)"] = ["Gender guesser", 0, 0, ""]
+pydict["Who wrote the text? Man or woman? (Gender guesser)"] = ["Gender guesser", 0, 0, ""]
 pydict["Wordclouds (ALL options GUI)"] = ["wordclouds_main.py", 1]
 pydict["Semantic aggregation (WordNet, VerbNet, FrameNet)"] = ["semantic_aggregation_main.py", 1]
-pydict["Word embeddings (Word2Vec) (via BERT & Gensim)"] = ["word2vec_main.py", 1]
+pydict["Word embeddings (Word2Vec) (BERT & Gensim)"] = ["word2vec_main.py", 1]
 # Word Sense Disambiguation, Word Sense Induction and Document embeddings are checkboxes of the Semantic analysis GUI
-pydict["Document embeddings (Semantic similarity & clustering) (via SBERT)"] = ["semantic_analysis_main.py", 1]
+pydict["Document embeddings (semantic similarity & clustering) (SBERT)"] = ["semantic_analysis_main.py", 1]
 pydict["Word Sense Disambiguation (WSD) via CoNLL"] = ["semantic_analysis_main.py", 1]
 pydict["Word Sense Induction (WSI) via BERT"] = ["semantic_analysis_main.py", 1]
 # pydict["Word embeddings (Word2Vec) (via spaCy)"] = ["", 0]

@@ -767,7 +767,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 gender_guesser_var.set(0)
 gender_guesser_checkbox = theme.checkbox(
     GUI_IO_util.tool_parent(window),
-    "Who wrote the text - Gender guesser",
+    "Who wrote the text (Gender guesser)",
     gender_guesser_var,
     command=lambda: activate_all_options(),  # noqa: PLW0108 (activate_all_options is defined later)
 )

@@ -558,8 +558,8 @@ videos_lookup = {"No videos available": ""}
 videos_options = "No videos available"
 
 TIPS_lookup = {
-    "Word Sense Induction (WSI) (via BERT & K-means)": "TIPS_NLP_Word Sense Induction (WSI).pdf",
-    "Word Sense Disambiguation (WSD) (via CoNLL & WordNet)": "TIPS_NLP_Word Sense Disambiguation (WSD).pdf",
+    "Word Sense Induction (WSI) (BERT & K-means)": "TIPS_NLP_Word Sense Induction (WSI).pdf",
+    "Word Sense Disambiguation (WSD) (CoNLL & WordNet)": "TIPS_NLP_Word Sense Disambiguation (WSD).pdf",
     "Lexical databases (WordNet, VerbNet, FrameNet)": "TIPS_NLP_Lexical databases (WordNet, VerbNet, FrameNet).pdf",
     "Word embeddings with BERT": "TIPS_NLP_BERT word embeddings.pdf",
     "Word2Vec with Gensim": "TIPS_NLP_Word2Vec.pdf",
@@ -582,8 +582,8 @@ TIPS_lookup = {
 }
 
 TIPS_options = (
-    "Word Sense Induction (WSI) (via BERT & K-means)",
-    "Word Sense Disambiguation (WSD) (via CoNLL & WordNet)",
+    "Word Sense Induction (WSI) (BERT & K-means)",
+    "Word Sense Disambiguation (WSD) (CoNLL & WordNet)",
     "Word embeddings with BERT",
     "Word2Vec with Gensim",
     "Semantic similarity & clustering (document embeddings)",

@@ -52,7 +52,7 @@ def run(
     # spell checking by Python NLTK unusual words algorithms -------------------------------------------------------------------------------------------------
 
     if spelling_checker_var:
-        if checker_value_var == "*" or checker_value_var == "Spell checker (via NLTK unusual words)":
+        if checker_value_var == "*" or checker_value_var == "Spell checker (NLTK unusual words)":
             # openOutputFiles=False
             filesToOpen = file_spell_checker_util.nltk_unusual_words(
                 GUI_util.window,
@@ -120,10 +120,10 @@ def run(
                 window, inputFilename, inputDir, outputDir, openOutputFiles, config_filename
             )
 
-        if checker_value_var == "Spell checker (via Java tool)":
+        if checker_value_var == "Spell checker (Java tool)":
             mb.showwarning(
                 title="Option not available",
-                message="The 'Spell checker(via Java tool)' is not available.\n\nPlease, select one of the other available options and try again.\n\nSorry!",
+                message="The 'Spell checker (Java tool)' is not available.\n\nPlease, select one of the other available options and try again.\n\nSorry!",
             )
             return
 
@@ -301,10 +301,10 @@ COMPARE = {
 ALGORITHMS = {  # menu label -> the value run() reads ("*" for all)
     "All": "*",
     "Language detector": "Language detector",
-    "autocorrect": "Spell checker (via autocorrect)",
-    "NLTK unusual words": "Spell checker (via NLTK unusual words)",
-    "pyspellchecker": "Spell checker (via pyspellchecker)",
-    "TextBlob": "Spell checker (via textblob)",
+    "autocorrect": "Spell checker (autocorrect)",
+    "NLTK unusual words": "Spell checker (NLTK unusual words)",
+    "pyspellchecker": "Spell checker (pyspellchecker)",
+    "TextBlob": "Spell checker (textblob)",
     "Find & replace strings (from a csv file)": "Find & replace strings (from a csv file)",
 }
 

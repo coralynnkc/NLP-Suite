@@ -10,7 +10,7 @@ def test_pre_processing_menu_lists_the_file_tools():
         "File splitter (file content)",
         "File-type converter (csv, docx, pdf, rtf --> txt)",
         "Language detection",
-        "Similarities between documents (via TF-IDF)",
+        "Similarities between documents (TF-IDF)",
         "Spelling checkers",
     ):
         assert tool in menu

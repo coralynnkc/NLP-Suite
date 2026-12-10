@@ -79,4 +79,4 @@ def test_listed_in_the_menu_before_Syntactic_ALL_and_mapped_to_the_GUI():
     assert re.search(r'pydict\["Semantic analysis \(ALL\)"\] = \["semantic_analysis_ALL_main\.py", 1\]', menu)
     # nothing moved: the existing entries are still there
     assert 'pydict["Semantic analysis"] = ["semantic_analysis_main.py", 1]' in menu
-    assert 'pydict["Word embeddings (Word2Vec) (via BERT & Gensim)"] = ["word2vec_main.py", 1]' in menu
+    assert 'pydict["Word embeddings (Word2Vec) (BERT & Gensim)"] = ["word2vec_main.py", 1]' in menu

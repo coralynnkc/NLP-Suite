@@ -14,7 +14,7 @@ import NLP_menu_tools_util as tools  # noqa: E402
 
 PYDICT = {
     "": ["", 0],
-    "Topic modeling (via MALLET & Gensim)": ["topic_modeling_main.py", 1],
+    "Topic modeling (MALLET & Gensim)": ["topic_modeling_main.py", 1],
     "Shape of stories": ["shape_of_stories_main.py", 1],
     "Semantic analysis": ["semantic_analysis_main.py", 1],
     "SRL Semantic Role Labeling": ["", 0],
@@ -25,7 +25,7 @@ PYDICT = {
 }
 
 CATEGORIES = [
-    ("Corpus", ("Shape of stories", "Topic modeling (via MALLET & Gensim)")),
+    ("Corpus", ("Shape of stories", "Topic modeling (MALLET & Gensim)")),
     (
         "Corpus/document",
         (
@@ -93,10 +93,10 @@ class TestSearch:
         assert self.find("   ") == []
 
     def test_matching_ignores_case(self):
-        assert self.find("TOPIC") == ["Topic modeling (via MALLET & Gensim)"]
+        assert self.find("TOPIC") == ["Topic modeling (MALLET & Gensim)"]
 
     def test_every_word_must_match(self):
-        assert self.find("topic mallet") == ["Topic modeling (via MALLET & Gensim)"]
+        assert self.find("topic mallet") == ["Topic modeling (MALLET & Gensim)"]
         assert self.find("topic stories") == []
 
     def test_a_tool_in_two_categories_is_listed_once(self):
@@ -128,10 +128,10 @@ class TestSearch:
         assert labels(tools.search(catalog, "co-occ")) == ["N-grams & Co-Occurrences"]
 
     def test_common_words_are_ignored(self):
-        assert self.find("the topic of a corpus") == ["Topic modeling (via MALLET & Gensim)"]
+        assert self.find("the topic of a corpus") == ["Topic modeling (MALLET & Gensim)"]
 
     def test_the_description_matches(self):
-        catalog = tools.build_catalog([("Tools", ("Shape of stories", "Topic modeling (via MALLET & Gensim)"))], PYDICT)
+        catalog = tools.build_catalog([("Tools", ("Shape of stories", "Topic modeling (MALLET & Gensim)"))], PYDICT)
         assert labels(tools.search(catalog, "emotional arc")) == ["Shape of stories"]
 
     def test_all_words_in_the_name_outrank_some(self):

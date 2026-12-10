@@ -460,8 +460,8 @@ videos_options = "Word2Vec"
 TIPS_lookup = {
     "Lemmas & stopwords": "TIPS_NLP_NLP Basic language.pdf",
     "Word embeddings with BERT": "TIPS_NLP_BERT word embeddings.pdf",
-    "Word Sense Induction (WSI) (via BERT & K-means)": "TIPS_NLP_Word Sense Induction (WSI).pdf",
-    "Word Sense Disambiguation (WSD) (via CoNLL & WordNet)": "TIPS_NLP_Word Sense Disambiguation (WSD).pdf",
+    "Word Sense Induction (WSI) (BERT & K-means)": "TIPS_NLP_Word Sense Induction (WSI).pdf",
+    "Word Sense Disambiguation (WSD) (CoNLL & WordNet)": "TIPS_NLP_Word Sense Disambiguation (WSD).pdf",
     "Word2Vec with Gensim": "TIPS_NLP_Word2Vec.pdf",
     "csv files - Problems & solutions": "TIPS_NLP_csv files - Problems & solutions.pdf",
     "Statistical measures": "TIPS_NLP_Statistical measures.pdf",
@@ -471,8 +471,8 @@ TIPS_lookup = {
 TIPS_options = (
     "Lemmas & stopwords",
     "Word embeddings with BERT",
-    "Word Sense Induction (WSI) (via BERT & K-means)",
-    "Word Sense Disambiguation (WSD) (via CoNLL & WordNet)",
+    "Word Sense Induction (WSI) (BERT & K-means)",
+    "Word Sense Disambiguation (WSD) (CoNLL & WordNet)",
     "Word2Vec with Gensim",
     "csv files - Problems & solutions",
     "Statistical measures",
