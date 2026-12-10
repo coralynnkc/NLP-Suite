@@ -1073,7 +1073,7 @@ case_sensitive_var.set(1)
 search_row = theme.row_frame(P)
 csv_field_categorical_menu = labelled(search_row, "Field", column_menu(search_row, csv_field_categorical_var), 10)
 search_values_categorical = labelled(
-    search_row, "values", tk.Entry(search_row, textvariable=search_values_categorical_var, width=18), 10
+    search_row, "values", theme.text_field(search_row, search_values_categorical_var, 18), 10
 )
 case_sensitive_checkbox = pack(theme.checkbox(search_row, "Case sensitive", case_sensitive_var), 16)
 add_button_categorical = pack(theme.button(search_row, "Add", add_combination_csvField_searchValues), 8)
@@ -1091,9 +1091,9 @@ filter_options_menu = labelled(
     "Filtering",
     theme.menu_button(filter_row, ["No filtering", "Fixed parameter", "Propagating parameter"], filter_options_var),
 )
-fixed_param = labelled(filter_row, "Fixed", tk.Entry(filter_row, textvariable=fixed_param_var, width=4), 16)
-rate_param = labelled(filter_row, "Rate", tk.Entry(filter_row, textvariable=rate_param_var, width=4), 16)
-base_param = labelled(filter_row, "Base", tk.Entry(filter_row, textvariable=base_param_var, width=4), 0)
+fixed_param = labelled(filter_row, "Fixed", theme.text_field(filter_row, fixed_param_var, 4), 16)
+rate_param = labelled(filter_row, "Rate", theme.text_field(filter_row, rate_param_var, 4), 16)
+base_param = labelled(filter_row, "Base", theme.text_field(filter_row, base_param_var, 4), 0)
 place_row(filter_row, "cat_filter")
 
 

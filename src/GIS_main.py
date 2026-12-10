@@ -779,7 +779,7 @@ country_bias = theme.combo(bias_row, constants_util.ISO_GIS_country_menu, countr
 country_bias.pack(side="left", padx=(0, 24))
 theme.label(bias_row, "Area").pack(side="left", padx=(0, 10))
 area_var.set("e.g., (34.98527, -85.59790), (30.770444, -81.521974)")
-area = tk.Entry(bias_row, width=GUI_IO_util.area_width, textvariable=area_var)
+area = theme.text_field(bias_row, area_var, GUI_IO_util.area_width)
 area.pack(side="left", padx=(0, 16))
 restrict_var.set(0)
 restrict_checkbox = theme.checkbox(bias_row, "Restrict", restrict_var)

@@ -203,3 +203,8 @@ def test_tooltip_fit_widens_then_scrolls_a_help_taller_than_the_screen():
     assert theme.tooltip_fit(500, 380, 1470, 956) == (380, 0)  # fits: unchanged
     assert theme.tooltip_fit(1278, 380, 1470, 956) == (760, 940)  # wider, and at most the screen less margins
     assert theme.tooltip_fit(1278, 380, 600, 700) == (564, 684)  # a narrow screen: as wide as it allows
+
+
+def test_a_text_field_is_as_wide_as_its_characters_plus_padding():
+    assert theme.entry_width(30, 8) == 30 * 8 + 2 * theme.ENTRY_PAD
+    assert theme.entry_width(0, 8) == 8 + 2 * theme.ENTRY_PAD  # never zero wide

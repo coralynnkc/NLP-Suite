@@ -259,10 +259,10 @@ date_menu = theme.menu_button(
 date_menu.pack(side="left", padx=(0, 10))
 comparator_menu = theme.menu_button(where_row, ["<>", "=", ">", ">=", "<", "<="], comparator_var, placeholder="Compare")
 comparator_menu.pack(side="left", padx=(0, 10))
-date_value = tk.Entry(where_row, width=14, textvariable=date_value_var)
+date_value = theme.text_field(where_row, date_value_var, 14)
 date_value.pack(side="left", padx=(0, 24))
 theme.label(where_row, "Within").pack(side="left", padx=(0, 10))
-date_distance_value = tk.Entry(where_row, width=4, textvariable=date_distance_value_var)
+date_distance_value = theme.text_field(where_row, date_distance_value_var, 4)
 date_distance_value.pack(side="left", padx=(0, 10))
 date_type = theme.menu_button(where_row, ["day", "month", "year"], date_type_var)
 date_type.pack(side="left")
@@ -280,7 +280,7 @@ sample_by_keywords_inFilename_checkbox = option_row(
     "sample_by_keywords_inFilename",
     "Sample files by string in filename",
     sample_by_keywords_inFilename_var,
-    lambda row: keep("inFilename", tk.Entry(row, width=50, textvariable=keywords_inFilename_var)),
+    lambda row: keep("inFilename", theme.text_field(row, keywords_inFilename_var, 50)),
 )
 keywords_inFilename_value = widgets["inFilename"]
 
@@ -290,7 +290,7 @@ sample_by_keywords_inDocument_checkbox = option_row(
     "sample_by_keywords_inDocument",
     "Sample corpus by search word(s)",
     sample_by_keywords_inDocument_var,
-    lambda row: keep("inDocument", tk.Entry(row, width=50, textvariable=keywords_inDocument_var)),
+    lambda row: keep("inDocument", theme.text_field(row, keywords_inDocument_var, 50)),
 )
 keywords_inDocument_value = widgets["inDocument"]
 

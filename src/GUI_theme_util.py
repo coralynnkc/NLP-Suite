@@ -593,6 +593,48 @@ def value_field(parent, variable, width=420):
     )
 
 
+def entry_width(chars, char_px):
+    """A text field's width in pixels for a tk.Entry width in characters: the characters and the field's padding."""
+    return max(int(chars), 1) * char_px + 2 * ENTRY_PAD
+
+
+ENTRY_PAD = 10
+
+
+def text_field(parent, variable, width=20):
+    """A field to type in (a location, keywords, a title), in place of a tk.Entry: rounded and outlined like the menu
+    buttons. width counts characters, as a tk.Entry's did. configure(state=...) and config(...) work as they did."""
+    import customtkinter as ctk
+
+    f = font(13)
+    entry = ctk.CTkEntry(
+        parent,
+        textvariable=variable,
+        width=entry_width(width, f.measure("0")),
+        height=30,
+        font=f,
+        fg_color=CARD,
+        border_width=1,
+        border_color=BUTTON_BORDER,
+        text_color=TEXT,
+        corner_radius=CORNER,
+    )
+    configure = entry.configure
+
+    def configure_chars(require_redraw=False, **kwargs):
+        if "width" in kwargs:  # a tk.Entry's width, in characters
+            kwargs["width"] = entry_width(kwargs["width"], f.measure("0"))
+        if kwargs.get("state") == "disabled":
+            kwargs.setdefault("text_color", DISABLED_TEXT)
+        elif kwargs.get("state") == "normal":
+            kwargs.setdefault("text_color", TEXT)
+        configure(require_redraw, **kwargs)
+
+    setattr(entry, "configure", configure_chars)  # noqa: B010
+    setattr(entry, "config", configure_chars)  # noqa: B010
+    return entry
+
+
 def combo(parent, values, variable, command=None, *, width=420):
     """A dropdown whose value can also be typed (Language, Embedding model), in place of a ttk.Combobox: a field and
     the same ▾ as every menu button, which lists values. A frame given get, set, bind and configure(values=, state=)

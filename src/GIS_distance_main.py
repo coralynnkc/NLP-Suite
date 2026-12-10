@@ -425,7 +425,7 @@ compute_baseline_distances_checkbox = pack(
     theme.checkbox(baseline_row, "Compute distances from a baseline location", compute_baseline_distances_var)
 )
 baselineLocation_value_lb = pack(theme.label(baseline_row, "Location"), 10)
-baselineLocation_entry = pack(tk.Entry(baseline_row, textvariable=baselineLocation_entry_var, width=30), 0)
+baselineLocation_entry = pack(theme.text_field(baseline_row, baselineLocation_entry_var, 30), 0)
 place_row(baseline_row, "baseline")
 GUI_IO_util.show_when(
     compute_baseline_distances_var.get,

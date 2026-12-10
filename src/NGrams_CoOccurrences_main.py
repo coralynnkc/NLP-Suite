@@ -744,8 +744,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     True,
     row_help=GUI_IO_util.help_text("NGrams_CoOccurrences", "search_words_lb"),
 )
-search_words_entry = tk.Entry(window, textvariable=search_words_var)
-search_words_entry.configure(width=GUI_IO_util.widget_width_long)
+search_words_entry = theme.text_field(GUI_IO_util.tool_parent(window), search_words_var, GUI_IO_util.widget_width_long)
 # place widget with hover-over info
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,

@@ -441,7 +441,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 WSI_keywords_row = theme.row_frame(GUI_IO_util.tool_parent(window))
 WSI_keywords_lb = theme.label(WSI_keywords_row, "Keywords (WSI)")
 WSI_keywords_lb.pack(side="left", padx=(0, 10))
-WSI_keywords_entry = tk.Entry(WSI_keywords_row, textvariable=WSI_keywords_var, width=GUI_IO_util.widget_width_short)
+WSI_keywords_entry = theme.text_field(WSI_keywords_row, WSI_keywords_var, GUI_IO_util.widget_width_short)
 WSI_keywords_entry.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,

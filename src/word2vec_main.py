@@ -444,7 +444,7 @@ keywords_var.set("")
 keywords_row = theme.row_frame(GUI_IO_util.tool_parent(window))
 keywords_lb = theme.label(keywords_row, "Keywords")
 keywords_lb.pack(side="left", padx=(0, 10))
-keywords_entry = tk.Entry(keywords_row, textvariable=keywords_var, width=GUI_IO_util.widget_width_short)
+keywords_entry = theme.text_field(keywords_row, keywords_var, GUI_IO_util.widget_width_short)
 keywords_entry.pack(side="left")
 y_multiplier_integer = GUI_IO_util.placeWidget(
     window,

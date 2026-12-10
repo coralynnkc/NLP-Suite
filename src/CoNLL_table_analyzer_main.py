@@ -1026,7 +1026,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 search_row = theme.row_frame(GUI_IO_util.tool_parent(window))
 theme.label(search_row, "Token").pack(side="left", padx=(0, 10))
 searchField_kw_var.set("e.g.: father or * for all tokens in the CoNLL table")
-entry_searchField_kw = tk.Entry(search_row, width=GUI_IO_util.widget_width_short, textvariable=searchField_kw_var)
+entry_searchField_kw = theme.text_field(search_row, searchField_kw_var, GUI_IO_util.widget_width_short)
 entry_searchField_kw.pack(side="left", padx=(0, 16))
 theme.label(search_row, "in").pack(side="left", padx=(0, 10))
 searchedCoNLLField_var.set("FORM")
