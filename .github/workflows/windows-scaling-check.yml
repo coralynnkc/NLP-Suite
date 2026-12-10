@@ -1,0 +1,89 @@
+name: Windows display scaling check
+
+# The release checks run Windows at 1920x1080 and 100 %. A laptop at 125 % or 150 % gets less: the Suite
+# does not declare itself DPI-aware (GUI_theme_util, NLP_menu_main), so Windows draws its windows as a
+# picture enlarged 1.25 or 1.5 times, and the app sees a screen of 1536x864 or 1280x720. A runner set to
+# those resolutions shows what such a user gets, only sharper; the scale itself takes a sign-out a runner
+# cannot do (10 Dec, in place of a Windows VM). Uses the Windows zip a release-checks run built.
+
+on:
+  # a push to checks/... starts it without being on the default branch first (a fork's default mirrors roberto)
+  push:
+    branches: ['checks/**']
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: The release-checks run whose Windows zip to check (empty for the newest)
+        required: false
+      screens:
+        description: Screen sizes, as a 1080p screen at 125 % and 150 % gives them
+        default: "1536x864 1280x720"
+        required: false
+
+permissions:
+  contents: read
+  actions: read  # the zip is an artifact of another run
+
+env:
+  DO_NOT_TRACK: '1'
+  NLP_SILENT: '1'
+  PYTHONIOENCODING: utf-8
+  PYTHONUNBUFFERED: '1'
+
+jobs:
+  scaling:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Which release-checks run
+        id: run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id="${{ inputs.run_id }}"
+          if [ -z "$id" ]; then
+            id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=NLP-Suite-windows-x64&per_page=1" --jq '.artifacts[0].workflow_run.id')
+          fi
+          echo "release-checks run $id" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v8
+        with:
+          name: NLP-Suite-windows-x64
+          path: cand_zip
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+      - name: Unzip
+        run: |
+          bash .github/release-checks/unzip_bundle.sh cand_zip/NLP-Suite-windows-x64.zip cand
+          mkdir -p cand/NLP_Suite/config results
+          cp lib/config_defaults/*.csv cand/NLP_Suite/config/
+      - name: Layout gate and gallery at each screen size
+        timeout-minutes: 100
+        run: |
+          set -o pipefail
+          rc=0
+          for screen in ${{ inputs.screens || '1536x864 1280x720' }}; do
+            w=${screen%x*}; h=${screen#*x}
+            pwsh -Command "Set-DisplayResolution -Width $w -Height $h -Force"
+            pwsh -Command "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Screen]::PrimaryScreen.Bounds" | tee "results/screen-$screen.txt"
+            cand/NLP_Suite/python-env/python.exe tests/gui_layout_gate.py 2>&1 | tee "results/layout-$screen.txt" || rc=1
+            cp tests/gui_layout_gate.log "results/layout-$screen.log" || true
+            NLP_GALLERY_SRC="$PWD/cand/NLP_Suite/src" NLP_GALLERY_NO_BROWSER=1 cand/NLP_Suite/python-env/python.exe tests/gui_gallery.py 2>&1 | tee "results/gallery-$screen.txt"
+            mkdir -p "results/gallery-$screen"
+            mv tests/gui_gallery.html tests/gui_screenshots "results/gallery-$screen/" 2>/dev/null || true
+            echo "### $screen" >> "$GITHUB_STEP_SUMMARY"
+            tail -1 "results/layout-$screen.txt" >> "$GITHUB_STEP_SUMMARY"
+            grep "GUIs (" "results/gallery-$screen.txt" >> "$GITHUB_STEP_SUMMARY" || true
+          done
+          exit $rc
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-scaling
+          path: results
+          retention-days: 30
