@@ -148,12 +148,6 @@ def run(
             )
             return
 
-        if byNER_value_var and len(NER_list) == 0:
-            mb.showwarning(
-                title="Missing NER tag",
-                message="The word similarity script requires a valid NER entry.\n\nPlease, select an NER tag and try again.",
-            )
-            return
 
         if inputFilename != "":
             mb.showwarning(
@@ -209,7 +203,7 @@ run_similarity_command = lambda: run(
     selectedCsvFile_var.get(),
     byNER_value_var.get(),
     NER_list,
-    similarity_value_var.get(),
+    whole_number(similarity_value_var, 80),
     check_withinSubDir_var.get(),
     spelling_checker_var.get(),
     checker_value_var.get(),
@@ -238,7 +232,7 @@ else:  # full display
 
 GUI_size = str(GUI_width) + "x" + str(GUI_height)
 
-GUI_label = "Graphical User Interface (GUI) for Spelling Checker and Word Similarity (Levenshtein's Word/Edit Distance)"
+GUI_label = "Graphical User Interface (GUI) for Spell Checker and Word Similarity"
 config_filename = "NLP_default_IO_config.csv"
 
 head, scriptName = os.path.split(os.path.basename(__file__))
@@ -266,361 +260,201 @@ input_main_dir_path = GUI_util.input_main_dir_path
 
 GUI_util.GUI_top(config_input_output_numeric_options, config_filename, IO_setup_display_brief, scriptName)
 
-NER_list = []
+P = GUI_IO_util.tool_parent(window)
 
+
+def place_row(row, key, x=GUI_IO_util.labels_x_coordinate):
+    global y_multiplier_integer
+    y_multiplier_integer = GUI_IO_util.placeWidget(
+        window, x, y_multiplier_integer, row, row_help=GUI_IO_util.help_text("file_spell_checker", key)
+    )
+    return row
+
+
+def pack(widget, gap=16):
+    widget.pack(side="left", padx=(0, gap))
+    return widget
+
+
+NER_list = []  # the NER tags ticked (none: all); a list of tags, where the old menu joined them in one string
 Levenshtein_distance_var = tk.IntVar()
 by_all_words_var = tk.IntVar()
 bydictionary_value_var = tk.IntVar()
 selectedCsvFile_var = tk.StringVar()
 byNER_value_var = tk.IntVar()
-NER_value_var = tk.StringVar()
-selected_NER_list_var = tk.StringVar()
 similarity_value_var = tk.IntVar()
 check_withinSubDir_var = tk.IntVar()
 spelling_checker_var = tk.IntVar()
 checker_value_var = tk.StringVar()
 check_withinDir_spell_checker_var = tk.IntVar()
+method_var = tk.StringVar()
+compare_var = tk.StringVar()
+algorithm_var = tk.StringVar()
+
+# the analysis, and the Levenshtein comparison: menus in place of ticks that excluded each other (1.6.58); they set
+# the tick variables run() and the tool sweep's recipes read
+METHODS = {"Spelling checkers": spelling_checker_var, "Levenshtein edit distance": Levenshtein_distance_var}
+COMPARE = {
+    "Words by their NER tag": byNER_value_var,
+    "All words against one another": by_all_words_var,
+    'A dictionary\'s "true" values': bydictionary_value_var,
+}
+ALGORITHMS = {  # menu label -> the value run() reads ("*" for all)
+    "All": "*",
+    "Language detector": "Language detector",
+    "autocorrect": "Spell checker (via autocorrect)",
+    "NLTK unusual words": "Spell checker (via NLTK unusual words)",
+    "pyspellchecker": "Spell checker (via pyspellchecker)",
+    "TextBlob": "Spell checker (via textblob)",
+    "Find & Replace string (via csv file)": "Find & Replace string (via csv file)",
+}
+
+
+def menu_chosen(menu_var, options):
+    def write(*args):
+        for label, variable in options.items():
+            variable.set(1 if menu_var.get() == label else 0)
+
+    return write
+
+
+method_row = theme.row_frame(P)
+pack(theme.label(method_row, "Check with"), 10)
+pack(theme.menu_button(method_row, list(METHODS), method_var, placeholder="Choose"), 0)
+place_row(method_row, "method")
+method_var.trace_add("write", menu_chosen(method_var, METHODS))
+
+# spelling checkers
+algorithm_var.set("All")
+checker_value_var.set("*")
+check_withinDir_spell_checker_var.set(1)
+spelling_row = theme.row_frame(P)
+algorithm_label = pack(theme.label(spelling_row, "Algorithm"), 10)
+algorithm_menu = pack(theme.menu_button(spelling_row, list(ALGORITHMS), algorithm_var))
+within_dir_checkbox = pack(
+    theme.checkbox(spelling_row, "Check within the main folder only", check_withinDir_spell_checker_var), 0
+)
+place_row(spelling_row, "algorithm", GUI_IO_util.labels_x_indented_coordinate)
+algorithm_var.trace_add("write", lambda *args: checker_value_var.set(ALGORITHMS.get(algorithm_var.get(), "*")))
+GUI_IO_util.show_when(
+    lambda: bool(spelling_checker_var.get()),
+    [spelling_checker_var],
+    algorithm_label,
+    algorithm_menu,
+    within_dir_checkbox,
+)
+
+# Levenshtein edit distance
+compare_var.set("")
+similarity_value_var.set(80)
+compare_row = theme.row_frame(P)
+compare_label = pack(theme.label(compare_row, "Compare"), 10)
+compare_menu = pack(theme.menu_button(compare_row, list(COMPARE), compare_var, placeholder="Choose"))
+similarity_label = pack(theme.label(compare_row, "Similarity %"), 6)
+similarity_value = pack(theme.stepper(compare_row, similarity_value_var, low=1, high=100), 0)
+place_row(compare_row, "compare", GUI_IO_util.labels_x_indented_coordinate)
+compare_var.trace_add("write", menu_chosen(compare_var, COMPARE))
+
+
+def levenshtein():
+    return bool(Levenshtein_distance_var.get())
+
+
+GUI_IO_util.show_when(
+    levenshtein, [Levenshtein_distance_var], compare_label, compare_menu, similarity_label, similarity_value
+)
+
+NER_row = theme.row_frame(P)
+NER_label = pack(theme.label(NER_row, "NER tags"), 10)
+NER_menu = pack(
+    theme.tick_menu(
+        NER_row,
+        ["CITY", "COUNTRY", "STATE_OR_PROVINCE", "LOCATION", "ORGANIZATION", "PERSON"],
+        NER_list,
+        defaults=[],
+        empty="All",
+    ),
+    0,
+)
+place_row(NER_row, "NER", GUI_IO_util.labels_x_indented_coordinate)
+GUI_IO_util.show_when(
+    lambda: levenshtein() and bool(byNER_value_var.get()),
+    [Levenshtein_distance_var, byNER_value_var],
+    NER_label,
+    NER_menu,
+)
+
+
+def get_dictionary_file():
+    from tkinter import filedialog
+
+    initialFolder = os.path.dirname(selectedCsvFile_var.get()) or os.path.dirname(os.path.abspath(__file__))
+    filePath = filedialog.askopenfilename(
+        title="Select INPUT dictionary file", initialdir=initialFolder, filetypes=[("dictionary files", "*.csv")]
+    )
+    if filePath:
+        selectedCsvFile_var.set(filePath)
+
+
+dictionary_row = theme.row_frame(P)
+dictionary_button = pack(theme.button(dictionary_row, "Select dictionary file", get_dictionary_file), 10)
+selectedCsvFile = pack(theme.file_field(dictionary_row, selectedCsvFile_var), 0)
+selectedCsvFile.config(state="disabled")
+place_row(dictionary_row, "dictionary", GUI_IO_util.labels_x_indented_coordinate)
+GUI_IO_util.show_when(
+    lambda: levenshtein() and bool(bydictionary_value_var.get()),
+    [Levenshtein_distance_var, bydictionary_value_var],
+    dictionary_button,
+    selectedCsvFile,
+)
+
+check_withinSubDir_var.set(0)
+subdir_row = theme.row_frame(P)
+check_withinSubDir_checkbox = pack(
+    theme.checkbox(subdir_row, "Check within each subfolder only", check_withinSubDir_var), 0
+)
+place_row(subdir_row, "subdirs", GUI_IO_util.labels_x_indented_coordinate)
+GUI_IO_util.show_when(levenshtein, [Levenshtein_distance_var], check_withinSubDir_checkbox)
 
 
 def clear(e):
-    by_all_words_var.set(0)
-    bydictionary_value_var.set(0)
+    method_var.set("")
+    compare_var.set("")
+    algorithm_var.set("All")
     selectedCsvFile_var.set("")
-    byNER_value_var.set(0)
-    NER_value_var.set("")
-    selected_NER_list_var.set("")
-    NER_list = []
+    NER_list.clear()
+    NER_menu.refresh()
     similarity_value_var.set(80)
-    checker_value_var.set("")
-    GUI_util.tips_dropdown_field.set("Open TIPS files")
+    GUI_util.clear("Escape")
 
 
 window.bind("<Escape>", clear)
 
 
-def build_NER_list():
-    if NER_value_var.get() in selected_NER_list_var.get():
-        return
-    if NER_value_var.get() == "*" or selected_NER_list_var.get() == "*":
-        selected_NER_list_var.set("")
-    if (
-        NER_value_var.get() != "*"
-        and NER_value_var.get() != ""
-        and selected_NER_list_var.get() != ""
-        and NER_value_var.get() not in selected_NER_list_var.get()
-    ):
-        selected_NER_list_var.set(selected_NER_list_var.get() + "," + str(NER_value_var.get()))
-    else:
-        selected_NER_list_var.set(NER_value_var.get())
-    return
+def whole_number(variable, default):
+    """An IntVar's value, or default when its field is empty or holds a letter (IntVar.get() raises then)."""
+    try:
+        return variable.get()
+    except tk.TclError:
+        return default
 
 
-Levenshtein_distance_checkbox = tk.Checkbutton(
-    window,
-    text="Run Levensthein' distance algorithm",
-    state="normal",
-    variable=Levenshtein_distance_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-# the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info
-# the two x-coordinate and x-coordinate_hover_over must have the same values
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    Levenshtein_distance_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Check the spelling of words in your corpus using the Levenshtein edit distance.\nSelect any of the options listed below.",
-)
-
-by_all_words_var.set(0)
-by_all_words_checkbox = tk.Checkbutton(
-    window,
-    text="Check all words against one another",
-    state="normal",
-    variable=by_all_words_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-# the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info
-# the two x-coordinate and x-coordinate_hover_over must have the same values
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_indented_coordinate,
-    y_multiplier_integer,
-    by_all_words_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Check each word in your corpus against each and every other word in the corpus.",
-)
-
-bydictionary_value_var.set(0)
-bydictionary_value_checkbox = tk.Checkbutton(
-    window,
-    state="disabled",
-    text='Check all words against dictionary "true" values',
-    variable=bydictionary_value_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-# the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info
-# the two x-coordinate and x-coordinate_hover_over must have the same values
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_indented_coordinate,
-    y_multiplier_integer,
-    bydictionary_value_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    'Check all words against a set of "true" spelling values in a csv file.\nOnly the first column will be considered; any other colum will be ignored.',
-)
-
-dictionary_button = tk.Button(
-    window,
-    width=20,
-    text="Select dictionary file",
-    command=lambda: get_dictionary_file(window, "Select INPUT dictionary file", [("dictionary files", "*.csv")]),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, dictionary_button, True
-)
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement): the warnings run() gave after starting, before."""
+    if not (spelling_checker_var.get() or Levenshtein_distance_var.get()):
+        return "Choose what to check with"
+    if Levenshtein_distance_var.get():
+        if not (by_all_words_var.get() or bydictionary_value_var.get() or byNER_value_var.get()):
+            return "Choose what to compare"
+        if bydictionary_value_var.get() and not selectedCsvFile_var.get():
+            return "Select the dictionary file"
+        if GUI_util.inputFilename.get():
+            return "Levenshtein needs a folder in INPUT"
+    return ""
 
 
-def get_dictionary_file(window, title, fileType):
-    initialFolder = os.path.dirname(os.path.abspath(__file__))
-    filePath = tk.filedialog.askopenfilename(title=title, initialdir=initialFolder, filetypes=fileType)
-    if len(filePath) > 0:
-        # always disabled; user cannot tinker with the selection
-        # selectedCsvFile.config(state='disabled')
-        selectedCsvFile_var.set(filePath)
+GUI_util.run_requirement = run_reason
 
-
-# setup a button to open Windows Explorer on the selected input directory
-# current_y_multiplier_integer=y_multiplier_integer-1
-openInputFile_button = theme.open_button(
-    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, selectedCsvFile_var.get())
-)
-# the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info
-# the two x-coordinate and x-coordinate_hover_over must have the same values
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.file_search_byWord_openInputFile_button_pos,
-    y_multiplier_integer,
-    openInputFile_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.file_search_byWord_openInputFile_button_pos,
-    "Open selected csv dictionary file",
-)
-
-selectedCsvFile = theme.file_field(GUI_IO_util.tool_parent(window), selectedCsvFile_var)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.file_search_byWord_selectedCsvFile_pos, y_multiplier_integer, selectedCsvFile
-)
-
-byNER_value_var.set(0)
-
-byNER_value_checkbox = tk.Checkbutton(
-    window,
-    state="normal",
-    text="Check words by their NER tag",
-    variable=byNER_value_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, byNER_value_checkbox
-)
-
-NER_value_lb = tk.Label(window, text="Select NER tag for computing word similarity")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate + 20, y_multiplier_integer, NER_value_lb, True
-)
-NER_value = tk.OptionMenu(
-    window, NER_value_var, "*", "CITY", "COUNTRY", "STATE_OR_PROVINCE", "LOCATION", "ORGANIZATION", "PERSON"
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate + 50, y_multiplier_integer, NER_value, True
-)
-
-selected_NER_list_var.set("")
-selected_NER_list = tk.Entry(window, width=40, textvariable=selected_NER_list_var)
-selected_NER_list.config(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 600, y_multiplier_integer, selected_NER_list
-)
-
-
-def activate_NER_list_entry(*args):
-    global NER_list
-    if NER_value_var.get() != "":
-        if "*" in selected_NER_list_var.get():
-            mb.showwarning(
-                title="Selection error",
-                message="You have already selected to process all NER values via *. You cannot select any other NER tag.\n\nPress ESCape to clear the current selection.",
-            )
-            return
-        build_NER_list()
-        NER_list = [selected_NER_list_var.get()]
-
-
-NER_value_var.trace_add("write", activate_NER_list_entry)
-activate_NER_list_entry()
-
-similarity_value_var.set(80)
-similarity_value_lb = tk.Label(window, text="Enter word length for computing similarity")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, similarity_value_lb, True
-)
-similarity_value = tk.Entry(window, width=5, textvariable=similarity_value_var)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, similarity_value, True
-)
-
-check_withinSubDir_var.set(0)
-check_withinSubDir_checkbox = tk.Checkbutton(
-    window, text="Check WITHIN each subdirectory only", variable=check_withinSubDir_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 600, y_multiplier_integer, check_withinSubDir_checkbox
-)
-
-spelling_checker_checkbox = tk.Checkbutton(
-    window,
-    text="Run spelling checker",
-    state="normal",
-    variable=spelling_checker_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-# the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info
-# the two x-coordinate and x-coordinate_hover_over must have the same values
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    spelling_checker_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Check the spelling of words in your corpus using various spelling algorithms edit distance.",
-)
-
-checker_value_var.set("*")
-spelling_checker_value_lb = tk.Label(window, text="Select script")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate + 150, y_multiplier_integer, spelling_checker_value_lb, True
-)
-spelling_checker_value = tk.OptionMenu(
-    window,
-    checker_value_var,
-    "*",
-    "Language detector",
-    "Spell checker (via autocorrect)",
-    "Spell checker (via NLTK unusual words)",
-    "Spell checker (via pyspellchecker)",
-    "Spell checker (via textblob)",
-    "Find & Replace string (via csv file)",
-)
-
-# the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info
-# the two x-coordinate and x-coordinate_hover_over must have the same values
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.entry_box_x_coordinate,
-    y_multiplier_integer,
-    spelling_checker_value,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.entry_box_x_coordinate,
-    "Check the spelling of words in your corpus using various spelling algorithms.\nSelect * to run all algorithms.",
-)
-# y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer,spelling_checker_value,True)
-
-check_withinDir_spell_checker_var.set(1)
-check_withinDir_spell_checker_checkbox = tk.Checkbutton(
-    window, text="Check WITHIN main directory only", variable=check_withinDir_spell_checker_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 600, y_multiplier_integer, check_withinDir_spell_checker_checkbox
-)
-
-
-def activate_all_options(*args):
-    Levenshtein_distance_checkbox.configure(state="normal")
-    spelling_checker_checkbox.configure(state="normal")
-    by_all_words_checkbox.configure(state="disabled")
-    bydictionary_value_checkbox.configure(state="disabled")
-    byNER_value_checkbox.configure(state="disabled")
-    NER_value.config(state="disabled")
-    NER_value_var.set("")
-    selected_NER_list_var.set("")
-    NER_value.config(state="disabled")
-    similarity_value.config(state="disabled")
-    check_withinSubDir_checkbox.config(state="disabled")
-    selected_NER_list.config(state="disabled")
-    spelling_checker_value.config(state="disabled")
-    if Levenshtein_distance_var.get() == True:
-        spelling_checker_checkbox.configure(state="disabled")
-        by_all_words_checkbox.configure(state="normal")
-        bydictionary_value_checkbox.configure(state="normal")
-        byNER_value_checkbox.configure(state="normal")
-        similarity_value.config(state="normal")
-        check_withinSubDir_checkbox.config(state="normal")
-        if by_all_words_var.get() == True:
-            bydictionary_value_checkbox.configure(state="disabled")
-            byNER_value_checkbox.configure(state="disabled")
-        if bydictionary_value_var.get() == True:
-            by_all_words_checkbox.configure(state="disabled")
-            byNER_value_checkbox.configure(state="disabled")
-        if byNER_value_var.get() == True:
-            by_all_words_checkbox.configure(state="disabled")
-            NER_value.config(state="normal")
-            selected_NER_list.config(state="normal")
-    else:
-        spelling_checker_checkbox.configure(state="normal")
-    if spelling_checker_var.get() == True:
-        Levenshtein_distance_checkbox.configure(state="disabled")
-        spelling_checker_value.config(state="normal")
-    else:
-        Levenshtein_distance_checkbox.configure(state="normal")
-
-
-# Levenshtein_distance_var.trace_add('write', activate_all_options)
-# by_all_words_var.trace_add('write', activate_all_options)
-# bydictionary_value_var.trace_add('write', activate_all_options)
-# byNER_value_var.trace_add('write', activate_all_options)
-# spelling_checker_var.trace_add('write', activate_all_options)
-
-activate_all_options()
 
 videos_lookup = {"No videos available": ""}
 videos_options = "No videos available"
@@ -641,99 +475,13 @@ TIPS_options = (
 )
 
 
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_txtFile
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_corpusData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to use Levenshtein' edit distance algorithm." + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to find the edit distance of any word in your input document(s), regardless of their NER tag."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to search input txt file(s) using the values contained in a csv dictionary file.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click to select a csv file containing a list of values to be used as a dictionary for searching the input file(s).\n\nEntries in the file, one per line, can be single words or collocations, i.e., combinations of words such as 'coming out,' 'standing in line'.\n\nThe little square button to the right will allow you to open the selected csv file.\n\nThe csv filename will be displayed in the entry widget to the right.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to find the edit distance of words in your input document(s) by their selected NER values."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, using the dropdown menu, select the NER (Named Entity Recognition) type you wish to use for computing spelling differences (Levenshtein's edit distance).\n\nFor all NER values, select *; for multiple values, but not *, enter the NER values, comma separated, in the next widget."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, enter the value of word length (in number of characters) to be used to gage Levenshtein's edit distance or word similarity (default value 80). You can enter a number on a scale from 0 to 100, with 100 being completely the same.\n\nIf a word is shorter than the selected word lenght (in number of characters):\n   1 or more character difference will be considered as a possible typo;\n\nIf a word is equal or longer than the selected word lenght (in number of characters):\n   2 or more characters difference will be considered as a possible typo.\n\nYou have the option of checking for selected NER values WITHIN each subdirectory only or ACROSS all subdirectories (or an entire directory, for that matter); in this second option, the algorithm will take much longer to process.\n\nThe output list fully processes words with a frequency greater than 1."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to run a spelling checker.\n\nLanguage detection is carried out via LANGDETECT, LANGID, SPACY, STANZA. Languages are exported via the ISO 639 two-letter code. ISO 639 is a standardized nomenclature used to classify languages (check here for the list https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes).\nAll language detection algorithms, except for Stanza, export the probability of detection of a specific detected language."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
-
 # change the value of the readMe_message
 readMe_message = "This Python 3 script provides a way of checking for word similarieties (or dissimilarities) using the Levenshtein's distance (also popularly called the edit distance). The algorithm can also be used to check word spelling.\n\nIn INPUT the scripts expect a directory where the software Stanford CoreNLP has been downloaded and a main drectory where txt files to be analyzed are stored.\n\nIn OUTPUT, the scripts will save the csv files and Excel charts written by the various scripts. The csv output list contains words with a frequency greater than 1."
-readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
-# the file fields have their own ↗ (1.6.58)
-GUI_IO_util.hide(openInputFile_button)
+
+
+def readMe_command():
+    GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+
 
 GUI_util.GUI_bottom(
     config_filename,

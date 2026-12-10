@@ -180,30 +180,52 @@ def test_a_hubs_buttons_are_as_wide_as_its_widest_label(gui_io):
     assert gui_io.hub_button_width([], len) == gui_io.HUB_BUTTON_PAD
 
 
-def test_show_when_hides_a_widget_packed_in_a_row_and_shows_it_in_its_place(gui_io):
-    # show_when hid only gridded widgets: one packed in a row frame (GIS distance's Scope) stayed shown (10 Dec)
-    import tkinter as tk
+_PACKED_ROW_CHECK = """
+import importlib.util, os, sys, tkinter as tk
+from unittest import mock
+sys.modules["IO_libraries_util"] = mock.MagicMock()  # installs packages at import: not wanted here
+sys.path.insert(0, os.path.dirname(sys.argv[1]))
+spec = importlib.util.spec_from_file_location("GUI_IO_util_real", sys.argv[1])
+gui_io = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(gui_io)
+try:
+    root = tk.Tk()
+except tk.TclError:
+    print("NO TK")
+    sys.exit(0)
+root.withdraw()
+row = tk.Frame(root)
+row.grid(row=0, column=0)
+tick, label, menu = (tk.Label(row, text=t) for t in ("tick", "Scope", "menu"))
+for w in (tick, label, menu):
+    w.pack(side="left", padx=(0, 16))
+gui_io._grid_done[0] = True
+gui_io._apply_shown(lambda: False, (label, menu))
+assert row.pack_slaves() == [tick], row.pack_slaves()
+gui_io._apply_shown(lambda: True, (label, menu))
+assert row.pack_slaves() == [tick, label, menu]  # back in their places, not after the others
+assert [int(str(p)) for p in str(menu.pack_info()["padx"]).strip("()").replace(",", " ").split()] == [0, 16]  # with their pack options
+gui_io._apply_shown(lambda: False, (tick, label, menu))
+assert not row.winfo_manager()  # a row with nothing shown leaves the grid: it takes no room
+gui_io._apply_shown(lambda: True, (tick, label, menu))
+assert row.winfo_manager() == "grid"
+print("OK")
+"""
 
-    try:
-        root = tk.Tk()
-    except tk.TclError as e:
-        pytest.skip(f"no Tk: {e}")
-    try:
-        row = tk.Frame(root)
-        row.grid(row=0, column=0)
-        tick, label, menu = (tk.Label(row, text=t) for t in ("tick", "Scope", "menu"))
-        for w in (tick, label, menu):
-            w.pack(side="left", padx=(0, 16))
-        gui_io._grid_done[0] = True
-        gui_io._apply_shown(lambda: False, (label, menu))
-        assert row.pack_slaves() == [tick]
-        gui_io._apply_shown(lambda: True, (label, menu))
-        assert row.pack_slaves() == [tick, label, menu]  # back in their places, not after the others
-        assert str(menu.pack_info()["padx"]) in ("0 16", "(0, 16)", "0 16 ")  # with their pack options
-        gui_io._apply_shown(lambda: False, (tick, label, menu))
-        assert not row.winfo_manager()  # a row with nothing shown leaves the grid: it takes no room
-        gui_io._apply_shown(lambda: True, (tick, label, menu))
-        assert row.winfo_manager() == "grid"
-    finally:
-        gui_io._grid_done[0] = False
-        root.destroy()
+
+def test_show_when_hides_a_widget_packed_in_a_row_and_shows_it_in_its_place():
+    # show_when hid only gridded widgets: one packed in a row frame (GIS distance's Scope) stayed shown (10 Dec).
+    # In a process of its own: a Tk root made here and destroyed upsets the Tk tests that run later
+    import subprocess
+    import sys
+
+    pytest.importorskip("tkinter")
+    result = subprocess.run(
+        [sys.executable, "-c", _PACKED_ROW_CHECK, os.path.join(_SRC, "GUI_IO_util.py")],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    if "NO TK" in result.stdout:
+        pytest.skip("no Tk")
+    assert result.returncode == 0 and "OK" in result.stdout, result.stderr[-2000:]

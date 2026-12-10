@@ -23,6 +23,7 @@ import config_util
 import file_checker_util
 import file_cleaner_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_files_util
 import run_script_util
 
@@ -271,9 +272,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=1,
 )  # to be added for full display
 
-GUI_label = (
-    "Graphical User Interface (GUI) for a pre-processing set of tools for data checking and data cleaning - A Pipeline"
-)
+GUI_label = "Graphical User Interface (GUI) for the Pre-processing Pipeline: Data Checking and Cleaning"
 config_filename = "NLP_default_IO_config.csv"
 head, scriptName = os.path.split(os.path.basename(__file__))
 
@@ -300,13 +299,32 @@ input_main_dir_path = GUI_util.input_main_dir_path
 
 GUI_util.GUI_top(config_input_output_numeric_options, config_filename, IO_setup_display_brief, scriptName)
 
+P = GUI_IO_util.tool_parent(window)
+
+
+def place_row(row, key, x=GUI_IO_util.labels_x_coordinate):
+    global y_multiplier_integer
+    y_multiplier_integer = GUI_IO_util.placeWidget(
+        window,
+        x,
+        y_multiplier_integer,
+        row,
+        row_help=GUI_IO_util.help_text("file_checker_pre_processing_pipeline", key),
+    )
+    return row
+
+
+def pack(widget, gap=16):
+    widget.pack(side="left", padx=(0, gap))
+    return widget
+
+
 utf8_var = tk.IntVar()
 ASCII_var = tk.IntVar()
 extra_GUIs_var = tk.IntVar()
 extra_GUIs_menu_var = tk.StringVar()
 language_detect_var = tk.IntVar()
 spelling_var = tk.IntVar()
-spelling_auto_correct_var = tk.IntVar()
 NLTK_unusual_var = tk.IntVar()
 lower_case_words_after_end_of_sentence_var = tk.IntVar()
 word_length_var = tk.IntVar()
@@ -321,182 +339,73 @@ def clear(e):
 
 window.bind("<Escape>", clear)
 
+OTHER_TOOLS = {
+    "File checker/converter/cleaner": "file_checker_converter_cleaner_main.py",
+    "Spell checker": "file_spell_checker_main.py",
+    "File splitter": "file_splitter_main.py",
+    "File word search": "file_search_byWord_main.py",
+}
+
 
 def open_GUI(*args):
-    if "checker/converter/cleaner" in extra_GUIs_menu_var.get():
-        run_script_util.run_script("file_checker_converter_cleaner_main.py")
-    if "spell" in extra_GUIs_menu_var.get():
-        run_script_util.run_script("file_spell_checker_main.py")
-    elif "splitter" in extra_GUIs_menu_var.get():
-        run_script_util.run_script("file_splitter_main.py")
-    elif "search" in extra_GUIs_menu_var.get():
-        run_script_util.run_script("file_search_byWord_main.py")
+    script = OTHER_TOOLS.get(extra_GUIs_menu_var.get())
+    if script:
+        run_script_util.run_script(script)
 
 
 extra_GUIs_menu_var.trace_add("write", open_GUI)
-
-
 extra_GUIs_var.set(0)
 extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
     y_multiplier_integer,
-    ["File checker/converter/cleaner", "Spell checker", "File splitter", "File word search"],
+    list(OTHER_TOOLS),
     extra_GUIs_menu_var,
     extra_GUIs_var,
-    text_info="Select other related types of analysis you wish to perform",
+    text_info=GUI_IO_util.help_text("file_checker_pre_processing_pipeline", "other_tools"),
 )
 
-utf8_var.set(1)
-utf8_checkbox = tk.Checkbutton(
-    window, text="Check input document(s) for utf-8 encoding", variable=utf8_var, onvalue=1, offvalue=0
+# the eight steps, all ticked by default, three rows of related steps in place of one row each (1.6.58); the
+# "Spelling auto-correct" tick, always greyed and never read, is gone
+STEPS = (
+    (
+        "encoding",
+        [
+            ("Check utf-8 encoding", utf8_var),
+            ("Convert non-ASCII apostrophes & quotes, and % to percent", ASCII_var),
+        ],
+    ),
+    (
+        "language",
+        [
+            ("Detect the language", language_detect_var),
+            ("Spelling checkers", spelling_var),
+            ("NLTK unusual words", NLTK_unusual_var),
+        ],
+    ),
+    (
+        "lengths",
+        [
+            ("Lower-case words after . ? !", lower_case_words_after_end_of_sentence_var),
+            ("Word length", word_length_var),
+            ("Sentence length", sentence_length_var),
+        ],
+    ),
 )
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, utf8_checkbox
-)
-
-ASCII_var.set(1)
-ASCII_checkbox = tk.Checkbutton(
-    window, text="Convert non-ASCII apostrophes & quotes and % to percent", variable=ASCII_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, ASCII_checkbox
-)
-
-language_detect_var.set(1)
-language_detect_checkbox = tk.Checkbutton(
-    window, text="Language detection", variable=language_detect_var, onvalue=1, offvalue=0
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    language_detect_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Tick the checkbox to run different language detection algorithms: LANGDETECT, LANGID, spaCy, Stanza",
-)
-
-
-spelling_var.set(1)
-spelling_checkbox = tk.Checkbutton(window, text="Spelling checker", variable=spelling_var, onvalue=1, offvalue=0)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    spelling_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Tick the checkbox to run different spelling checker algorithms: Pyspellchecker, Textblob, NLP Suite Typo checking",
-)
-
-spelling_auto_correct_var.set(0)
-spelling_auto_correct_checkbox = tk.Checkbutton(
-    window, text="Spelling auto-correct", variable=spelling_auto_correct_var, onvalue=1, offvalue=0
-)
-spelling_auto_correct_checkbox.configure(state="disabled")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.open_TIPS_x_coordinate,
-    y_multiplier_integer,
-    spelling_auto_correct_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_TIPS_x_coordinate,
-    "Tick the checkbox to run the spelling auto-correct algorithm: AUTOCORRECT\nPLEASE, be sure to check auto-corrections very carefully",
-)
-
-NLTK_unusual_var.set(1)
-NLTK_unusual_checkbox = tk.Checkbutton(
-    window, text="NLTK unusual words", variable=NLTK_unusual_var, onvalue=1, offvalue=0
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    NLTK_unusual_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Tick the checkbox to obtain an NLTK list of unusual words as an indicator of possible misspellings",
-)
-
-lower_case_words_after_end_of_sentence_var.set(1)
-lower_case_words_after_end_of_sentencecheckbox = tk.Checkbutton(
-    window,
-    text="Lower-case words after end-of-sentence punctuation (e.g., . ? !)",
-    variable=lower_case_words_after_end_of_sentence_var,
-    onvalue=1,
-    offvalue=0,
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    lower_case_words_after_end_of_sentencecheckbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Tick the checkbox to check for lower-case words coming after a . as an indicator of possible break in sentence construction",
-)
+for key, ticks in STEPS:
+    row = theme.row_frame(P)
+    for i, (text, variable) in enumerate(ticks):
+        variable.set(1)
+        pack(theme.checkbox(row, text, variable), 0 if i == len(ticks) - 1 else 16)
+    place_row(row, key)
 
 
-word_length_var.set(1)
-word_length_checkbox = tk.Checkbutton(window, text="Word length", variable=word_length_var, onvalue=1, offvalue=0)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    word_length_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Tick the checkbox to check word length as an indicator of possible misspellings",
-)
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement): the "No options have been selected" popup of old."""
+    return "" if any(variable.get() for _key, ticks in STEPS for _text, variable in ticks) else "Tick a step"
 
-sentence_length_var.set(1)
-sentence_length_checkbox = tk.Checkbutton(
-    window, text="Sentence length", variable=sentence_length_var, onvalue=1, offvalue=0
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    sentence_length_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Tick the checkbox to check sentence length as an indicator of possible incorrect sentences",
-)
+
+GUI_util.run_requirement = run_reason
+
 
 videos_lookup = {"No videos available": ""}
 videos_options = "No videos available"
@@ -517,97 +426,13 @@ TIPS_options = (
 )
 
 
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_corpusData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the 'GUIs available' checkbox if you wish to see and select the range of other available tools suitable for data checking.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to check your input corpus for utf-8 encoding.\n   Non utf-8 compliant texts are likely to lead to code breakdown.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to convert non-ASCII apostrophes & quotes and % to percent.\n   ASCII apostrophes & quotes (the slanted punctuation symbols of Microsoft Word), will not break any code but they will display in a csv document as weird characters.\n   % signs may lead to code breakdon of Stanford CoreNLP.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick checkbox to run various algorithms of language detection: LANGDETECT, LANGID, spaCy, Stanza.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick checkbox to run spell-checking algorithms: Pyspellchecker, textblob.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to run the NLTK unusual word algorithm. Not all unusual words are misspelled words but the list of NLTK unusual words can be used to find misspelled words.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to obtain a list of lower-case words that occur after an end-of-sentence marker. Such words can be taken as an indication, for instance, of an incorrect conversion to text of a pdf file. Parsers (e.g., Stanford CoreNLP, spaCy) will incorrectly parse sentences with end-of-sentence markers in the wrong position (e.g., 'Robert went to. Europe for vacation').",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to run the algorithm that computes word length. Unusually long words may be an indication that words have been run together (e.g., Abraham Lincoln, AbrahamLincoln).",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to run the algorithm that computes sentence length.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
-
 # change the value of the readMe_message
 readMe_message = "The GUI brings together various Python 3 scripts to buil a pipeline for data quality checking of a corpus, automatically extracting all relevant data from texts and visualizing the results.\n\nEach tool performs all required computations then saves results as csv files and visualizes them."
-readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+
+
+def readMe_command():
+    GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+
 
 GUI_util.GUI_bottom(
     config_filename,

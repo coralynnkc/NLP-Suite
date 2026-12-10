@@ -895,5 +895,22 @@
   "words": "The comma-separated, case-sensitive words or collocations a sentence must contain (coming out, standing in line, boyfriend). -K and +K: the number of words before and after each find to extract with it, for context; a wordcloud of them is made with the default settings (100 words at most, no stopwords or punctuation).",
   "words_options": "Extract -K +K sentences: the K sentences (not words) before and after each find, written as txt files, with those holding and not holding the words, and their wordclouds. Words must co-occur: find the listed words only together, in the same sentence or document. Create a subcorpus: copy the files that hold the words into a subcorpus_search folder inside the input folder.",
   "dictionary": "The csv dictionary to search by: one value per line, single words or collocations."
+ },
+ "file_spell_checker": {
+  "method": "Check spelling with the spelling checkers (language detection, autocorrect, NLTK's unusual words, pyspellchecker, TextBlob), or find likely typos by the Levenshtein edit distance between words: a rarer word very like a more frequent one (Flemming beside Fleming).",
+  "algorithm": "The spelling checker to run, or All. Find & Replace string (via csv file) replaces the corrections listed in a csv file. By default only the files of the main folder are checked, not its subfolders.",
+  "compare": [
+   "What the edit distance compares: the words of each NER tag (names of persons, places, organizations), all words against one another, or all words against the correct spellings listed in the first column of a csv dictionary. It needs a folder in INPUT.",
+   "Similarity %: how alike two words must be to be listed (80 by default); higher lists fewer, closer pairs."
+  ],
+  "NER": "The NER tags whose words are compared; none ticked compares all. CITY, COUNTRY and STATE_OR_PROVINCE are tagged by Stanford CoreNLP only: other packages tag them all LOCATION.",
+  "subdirs": "Compare the words of each subfolder on their own, not of the whole corpus together.",
+  "dictionary": "The csv of correct spellings: only its first column is read, its first row as a header. Each word of the corpus not in it is listed with its closest entry."
+ },
+ "file_checker_pre_processing_pipeline": {
+  "other_tools": "Open a related tool: the File checker/converter/cleaner, the Spell checker, the File splitter or the word search. It opens at once, without Run.",
+  "encoding": "Check that the files are utf-8: other encodings are likely to break the tools. Convert Word's slanted apostrophes and quotes to straight ones, which otherwise show as odd characters in a csv file, and % to the word percent: Stanford CoreNLP can break on a % sign. The conversion changes the input files.",
+  "language": "Detect each file's language (LANGDETECT, LANGID, spaCy, Stanza); check spelling (pyspellchecker, TextBlob); and list NLTK's unusual words: not all are misspelled, but misspellings are among them.",
+  "lengths": "Signs of text gone wrong in conversion. Lower-case words after a full stop, question or exclamation mark often show a sentence broken by a pdf conversion (Robert went to. Europe), which parsers then split wrongly. Unusually long words can be words run together (AbrahamLincoln); unusual sentence lengths, sentences joined or split."
  }
 }

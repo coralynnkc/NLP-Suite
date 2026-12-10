@@ -110,13 +110,12 @@ SOURCE = open(os.path.join(SRC, "file_checker_converter_cleaner_main.py"), encod
 
 
 def _convert_menu_values():
+    # MENUS: (key, title, variable, values) per menu (1.6.58)
     for n in ast.walk(ast.parse(SOURCE)):
-        if (
-            isinstance(n, ast.Call)
-            and getattr(n.func, "attr", None) == "OptionMenu"
-            and any(isinstance(a, ast.Name) and a.id == "convert_tools_var" for a in n.args)
-        ):
-            return [a.value for a in n.args if isinstance(a, ast.Constant)]
+        if isinstance(n, ast.Assign) and any(getattr(t, "id", "") == "MENUS" for t in n.targets):
+            for menu in n.value.elts:
+                if getattr(menu.elts[2], "id", "") == "convert_tools_var":
+                    return [a.value for a in menu.elts[3].elts]
     raise AssertionError("Convert Files menu not found")
 
 
