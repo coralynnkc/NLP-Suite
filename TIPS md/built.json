@@ -97,7 +97,7 @@
  "TIPS_NLP_Stopwords": "ee881252b5e1bd9c08d32c6bf560803c17a587c8bca4b7d14efba9be5f3c1562",
  "TIPS_NLP_Style analysis": "4cb0a9e620c2629aec6f7f3bbb484778ca45291ddc4e67ccec48b39b95f76568",
  "TIPS_NLP_Text classifier": "49ac95cb6a1fb938d46d14117c26de7092ade0296ca3a9505da7c56874c9de89",
- "TIPS_NLP_Text encoding (utf-8)": "01c5d0eaea7cd361348cb0e99380e973601f9a34d42e7a9906114ad0ea5ea6ca",
+ "TIPS_NLP_Text encoding (utf-8)": "5d99b109227dae01d91461fca344c6d2f89ca24a4800a9716acc00e391b2a05e",
  "TIPS_NLP_Text readability": "35714c41e0446cc981992cd4862d0eff0f481442285a9586e8a3bbcfa9a2c164",
  "TIPS_NLP_The world of emotions and sentiments": "3029b75266802b17075f9148bf80a893eac2b2de08d008da5188beed63646e48",
  "TIPS_NLP_Things to do with words Content analysis": "4e7e50e33148fa5867c62c477cc5895a030c73423f366c2f4bc23044ca021dcb",
@@ -121,6 +121,6 @@
  "TIPS_NLP_Wordclouds Visualizing word clouds": "37a4b7c2ae8dacd0795590358f28a4385874a6644a47cf68b3c92b708b63df39",
  "TIPS_NLP_YAGO": "cb86439684b34eae3105567ecfcb74bcb6872c146518a1b0d11c9e128eb13995",
  "TIPS_NLP_Yule - Measures of vocabulary richness": "c0894e26f55a9113af7cf168d4a18251b9cc33f3a51a10916b0c64692b49e77c",
- "TIPS_NLP_csv files - Problems & solutions": "543bfa55de2e8b12d0b9e9c70a388fc7eac5f3a16571581300b65bdbb136dfed",
+ "TIPS_NLP_csv files - Problems & solutions": "b3c578297de04e25dd78553a110a4217457d85f29848cf44317082160fa64179",
  "TIPS_NLP_pdf converters": "434caeb02f98bb3881285d4b9fe865bb77b97ac549a45d873bb31ed2f058e4aa"
 }
