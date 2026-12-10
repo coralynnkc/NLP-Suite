@@ -232,3 +232,29 @@ def test_a_bundled_mallet_meets_the_mallet_need(tmp_path):
     assert tool_sweep.missing_need("mallet", str(config), str(tmp_path / "zip"))  # none set up, none bundled
     (tmp_path / "zip" / "mallet" / "lib").mkdir(parents=True)
     assert tool_sweep.missing_need("mallet", str(config), str(tmp_path / "zip")) == ""
+
+
+def test_dialogs_are_recorded_never_shown(monkeypatch):
+    """A swept tool's dialogs used to open on screen (10 Dec): every message waited for a click."""
+    import sys
+    import tkinter.messagebox as mb
+    import types
+
+    import tool_sweep
+
+    def shown(*a, **k):
+        raise AssertionError("a dialog was shown")
+
+    for kind in ("showwarning", "showerror", "showinfo", "askyesno", "askokcancel", "askyesnocancel", "askquestion"):
+        monkeypatch.setattr(mb, kind, shown)
+    for name in ("GUI_IO_util", "IO_files_util", "run_script_util"):
+        monkeypatch.setitem(sys.modules, name, types.SimpleNamespace(enter_value_widget=None))
+    record = {"dialogs": [], "dialogs_error": [], "opened": [], "handoffs": []}
+    recipe = types.SimpleNamespace(yes=["Overwrite"], answers={})
+    tool_sweep.capture(record, recipe)
+    assert mb.showerror(title="Bad file", message="It is empty") == "ok"
+    assert mb.askyesno(title="Overwrite?", message="Overwrite the file?") is True
+    assert mb.askyesno(title="Continue?", message="It will take long") is False
+    assert mb.askquestion(title="Continue?", message="Go on?") == "no"
+    assert record["dialogs_error"] == ["error | Bad file | It is empty"]
+    assert len(record["dialogs"]) == 4

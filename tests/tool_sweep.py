@@ -354,6 +354,7 @@ def run_one(name, bundle, sweep, external_config=None):
     import GUI_util
 
     GUI_util.window.mainloop = lambda *a, **k: None
+    GUI_util.window.withdraw()  # the tool runs without its window on screen
     # charts_util reads the chart type from this widget, which only the GUI sets
     GUI_util.charts_type_options_widget.set("Bar chart")
     capture(record, r)
@@ -536,27 +537,27 @@ def capture(record, recipe):
     """Record dialogs, timed alerts, files the Suite would open, and GUIs it would launch."""
     import tkinter.messagebox as mb
 
+    # a dialog is recorded, never shown: shown, it put a window in front of whoever was at the computer for
+    # every message of 153 recipes, and on CI it waited for a click until the recipe timed out (10 Dec)
     for kind in ("showwarning", "showerror", "showinfo"):
-        silent = getattr(mb, kind)
 
-        def show(title="", message="", *a, _kind=kind, _silent=silent, **k):
+        def show(title="", message="", *a, _kind=kind, **k):
             line = "{} | {} | {}".format(_kind[4:], title, " ".join(str(message).split())[:300])
             record["dialogs"].append(line)
             if _kind == "showerror":
                 record["dialogs_error"].append(line)
-            return _silent(title, message, *a, **k)
+            return "ok"
 
         setattr(mb, kind, show)
     for kind in ("askyesno", "askokcancel", "askyesnocancel", "askquestion", "askretrycancel"):
-        silent = getattr(mb, kind)
 
-        def ask_yes_no(title="", message="", *a, _kind=kind, _silent=silent, **k):
+        def ask_yes_no(title="", message="", *a, _kind=kind, **k):
             text = f"{title} {message}"
             yes = any(key in text for key in recipe.yes)
             if yes:
                 answer = "yes" if _kind == "askquestion" else True
-            else:
-                answer = _silent(title, message, *a, **k)
+            else:  # a question the recipe does not name is answered no
+                answer = "no" if _kind == "askquestion" else False
             record["dialogs"].append(f"{_kind} | {title} | {' '.join(str(message).split())[:200]} -> {answer}")
             return answer
 
