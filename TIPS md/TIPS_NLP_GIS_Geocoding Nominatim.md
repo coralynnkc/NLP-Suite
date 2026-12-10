@@ -2,9 +2,7 @@
 title: "Geocoding with Nominatim"
 ---
 
-Geocoding turns a place name or an address (*1600 Amphitheatre Parkway, Mountain View, CA*) into a latitude and longitude (37.423021, −122.083739), so that it can be put on a map. Place names are ambiguous, and this page shows how to get the place you mean.
-
-In the **GIS** window, tick **Geocode locations** and choose the **Geocoder**: Nominatim (free, no setup) or Google (needs an API key). The other tools that map places, such as SVO, use Google when a Google API key is set up and Nominatim otherwise. Geocoding then runs by itself; the options below steer it.
+Place names are ambiguous: there are dozens of Romes in the United States. This page shows how to get the place you mean when Nominatim, the free geocoder and the default in the **GIS** window, does the geocoding. On geocoding itself, and on choosing Nominatim or Google, see [Geocoding](<TIPS_NLP_GIS_Geocoding.pdf>).
 
 # Nominatim
 
