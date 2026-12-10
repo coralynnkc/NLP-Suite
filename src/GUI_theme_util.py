@@ -102,6 +102,15 @@ def clamp_tooltip(x, y, *, tip_w, tip_h, screen_w, screen_h, widget_top, margin=
     return x, y
 
 
+def tooltip_fit(tip_h, wraplength, screen_w, screen_h, *, margin=8, widest=760):
+    """How a tooltip too tall for the screen fits: (wraplength, max height). It widens to `widest` (or the screen
+    less margins) first; max height is the screen less margins when it may still be too tall, or 0 when it fits."""
+    room = screen_h - 2 * margin
+    if tip_h <= room:
+        return wraplength, 0
+    return max(wraplength, min(widest, screen_w - 2 * margin - 20)), room
+
+
 def shorten_path(path, home=None):
     """A path as the INPUT/OUTPUT lines show it: the folder's name, and where it is with ~ for the home folder."""
     import os
@@ -735,7 +744,9 @@ class Tooltip:
 
         self.tip = tk.Toplevel(self.widget)
         self.tip.wm_overrideredirect(True)
-        tk.Label(
+        w = self.widget
+        screen_w, screen_h = w.winfo_screenwidth(), w.winfo_screenheight()
+        text = tk.Label(
             self.tip,
             text=self.text,
             justify="left",
@@ -744,17 +755,65 @@ class Tooltip:
             foreground=TIP_TEXT,
             padx=10,
             pady=7,
-        ).pack()
+        )
+        text.pack()
+        self.tip.update_idletasks()
+        # a help longer than the screen is tall (Sentiment's Algorithm row: 1,278 px on a 956 px screen) lost its top
+        # and bottom: it widens first, then scrolls (9 Dec)
+        wider, max_h = tooltip_fit(text.winfo_reqheight(), self.wraplength, screen_w, screen_h)
+        if wider != self.wraplength:
+            text.configure(wraplength=wider)
+            self.tip.update_idletasks()
+        if max_h and text.winfo_reqheight() > max_h:
+            text.pack_forget()
+            tk.Label(
+                self.tip,
+                text="Click the \u24d8 to keep this open, then scroll",
+                justify="left",
+                background=TIP_BG,
+                foreground="#a9abb2",  # muted on the dark tooltip (MUTED is for the white card)
+                padx=10,
+                pady=4,
+            ).pack(fill="x")
+            canvas = tk.Canvas(
+                self.tip,
+                width=text.winfo_reqwidth(),
+                height=max_h - 30,
+                background=TIP_BG,
+                highlightthickness=0,
+                borderwidth=0,
+            )
+            canvas.pack()
+            inner = tk.Label(
+                canvas,
+                text=self.text,
+                justify="left",
+                wraplength=wider,
+                background=TIP_BG,
+                foreground=TIP_TEXT,
+                padx=10,
+                pady=7,
+            )
+            canvas.create_window(0, 0, window=inner, anchor="nw")
+            self.tip.update_idletasks()
+            canvas.configure(scrollregion=(0, 0, inner.winfo_reqwidth(), inner.winfo_reqheight()))
+
+            def scroll(event):
+                step = -1 if event.delta > 0 else 1
+                canvas.yview_scroll(step * (1 if abs(event.delta) < 120 else 3), "units")
+
+            for target in (self.tip, canvas, inner):
+                target.bind("<MouseWheel>", scroll)
+            text.destroy()
         self.tip.bind("<Button-1>", lambda e: self.unpin())
         self.tip.update_idletasks()
-        w = self.widget
         x, y = clamp_tooltip(
             w.winfo_rootx(),
             w.winfo_rooty() + w.winfo_height() + 6,
             tip_w=self.tip.winfo_reqwidth(),
             tip_h=self.tip.winfo_reqheight(),
-            screen_w=w.winfo_screenwidth(),
-            screen_h=w.winfo_screenheight(),
+            screen_w=screen_w,
+            screen_h=screen_h,
             widget_top=w.winfo_rooty(),
         )
         self.tip.wm_geometry(f"+{x}+{y}")

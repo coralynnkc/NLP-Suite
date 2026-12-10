@@ -72,7 +72,13 @@ y_multiplier_integer = 0
 
 missing_software_lb = theme.label(parent, "Missing external software")
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, missing_software_lb, True
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    missing_software_lb,
+    True,
+    row_help="The text widget, always disabled, displays the FREEWARE external software that has not been installed yet in the NLP Suite. All missing software will need to be downloaded/installed or some functionality will be lost for some of the scripts (e.g., you cannot do any textual analysis based on Stanford CoreNLP without Stanford CoreNLP or produce any geographic maps without Google Earth Pro).\n\nClick on the button to the far right to open the config file for inspection."
+    + GUI_IO_util.msg_Esc,
 )
 
 y_multiplier_integer_SV = y_multiplier_integer
@@ -119,7 +125,14 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 
 software_download_lb = theme.label(parent, "Software DOWNLOAD from web")
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, software_download_lb, True
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    software_download_lb,
+    True,
+    row_help="Please, using the dropdown menu, select the FREEWARE external software that you wish to download.\n\nYou do not need to download/install all external software at once. Different algorithms in the NLP Suite require different packages (e.g., you cannot do any textual analysis based on Stanford CoreNLP without Stanford CoreNLP or produce any geographic maps without Google Earth Pro).\n\nStanford CoreNLP, Gephi, and MALLET (and some other NLP Suite scripts) require a copy of the FREEWARE Java downloaded and installed on your machine."
+    + GUI_IO_util.msg_Esc
+    + GUI_IO_util.msg_save_uponClose,
 )
 software_download_var.set("")
 # temporarily excluded '*'
@@ -207,7 +220,14 @@ def openSoftwareDir(software_dir):
 
 software_install_lb = theme.label(parent, "Software INSTALL on your machine")
 y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, software_install_lb, True
+    window,
+    GUI_IO_util.labels_x_coordinate,
+    y_multiplier_integer,
+    software_install_lb,
+    True,
+    row_help="Please, using the dropdown menu, select the FREEWARE external software that you wish to install on your machine after downloading it.\n\nGephi and Google Earth Pro on a Mac are installed in Applications."
+    + GUI_IO_util.msg_Esc
+    + GUI_IO_util.msg_save_uponClose,
 )
 software_install_var.set("")
 # temporarily excluded '*'
@@ -443,41 +463,6 @@ TIPS_options = (
     "WordNet",
 )
 
-
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "The text widget, always disabled, displays the FREEWARE external software that has not been installed yet in the NLP Suite. All missing software will need to be downloaded/installed or some functionality will be lost for some of the scripts (e.g., you cannot do any textual analysis based on Stanford CoreNLP without Stanford CoreNLP or produce any geographic maps without Google Earth Pro).\n\nClick on the button to the far right to open the config file for inspection."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, using the dropdown menu, select the FREEWARE external software that you wish to download.\n\nYou do not need to download/install all external software at once. Different algorithms in the NLP Suite require different packages (e.g., you cannot do any textual analysis based on Stanford CoreNLP without Stanford CoreNLP or produce any geographic maps without Google Earth Pro).\n\nStanford CoreNLP, Gephi, and MALLET (and some other NLP Suite scripts) require a copy of the FREEWARE Java downloaded and installed on your machine."
-        + GUI_IO_util.msg_Esc
-        + GUI_IO_util.msg_save_uponClose,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, using the dropdown menu, select the FREEWARE external software that you wish to install on your machine after downloading it.\n\nGephi and Google Earth Pro on a Mac are installed in Applications."
-        + GUI_IO_util.msg_Esc
-        + GUI_IO_util.msg_save_uponClose,
-    )
-    return y_multiplier_integer
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
 
 # change the value of the readMe_message
 readMe_message = "This Python 3 script provides a front-end GUI (Graphical User Interface) for setting up all the external packages used in the NLP Suite: Stanford CoreNLP, Gephi, Google Earth Pro, Java (JDK), WordNet. (MALLET, for topic modeling, comes with the NLP Suite.)\n\nTHESE ARE ALL FREEWARE PACKAGES.\n\nFailure to install a specific package will only affect the functions that rely on the package. Thus, for instance, you cannot visualize network graphs unless you download and install Gephi or visualize GIS maps without downloading and installing Google Earth Pro. Stanford CoreNLP is optional too: Stanza and spaCy, which come with the NLP Suite, parse, tag names, resolve coreference and extract SVOs (Subject-Verb-Object) without it. A few options need it, such as the CoreNLP gender annotator, dialogue (quote) extraction and normalized dates.\n\nWhen clicking the CLOSE button, the script will give the option to save the currently selected configuration IF different from the previously saved configuration."

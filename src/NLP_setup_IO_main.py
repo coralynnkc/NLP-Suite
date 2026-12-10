@@ -163,9 +163,49 @@ config_input_output_alphabetic_options, missing_IO, config_file_exists = config_
 # TODO Must relay the widget here to display hover-over information, although the widget has been laid in GUI_util
 # the index for config_input_output_numeric_options starts at 0 with I/O configuration label
 
+# each row's ⓘ help (row_help), 1.6.58; the input file's depends on the file type the calling GUI reads:
+# 1 CoNLL, 2 txt, 3 csv, 4 any, 5 txt or html, 6 txt or csv
+FILE_HELP = {
+    1: GUI_IO_util.msg_CoNLL,
+    2: GUI_IO_util.msg_txtFile,
+    3: GUI_IO_util.msg_csvFile,
+    4: GUI_IO_util.msg_anyFile,
+    5: GUI_IO_util.msg_txt_htmlFile,
+    6: GUI_IO_util.msg_csv_txtFile,
+}
+INPUT_DIR_HELP = (
+    "Please, select the main INPUT directory of the TXT files to be analyzed."
+    + GUI_IO_util.msg_openExplorer
+    + GUI_IO_util.msg_save_uponClose
+)
+SECONDARY_DIR_HELP = (
+    "Please, select the secondary INPUT directory of the TXT files to be analyzed."
+    + GUI_IO_util.msg_openExplorer
+    + GUI_IO_util.msg_save_uponClose
+)
+OUTPUT_DIR_HELP = GUI_IO_util.msg_outputDirectory + GUI_IO_util.msg_save_uponClose
+MULTIPLE_ITEMS_HELP = (
+    'Tick the the checkbox "Filename embeds multiple items" if the filenames contain different pieces of information.'
+    "\n\nFor example, in the filenames New York Time_01-15-1999_4_3 or sotu#lincoln#12-03-1861.txt "
+    "\n   the first filename of a newspaper article contains four different items: the newspaper name, the date of publication, the page number, and the column number separated by the _ character, "
+    "\n   the second filename of a State of the Union address by a United States president contains three items: type of speech (e.g., sotu as opposed to ina, inaugural), president, date of delivery separated by the # sign."
+    '\n\nIn the "Character separator" widget, enter the type of character used to separate the various pieces of information emmbedded in the filename: _ or # in these two examples.'
+    '\n\nIn the "Sort order" widget, enter the default comma-separated item number for sorting the filenames when read into into any NLP Suite algorithms, e.g., 1, 2, 3, 4 for newspaper articles or 1, 3, 2 for sotu speeches. '
+    "IF YOU WANT TO SORT BY A SPECIFIC ITEMS (e.g., 4), JUST ENTER 4 AND THE OTHER ITEMS WILL BE ADDED AUTOMATICALLY IN THE ORDER THEY OCCUPY IN THE FILENAME."
+    + GUI_IO_util.msg_save_uponClose
+)
+DATE_HELP = (
+    'Tick the the checkbox "Filename embeds date" if the filenames contain a date. '
+    "For example, both filenames New York Time_01-15-1999_4_3 or sotu#lincoln#12-03-1861.txt contain a date."
+    "\n\nUsing the dropdown menu, select the date format used in the filenames (default mm-dd-yyyy)."
+    '\n\nUsing the dropdown menu, select the position in the filename of the date field. For example, in the filename sotu#lincoln#12-03-1861.txt the date is the third item (starting with 1 for the first item).\n\nIf filenames contain only a date and no other items, e.g., 1981.txt or 12-21-1995, select the appropriate date format and 1 as date position, with  need to tick the checkbox "Filename embeds multiple items" and the options "Separator" and "Sort order".'
+    + GUI_IO_util.msg_save_uponClose
+)
+
 Error = False
 # FILE INPUT
-if config_input_output_numeric_options[0] != 0:
+file_type = config_input_output_numeric_options[0]
+if file_type != 0:
     # config_input_output_alphabetic_options[0][1] != '':  # input filename
     label = ""
     list_item = 0
@@ -225,6 +265,7 @@ if config_input_output_numeric_options[0] != 0:
         90,
         GUI_IO_util.IO_configuration_menu,
         date_hover_over_label,
+        row_help=FILE_HELP[file_type] + GUI_IO_util.msg_save_uponClose if file_type in FILE_HELP else None,
     )
 
 # TODO Must relay the widget here to display hover-over information, although the widget has been laid in GUI_util
@@ -294,16 +335,22 @@ if config_input_output_numeric_options[1] != 0:  # input dir
         90,
         GUI_IO_util.IO_configuration_menu,
         date_hover_over_label,
+        row_help=INPUT_DIR_HELP,
     )
 
+# the secondary and output directory rows are GUI_util's: their ⓘ goes on the row here
 if config_input_output_numeric_options[2] != 0:  # input secondary dir
     GUI_util.input_secondary_dir_path.set(config_input_output_alphabetic_options[2][1])
-    y_multiplier_integer = y_multiplier_integer + 1
+    y_multiplier_integer = GUI_IO_util.place_help_button(
+        window, GUI_IO_util.help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", SECONDARY_DIR_HELP
+    )
 
 # output dir
 if config_input_output_numeric_options[3] != 0:  # output dir
     GUI_util.output_dir_path.set(config_input_output_alphabetic_options[3][1])
-    y_multiplier_integer = y_multiplier_integer + 1
+    y_multiplier_integer = GUI_IO_util.place_help_button(
+        window, GUI_IO_util.help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", OUTPUT_DIR_HELP
+    )
 
 
 def activate_fields(*args):
@@ -354,6 +401,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Tick the checkbox if the filename(s) used as your corpus embed multiple items.\nThe filename New York Time_01-15-1999_4_3 contains "
     "the newspaper name, the date of publication, the page number, and the column number."
     "\nPoint at or click the ⓘ for more information.",
+    row_help=MULTIPLE_ITEMS_HELP,
 )
 
 items_separator_lb = theme.label(parent, "Separator")
@@ -496,6 +544,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     "Tick the checkbox if the filename(s) used as your corpus embed a date (e.g, New York Time_01-15-1999_4_3)."
     "\nThe NLP Suite will use the date information in various algorithms (e.g., Ngrams VIEWER, dynamic Gephi network graphs, dynamic GIS maps, interactive timeline charts)."
     "\nPoint at or click the ⓘ for more information.",
+    row_help=DATE_HELP,
 )
 
 
@@ -623,136 +672,6 @@ TIPS_lookup = {
     "Date embedded in filename": "TIPS_NLP_Date embedded in filename.pdf",
 }
 TIPS_options = "Setup INPUT-OUTPUT options", "Date embedded in filename"
-
-
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    # 1 for CoNLL file
-    # 2 for TXT file
-    # 3 for csv file
-    # 4 for any type of file
-    # 5 for txt or html
-    # 6 for txt or csv
-
-    # HELP buttons --------------------------------------------------------------------------
-
-    if config_input_output_numeric_options[0] == 1:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            GUI_IO_util.msg_CoNLL + GUI_IO_util.msg_save_uponClose,
-        )
-    elif config_input_output_numeric_options[0] == 2:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            GUI_IO_util.msg_txtFile + GUI_IO_util.msg_save_uponClose,
-        )
-    elif config_input_output_numeric_options[0] == 3:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            GUI_IO_util.msg_csvFile + GUI_IO_util.msg_save_uponClose,
-        )
-    elif config_input_output_numeric_options[0] == 4:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            GUI_IO_util.msg_anyFile + GUI_IO_util.msg_save_uponClose,
-        )
-    elif config_input_output_numeric_options[0] == 5:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            GUI_IO_util.msg_txt_htmlFile + GUI_IO_util.msg_save_uponClose,
-        )
-    elif config_input_output_numeric_options[0] == 6:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            GUI_IO_util.msg_csv_txtFile + GUI_IO_util.msg_save_uponClose,
-        )
-
-    # INPUT primary directory
-    if config_input_output_numeric_options[1] != 0:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            "Please, select the main INPUT directory of the TXT files to be analyzed."
-            + GUI_IO_util.msg_openExplorer
-            + GUI_IO_util.msg_save_uponClose,
-        )
-
-    # INPUT secondary directory
-    if config_input_output_numeric_options[2] != 0:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window,
-            help_button_x_coordinate,
-            y_multiplier_integer,
-            "NLP Suite Help",
-            "Please, select the secondary INPUT directory of the TXT files to be analyzed."
-            + GUI_IO_util.msg_openExplorer
-            + GUI_IO_util.msg_save_uponClose,
-        )
-
-    # OUTPUT  directory
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        GUI_IO_util.msg_outputDirectory + GUI_IO_util.msg_save_uponClose,
-    )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        'Tick the the checkbox "Filename embeds multiple items" if the filenames contain different pieces of information.'
-        "\n\nFor example, in the filenames New York Time_01-15-1999_4_3 or sotu#lincoln#12-03-1861.txt "
-        "\n   the first filename of a newspaper article contains four different items: the newspaper name, the date of publication, the page number, and the column number separated by the _ character, "
-        "\n   the second filename of a State of the Union address by a United States president contains three items: type of speech (e.g., sotu as opposed to ina, inaugural), president, date of delivery separated by the # sign."
-        '\n\nIn the "Character separator" widget, enter the type of character used to separate the various pieces of information emmbedded in the filename: _ or # in these two examples.'
-        '\n\nIn the "Sort order" widget, enter the default comma-separated item number for sorting the filenames when read into into any NLP Suite algorithms, e.g., 1, 2, 3, 4 for newspaper articles or 1, 3, 2 for sotu speeches. '
-        "IF YOU WANT TO SORT BY A SPECIFIC ITEMS (e.g., 4), JUST ENTER 4 AND THE OTHER ITEMS WILL BE ADDED AUTOMATICALLY IN THE ORDER THEY OCCUPY IN THE FILENAME."
-        + GUI_IO_util.msg_save_uponClose,
-    )
-
-    #'Some of the algorithms in the NLP Suite (e.g., GIS models and network models) can build dynamic models (i.e., models that vary with tiime) when time/date is known. If the filenames in your corpus embed a date (e.g., The New York Times_12-19-1899), the NLP Suite can use that metadata information to build dynamic models. If that is the case, using the dropdown menu, select the date format of the date embedded in the filename (default mm-dd-yyyy).\n\nPlease, enter the character used to separate the date field embedded in the filenames from the other fields (e.g., _ in the filename The New York Times_12-23-1992) (default _).\n\nPlease, using the dropdown menu, select the position of the date field in the filename (e.g., 2 in the filename The New York Times_12-23-1992; 4 in the filename The New York Times_1_3_12-23-1992 where perhaps fields 2 and 3 refer respectively to the page and column numbers) (default 2).\n\nWhen the date is the only item in the filename (e.g., 2005.txt), select the date, enter . in the Character separator field, and 1 in the Position field.')
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        'Tick the the checkbox "Filename embeds date" if the filenames contain a date. '
-        "For example, both filenames New York Time_01-15-1999_4_3 or sotu#lincoln#12-03-1861.txt contain a date."
-        "\n\nUsing the dropdown menu, select the date format used in the filenames (default mm-dd-yyyy)."
-        '\n\nUsing the dropdown menu, select the position in the filename of the date field. For example, in the filename sotu#lincoln#12-03-1861.txt the date is the third item (starting with 1 for the first item).\n\nIf filenames contain only a date and no other items, e.g., 1981.txt or 12-21-1995, select the appropriate date format and 1 as date position, with  need to tick the checkbox "Filename embeds multiple items" and the options "Separator" and "Sort order".'
-        + GUI_IO_util.msg_save_uponClose,
-    )
-
-    return y_multiplier_integer
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
 
 
 def changed_filename(tracedInputFile, tracedInputDir):

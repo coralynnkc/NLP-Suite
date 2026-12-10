@@ -391,14 +391,15 @@ def place_help_button(window, x_coordinate, y_coordinate, text_title, text_info)
         return y_coordinate + 1
     # An ⓘ, not a button: hovering shows the row's help at once, a click opens it in a window as before.
     help_button = help_mark(window, text_title, text_info)
-    # its help is its own tooltip (help_mark), not placeWidget's hover-over
+    # its help is its own tooltip (help_mark), not placeWidget's hover-over: with both, a hover opened two tooltips
+    # of the same text, one over the other (no_hover_over_widget was False until 9 Dec)
     y_multiplier_integer = placeWidget(
         window,
         x_coordinate,
         y_coordinate,
         help_button,
         False,
-        False,
+        True,
         True,
         False,
         90,

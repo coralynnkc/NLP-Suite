@@ -196,3 +196,10 @@ def test_a_stepper_steps_within_its_bounds():
     assert theme.step_value("0", -1) == 0  # never below low
     assert theme.step_value("5", 1, high=5) == 5
     assert theme.step_value("abc", 1) == 1  # not a number counts as low
+
+
+def test_tooltip_fit_widens_then_scrolls_a_help_taller_than_the_screen():
+    """Sentiment's Algorithm help was 1,278 px tall on a 956 px screen: its top and bottom were cut off (9 Dec)."""
+    assert theme.tooltip_fit(500, 380, 1470, 956) == (380, 0)  # fits: unchanged
+    assert theme.tooltip_fit(1278, 380, 1470, 956) == (760, 940)  # wider, and at most the screen less margins
+    assert theme.tooltip_fit(1278, 380, 600, 700) == (564, 684)  # a narrow screen: as wide as it allows
