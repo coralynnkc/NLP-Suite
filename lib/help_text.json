@@ -197,7 +197,7 @@
    "Please, select the memory size Stanford CoreNLP will use. Default memory is 4. Lower this value if CoreNLP runs out of resources.\n   For CoreNLP co-reference resolution you may wish to increase the memory size when processing larger files (compatibly with the memory size of your machine).",
    "Longer documents affect performace. Stanford CoreNLP has a limit of 100,000 characters processed (the NLP Suite limits this to 90,000 as default). If you run into performance issues you may wish to further reduce the document size.",
    "Sentence length also affect performance. The Stanford CoreNLP recommendation is to limit sentence length to 70 or 100 words.\n   You may wish to compute the sentence length of your document(s) so that perhaps you can edit the longer sentences.",
-   "On these issues, please, read carefully the TIPS_NLP_Stanford CoreNLP memory issues.pdf.{msg_Esc}{msg_save_uponClose}"
+   "On these issues, please, read carefully the TIPS file Stanford CoreNLP (the memory section).{msg_Esc}{msg_save_uponClose}"
   ],
   "embedding_model_lb": [
    "Please, using the dropdown menu, select the sentence-embedding model used by four tools: BERTopic topic modeling, semantic similarity, BERT word embeddings and the text classifier (its Meaning features).",
