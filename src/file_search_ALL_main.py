@@ -75,7 +75,7 @@ TOOLS = [
     ("export", "Data manipulation", "data_manipulation_main.py", "Export a csv column to a csv or txt file"),
 ]
 
-y_multiplier_integer = GUI_IO_util.hub_rows(window, y_multiplier_integer, TOOLS, "file_search_ALL")
+y_multiplier_integer = GUI_IO_util.hub_rows(window, y_multiplier_integer, TOOLS)
 
 # a hub runs nothing: Run waits, saying so, in place of a run() that printed "Exit" or warned
 

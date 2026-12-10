@@ -80,7 +80,7 @@ def clear(e):
 
 window.bind("<Escape>", clear)
 
-y_multiplier_integer = GUI_IO_util.hub_rows(window, y_multiplier_integer, TOOLS, "sentiments_emotions_ALL")
+y_multiplier_integer = GUI_IO_util.hub_rows(window, y_multiplier_integer, TOOLS)
 
 # a hub runs nothing: Run waits, saying so, in place of a run() that printed "Exit" or warned
 

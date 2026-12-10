@@ -128,7 +128,7 @@ TOOLS = [
     ("sentence", "Sentence structure", "sentence_analysis_main.py", "Sentence length, complexity, readability, trees"),
     ("style", "Style analysis", "style_analysis_main.py", "Stylistic features for stylometry and authorship"),
 ]
-y_multiplier_integer = GUI_IO_util.hub_rows(window, y_multiplier_integer, TOOLS, "syntactic_analysis_ALL")
+y_multiplier_integer = GUI_IO_util.hub_rows(window, y_multiplier_integer, TOOLS)
 
 
 def run_reason():

@@ -940,18 +940,26 @@ def hub_button_width(labels, measure):
     return max((int(measure(label)) for label in labels), default=0) + HUB_BUTTON_PAD
 
 
-def hub_rows(window, y_multiplier_integer, tools, help_window):
+# the hubs whose tools are hub_rows: no row has an ⓘ, so the header gives no "Point at any ⓘ" (GUI_util)
+HUB_SCRIPTS = {
+    "file_handler_ALL_main.py",
+    "file_search_ALL_main.py",
+    "semantic_analysis_ALL_main.py",
+    "sentiments_emotions_ALL_main.py",
+    "syntactic_analysis_ALL_main.py",
+}
+
+
+def hub_rows(window, y_multiplier_integer, tools):
     """A hub's rows (1.6.58, batch 7): a button that opens a tool, and what the tool does beside it in grey, in
     place of a column of "(Open GUI)" buttons whose ⓘ said "click on the button to open the GUI". tools: (key,
-    button label, script, description); the row's ⓘ is lib/help_text.json's help_window/key, where there is one.
-    Returns the next row."""
+    button label, script, description). No ⓘ: the description says it (Cora, 10 Dec). Returns the next row."""
     import GUI_theme_util as theme
     import run_script_util
 
     parent = tool_parent(window)
     width = hub_button_width([tool[1] for tool in tools], theme.font(13).measure)
-    texts = help_texts().get(help_window, {})
-    for key, label, script, description in tools:
+    for _key, label, script, description in tools:
         row = theme.row_frame(parent)
         b = theme.button(row, label, lambda script=script: run_script_util.run_script(script), width=width)
         b.configure(anchor="w")
@@ -962,7 +970,6 @@ def hub_rows(window, y_multiplier_integer, tools, help_window):
             labels_x_coordinate,
             y_multiplier_integer,
             row,
-            row_help=help_text(help_window, key) if key in texts else None,
         )
     return y_multiplier_integer
 

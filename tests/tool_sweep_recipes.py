@@ -952,6 +952,22 @@ for key, var, label, source in CHECK:
         )
     )
 
+# all three menus at once: check, convert, then clean the converted txt (Cora, 10 Dec)
+add(
+    R(
+        "file_check_convert_clean",
+        "file_checker_converter_cleaner_main",
+        input="docs",
+        own_input=True,
+        set={
+            "check_tools_var": "Check empty file",
+            "convert_tools_var": "Document converter (docx --> txt)",
+            "clean_tools_var": "Remove blank lines from text file(s)",
+        },
+        yes=("Are you sure you want to continue",),
+    )
+)
+
 # ------------------------------------------------------------------ GIS from the geocoded locations, and symbolic space
 add(
     R(

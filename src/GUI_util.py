@@ -598,8 +598,10 @@ def display_header(scriptName=""):
     import NLP_menu_tools_util
 
     description = NLP_menu_tools_util.description_for_script(scriptName)
-    hint = "Point at any \u24d8 for help on its line."
-    text = (description + "  " + hint) if description else hint
+    hint = (
+        "" if os.path.basename(scriptName) in GUI_IO_util.HUB_SCRIPTS else "Point at any \u24d8 for help on its line."
+    )
+    text = "  ".join(part for part in (description, hint) if part)
     if "NLP_menu_main" in scriptName:  # the familiar pilot's menu: what to do here, not the suite's full name
         title, text = "Pick a tool", "Set up once on the left, then search or browse the tools on the right."
     title_row = ctk.CTkFrame(header, fg_color="transparent")

@@ -40,6 +40,22 @@ import IO_user_interface_util
 #   TIS-620 (Thai)
 
 
+def steps_in_order(check, convert, clean):
+    """The options chosen in the File checker/converter/cleaner's three menus, as (kind, option) in the order they
+    run: check the files as they are, convert them, then clean (Cora, 10 Dec: every option chosen runs)."""
+    return [(kind, option) for kind, option in (("check", check), ("convert", convert), ("clean", clean)) if option]
+
+
+def txt_folders(root):
+    """Every folder under root (root included) that holds a txt file, sorted: what the cleaning reads after a
+    conversion, since a converter writes into a subfolder of its own or keeps the input's subfolders."""
+    found = set()
+    for folder, _subfolders, files in os.walk(root):
+        if any(name.lower().endswith(".txt") for name in files):
+            found.add(folder)
+    return sorted(found)
+
+
 def dispatcher_arguments(
     function,
     window,

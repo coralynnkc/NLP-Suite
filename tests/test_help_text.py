@@ -51,11 +51,6 @@ def _calls():
                     found.append((window, row.left.value + "*", kwargs, where))  # type: ignore[attr-defined]
                 else:  # a loop over the rows (_key): each key spelled out in the file
                     found += [(window, lit, kwargs, where) for lit in literals if lit in _texts().get(window, {})]
-            elif isinstance(n, ast.Call) and ast.unparse(n.func) == "GUI_IO_util.hub_rows":
-                # a hub's rows (window, y, TOOLS, help window): its TOOLS keys, spelled out in the file
-                window = n.args[3].value  # type: ignore[attr-defined]
-                where = f"{os.path.basename(path)}:{n.lineno}"
-                found += [(window, lit, set(), where) for lit in literals if lit in _texts().get(window, {})]
     return found
 
 

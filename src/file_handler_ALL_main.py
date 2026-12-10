@@ -78,7 +78,7 @@ TOOLS = [
     ("file_splitter", "File splitter", "file_splitter_main.py", "Split txt files, e.g. by their table of contents"),
 ]
 
-y_multiplier_integer = GUI_IO_util.hub_rows(window, y_multiplier_integer, TOOLS, "file_handler_ALL")
+y_multiplier_integer = GUI_IO_util.hub_rows(window, y_multiplier_integer, TOOLS)
 
 # a hub runs nothing: Run waits, saying so, in place of a run() that printed "Exit" or warned
 

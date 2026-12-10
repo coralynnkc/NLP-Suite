@@ -824,26 +824,6 @@
    "The words come from the newest CoNLL table of the corpus, parsed with the package set in the setup; if there is none, you are offered Parsers and annotators. In OUTPUT, the lemma list and each lemma with its category, its frequencies and a chart."
   ]
  },
- "file_search_ALL": {
-  "ngrams": "A viewer like the Google Ngrams Viewer (books.google.com/ngrams), on your own corpus: how often words and word sequences occur, by document and over time.",
-  "word2vec": "BERT or Gensim computes each word's embedding, then the cosine similarity and Euclidean distance of every pair of words: how closely the corpus uses them.",
-  "word_senses": "Word Sense Induction: BERT finds the different meanings a word has in your corpus, from how it is used.",
-  "export": "For instance, export every sentence a search found to a txt file, for further analysis."
- },
- "sentiments_emotions_ALL": {
-  "sentiment": [
-   "Large language models: BERT. Dictionaries: ANEW, hedonometer, NRC, VADER. Older models, kept for comparison: Stanford CoreNLP, Stanza, spaCy (TextBlob), SentiWordNet.",
-   "BERT is far better but slower, since it takes context into account."
-  ]
- },
- "semantic_analysis_ALL": {
-  "semantic": "Word Sense Induction (WSI: the senses of keywords, from how your corpus uses them, via BERT and K-means), Word Sense Disambiguation (WSD: WordNet senses), and the semantic similarity and clustering of documents.",
-  "word2vec": "Word embeddings represent each word as a vector, so that words used in similar contexts are close together. The window computes the distances between words and maps them in 2 or 3 dimensions (t-SNE).",
-  "sbert": "Opens Semantic analysis: there, tick DOCUMENT embeddings. Each document is embedded with SBERT; you get a document-by-document similarity matrix (csv and an interactive heatmap) and the documents clustered by meaning. It needs at least 2 txt documents.",
-  "wordnet": "Zoom OUT/UP from words to their higher-level categories ('walk', 'run', 'flee' under the verb category 'motion'), or zoom IN/DOWN from a category to its words ('person' to 'police', 'woman').",
-  "srl": "The semantic roles of the arguments of each verb: agent, patient, instrument, location, time. SRL is an optional install that runs in its own Python.",
-  "topics": "Topics are groups of words that tend to occur in the same documents. Topic modeling needs a corpus (a folder of documents), not a single document."
- },
  "narrative_analysis_ALL": {
   "other_tools": "Open a related tool: Topic modeling, Style analysis, N-grams, Sentiment analysis, Word2Vec/BERT, WordNet or the Corpus profiler. It opens at once, without Run.",
   "characters": [
@@ -855,12 +835,7 @@
   "emotions": "How the characters feel: Sentiment analysis (each character's emotional arc, by Stanza NER and NRC) and Shape of stories (the story's overall shape, rise, fall or rise-fall, after Kurt Vonnegut)."
  },
  "syntactic_analysis_ALL": {
-  "other_tools": "Open a related tool: Corpus statistics, N-grams & Co-Occurrences or the Corpus profiler. It opens at once, without Run.",
-  "parsers": "Parse your corpus with the NLP package chosen in Setup (Stanford CoreNLP, Stanza or spaCy). The CoNLL table it writes, a csv with each word's part of speech (POSTAG), dependency relation (DEPREL), lemma and named entity, is the input most syntactic tools need. You can also run single annotators.",
-  "conll": "Count parts of speech and dependency relations, analyze clauses, and report on nouns, verbs, adjectives, adverbs and function words (pronouns, prepositions, articles, conjunctions, auxiliaries). You can also search the table by word, POS tag or dependency relation.",
-  "svo": "Extract Subject-Verb-Object triples via dependency parsing, with CoreNLP, Stanza or spaCy, optionally adding Semantic Role Labelling. It writes csv files and charts, and can map the places and movements of the actors it finds.",
-  "sentence": "Measure each sentence's length and complexity, score its readability, and draw its structure as a dependency tree.",
-  "style": "Count the stylistic features of each document (vocabulary, word and sentence length, repetition, punctuation) for stylometry and authorship questions."
+  "other_tools": "Open a related tool: Corpus statistics, N-grams & Co-Occurrences or the Corpus profiler. It opens at once, without Run."
  },
  "file_merger": {
   "save_filename": "Write each file's name into the merged file, before its text, so you can find where each file starts. Between separators puts it inside unique start and end strings (<@# and #@> unless you type others), easy to search for. The name is saved with its path, unless the subdirectory's name is added to it (Process subdirectories).",
@@ -882,7 +857,8 @@
   ],
   "clean": [
    "Clean the txt files: find and replace exact expressions (several words, no punctuation), typed or listed in a csv file; remove blank lines, hard returns at line ends, end-of-line hyphenation, or everything between two characters (such as []); add a missing blank after punctuation, or a full stop where a paragraph has none; or put newspaper titles in files of their own.",
-   "Of particular importance is the change to ASCII: Word's slanted apostrophes and quotes show as odd characters in a csv file on Windows, and a % sign breaks the Stanford CoreNLP parser, which reads it as the start of an escape. Slanted apostrophes and quotes become straight, and % becomes the word percent."
+   "Of particular importance is the change to ASCII: Word's slanted apostrophes and quotes show as odd characters in a csv file on Windows, and a % sign breaks the Stanford CoreNLP parser, which reads it as the start of an escape. Slanted apostrophes and quotes become straight, and % becomes the word percent.",
+   "Pick in one menu, two or all three: Run does them in order, check, convert, then clean. After a conversion the cleaning works on the converted txt files (in a new subfolder, converted, of the OUTPUT folder), not on the originals."
   ],
   "csv": "The csv of replacements for Find & Replace: its first two columns, old string and new string. With none chosen, Run asks for one."
  },

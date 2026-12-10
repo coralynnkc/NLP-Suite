@@ -88,5 +88,38 @@ def test_predict_encoding_and_utf8_check_do_not_get_the_config_file_as_another_a
 
 
 def test_run_uses_the_dispatcher():
-    run_source = ast.get_source_segment(_source(MAIN), _function_node(MAIN, "run"))
+    # run() runs each chosen option through run_option (1.6.58)
+    run_source = ast.get_source_segment(_source(MAIN), _function_node(MAIN, "run_option"))
     assert "dispatcher_arguments(" in run_source
+
+
+def _helper(name):
+    namespace = {"os": os}
+    exec(
+        ast.get_source_segment(_source("file_checker_util.py"), _function_node("file_checker_util.py", name)), namespace
+    )
+    return namespace[name]
+
+
+def test_the_chosen_options_run_check_then_convert_then_clean():
+    # every option chosen runs, where a pick in one menu cleared the other two (Cora, 10 Dec)
+    steps = _helper("steps_in_order")
+    assert steps("Check empty file", "Document converter (docx --> txt)", "Remove blank lines from text file(s)") == [
+        ("check", "Check empty file"),
+        ("convert", "Document converter (docx --> txt)"),
+        ("clean", "Remove blank lines from text file(s)"),
+    ]
+    assert steps("", "", "Remove blank lines from text file(s)") == [("clean", "Remove blank lines from text file(s)")]
+    assert steps("", "", "") == []
+
+
+def test_the_cleaning_after_a_conversion_reads_every_folder_of_converted_txt(tmp_path):
+    # converters write into a subfolder of their own (docx_2_txt_...) or keep the input's subfolders
+    (tmp_path / "docx_2_txt_corpus" / "a").mkdir(parents=True)
+    (tmp_path / "docx_2_txt_corpus" / "one.txt").write_text("x")
+    (tmp_path / "docx_2_txt_corpus" / "a" / "two.TXT").write_text("x")
+    (tmp_path / "images").mkdir()
+    (tmp_path / "images" / "p.png").write_text("x")
+    folders = _helper("txt_folders")(str(tmp_path))
+    assert folders == [str(tmp_path / "docx_2_txt_corpus"), str(tmp_path / "docx_2_txt_corpus" / "a")]
+    assert _helper("txt_folders")(str(tmp_path / "images")) == []

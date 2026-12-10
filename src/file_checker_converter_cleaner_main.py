@@ -33,8 +33,63 @@ import run_script_util
 # RUN section ______________________________________________________________________________________________________________________________________________________
 
 
+def function_for(option):
+    """(module, function) that runs a menu option, or None after a warning (an option with no function yet)."""
+    try:
+        val = pydict[option]
+    except KeyError:
+        mb.showwarning(
+            title="Warning",
+            message="The selected option "
+            + option
+            + " was not found in the list of options of this GUI.\n\nPlease, inform the NLP Suite developers of the problem.\n\nSorry!",
+        )
+        return None
+    if val[0] == "":
+        mb.showwarning(title="Warning", message="The selected option " + option + " is not available yet.\n\nSorry!")
+        return None
+    script_to_run, function_to_run = val[0].split(".", 1)
+    if "check_for_typo" in function_to_run:
+        mb.showwarning(
+            title="Option not available",
+            message="The Levenshtein's distance option is not available from this GUI.\n\nPlease, run the script from the spell_checker_main.",
+        )
+        return None
+    return script_to_run, function_to_run
+
+
+def run_option(option, inputFilename, inputDir, outputDir, common):
+    """Run one menu option on the files given; returns the output files to open, or None when it could not start.
+    common: (config_filename, openOutputFiles, chartPackage, dataTransformation), the same for every option."""
+    found = function_for(option)
+    if found is None:
+        return None
+    script_to_run, function_to_run = found
+    if not IO_libraries_util.check_inputPythonJavaProgramFile(script_to_run + ".py"):
+        return None
+    func = getattr(importlib.import_module(script_to_run), function_to_run)
+    # different functions take different arguments; file_checker_util.dispatcher_arguments has the list
+    #   (tests/test_file_checker_dispatch.py checks it against every function in pydict)
+    args = file_checker_util.dispatcher_arguments(
+        function_to_run,
+        GUI_util.window,
+        inputFilename,
+        inputDir,
+        outputDir,
+        *common,
+    )
+    if function_to_run == "spelling_checker_cleaner":
+        args = (*args, selectedCsvFile_var.get())  # the csv selected in the GUI; empty, a dialog asks (#1524)
+    result = func(*args)
+    if "sentence_length" in function_to_run and result:
+        return [result] if isinstance(result, str) else list(result)
+    return []
+
+
 def run():
-    # widget values read here at RUN time (was: run_script_command lambda + run() params)
+    """Every option chosen runs, in the order check, convert, clean (Cora, 10 Dec: one at a time was confusing).
+    After a conversion the cleaning runs on the converted txt files, written to a fresh "converted" subfolder of the
+    output folder, not on the originals."""
     inputFilename = GUI_util.inputFilename.get()
     inputDir = GUI_util.input_main_dir_path.get()
     outputDir = GUI_util.output_dir_path.get()
@@ -44,67 +99,60 @@ def run():
     check_tools = chosen(check_tools_var)
     convert_tools = chosen(convert_tools_var)
     clean_tools = chosen(clean_tools_var)
-    menu_option = globals()["menu_option"]
-    script_to_run = globals()["script_to_run"]
-    function_to_run = globals()["function_to_run"]
-
     config_filename = GUI_util.config_filename_selected_config.get()
     filesToOpen = []
 
-    if (check_tools == "") and (convert_tools == "") and (clean_tools == ""):
+    steps = file_checker_util.steps_in_order(check_tools, convert_tools, clean_tools)
+    if not steps:
         mb.showwarning(
             title="No options selected",
             message="No options have been selected.\n\nPlease, select one of the available options and try again.",
         )
         return
-
-    if ((check_tools != "") and (clean_tools != "")) and ((inputDir == "") and (inputFilename == "")):
+    if inputDir == "" and inputFilename == "":
         mb.showwarning(
             title="Input error",
-            message="The selected option - "
-            + menu_option
-            + " - requires either a txt file or a directory in input.\n\nPlease, select a txt file or directory and try again.",
+            message="The selected options require either a file or a directory in input.\n\nPlease, select a file or directory and try again.",
         )
         return
 
-    if check_tools != "" or convert_tools != "" or clean_tools != "":
-        if "check_for_typo" in function_to_run:
-            mb.showwarning(
-                title="Option not available",
-                message="The Levenshtein's distance option is not available from this GUI.\n\nPlease, run the script from the spell_checker_main.",
-            )
-            return
-
-        pythonFile = importlib.import_module(script_to_run)
-        func = getattr(pythonFile, function_to_run)
-        # the func function will be executed (e.g., newspaper_titles in file_cleaner_util,
-        #   if function_to_run contains "newspaper title"
-        # correct values are checked in NLP_GUI
-        if IO_libraries_util.check_inputPythonJavaProgramFile(script_to_run + ".py") == False:
-            return
-        outputFile = []
-
-        # different functions take different arguments; file_checker_util.dispatcher_arguments has the list
-        #   (tests/test_file_checker_dispatch.py checks it against every function in pydict)
-        args = file_checker_util.dispatcher_arguments(
-            function_to_run,
-            GUI_util.window,
-            inputFilename,
-            inputDir,
-            outputDir,
-            config_filename,
-            openOutputFiles,
-            chartPackage,
-            dataTransformation,
-        )
-        if function_to_run == "spelling_checker_cleaner":
-            args = (*args, selectedCsvFile_var.get())  # the csv selected in the GUI; empty, a dialog asks (#1524)
-        result = func(*args)
-        if "sentence_length" in function_to_run and result:
-            outputFile = result
-
-        if len(outputFile) > 0:
-            filesToOpen.append(outputFile)
+    # the folders the cleaning reads: the input, or the converted files when there was a conversion
+    clean_inputs = [(inputFilename, inputDir)]
+    for kind, option in steps:
+        common = (config_filename, openOutputFiles, chartPackage, dataTransformation)
+        if kind == "convert":
+            convert_out = outputDir
+            if clean_tools:
+                convert_out = IO_files_util.make_output_subdirectory(
+                    inputFilename, inputDir, outputDir, label="converted", silent=True
+                )
+                if convert_out == "":
+                    return
+            files = run_option(option, inputFilename, inputDir, convert_out, common)
+            if files is None:
+                return
+            filesToOpen.extend(files)
+            if clean_tools:
+                folders = file_checker_util.txt_folders(convert_out)
+                if folders:
+                    clean_inputs = [("", folder) for folder in folders]
+                else:
+                    mb.showwarning(
+                        title="Nothing to clean",
+                        message="The conversion wrote no txt file, so there is nothing to clean.\n\n" + option,
+                    )
+                    break
+        elif kind == "clean":
+            for clean_filename, clean_dir in clean_inputs:
+                files = run_option(option, clean_filename, clean_dir, outputDir, common)
+                if files is None:
+                    return
+                filesToOpen.extend(files)
+        else:
+            files = run_option(option, inputFilename, inputDir, outputDir, common)
+            if files is None:
+                return
+            filesToOpen.extend(files)
 
     if openOutputFiles:
         IO_files_util.OpenOutputFiles(GUI_util.window, openOutputFiles, filesToOpen, outputDir, scriptName)
@@ -159,9 +207,6 @@ outputDir = GUI_util.output_dir_path
 
 GUI_util.GUI_top(config_input_output_numeric_options, config_filename, IO_setup_display_brief, scriptName)
 
-script_to_run = ""
-function_to_run = ""
-menu_option = ""
 
 pydict = {}
 # "Document converter (csv --> txt)" is not offered: file_converter_util's csv converter is unfinished (#1768)
@@ -323,44 +368,6 @@ GUI_IO_util.show_when(
     dictionary_button,
     selectedCsvFile,
 )
-
-
-def getScript(script):
-    global menu_option, script_to_run, function_to_run
-    script_to_run = ""
-    function_to_run = ""
-    if script == "":
-        return
-    menu_option = script
-    try:
-        val = pydict[script]
-    except Exception:
-        mb.showwarning(
-            title="Warning",
-            message="The selected option "
-            + script
-            + " was not found in the list of options of this GUI.\n\nPlease, inform the NLP Suite developers of the problem.\n\nSorry!",
-        )
-        return
-    if val[0] == "":
-        mb.showwarning(title="Warning", message="The selected option " + script + " is not available yet.\n\nSorry!")
-        return
-    script_to_run, function_to_run = val[0].split(".", 1)
-
-
-def picked(var):
-    """One option runs: a pick in one menu clears the other two (they kept showing theirs, though only the last
-    pick ran), then names the function to run."""
-    if not var.get():
-        return
-    for _key, _title, other, _values in MENUS:
-        if other is not var and other.get():
-            other.set(CHOOSE)
-    getScript(var.get())
-
-
-for _key, _title, var, _values in MENUS:
-    var.trace_add("write", lambda *args, v=var: picked(v))
 
 
 def run_reason():
