@@ -59,7 +59,6 @@ def run(package=None):
     import GIS_pipeline_util
     import semantic_aggregation_WordNet_util
     import spaCy_util
-    import Stanford_CoreNLP_coreference_util
     import Stanford_CoreNLP_util
     import Stanza_util
     import statistics_csv_util
@@ -245,10 +244,8 @@ def run(package=None):
     else:
         inputBaseName = os.path.basename(inputDir)
     if coref_var:
-        outputCorefDir = os.path.join(outputDirSV, "coref_" + package_var + "_" + inputBaseName)
         outputSVODir = os.path.join(outputDir, "SVO_coref_" + package_var + "_" + inputBaseName)
     else:
-        outputCorefDir = ""
         outputSVODir = os.path.join(outputDir, "SVO_" + package_var + "_" + inputBaseName)
 
     # create an SVO subdirectory of the output directory
@@ -271,22 +268,22 @@ def run(package=None):
     # field_names = ['Document ID', 'Sentence ID', 'Document', 'S', 'V', 'O', 'LOCATION', 'PERSON', 'TIME', 'TIME_STAMP', 'Sentence']
 
     if coref_var:
-        # must be changed
-        if language_var != "English" and language_var != "Chinese":
-            mb.showwarning(
-                title="Language",
-                message="The Stanford CoreNLP coreference resolution annotator is only available for English and Chinese.",
-            )
+        # the package the Coreference GUI preselects for the corpus language: BERT (fastcoref) for English, CoreNLP
+        # for Chinese, else Stanza (1.6.57); it was always Stanford CoreNLP, which needs Java and is slower
+        import coreference_util
+
+        coref_package = config_util.default_coref_package(language_var)
+        problem = coreference_util.language_problem(coref_package, language_var)
+        if problem:
+            mb.showwarning(title="Language", message=problem)
             return
-        # create a subdirectory of the output directory
-        outputCorefDir = IO_files_util.make_output_subdirectory("", "", outputCorefDir, "", silent=True)
         # inputFilename and inputDir are the original txt files to be coreferenced
-        # 2 items are returned: filename string and true/False for error
-        outputFiles, error_indicator = Stanford_CoreNLP_coreference_util.run(
+        outputFiles, error_indicator, coref_txt_dir = coreference_util.run_package(
+            coref_package,
             config_filename,
             inputFilename,
             inputDir,
-            outputCorefDir,
+            outputDirSV,
             openOutputFiles,
             chartPackage,
             dataTransformation,
@@ -295,25 +292,15 @@ def run(package=None):
             export_json_var,
             manual_coref_var,
         )
-        if error_indicator != 0:
+        if error_indicator:
             return
-        coref_txt_files = []
         for file in outputFiles:
             # visualize the data produced under coref table
             if "chart" in file or ".csv" in file:
                 filesToOpen.append(file)
-            elif str(file)[-4:] == ".txt":
-                # the coreferenced txt copies that SVO must now parse
-                coref_txt_files.append(file)
-
-        # point SVO at the directory that ACTUALLY holds the coreferenced txt files.
-        # Deriving it from the produced files avoids guessing the folder name (the old
-        #   outputCorefDir + os.sep + 'coref_' + package_var pointed at a non-existent dir
-        #   because the real coref subdirectory carries the corpus descriptor).
-        if coref_txt_files:
-            inputDir = os.path.dirname(coref_txt_files[0])
-        else:
-            inputDir = outputCorefDir
+        # point SVO at the directory that ACTUALLY holds the coreferenced txt files (derived from the files produced,
+        #   not guessed from the folder name, which carries the corpus descriptor)
+        inputDir = coref_txt_dir
         # only the inputDir will be used when coreferencing, whether it will contain a set of files or just one file
         inputFilename = ""
 
@@ -1270,7 +1257,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 coref_var.set(0)
 CoRef_checkbox = tk.Checkbutton(
     window,
-    text="Coreference Resolution, PRONOMINAL (via Stanford CoreNLP - Neural Network)",
+    text="Coreference Resolution, PRONOMINAL (the package of the Coreference GUI: BERT for English)",
     variable=coref_var,
     onvalue=1,
     offvalue=0,
@@ -1287,7 +1274,9 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     False,
     90,
     GUI_IO_util.labels_x_coordinate,
-    "Tick the checkbox to run the pronominal coreference resolution and run the SVO extractor on coreferenced files",
+    "Tick the checkbox to run the pronominal coreference resolution and run the SVO extractor on coreferenced files.\n"
+    "The package is the one the Coreference GUI preselects for the corpus language: BERT (fastcoref) for English, "
+    "Stanford CoreNLP for Chinese, Stanza otherwise.",
 )
 
 # CoRef_menu_var.set("Neural Network")
@@ -2080,7 +2069,7 @@ def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
         help_button_x_coordinate,
         y_multiplier_integer,
         "NLP Suite Help",
-        "Please, tick the checkbox to run the Stanford CoreNLP coreference resolution annotator using the Neural Network approach.\n\nOnly pronominal, and not nominal, coreference resolution is implemented for four different types of PRONOUNS:\n   nominative: I, you, he/she, it, we, they;\n   possessive: my, mine, our(s), his/her(s), their, its, yours;\n   objective: me, you, him, her, it, them;\n   reflexive: myself, yourself, himself, herself, oneself, itself, ourselves, yourselves, themselves.\n\nPlease, BE PATIENT. Depending upon size and number of documents to be coreferenced the algorithm may take a long a time.\n\nIn INPUT the algorithm expects a single txt file or a directory of txt files.\n\nIn OUTPUT the algorithm will produce txt-format copies of the same input txt files but co-referenced."
+        "Please, tick the checkbox to run pronominal coreference resolution before the SVO extraction, with the package the Coreference GUI preselects for the corpus language: BERT (fastcoref) for English, Stanford CoreNLP for Chinese, Stanza otherwise.\n\nOnly pronominal, and not nominal, coreference resolution is implemented for four different types of PRONOUNS:\n   nominative: I, you, he/she, it, we, they;\n   possessive: my, mine, our(s), his/her(s), their, its, yours;\n   objective: me, you, him, her, it, them;\n   reflexive: myself, yourself, himself, herself, oneself, itself, ourselves, yourselves, themselves.\n\nPlease, BE PATIENT. Depending upon size and number of documents to be coreferenced the algorithm may take a long a time.\n\nIn INPUT the algorithm expects a single txt file or a directory of txt files.\n\nIn OUTPUT the algorithm will produce txt-format copies of the same input txt files but co-referenced."
         + GUI_IO_util.msg_Esc,
     )
     y_multiplier_integer = GUI_IO_util.place_help_button(
