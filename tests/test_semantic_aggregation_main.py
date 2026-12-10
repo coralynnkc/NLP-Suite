@@ -71,3 +71,16 @@ def test_without_a_CoNLL_table_it_offers_to_parse_the_corpus():
     assert sem_util.aggregate.call_count == 0
     assert mb.askyesno.call_count == 1
     run_script_util.run_script.assert_called_once_with("parsers_annotators_main.py")
+
+
+def test_the_csv_list_finds_every_zoom_in_word_list_and_lemma_list():
+    is_semagg_csv = _function("is_semagg_csv", {"os": os})
+    for name in (
+        "NLP_WordNet_DOWN_person.csv",  # WordNet names the list after its category
+        "NLP_VerbNet_DOWN_wordlist.csv",
+        "NLP_CoreNLP_PCFG_CoNLL_nouns_lemma.csv",
+        "NLP_CoreNLP_PCFG_CoNLL_verbs_lemma.csv",
+    ):
+        assert is_semagg_csv("/out/" + name), name
+    for name in ("NLP_WordNet_DOWN_person-verbose.csv", "NLP_CoreNLP_PCFG_CoNLL.csv", "NLP_WordNet_UP_NOUN_x.csv"):
+        assert not is_semagg_csv("/out/" + name), name

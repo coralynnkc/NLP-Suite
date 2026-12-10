@@ -790,5 +790,38 @@
   "location": "The column of place names (door, house, field, woods). In a BUILD table, space_noun (the place word, chosen for you) or space_type (its category, e.g. domestic_interior).",
   "sequence": "Optional: the column giving narrative ORDER (a step index or a date), for the movement view. In a BUILD table, Sentence ID (chosen for you).",
   "attribute": "The column of the actor's social attribute. In a BUILD table, actor_type (what kind of person each actor is, chosen for you); or a gender, race or class column you add (the gender annotator can tag gender)."
+ },
+ "semantic_aggregation": {
+  "input_csv": [
+   "The csv file that Annotate and Zoom OUT/UP of a csv read: a Zoom IN/DOWN word list, or a list of lemmatized nouns or verbs. Select INPUT csv file lists the ones found for your corpus, or lets you browse for another.",
+   "Zoom IN/DOWN writes its word list here when it runs, ready for Annotate."
+  ],
+  "other_tools": "Open a related tool: Parsers and annotators (to parse the corpus), the CoNLL table analyzer, or Word Sense Induction. The window opens without pressing RUN.",
+  "words": [
+   "Words: aggregate or search NOUNs or VERBs. Knowledge base: the resource whose categories are used.",
+   "WordNet (nouns and verbs) groups words into a hierarchy of synsets: 'walk', 'run', 'flee' are verbs of 'motion'; 'police', 'senator' are under 'person'. VerbNet (verbs only) groups verbs into Levin classes ('murder', 'assassinate' in 'murder-42.1'). FrameNet (nouns and verbs) groups words into situational frames ('kill', 'assassination' evoke 'Killing').",
+   "All runs every resource that applies (VerbNet is skipped for nouns). For VerbNet and FrameNet, a bare lemma gets its first class or frame; the SRL route is more precise."
+  ],
+  "conll": [
+   "Opens the CoNLL table analyzer with the newest CoNLL table of your corpus, for the tools that need one: classifying nouns and verbs, Word Sense Disambiguation, and aggregation by sentence index.",
+   "Tick Parse the corpus first to parse it with the package set in the setup (Stanford CoreNLP, Stanza or spaCy); the analyzer then opens with the fresh table."
+  ],
+  "zoom_in": [
+   "Builds a list of related words, going DOWN from a category of the Knowledge base (choose WordNet, VerbNet or FrameNet, not All). WordNet: from a synset such as 'person', its kinds and parts ('police', 'woman'). VerbNet: the member verbs of a class ('murder-42.1') or of a verb's class. FrameNet: the words of a frame ('Killing').",
+   "Pick a category from the list, or type it and press Return (several with commas); each is added to the chosen ones in the menu beside it, where you can untick one. 'person' and 'animal' together suit fairy tales, where a talking fox is a social actor.",
+   "No INPUT is needed. In OUTPUT, a csv word list (for WordNet also a file with each word's definition, sense frequency and examples). {msg_Esc}"
+  ],
+  "annotate": [
+   "Annotates your txt corpus in an html file with the words of a Zoom IN/DOWN csv (for example, every WordNet 'person'), chosen as the INPUT csv file.",
+   "Inflected forms are tagged too: an entry 'attack' also tags 'attacked', 'attacking', 'Attack', each kept as written."
+  ],
+  "zoom_out_csv": [
+   "Classifies the words of a csv into the categories of the Knowledge base: the first column holds LEMMATIZED nouns or verbs (one part of speech at a time, as chosen in Words), however obtained.",
+   "In OUTPUT, each word with its category, its frequencies and a chart. In WordNet, 'stative' holds the auxiliary 'be' and 'possession' holds 'have' and 'get': you may want to leave them out of the frequencies."
+  ],
+  "zoom_out_texts": [
+   "Classifies the nouns or verbs (as chosen in Words) of your txt corpus into the categories of the Knowledge base.",
+   "The words come from the newest CoNLL table of the corpus, parsed with the package set in the setup; if there is none, you are offered Parsers and annotators. In OUTPUT, the lemma list and each lemma with its category, its frequencies and a chart."
+  ]
  }
 }
