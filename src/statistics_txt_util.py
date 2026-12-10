@@ -642,7 +642,7 @@ def compute_sentence_length(inputFilename, inputDir, outputDir, configFileName, 
                     + outputDir
                     + "\n\n"
                     + str(long_sentences)
-                    + " SENTENCES WERE LONGER THAN 100 WORDS (the average sentence length in modern English is 20 words).\n\nVery long sentences can tax memory resources and slow down NLP processing.\n\nYou should consider editing these sentences if parsing takes too long or runs out of memory.\n\nPlease, read carefully the TIPS_NLP_Stanford CoreNLP memory issues.pdf.\n\nDo you want to open the TIPS file now?",
+                    + " sentences were longer than 100 words (the average sentence length in modern English is 20 words).\n\nVery long sentences can tax memory resources and slow down NLP processing.\n\nYou should consider editing these sentences if parsing takes too long or runs out of memory.\n\nPlease, read carefully the TIPS_NLP_Stanford CoreNLP memory issues.pdf.\n\nDo you want to open the TIPS file now?",
                 )
                 if answer:
                     TIPS_util.open_TIPS("TIPS_NLP_Stanford CoreNLP memory issues.pdf")
@@ -841,7 +841,7 @@ def compute_character_word_ngrams(
 
     if wordgram == None:
         result = mb.askyesno(
-            "Word/character N-grams", "Would you like to compute\n  WORD n-grams (Yes) or\n  CHARACTER n-grams (No)?"
+            "Word/character N-grams", "Would you like to compute\n Word n-grams (Yes) or\n Character n-grams (No)?"
         )
         if result == True:
             wordgram = 1

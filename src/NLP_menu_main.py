@@ -63,7 +63,7 @@ def run():
     if script_to_run == "":
         mb.showwarning(
             "No option selection",
-            "No option has been selected.\n\nPlease, select one of the tools in the list (browse a category or type in the search box), then click on RUN again.",
+            "No option has been selected.\n\nPlease, select one of the tools in the list (browse a category or type in the search box), then click on Run again.",
         )
         return
     IO_files_util.runScript_fromMenu_option(

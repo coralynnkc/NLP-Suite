@@ -93,7 +93,7 @@ def check_fields_selected(headers, operation):
             title="Field not selected",
             message="The "
             + operation
-            + " operation needs a field selected for EVERY csv file listed.\n\nAt least one of the files listed has no field.\n\nPlease, select a field for each file -- click the + button to add a file, then pick its field from the dropdown -- then click OK and RUN again.",
+            + " operation needs a field selected for every csv file listed.\n\nAt least one of the files listed has no field.\n\nPlease, select a field for each file -- click the + button to add a file, then pick its field from the dropdown -- then click OK and Run again.",
         )
         return False
     return True
@@ -412,7 +412,7 @@ def drop(outputDir, operation_results_text_list):
     if len(operation_results_text_list) == 0:
         mb.showwarning(
             title="Missing field(s)",
-            message="No field/condition has been selected for the DROP operation.\n\nPlease, select a field, a comparator, and a WHERE value, then try again.",
+            message="No field/condition has been selected for the drop operation.\n\nPlease, select a field, a comparator, and a WHERE value, then try again.",
         )
         return
     filepath = operation_results_text_list[0].split(",")[0]
@@ -445,7 +445,7 @@ def drop(outputDir, operation_results_text_list):
     if queryStr == "":
         mb.showwarning(
             title="Missing condition",
-            message="The DROP operation requires a WHERE condition (a field, a comparator, and a value).\n\nPlease, enter a condition and try again.",
+            message="The drop operation requires a WHERE condition (a field, a comparator, and a value).\n\nPlease, enter a condition and try again.",
         )
         return
     matching = df.query(queryStr, engine="python")
@@ -464,7 +464,7 @@ def split_field(outputDir, operation_results_text_list):
     if len(operation_results_text_list) == 0:
         mb.showwarning(
             title="Missing field",
-            message="No field has been selected for the SPLIT operation.\n\nPlease, select a field and a character separator, then try again.",
+            message="No field has been selected for the split operation.\n\nPlease, select a field and a character separator, then try again.",
         )
         return
     parts = operation_results_text_list[0].split(",")
@@ -474,7 +474,7 @@ def split_field(outputDir, operation_results_text_list):
     if separator == "":
         mb.showwarning(
             title="Missing separator",
-            message="The SPLIT operation requires a character separator.\n\nPlease, enter the separator and try again.",
+            message="The split operation requires a character separator.\n\nPlease, enter the separator and try again.",
         )
         return
     df = csv_words_util.read_csv(filepath, encoding="utf-8", on_bad_lines="skip")
@@ -498,13 +498,13 @@ def sort_rows(outputDir, operation_results_text_list):
     if len(operation_results_text_list) == 0:
         mb.showwarning(
             title="Missing field",
-            message="No field has been selected for the SORT operation.\n\nPlease, select at least one field and try again.",
+            message="No field has been selected for the sort operation.\n\nPlease, select at least one field and try again.",
         )
         return
     filepath = operation_results_text_list[0].split(",")[0]
     fields = [s.split(",")[1] for s in operation_results_text_list if s.split(",")[1] != ""]
     if not fields:
-        mb.showwarning(title="Missing field", message="The SORT operation requires at least one field.")
+        mb.showwarning(title="Missing field", message="The sort operation requires at least one field.")
         return
     df = csv_words_util.read_csv(filepath, encoding="utf-8", on_bad_lines="skip")
     missing = [f for f in fields if f not in df.columns]
@@ -525,7 +525,7 @@ def deduplicate(outputDir, operation_results_text_list):
     if len(operation_results_text_list) == 0:
         mb.showwarning(
             title="Missing input",
-            message="Nothing has been selected for the DEDUPLICATE operation.\n\nPlease, click OK (optionally after selecting one or more key fields) and try again.",
+            message="Nothing has been selected for the deduplicate operation.\n\nPlease, click OK (optionally after selecting one or more key fields) and try again.",
         )
         return
     filepath = operation_results_text_list[0].split(",")[0]
@@ -552,7 +552,7 @@ def rename_field(outputDir, operation_results_text_list):
     if len(operation_results_text_list) == 0:
         mb.showwarning(
             title="Missing field",
-            message="No field has been selected for the RENAME operation.\n\nPlease, select a field, enter the new name in the separator box, and try again.",
+            message="No field has been selected for the rename operation.\n\nPlease, select a field, enter the new name in the separator box, and try again.",
         )
         return
     parts = operation_results_text_list[0].split(",")
@@ -562,7 +562,7 @@ def rename_field(outputDir, operation_results_text_list):
     if new_name == "":
         mb.showwarning(
             title="Missing new name",
-            message="The RENAME operation requires a new field name.\n\nPlease, type the new name in the Character separator box and try again.",
+            message="The rename operation requires a new field name.\n\nPlease, type the new name in the Character separator box and try again.",
         )
         return
     df = csv_words_util.read_csv(filepath, encoding="utf-8", on_bad_lines="skip")

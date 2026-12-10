@@ -128,7 +128,7 @@ def run():
     if heavy:
         if not mb.askyesno(
             "This may take a while",
-            "The Gender / Dialogue / Dates analysis runs Stanford CoreNLP (Java) over your ENTIRE "
+            "The Gender / Dialogue / Dates analysis runs Stanford CoreNLP (Java) over your entire "
             "corpus and can take a long time, potentially hours on a large corpus.\n\n"
             "Counts (including entities/NER), Vocabulary, Syntax and Semantics are fast by "
             "comparison.\n\nContinue with the full run?",

@@ -64,7 +64,7 @@ def file_classifier_byDate_distance(
         True,
     )
     result = mb.askyesno(
-        "Output option", "Would you like to copy the SOURCE files to the TARGET subdirectories?", default="no"
+        "Output option", "Would you like to copy the source files to the target subdirectories?", default="no"
     )
     folders = []
     filesToOpen = []
@@ -151,13 +151,13 @@ def file_classifier_byDate_distance(
     mb.showwarning(
         "Warning",
         "Results of the classifier script:\n\n"
-        + "\nNumber of SOURCE input documents processed: "
+        + "\nNumber of source input documents processed: "
         + str(nDocs)
-        + "\nNumber of TARGET input documents processed: "
+        + "\nNumber of target input documents processed: "
         + str(nTargetDocs)
-        + "\nNumber of TARGET input sub-directories: "
+        + "\nNumber of target input sub-directories: "
         + str(len(folders))
-        + "\nNumber of SOURCE documents COPIED: "
+        + "\nNumber of source documents copied: "
         + str(nCopies)
         + "\nNumber of finenames with wrong embedded date: "
         + str(nDateErrors),

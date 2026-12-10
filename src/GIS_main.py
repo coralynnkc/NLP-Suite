@@ -526,7 +526,7 @@ def check_csv_file_headers(csv_file):
     elif "Location" not in headers and "Word" not in headers and "NER" not in headers:
         mb.showwarning(
             title="Warning",
-            message="The selected input csv file does not contain the word 'Location' in its headers.\n\nThe GIS algorithms expect in input either\n   1. txt file(s) from which to extract locations (via the NER annotator of the selected NLP package: Stanza, BERT, spaCy or Stanford CoreNLP) to be geocoded and mapped;\n   2. a csv file\n      a. with a column of locations (with header 'Location') to be geocoded and mapped;\n      b. a csv file with a column of locations (with header 'Location'; the header 'Word' from the CoreNLP NER annotator will be converted automatically to 'Location')';\n      c. already geocoded and to be mapped (this file will also contain latitudes and longitudes, with headers 'Latitude' and 'Longitude').\n\nPlease, select the appropriate input csv file and try again. Or simply run the complete pipeline, going from text to maps, with txt file(s) in input.",
+            message="The selected input csv file does not contain the word 'Location' in its headers.\n\nThe GIS algorithms expect in input either\n 1. txt file(s) from which to extract locations (via the NER annotator of the selected NLP package: Stanza, BERT, spaCy or Stanford CoreNLP) to be geocoded and mapped;\n 2. a csv file\n a. with a column of locations (with header 'Location') to be geocoded and mapped;\n b. a csv file with a column of locations (with header 'Location'; the header 'Word' from the CoreNLP NER annotator will be converted automatically to 'Location')';\n c. already geocoded and to be mapped (this file will also contain latitudes and longitudes, with headers 'Latitude' and 'Longitude').\n\nPlease, select the appropriate input csv file and try again. Or simply run the complete pipeline, going from text to maps, with txt file(s) in input.",
         )
         geocoder_var.set("Nominatim")
         csv_file_var.set("")
@@ -549,7 +549,7 @@ def check_csv_file_headers(csv_file):
     elif location_menu_var.get() == "":
         mb.showwarning(
             title="Warning",
-            message="You have selected the 'GEOCODE locations' option, but you have not selected the column containing location names.\n\nYou cannot geocode without selecting the column containing locations to be coded.",
+            message="You have selected the 'Geocode locations' option, but you have not selected the column containing location names.\n\nYou cannot geocode without selecting the column containing locations to be coded.",
         )
         cannotRun = True
     elif geocoder_var.get() == "":
@@ -559,7 +559,7 @@ def check_csv_file_headers(csv_file):
         if map_locations_var.get() == True:
             mb.showwarning(
                 title="Warning",
-                message="You have selected the 'MAP locations' option, but the current csv input file is not geocoded and the 'GEOCODE location' widget is unchecked.\n\nYou cannot map without geocoding.",
+                message="You have selected the 'Map locations' option, but the current csv input file is not geocoded and the 'Geocode locations' widget is unchecked.\n\nYou cannot map without geocoding.",
             )
             # geocode_locations_var.set(1)
             # geocode_locations_checkbox.configure(state='disabled')
@@ -568,7 +568,7 @@ def check_csv_file_headers(csv_file):
     if map_locations_var.get() == False and inputIsGeocoded == True:
         mb.showwarning(
             title="Warning",
-            message="The 'MAP locations' checkbox is ticked off with a csv file of geocoded locations in input.\n\nThere is nothing to do for the GIS pipeline...",
+            message="The 'map locations' checkbox is ticked off with a csv file of geocoded locations in input.\n\nThere is nothing to do for the GIS pipeline...",
         )
         cannotRun = True
 

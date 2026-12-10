@@ -1368,7 +1368,7 @@ def boxplot(data, outputFilename, var, points, bycategory=None, category=None, c
         if "str" not in str(type(data[category][0])):
             mb.showwarning(
                 title="Warning",
-                message='The "Split data by category" Boxplots option requires a CATEGORICAL "csv file field"".\n\nPlease, use the "csv file field" dropdown menu to select a CATEGORICAL field and try again.',
+                message='The "Split data by category" Boxplots option requires a categorical "csv file field"".\n\nPlease, use the "csv file field" dropdown menu to select a categorical field and try again.',
             )
             return
 
@@ -1376,7 +1376,7 @@ def boxplot(data, outputFilename, var, points, bycategory=None, category=None, c
         if "str" not in str(type(data[color][0])):
             mb.showwarning(
                 title="Warning",
-                message='The Boxplots with "Split data by category" and color options requires a secodn CATEGORICAL "csv file field" for the color option".\n\nPlease, use the second "csv file field" dropdown menu to select a CATEGORICAL field and try again.',
+                message='The Boxplots with "Split data by category" and color options requires a secodn categorical "csv file field" for the color option".\n\nPlease, use the second "csv file field" dropdown menu to select a categorical field and try again.',
             )
             return
 
@@ -1722,7 +1722,7 @@ def Sankey(data, outputFilename, var1, lengthvar1, var2, lengthvar2, three_way_S
         if type(data[var1][0]) != str or type(data[var2][0]) != str:
             mb.showwarning(
                 "Warning",
-                "All csv file fields should be CATEGORICAL for a Sankey flowchart.\n\nPlease, select categorical field(s) (i.e., fields with string values), rather than continuous numeric field(s), and try again.",
+                "All csv file fields should be categorical for a Sankey flowchart.\n\nPlease, select categorical field(s) (i.e., fields with string values), rather than continuous numeric field(s), and try again.",
             )
 
     if three_way_Sankey:
@@ -1876,7 +1876,7 @@ def separator(data, interest, algorithm):
             "Warning",
             "The "
             + algorithm
-            + " algorithm has produced an empty dataframe.\n\nPlease, make sure that the 'Filename label/part' you have entered are in the document name under the Document field of your input file.\n\nREMEMBER THAT SEARCH WORDS ARE CASE SENSITIVE.\n\nPlease, try again.",
+            + " algorithm has produced an empty dataframe.\n\nPlease, make sure that the 'Filename label/part' you have entered are in the document name under the Document field of your input file.\n\nRemember that search words are case sensitive.\n\nPlease, try again.",
         )
     return finaldata
 
@@ -1960,7 +1960,7 @@ def Sunburst(
                 elif finaldata.empty:
                     mb.showwarning(
                         "Warning",
-                        "The Sunburst algorithm has produced an empty dataframe.\n\nPlease, make sure that the 'Filename label/part' you have entered are in the document name under the Document field of your input file.\n\nREMEMBER THAT SEARCH WORDS ARE CASE SENSITIVE.\n\nPlease, try again.",
+                        "The Sunburst algorithm has produced an empty dataframe.\n\nPlease, make sure that the 'Filename label/part' you have entered are in the document name under the Document field of your input file.\n\nRemember that search words are case sensitive.\n\nPlease, try again.",
                     )
                 # return Plotly.offline.plot(fig)
 
@@ -2501,7 +2501,7 @@ def colormap(inputFilename, outputDir, csv_file_categorical_field_list, params):
             title="No search values found",
             message="No combination of csv file fields and search values were found in your input file.\n\n"
             + str(csv_file_categorical_field_list)
-            + "\n\nPlease, make sure to check whether\n   1. you have not entered the same field twice;\n   2. you are using a case sensitive search option.\n\nPlease, click on the Reset button and start again.",
+            + "\n\nPlease, make sure to check whether\n 1. you have not entered the same field twice;\n 2. you are using a case sensitive search option.\n\nPlease, click on the Reset button and start again.",
         )
         return
     colormap_dataframe_csv_filename = outputDir + os.sep + "colormap_dataframe.csv"

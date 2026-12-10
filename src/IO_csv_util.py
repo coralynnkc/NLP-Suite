@@ -269,7 +269,7 @@ def df_to_csv(window, data_frame, outputFilename, headers=None, index=False, lan
                 + outputFilename
                 + "\n\n"
                 + str(e)
-                + "\n\nCLOSE THE FILE TO EXIT LOOP...",
+                + "\n\nClose the file to exit loop...",
             )
             if "Permission" not in str(e):
                 outputFilename = ""

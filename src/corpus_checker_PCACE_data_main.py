@@ -195,7 +195,7 @@ def plagiarist(
             title="Similarity Index warning",
             message="The level of similarity was set at "
             + str(similarityIndex_Plagiarist_var)
-            + ".\n\nCAVEAT! The default threshold for similarity is normally set at 80%.\n\nBe aware that lowering the default level may result in too many documents wrongly classified as similar; conversely, raising the level may exclude too many documents.",
+            + ".\n\nCaveat! The default threshold for similarity is normally set at 80%.\n\nBe aware that lowering the default level may result in too many documents wrongly classified as similar; conversely, raising the level may exclude too many documents.",
         )
 
     lib_stopwords = lib_util.check_lib_stopwords()

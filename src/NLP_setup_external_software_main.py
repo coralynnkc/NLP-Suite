@@ -183,7 +183,7 @@ def openWebsite(software_website_url):
     else:
         mb.showwarning(
             title="Warning",
-            message='There is no external software website url.\n\nPlease, using the dropdown menu "Software DOWNLOAD" select the software website and try again.',
+            message='There is no external software website url.\n\nPlease, using the dropdown menu "Software download" select the software website and try again.',
         )
 
 
@@ -211,7 +211,7 @@ def openSoftwareDir(software_dir):
     else:
         mb.showwarning(
             title="Warning",
-            message='There is no external software directory to open.\n\nPlease, using the dropdown menu "Software INSTALL" select the software and try again.',
+            message='There is no external software directory to open.\n\nPlease, using the dropdown menu "Software install" select the software and try again.',
         )
 
 
@@ -494,9 +494,9 @@ else:
             title="External software installation",
             message="The following external software is not set up. All of it is optional: the default parser (Stanza) and the default maps (Python folium) need none of it. Only the algorithms that use the software listed below will not run.\n\n"
             + str(missing_external_software)
-            + "\nDOWNLOAD means to open the sotware website to get a copy of the software on your machine (you must be connected to the internet);"
-            "\nINSTALL means to select the folder where you downloaded the software so that the NLP Suite knows where to find it."
-            '\n\nPlease, using the dropdown menu "Software DOWNLOAD", or "Software INSTALL" if you have already downloaded the listed software, and download or install the listed software.'
+            + "\nDownload means to open the sotware website to get a copy of the software on your machine (you must be connected to the internet);"
+            "\nInstall means to select the folder where you downloaded the software so that the NLP Suite knows where to find it."
+            '\n\nPlease, using the dropdown menu "Software download", or "Software install" if you have already downloaded the listed software, and download or install the listed software.'
             "\n\nYou can download and/or install all external software separately, downloading all listed software first, "
             "and later install all downloaded software (advised if internet connection time is a premium)."
             "\n\nYou can also download and/or install a specific external software required to run a specific algorithm (not all external software is required at all times).",
@@ -506,7 +506,7 @@ else:
             title="External software installation error",
             message="The following external software have not been found or have been found with errors (e.g., you may have moved or renamed the Stanford CoreNLP directory) in the config file NLP_setup_external_software_config.csv:\n\n"
             + str(missing_external_software)
-            + '\n\nSome of the algorithms that require the software listed above will not run.\n\nPlease, using the dropdown menu "Software DOWNLOAD" and "Software INSTALL", select the software to download and/or install.',
+            + '\n\nSome of the algorithms that require the software listed above will not run.\n\nPlease, using the dropdown menu "Software download" and "Software install", select the software to download and/or install.',
         )
     answer = tk.messagebox.askyesno("Warning", "Do you want to watch the video on how to setup external software?")
     if answer:

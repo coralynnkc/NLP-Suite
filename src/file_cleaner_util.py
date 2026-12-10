@@ -749,7 +749,7 @@ def remove_characters_between_characters(
             mb.showwarning(
                 title="Warning",
                 message=str(No_files_edited)
-                + " files were edited removing ALL substrings contained between "
+                + " files were edited removing all substrings contained between "
                 + startCharacter
                 + " "
                 + endCharacter
@@ -783,13 +783,13 @@ def remove_characters_between_characters(
     if No_odd_pairs > 0:
         mb.showwarning(
             title="Warning",
-            message="ODD PAIRS of start/end values "
+            message="Odd pairs of start/end values "
             + startCharacter
             + " "
             + endCharacter
             + " were found in "
             + str(No_odd_pairs)
-            + " files.\n\nTHE FILES WERE SKIPPED FROM PROCESSING. PLEASE, CHECK THOSE FILES CAREFULLY.\n\n"
+            + " files.\n\nThe files were skipped from processing. Please, check those files carefully.\n\n"
             + str(odd_pairs_files_list),
         )
         print(
@@ -1184,7 +1184,7 @@ def convert_2_ASCII(window, inputFilename, inputDir, outputDir, configFileName):
                 message=str(Ndocs)
                 + " document(s) processed.\n\n"
                 + str(docError)
-                + " document was edited to convert non-ASCII apostrophes and/or quotes and % to percent.\n\nCHANGES WERE MADE DIRECTLY IN THE INPUT FILE.",
+                + " document was edited to convert non-ASCII apostrophes and/or quotes and % to percent.\n\nChanges were made directly in the INPUT file.",
             )
         else:
             mb.showwarning(
@@ -1192,7 +1192,7 @@ def convert_2_ASCII(window, inputFilename, inputDir, outputDir, configFileName):
                 message=str(Ndocs)
                 + " document(s) processed.\n\n"
                 + str(docError)
-                + " documents were edited to convert non-ASCII apostrophes and/or quotes and % to percent.\n\nCHANGES WERE MADE DIRECTLY IN THE INPUT FILES.",
+                + " documents were edited to convert non-ASCII apostrophes and/or quotes and % to percent.\n\nChanges were made directly in the INPUT files.",
             )
     else:
         mb.showwarning(
@@ -1268,14 +1268,14 @@ def find_replace_string(
         string_OUT
     ):  # make sure the list of FIND strings and REPLACE strings have same length, so that each can be matched
         mb.showwarning(
-            title="Different number of FIND & REPLACE strings",
-            message="The Find & Replace string function requires same number of FIND & REPLACE strings.",
+            title="Different number of find & replace strings",
+            message="The Find & Replace string function requires same number of find & replace strings.",
         )
         return
     if string_IN == []:  # if still empty
         mb.showwarning(
             title="Missing string",
-            message="The Find & Replace string function requires a non-empty FIND string.\n\nPlease, enter the FIND string and try again.",
+            message="The Find & Replace string function requires a non-empty find string.\n\nPlease, enter the find string and try again.",
         )
         return
 
@@ -1327,7 +1327,7 @@ def find_replace_string(
                     + str(string_IN[0])
                     + " with the string "
                     + str(string_OUT)
-                    + "\n\nCHANGES WERE MADE DIRECTLY IN THE INPUT FILE.",
+                    + "\n\nChanges were made directly in the INPUT file.",
                 )
             else:
                 print(
@@ -1346,7 +1346,7 @@ def find_replace_string(
                 message=str(Ndocs)
                 + " document(s) processed.\n\n"
                 + str(docError)
-                + " document(s) edited replacing strings.\n\nCHANGES WERE MADE DIRECTLY IN THE INPUT FILE(S).",
+                + " document(s) edited replacing strings.\n\nChanges were made directly in the INPUT file(s).",
             )
         else:
             print(

@@ -210,7 +210,7 @@ def check_utf8_compliance(window, inputFilename, inputDir, outputDir, openOutput
                 "Utf-8 compliance",
                 "The file\n\n"
                 + doc
-                + "\n\nIS NOT utf-8 compliant.\n\nClick OK to open a csv file with the non utf-8 compliant lines and characters.",
+                + "\n\nIs not utf-8 compliant.\n\nClick OK to open a csv file with the non utf-8 compliant lines and characters.",
             )
         else:
             tk.messagebox.showinfo(
@@ -220,7 +220,7 @@ def check_utf8_compliance(window, inputFilename, inputDir, outputDir, openOutput
                 + str(numberOfDocs)
                 + ") in the directory\n\n"
                 + inputDir
-                + "\n\nare NOT utf-8 compliant.\n\nClick OK to open a csv file with the non utf-8 compliant documents and lines and characters.\n\nApostrophes and quotes are often a cause of non -utf-8 compliance and, when opening a csv file, they will be displayed with weird characters in a Windows machine (not on Mac). Please, read the TIPS file on utf-8 compliance. You may also want to replace automatically all non utf-8 apostrophes and quotes using the script in the Clean files.",
+                + "\n\nare not utf-8 compliant.\n\nClick OK to open a csv file with the non utf-8 compliant documents and lines and characters.\n\nApostrophes and quotes are often a cause of non -utf-8 compliance and, when opening a csv file, they will be displayed with weird characters in a Windows machine (not on Mac). Please, read the TIPS file on utf-8 compliance. You may also want to replace automatically all non utf-8 apostrophes and quotes using the script in the Clean files.",
             )
         # always open the output file regardless of the setting of openOutputFiles
         IO_files_util.openFile(window, outFile)

@@ -90,7 +90,7 @@ def get_hover_column_numbers(withHeader_var, headers, hover_info_column_list):
             except Exception:
                 mb.showwarning(
                     title="Series No." + str(i + 1) + " " + hover_info_column_list[i] + " Hover Data Header",
-                    message="The input csv file has no header so the expected hover-over column header should be numbers(o for A, 1 for B,...) but the ENTERED hover-over data column for series No."
+                    message="The input csv file has no header so the expected hover-over column header should be numbers(o for A, 1 for B,...) but the entered hover-over data column for series No."
                     + str(i + 1)
                     + " is not a number.\n\nPlease, exit the program, check your input and try again.",
                 )
@@ -351,7 +351,7 @@ def create_excel_chart(
         else:
             mb.showwarning(
                 title="Chart type error",
-                message="The hover-over feature for multiple groups of data requires that all  groups have the same chart type. The system indicated more than one chart type.\n\nPlease, check your input and try again!",
+                message="The hover-over feature for multiple groups of data requires that all groups have the same chart type. The system indicated more than one chart type.\n\nPlease, check your input and try again!",
             )
             return
 
@@ -584,7 +584,7 @@ def create_excel_chart(
             if len(chart_type_list) > 2:
                 mb.showwarning(
                     title="Number of series error",
-                    message="When creating a chart with two y axis, you can ONLY choose two series of data. Here more than two series of data were specified. The chart could not be created.\n\nPlease, select a new pair of series and try again!",
+                    message="When creating a chart with two y axis, you can only choose two series of data. Here more than two series of data were specified. The chart could not be created.\n\nPlease, select a new pair of series and try again!",
                 )
                 return
 
@@ -707,7 +707,7 @@ def create_excel_chart(
             + chart_outputFilename
             + "\n\n"
             + str(e)
-            + "\n\nCLOSE THE FILE TO EXIT LOOP...",
+            + "\n\nClose the file to exit loop...",
         )
         if "Permission" not in str(e):
             chart_outputFilename = ""

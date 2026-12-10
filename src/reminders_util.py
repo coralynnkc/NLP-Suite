@@ -549,7 +549,7 @@ def checkReminder(scriptName, title_options=None, message="", triggered_by_GUI_e
 
 def resetAllReminders(title):
     status = "ON" if "ON" in title else "OFF"
-    if not mb.askyesno("Warning", "Are you sure you want to turn " + status + " ALL reminders for ALL GUIs?"):
+    if not mb.askyesno("Warning", "Are you sure you want to turn " + status + " all reminders for all GUIs?"):
         return
     try:
         titles = {row["Title"] for row in _read_texts() if not row["Title"].startswith("Reset to ")}
@@ -559,7 +559,7 @@ def resetAllReminders(title):
     choices = _read_choices()
     choices.update(dict.fromkeys(titles | set(choices), status))
     _write_choices(choices)
-    mb.showwarning("Warning", "ALL reminders for ALL GUIs have been turned " + status + ".")
+    mb.showwarning("Warning", "All reminders for all GUIs have been turned " + status + ".")
 
 
 # called from a GUI when a reminder is selected from the reminder dropdown menu

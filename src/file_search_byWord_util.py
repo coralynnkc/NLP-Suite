@@ -835,7 +835,7 @@ def search_sentences_documents(
             + str(search_keywords_list)
             + '" as a subdirectory called "subcorpus_search" of the input directory:\n\n'
             + subCorpusDir
-            + "\n\nA set of csv files have also been exported to the output  directory.",
+            + "\n\nA set of csv files have also been exported to the output directory.",
         )
 
     # visualize results for document searches ---------------------------------------------------------------

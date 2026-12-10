@@ -823,7 +823,7 @@ def changed_NLP_package(*args):
         mb.showwarning(
             title="Stanford CoreNLP not installed",
             message="Stanford CoreNLP is not installed on this machine. Like Google Earth or Gephi, it is "
-            "installed once, from  Setup ▸ Setup external software . The downloaded NLP Suite already "
+            "installed once, from Setup ▸ Setup external software . The downloaded NLP Suite already "
             "includes Java; if you run it from source, install Java 17 as well.\n\nOnce CoreNLP is "
             "installed, select Stanford CoreNLP here again.\n\nThe package "
             "has been reset to Stanza, which needs no Java and runs the parser, POS, lemmas, NER "
@@ -867,7 +867,7 @@ def show_language_list():
             title="Warning",
             message="The currently selected language options are:\n\n  "
             + "\n  ".join(language_list)
-            + "\n\nPlease, press the RESET button (or ESCape) to start fresh.",
+            + "\n\nPlease, press the reset button (or ESCape) to start fresh.",
         )
 
 
@@ -941,7 +941,7 @@ if error:
         title="Warning",
         message="The config file "
         + config_filename
-        + " could not be found in the sub-directory 'config' of your main NLP Suite folder.\n\nPlease, setup the default NLP package and language options then click on the CLOSE button to save your options.",
+        + " could not be found in the sub-directory 'config' of your main NLP Suite folder.\n\nPlease, setup the default NLP package and language options then click on the close button to save your options.",
     )
     answer = tk.messagebox.askyesno(
         "Warning", "Do you want to watch the video on how to setup NLP package and language options?"

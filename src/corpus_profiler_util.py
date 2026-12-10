@@ -1797,9 +1797,9 @@ def setup_profile_output_dir(window, inputFilename, inputDir, outputDir):
         reusable = _reusable_artifacts(target)
         if reusable and mb.askyesno(
             "Reuse existing results?",
-            "This profile folder already exists and contains results the Corpus Profiler can REUSE, "
-            "skipping potentially HOURS of re-parsing:\n\n  - "
-            + "\n  - ".join(reusable)
+            "This profile folder already exists and contains results the Corpus Profiler can reuse, "
+            "skipping potentially hours of re-parsing:\n\n - "
+            + "\n - ".join(reusable)
             + "\n\n"
             + target
             + "\n\nKeep these and reuse them?\n\n"

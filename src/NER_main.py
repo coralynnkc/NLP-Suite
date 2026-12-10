@@ -354,7 +354,7 @@ def run():
                 "Map extracted locations?",
                 str(nLocations) + " location entities were extracted.\n\n"
                 "Would you like to geocode and map them now (Google Earth Pro + folium pin/heat maps)?\n\n"
-                "NOTE: geocoding contacts an online service for each location, so this can take some time "
+                "Note: geocoding contacts an online service for each location, so this can take some time "
                 "(especially with Nominatim, which is rate-limited to about 1 request per second).\n\n"
                 "For many more mapping options - choice of geocoder (Nominatim/Google), folium pin & heat maps, "
                 "proportional-circle maps, QGIS, Tableau, TimeMapper, date-based animation, custom icons and "

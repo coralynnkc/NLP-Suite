@@ -167,8 +167,8 @@ def verb_voice_data_preparation(data):
     except Exception:
         print("ERROR: INPUT MUST BE THE CoNLL TABLE CONTAINING THE SENTENCE ID. Program will exit.")
         mb.showinfo(
-            "ERROR",
-            "INPUT MUST BE A CoNLL TABLE CONTAINING THE SENTENCE ID, as produced by the NLP Suite parsers (Stanza, spaCy or Stanford CoreNLP) in the 'Parsers & annotators' GUI.",
+            "Error",
+            "INPUT must be A CoNLL table containing the sentence ID, as produced by the NLP Suite parsers (Stanza, spaCy or Stanford CoreNLP) in the 'Parsers & annotators' GUI.",
         )
         return
 

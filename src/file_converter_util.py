@@ -166,7 +166,7 @@ def pdf_converter(
 
     mb.showwarning(
         title="Warning",
-        message='The Python pdf to text converter used here (pdfminer) is UNLIKELY to covert successfully multiple-column, full-page newspaper articles, with multiple headings and pictures. pdfminer CAN convert multiple-column documents with a simpler layout (e.g., journal articles) and does very well with full-page books/documents.\n\nAny image embedded in the pdf file is LOST in the txt output. Use the "Document converter (pdf --> docx)" option to keep text AND images in a single document.\n\nFor more information on what pdfminer can do, see https://pdfminer-docs.readthedocs.io/programming.html.\n\nPLEASE, MAKE SURE TO CHECK THE CONVERTED OUTPUT FILE. IF YOU PLAN TO PARSE THE txt OUTPUT VIA STANFORD CORENLP, YOU SHOULD CONSIDER CLEANING YOUR OUTPUT FROM COPYRIGHT MATERIAL AND BIBLIOGRAPHICAL REFERENCES, SINCE SUCH TEXTUAL ELEMENTS DO NOT HAVE COMPLETE SENTENCES.',
+        message='The Python pdf to text converter used here (pdfminer) is unlikely to covert successfully multiple-column, full-page newspaper articles, with multiple headings and pictures. pdfminer can convert multiple-column documents with a simpler layout (e.g., journal articles) and does very well with full-page books/documents.\n\nAny image embedded in the pdf file is lost in the txt output. Use the "Document converter (pdf --> docx)" option to keep text AND images in a single document.\n\nFor more information on what pdfminer can do, see https://pdfminer-docs.readthedocs.io/programming.html.\n\nPlease, make sure to check the converted OUTPUT file. If you plan to parse the txt OUTPUT via Stanford CoreNLP, you should consider cleaning your OUTPUT from copyright material AND bibliographical references, since such textual elements do not have complete sentences.',
     )
 
     startTime = IO_user_interface_util.timed_alert(
@@ -215,7 +215,7 @@ def pdf_converter(
             message=str(len(failedDocs))
             + " of "
             + str(numberOfDocs)
-            + " pdf files could NOT be converted:\n\n"
+            + " pdf files could not be converted:\n\n"
             + "\n".join(failedDocs),
         )
     if openOutputFiles and len(inputFilename) > 0 and outputFilename != "":
@@ -578,7 +578,7 @@ def pdf_to_docx_converter(
     if not is_pypdf_available():
         mb.showwarning(
             title="Missing module pypdf",
-            message='The "Document converter (pdf --> docx)" option needs the Python module pypdf to extract the images embedded in a pdf file.\n\npypdf could not be loaded. It is part of the downloaded NLP Suite: if you see this message there, please report it to the NLP Suite developers. If you run the NLP Suite from source code, type\n\npip install -r requirements.txt\n\nIn the meantime you can use the "Document converter (pdf --> txt) (pdfminer)" option, which needs no extra module but does NOT keep the images.',
+            message='The "Document converter (pdf --> docx)" option needs the Python module pypdf to extract the images embedded in a pdf file.\n\npypdf could not be loaded. It is part of the downloaded NLP Suite: if you see this message there, please report it to the NLP Suite developers. If you run the NLP Suite from source code, type\n\npip install -r requirements.txt\n\nIn the meantime you can use the "Document converter (pdf --> txt) (pdfminer)" option, which needs no extra module but does not keep the images.',
         )
         return
 
@@ -588,7 +588,7 @@ def pdf_to_docx_converter(
 
     mb.showwarning(
         title="Warning",
-        message='The pdf to docx converter keeps BOTH the text and the images embedded in your pdf files in a single Word document.\n\nPLEASE, NOTE that the docx output is a REFLOW of the pdf and NOT a photographic copy: you will get the original text and images in reading order, in a single column, but NOT the original fonts, columns and page layout. Tables are converted as lines of text and not as Word tables.\n\nA scanned pdf (i.e., a pdf that contains no text but only a picture of a page) contains no text to extract; only its images will be saved.\n\nUse the "Document converter (pdf --> txt)" option instead when you need plain text to feed to the NLP Suite tools.',
+        message='The pdf to docx converter keeps both the text and the images embedded in your pdf files in a single Word document.\n\nPlease, note that the docx output is a reflow of the pdf and not a photographic copy: you will get the original text and images in reading order, in a single column, but not the original fonts, columns and page layout. Tables are converted as lines of text and not as Word tables.\n\nA scanned pdf (i.e., a pdf that contains no text but only a picture of a page) contains no text to extract; only its images will be saved.\n\nUse the "Document converter (pdf --> txt)" option instead when you need plain text to feed to the NLP Suite tools.',
     )
 
     startTime = IO_user_interface_util.timed_alert(
@@ -639,7 +639,7 @@ def pdf_to_docx_converter(
         mb.showwarning(
             title="pdf to docx converter",
             message=str(imagesLost)
-            + " embedded image(s) could not be extracted from your pdf file(s).\n\nEvery one of them is flagged in the docx output by a line reading [IMAGE could not be extracted] or [IMAGE could not be converted], so that you can see exactly where it belonged.",
+            + " embedded image(s) could not be extracted from your pdf file(s).\n\nEvery one of them is flagged in the docx output by a line reading [image could not be extracted] or [image could not be converted], so that you can see exactly where it belonged.",
         )
     if failedDocs:
         mb.showwarning(
@@ -647,7 +647,7 @@ def pdf_to_docx_converter(
             message=str(len(failedDocs))
             + " of "
             + str(numberOfDocs)
-            + " pdf files could NOT be converted:\n\n"
+            + " pdf files could not be converted:\n\n"
             + "\n".join(failedDocs),
         )
     if openOutputFiles and len(inputFilename) > 0 and outputFilename != "":
@@ -1065,9 +1065,9 @@ def pdf_OCR_converter(
     if missing:
         mb.showwarning(
             title="OCR software missing",
-            message='The "Document converter (pdf --> txt) (via pytesseract OCR)" option reads the text out of SCANNED pdf files, i.e., pdf files that contain no text but only a picture of each page.\n\nUnlike every other converter, OCR needs software installed on your machine that the NLP Suite installers cannot bundle.\n\nThe following is missing:\n\n   '
+            message='The "Document converter (pdf --> txt) (via pytesseract OCR)" option reads the text out of scanned pdf files, i.e., pdf files that contain no text but only a picture of each page.\n\nUnlike every other converter, OCR needs software installed on your machine that the NLP Suite installers cannot bundle.\n\nThe following is missing:\n\n   '
             + "\n\n   ".join(missing)
-            + '\n\nInstall what is listed above, close the NLP Suite and try again.\n\nFor the complete instructions, please open the TIPS file "TIPS_NLP_pdf converters.pdf" via the "Open TIPS files" dropdown menu.\n\nIf your pdf files are NOT scanned (i.e., you can select the text in a pdf reader), you do not need OCR at all: use the "Document converter (pdf --> txt) (pdfminer)" option, which is also far faster.',
+            + '\n\nInstall what is listed above, close the NLP Suite and try again.\n\nFor the complete instructions, please open the TIPS file "TIPS_NLP_pdf converters.pdf" via the "Open TIPS files" dropdown menu.\n\nIf your pdf files are not scanned (i.e., you can select the text in a pdf reader), you do not need OCR at all: use the "Document converter (pdf --> txt) (pdfminer)" option, which is also far faster.',
         )
         return
 
@@ -1094,16 +1094,16 @@ def pdf_OCR_converter(
             title="OCR language pack missing",
             message="Your corpus language is set to "
             + str(language)
-            + ", but the following Tesseract language pack(s) are NOT installed on your machine:\n\n   "
+            + ", but the following Tesseract language pack(s) are not installed on your machine:\n\n   "
             + ", ".join(missing_languages)
             + "\n\nThe OCR will run in "
             + language_code
-            + ' instead. Reading a corpus with the wrong language gives poor results, particularly for accented characters.\n\nOn a Mac, in terminal, type\n\nbrew install tesseract-lang\n\nto install ALL language packs. On Windows, re-run the Tesseract installer from https://github.com/UB-Mannheim/tesseract/wiki and tick the additional language(s) you need under "Additional language data".',
+            + ' instead. Reading a corpus with the wrong language gives poor results, particularly for accented characters.\n\nOn a Mac, in terminal, type\n\nbrew install tesseract-lang\n\nto install all language packs. On Windows, re-run the Tesseract installer from https://github.com/UB-Mannheim/tesseract/wiki and tick the additional language(s) you need under "Additional language data".',
         )
 
     mb.showwarning(
         title="Warning",
-        message='OCR is SLOW: every page of every pdf file is first rendered as a 300 dpi image and then read character by character. Expect roughly a few seconds per page; a few hundred pages will take a good while. The NLP Suite will look frozen while it works - please, be patient and watch the progress in the command prompt/terminal window.\n\nOCR is also never perfect: ALWAYS check the converted output file. The better the scan, the better the result.\n\nIf your pdf files are NOT scanned (i.e., you can select the text in a pdf reader), use the "Document converter (pdf --> txt) (pdfminer)" option instead: it is exact and far faster.',
+        message='OCR is slow: every page of every pdf file is first rendered as a 300 dpi image and then read character by character. Expect roughly a few seconds per page; a few hundred pages will take a good while. The NLP Suite will look frozen while it works - please, be patient and watch the progress in the command prompt/terminal window.\n\nOCR is also never perfect: always check the converted output file. The better the scan, the better the result.\n\nIf your pdf files are not scanned (i.e., you can select the text in a pdf reader), use the "Document converter (pdf --> txt) (pdfminer)" option instead: it is exact and far faster.',
     )
 
     startTime = IO_user_interface_util.timed_alert(
@@ -1153,7 +1153,7 @@ def pdf_OCR_converter(
     if emptyDocs:
         mb.showwarning(
             title="OCR converter",
-            message="OCR found NO text in "
+            message="OCR found no text in "
             + str(len(emptyDocs))
             + " of your pdf files:\n\n"
             + "\n".join(emptyDocs)
@@ -1165,7 +1165,7 @@ def pdf_OCR_converter(
             message=str(len(failedDocs))
             + " of "
             + str(numberOfDocs)
-            + " pdf files could NOT be OCRed:\n\n"
+            + " pdf files could not be OCRed:\n\n"
             + "\n".join(failedDocs),
         )
     if openOutputFiles and len(inputFilename) > 0 and outputFilename != "":

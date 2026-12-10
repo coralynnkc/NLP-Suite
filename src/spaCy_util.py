@@ -20,7 +20,7 @@ except Exception as e:
     # print(err)
     mb.showwarning(
         title="Warning",
-        message="The NLP Suite encountered an error in importing spacy, most likely due to tensorflow.\n\nERROR: "
+        message="The NLP Suite encountered an error in importing spacy, most likely due to tensorflow.\n\nError: "
         + str(e),
     )
     sys.exit(0)

@@ -221,7 +221,7 @@ def run():
                         filesToOpen.append(chart)
                     mb.showinfo(
                         title="Spell-check review",
-                        message="Spell-check scanned ALL text simplexes in the database.\n\n"
+                        message="Spell-check scanned all text simplexes in the database.\n\n"
                         f"The review file has been saved to:\n{dupes_csv}\n\n"
                         "To apply corrections:\n"
                         "  1. Open the csv and review each row.\n"

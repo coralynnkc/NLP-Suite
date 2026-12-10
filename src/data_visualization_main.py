@@ -131,7 +131,7 @@ def run_relational(
             if relations_menu_var == "Sankey":
                 mb.showwarning(
                     "Warning",
-                    "You must select 2 or 3 csv fields to be used in the computation of a Sankey chart (e.g., Subject, Verb, Object or Subject, Object).\n\nMAKE SURE TO CLICK ON THE + BUTTON AFTER THE LAST SELECTION. CLICK ON THE SHOW BUTTON TO SEE THE CURRENT SELECTION.",
+                    "You must select 2 or 3 csv fields to be used in the computation of a Sankey chart (e.g., Subject, Verb, Object or Subject, Object).\n\nMake sure to click on the + button after the last selection. Click on the show button to see the current selection.",
                 )
                 return
         else:
@@ -267,7 +267,7 @@ def run_categorical(
             + '" will be used as the field whose values will be displayed.'
             + '\n\nAll other intermediate fields "'
             + intermediate_fields_str
-            + '" will be used as the conditional WHERE CLAUSE.',
+            + '" will be used as the conditional WHERE clause.',
         )
         params = [max_rows_var, color_1_style_var, color_2_style_var, data_transformation_var]
         outputFiles = charts_util.colormap(inputFilename, outputDir, csv_file_categorical_field_list, params)

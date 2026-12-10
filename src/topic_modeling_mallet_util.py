@@ -216,14 +216,14 @@ def run_MALLET(inputDir, outputDir, openOutputFiles, chartPackage, dataTransform
     if not os.path.isdir(inputDir):
         mb.showerror(
             title="Input directory error",
-            message="The selected input directory does NOT exist.\n\nPlease, select a different directory "
+            message="The selected input directory does not exist.\n\nPlease, select a different directory "
             "and try again.",
         )
         return
     if not os.path.isdir(outputDir):
         mb.showerror(
             title="Output directory error",
-            message="The selected output directory does NOT exist.\n\nPlease, select a different directory "
+            message="The selected output directory does not exist.\n\nPlease, select a different directory "
             "and try again.",
         )
         return
@@ -326,11 +326,11 @@ def run_MALLET(inputDir, outputDir, openOutputFiles, chartPackage, dataTransform
     if mallet_outputs_missing(Keys_FileName, Composition_FileName):
         failed_step = "import-dir" if import_rc != 0 else "train-topics"
         mb.showwarning(
-            title="MALLET FATAL error",
+            title="MALLET fatal error",
             message="MALLET has not produced the expected Keys and Composition files (the "
             + failed_step
             + " step failed; see the command line for MALLET's own message). It looks like MALLET "
-            "did NOT run.",
+            "did not run.",
         )
         return
     header = ["Topic #", "Weight", "Keywords"]

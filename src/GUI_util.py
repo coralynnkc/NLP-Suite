@@ -414,7 +414,7 @@ def _set_run_state(state):
 
 def _explain_disabled_run_message():
     mb.showinfo(
-        title="Why RUN is disabled",
+        title="Why Run is disabled",
         message=run_disabled_reason_util.reason(last_missing_IO, last_input_problem),
     )
 
@@ -1126,7 +1126,7 @@ def set_IO_brief_values(config_filename, y_multiplier_integer):
                 title="Warning",
                 message="The config file\n"
                 + config_filename
-                + "\nis not an expected I/O configuration file with the following header values:\n   I/O configuration label\n   Path\n   Sort order\n    Item separator character(s)\n   Date format\n   Date positionan.\n\nPlease, select an expected I/O file and try again.",
+                + "\nis not an expected I/O configuration file with the following header values:\n I/O configuration label\n Path\n Sort order\n Item separator character(s)\n Date format\n Date positionan.\n\nPlease, select an expected I/O file and try again.",
             )
             return "", "", config_input_output_alphabetic_options, missing_IO
         # date label already added in NLP_setup_IO_main
@@ -1327,7 +1327,7 @@ def open_paste_text_popup():
 
         mb.showinfo(
             "Quick test text",
-            "Text saved to _test_text.txt and set as INPUT file.\n\nYou can now click RUN to process it.",
+            "Text saved to _test_text.txt and set as INPUT file.\n\nYou can now click Run to process it.",
         )
 
     def clear_text():
@@ -2048,7 +2048,7 @@ def setup_IO_configuration_options(IO_setup_display_brief, scriptName, silent, o
                 title="Warning",
                 message="The selected I/O configuration file\n\n"
                 + config_filename
-                + '\n\nis not an expected I/O file.\n\nIt is one of three restricted files:\n   license_config.csv\n   NLP_default_package_language_config.csv\n   NLP_setup_external_software_config.csv.\n\nThe RUN button will be disabled.\n\nPlease, selected an expected I/O config file and try again.\n\nAlternatively, click on the "Select INPUT/OUTPUT configuration" button to setup a new I/O csv config file.',
+                + '\n\nis not an expected I/O file.\n\nIt is one of three restricted files:\n license_config.csv\n NLP_default_package_language_config.csv\n NLP_setup_external_software_config.csv.\n\nThe Run button will be disabled.\n\nPlease, selected an expected I/O config file and try again.\n\nAlternatively, click on the "Select INPUT/OUTPUT configuration" button to setup a new I/O csv config file.',
             )
             missing_IO = "Wrong I/O csv config file\n"
             last_missing_IO = missing_IO
@@ -2098,7 +2098,7 @@ def setup_IO_configuration_options(IO_setup_display_brief, scriptName, silent, o
                 title="Warning",
                 message='Since required Input/Output (I/O) information is missing for the "'
                 + str(setup_IO_menu_var.get())
-                + '", for your convenience the NLP Suite will open the "NLP_setup_IO_main" GUI where you can enter the required I/O information.\n\nThe RUN button in the current GUI will be disabled until you enter the required I/O information.',
+                + '", for your convenience the NLP Suite will open the "NLP_setup_IO_main" GUI where you can enter the required I/O information.\n\nThe Run button in the current GUI will be disabled until you enter the required I/O information.',
             )
         # open_setup_IO_GUI is True when
         #   1. there are missing_IO values
@@ -2232,8 +2232,8 @@ def GUI_top(config_input_output_numeric_options, config_filename, IO_setup_displ
             + "\n\nThis was pasted in a previous session via the paste-text button. "
             "It will remain in effect for this GUI unless you clear it."
             "\n\nDo you want to keep using this test text?\n\n"
-            "Click YES to keep using it.\n"
-            "Click NO to clear it and revert to your I/O configuration.",
+            "Click Yes to keep using it.\n"
+            "Click no to clear it and revert to your I/O configuration.",
         )
         if not keep:
             inputFilename.set("")

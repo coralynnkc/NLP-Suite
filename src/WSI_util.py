@@ -218,7 +218,7 @@ def get_centroids(all_sent, all_vocab, Word2Vec_Dir, k_range, sample=None):
             + ", ".join(f'"{w}"' for w in missing)
             + " in the dataset, so "
             + ("it is" if len(missing) == 1 else "they are")
-            + " skipped. Check for misspellings and/or input other forms of the word, e.g. plural/singular forms, different tenses etc.",
+            + " skipped. Check for misspellings and/or input other forms of the word, e.g., plural/singular forms, different tenses etc.",
         )
     if not found:
         return []

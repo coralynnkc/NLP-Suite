@@ -646,14 +646,14 @@ def check_inputExternalProgramFile(calling_script, software_dir, programName, re
             return True
         if Java_errorFound and not silent:
             mb.showwarning(
-                title=programName + " installation.", message=programName + " IS NOT INSTALLED ON YOUR MACHINE."
+                title=programName + " installation.", message=programName + " is not installed on your machine."
             )
             return False
         elif software_dir == "" and not silent:
             mb.showwarning(
                 title=programName + " installation.",
                 message=programName
-                + " IS INSTALLED ON YOUR MACHINE (Java version "
+                + " is installed on your machine (Java version "
                 + str(java_version)
                 + ") but the Java version is not saved in NLP_setup_external_software_config.csv"
                 '\n\nIn the External software setup, choose "Java (JDK)" in the "Install on this computer" menu to save the Java version in the config file.',
@@ -1180,7 +1180,7 @@ def display_download_installation_messages(
                         mb.showwarning(
                             title=software_name + " installation.",
                             message=software_name
-                            + " IS ALREADY INSTALLED ON YOUR MACHINE:\n\n"
+                            + " is already installed on your machine:\n\n"
                             + software_dir
                             + " as saved in NLP_setup_external_software_config.csv."
                             "\n\nIf you want to install a new version, you need to uninstall the current version, since Java is in your environment variables, and then download and/or install a different version.",
@@ -1210,7 +1210,7 @@ def display_download_installation_messages(
                     mb.showwarning(
                         title=software_name + " installation.",
                         message=software_name
-                        + " IS ALREADY INSTALLED ON YOUR MACHINE:\n\n"
+                        + " is already installed on your machine:\n\n"
                         + software_dir
                         + " as saved in NLP_setup_external_software_config.csv."
                         "\n\nIf you want to install a new version, you need to uninstall the current version, since Java is in your environment variables, and then download and/or install a different version.",
@@ -1270,10 +1270,10 @@ def display_download_installation_messages(
                     mb.showwarning(
                         title=software_name + " installation.",
                         message=software_name
-                        + " IS ALREADY INSTALLED ON YOUR MACHINE (but the Java version is not saved in NLP_setup_external_software_config.csv; "
-                        "when you CLOSE this GUI make sure to save the changes)."
+                        + " is already installed on your machine (but the Java version is not saved in NLP_setup_external_software_config.csv; "
+                        "when you close this GUI make sure to save the changes)."
                         "\n\nIf you want to install a new version, you need to uninstall the current version, "
-                        'since Java is in your environment variables, and then use the "Software DOWNLOAD" dropdown menu to download and install a different version.',
+                        'since Java is in your environment variables, and then use the "Software download" dropdown menu to download and install a different version.',
                     )
 
                 # download_message, installation_message are set to '' when no new download or installation is desired
@@ -1326,10 +1326,10 @@ def display_download_installation_messages(
                     mb.showwarning(
                         title=software_name + " installation.",
                         message=software_name
-                        + " IS ALREADY INSTALLED ON YOUR MACHINE:\n\n"
+                        + " is already installed on your machine:\n\n"
                         + software_dir
                         + " as saved in NLP_setup_external_software_config.csv.\n\nIf you want to install a new version, "
-                        'you need to uninstall the current version, since Java is in your environment variables, and then use the "Software DOWNLOAD" dropdown menu to download and install a different version.',
+                        'you need to uninstall the current version, since Java is in your environment variables, and then use the "Software download" dropdown menu to download and install a different version.',
                     )
                 # download_message, installation_message are set to '' when no new download or installation is desired
                 download_message = ""

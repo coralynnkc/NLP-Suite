@@ -267,7 +267,7 @@ def _run_analysis():
                         f'There are {n_objects} "{setup_complex}" objects. Creating a story form for each '
                         f"will take a long time and create large files.\n\n"
                         f"Are you sure you want to do that?\n\n"
-                        f"(Tip: select a specific object from the Complex identifier dropdown and click RUN to export just that one.)",
+                        f"(Tip: select a specific object from the Complex identifier dropdown and click Run to export just that one.)",
                         default="no",
                     )
                 if proceed:
@@ -999,8 +999,8 @@ def _toggle_required():
     new_str = "TRUE (Required)" if new_val else "FALSE (Not required)"
     old_str = "TRUE (Required)" if current_val else "FALSE (Not required)"
     proceed = mb.askyesno(
-        "Change REQUIRED value",
-        f"You are about to change the REQUIRED value for:\n\n"
+        "Change required value",
+        f"You are about to change the required value for:\n\n"
         f"  Object type: {obj_type}\n"
         f"  Object name: {obj_name}\n\n"
         f"  Current value: {old_str}\n"
@@ -1012,14 +1012,14 @@ def _toggle_required():
         success = DB_PCACE_data_analysis_util.toggle_required_value(obj_type, obj_name, new_val, inputDir.get())
         if success:
             mb.showwarning(
-                title="REQUIRED updated",
-                message=f'The REQUIRED value for "{obj_name}" has been changed to {new_str}.\n\n'
+                title="Required updated",
+                message=f'The required value for "{obj_name}" has been changed to {new_str}.\n\n'
                 f"The xlsx, pkl, and grammar files have been updated.",
             )
         else:
             mb.showwarning(
                 title="Error",
-                message=f'Failed to update the REQUIRED value for "{obj_name}".\nCheck the command line for details.',
+                message=f'Failed to update the required value for "{obj_name}".\nCheck the command line for details.',
             )
 
 
@@ -1047,7 +1047,7 @@ def _rename_grammar_object():
     proceed = mb.askyesno(
         "Confirm rename",
         f"Rename {obj_type}:\n\n"
-        f"  '{obj_name}'  →  '{new_name.strip()}'\n\n"
+        f"  '{obj_name}' → '{new_name.strip()}'\n\n"
         f"This will update setup files and regenerate the grammar.\n\nProceed?",
     )
     if proceed:
@@ -1106,7 +1106,7 @@ def _merge_grammar_objects():
     if not obj_type or not source_name:
         mb.showwarning(
             title="Merge",
-            message="Please select an Object type (Complex or Simplex) and the SOURCE object to merge FROM in the dropdown above.",
+            message="Please select an Object type (Complex or Simplex) and the source object to merge from in the dropdown above.",
         )
         return
     # Get the list of possible targets (all objects of same type except source)
@@ -1876,7 +1876,7 @@ def run_simplex_search(*args):
         search_simplex_results_var.set(results[0])
         mb.showwarning(
             title="Search results",
-            message=f'Found {len(results)} hierarchical object(s) containing "{search_term}".\n\nThe first result is displayed. Use the dropdown to select a different one.\nClick RUN to export the selected story form,\nor clear the selection and click RUN to export ALL.',
+            message=f'Found {len(results)} hierarchical object(s) containing "{search_term}".\n\nThe first result is displayed. Use the dropdown to select a different one.\nClick Run to export the selected story form,\nor clear the selection and click Run to export all.',
         )
     else:
         search_simplex_results_var.set("")
@@ -2804,7 +2804,7 @@ def run_validation():
                         filesToOpen.append(chart)
                     mb.showinfo(
                         title="Spell-check review",
-                        message="Spell-check scanned ALL text simplexes in the database.\n\n"
+                        message="Spell-check scanned all text simplexes in the database.\n\n"
                         f"The review file has been saved to:\n{dupes_csv}\n\n"
                         "To apply corrections:\n"
                         "  1. Open the csv and review each row.\n"

@@ -245,7 +245,7 @@ def run():
                 message=str(len(txt_files))
                 + " coreferenced txt files were saved to\n\n"
                 + str(outputCorefedDir)
-                + "\n\nTo avoid opening hundreds of files, they were NOT opened automatically.\n\n"
+                + "\n\nTo avoid opening hundreds of files, they were not opened automatically.\n\n"
                 "Open the output folder to view them; the coref_table and any charts are opened below.",
             )
             files_for_opening = other_files

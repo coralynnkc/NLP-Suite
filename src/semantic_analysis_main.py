@@ -111,9 +111,9 @@ def run():
         if k_range[0] > k_range[1]:
             mb.showwarning(
                 title="K-means range",
-                message="The K-means MINIMUM ("
+                message="The K-means minimum ("
                 + str(k_range[0])
-                + ") is larger than the MAXIMUM ("
+                + ") is larger than the maximum ("
                 + str(k_range[1])
                 + ").\n\nPlease, adjust the two sliders and try again.",
             )
@@ -152,7 +152,7 @@ def run():
         if "CoNLL" not in inputFilename and "CoNLL" not in csv_file.get():
             mb.showwarning(
                 title="Warning",
-                message="The script Word Sense Disambiguation (WSD) algorithm requires a CoNLL FILE in INPUT.\n\n"
+                message="The script Word Sense Disambiguation (WSD) algorithm requires a CoNLL file in INPUT.\n\n"
                 "Please, select a csv CoNLL file in I/O comfiguration or select a CoNLL file using the 'Select INPUT csv file' button and try again.",
             )
             return

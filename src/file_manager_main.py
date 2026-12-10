@@ -71,7 +71,7 @@ def run():
     if inputDir == outputDir and list_var == 0:
         command = tk.messagebox.askyesno(
             "File manager: Input and Output paths",
-            "You have selected the same directory for both input and output.\n\nTHIS IS NOT A GOOD IDEA, PARTICULARLY IF YOU DO NOT HAVE BACKUPS OF THE FILES IN THE INPUT DIRECTORY!\n\nAre you sure you want to do continue?",
+            "You have selected the same directory for both input and output.\n\nThis is not A good idea, particularly if you do not have backups of the files in the INPUT directory!\n\nAre you sure you want to do continue?",
         )
         if command == False:
             return
@@ -543,7 +543,7 @@ def run():
             message="No files "
             + msg
             + operation
-            + '.\n\nPlease, check the following information:\n  1. INPUT files directory;\n  2. selected file type (if you ticked the By file type option);\n  3. Include subdirectory option;\n  4. the correct "Number of items" when you are using the option "By number of embedded items".',
+            + '.\n\nPlease, check the following information:\n 1. INPUT files directory;\n 2. selected file type (if you ticked the By file type option);\n 3. Include subdirectory option;\n 4. the correct "Number of items" when you are using the option "By number of embedded items".',
         )
 
 

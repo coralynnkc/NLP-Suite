@@ -112,7 +112,7 @@ def clausal_info_extract(parsetree):
     except Exception:
         print("\nERROR IN PARSE-TREE\n", parsetree)
         mb.showwarning(
-            title="ERROR IN PARSE-TREE",
+            title="Error in parse-tree",
             message="There was an error in parsing the tree of a sentence for the full_list displayed in command line.",
         )
 
@@ -135,7 +135,7 @@ def clausal_info_extract_from_string(parse_tree_str):
     except Exception:
         print("\nERROR IN NLTK PARSE-TREE\n", parse_tree_str, parse_tree.flatten())
         mb.showwarning(
-            title="ERROR IN PARSE-TREE",
+            title="Error in parse-tree",
             message="There was an error in NLTK parsing of the sentence tree displayed in command line.\n\nSearch in your document for the words displayed in command line, edit your document for characters that may lead to this error, and try again.",
         )
         return

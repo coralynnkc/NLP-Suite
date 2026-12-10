@@ -103,7 +103,7 @@ def run():
             GUI_util.run_button.configure(state="disabled")
             mb.showwarning(
                 title="Warning",
-                message="The selected input csv file does not contain the word 'Location' or 'NER' in its headers.\n\nThe GIS algorithms expect in input either\n   1. a csv file\n      a. with a column of locations (with header 'Location') to be geocoded and mapped;\n      b. a csv file with a column of locations (with header 'Location') already geocoded and to be mapped (this file will also contain latitudes and longitudes, with headers 'Latitude' and 'Longitude').\n\nThe RUN button is disabled until the expected csv file is seleted in input.\n\nPlease, select the appropriate input csv file and try again.",
+                message="The selected input csv file does not contain the word 'Location' or 'NER' in its headers.\n\nThe GIS algorithms expect in input either\n 1. a csv file\n a. with a column of locations (with header 'Location') to be geocoded and mapped;\n b. a csv file with a column of locations (with header 'Location') already geocoded and to be mapped (this file will also contain latitudes and longitudes, with headers 'Latitude' and 'Longitude').\n\nThe Run button is disabled until the expected csv file is seleted in input.\n\nPlease, select the appropriate input csv file and try again.",
             )
 
             return
@@ -139,7 +139,7 @@ def run():
         message="These options are not used yet:\n\n   "
         + "\n   ".join(unused)
         + "\n\nEvery place will be a red pushpin, described by its location, date, document and sentence "
-        "(and by the DESCRIPTION field you select for an already geocoded csv).\n\nRun anyway?",
+        "(and by the description field you select for an already geocoded csv).\n\nRun anyway?",
     ):
         return
 

@@ -511,7 +511,7 @@ class TestReportDownloadFailure:
         _, message = rec.errors[0]
         assert "wordclouds_util.py" in message
         assert "the Stanza English language model" in message
-        assert "WHAT TO DO" in message
+        assert "What to do" in message
 
     def test_suggests_the_firewall_and_alternative_package_routes(self, monkeypatch):
         rec = _Recorder()

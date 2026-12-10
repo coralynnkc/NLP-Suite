@@ -88,7 +88,7 @@ def createCorefCompareWindow(origin_display, coref_display, origin_non_coref, co
     def exit_btn():
         global answer
         answer = tk.messagebox.askyesnocancel(
-            "Exit Manual Editing", "Do you want to SAVE any changes you have made in manual editing before quitting?"
+            "Exit Manual Editing", "Do you want to save any changes you have made in manual editing before quitting?"
         )
         if answer:  # save
             exit_btn_save()

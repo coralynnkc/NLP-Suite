@@ -397,7 +397,7 @@ def get_new_SS_folders(window):
     new_SS_folder_var.set("")
     mb.showwarning(
         title="Warning",
-        message="You are about to select the two folders where you downloaded and unzipped the most up-to-date gender names databases 'National data' and 'State-specific data' from the US Social Security website\n\nhttps://www.ssa.gov/oact/babynames/limits.html\n\nYOU WILL LOOP TWICE TO SELECT BOTH FOLDERS.",
+        message="You are about to select the two folders where you downloaded and unzipped the most up-to-date gender names databases 'National data' and 'State-specific data' from the US Social Security website\n\nhttps://www.ssa.gov/oact/babynames/limits.html\n\nYou will loop twice to SELECT both folders.",
     )
     for i in range(2):
         if len(new_SS_folders) == 0:

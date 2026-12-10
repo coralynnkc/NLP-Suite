@@ -121,7 +121,7 @@ class Vectorizer:
                                 + "The file will be dropped from the analyses.",
                             )
                             self.doNotRepeat = messagebox.askyesno(
-                                "Python", "Please, do NOT show this message again for any similar subsequent warning?"
+                                "Python", "Please, do not show this message again for any similar subsequent warning?"
                             )
                         filesToDelete.append(narrativeFile)
                         continue
@@ -137,7 +137,7 @@ class Vectorizer:
                                 + "Would you like to drop this file from the analyses?",
                             )
                             self.doNotRepeat = messagebox.askyesno(
-                                "Python", "Please, do NOT show this message again for any similar subsequent warning?"
+                                "Python", "Please, do not show this message again for any similar subsequent warning?"
                             )
                         if self.result:
                             filesToDelete.append(narrativeFile)
@@ -245,7 +245,7 @@ class Vectorizer:
         if len(sentiment_vectors) < n_features:
             messagebox.showwarning(
                 title="Corpus size error",
-                message="The corpus you have selected is too small for data reduction algorithms. These algorithms require a LARGE number of files.\n\nPlease, select a different corpus directory and try again.",
+                message="The corpus you have selected is too small for data reduction algorithms. These algorithms require a large number of files.\n\nPlease, select a different corpus directory and try again.",
             )
             return None
         pca.fit(sentiment_vectors)

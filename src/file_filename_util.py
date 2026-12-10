@@ -78,7 +78,7 @@ def backup_files(inputFilename, inputDir, scripName, fileType=".txt", configFile
             + str(nDocs)
             + " file(s) could not be backed up, so nothing was changed:\n\n"
             + "\n".join("   " + os.path.basename(d) + ": " + r for d, r in failed[:10])
-            + ("\n   ..." if len(failed) > 10 else "")
+            + ("\n ..." if len(failed) > 10 else "")
             + "\n\nCheck that the input folder is not read-only and try again.",
         )
         return False

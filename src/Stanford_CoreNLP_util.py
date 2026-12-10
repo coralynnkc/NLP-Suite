@@ -197,35 +197,35 @@ def check_CoreNLP_annotator_availability(config_filename, annotator, language):
         if language != "English":
             mb.showwarning(
                 title=str(annotator).upper() + " annotator availability for " + language,
-                message="The Stanford CoreNLP NORMALIZED NER annotator is only available for English." + CoreNLP_web,
+                message="The Stanford CoreNLP normalized NER annotator is only available for English." + CoreNLP_web,
             )
             not_available = True
     elif "gender" in annotator:
         if language != "English":
             mb.showwarning(
                 title=str(annotator).upper() + " annotator availability for " + language,
-                message="The Stanford CoreNLP GENDER annotator is only available for English." + CoreNLP_web,
+                message="The Stanford CoreNLP gender annotator is only available for English." + CoreNLP_web,
             )
             not_available = True
     elif "quote" in annotator:
         if language != "English":
             mb.showwarning(
                 title=str(annotator).upper() + " annotator availability for " + language,
-                message="The Stanford CoreNLP QUOTE annotator is only available for English." + CoreNLP_web,
+                message="The Stanford CoreNLP quote annotator is only available for English." + CoreNLP_web,
             )
             not_available = True
     elif "OpenIE" in annotator:
         if language != "English":
             mb.showwarning(
                 title=str(annotator).upper() + " annotator availability for " + language,
-                message="The Stanford CoreNLP OPENIE annotator is only available for English." + CoreNLP_web,
+                message="The Stanford CoreNLP OpenIE annotator is only available for English." + CoreNLP_web,
             )
             not_available = True
     elif "sentiment" in annotator:
         if language != "English" and language != "Chinese":
             mb.showwarning(
                 title=str(annotator).upper() + " annotator availability for " + language,
-                message="The Stanford CoreNLP SENTIMENTT ANALYSIS annotator is only available for Chinese and English."
+                message="The Stanford CoreNLP sentiment analysis annotator is only available for Chinese and English."
                 + CoreNLP_web,
             )
             not_available = True
@@ -233,7 +233,7 @@ def check_CoreNLP_annotator_availability(config_filename, annotator, language):
         if language != "English" and language != "Chinese":
             mb.showwarning(
                 title=str(annotator).upper() + " annotator availability for " + language,
-                message="The Stanford CoreNLP COREFERENCE RESOLUTION annotator is only available for Chinese and English."
+                message="The Stanford CoreNLP coreference resolution annotator is only available for Chinese and English."
                 + CoreNLP_web,
             )
             not_available = True
@@ -241,14 +241,14 @@ def check_CoreNLP_annotator_availability(config_filename, annotator, language):
         if language == "English" or language == "German":
             mb.showwarning(
                 title=str(annotator).upper() + " annotator availability for " + language,
-                message="The Stanford CoreNLP PCFG PARSER is not available for German and Hungarian." + CoreNLP_web,
+                message="The Stanford CoreNLP PCFG parser is not available for German and Hungarian." + CoreNLP_web,
             )
             not_available = True
     elif "neural network" in annotator:  # parser
         if language == "Arabic" or language == "Hungarian":
             mb.showwarning(
                 title=str(annotator).upper() + " annotator availability for " + language,
-                message="The Stanford CoreNLP NEURAL NETWORK PARSER is not available for Arabic and Hungarian."
+                message="The Stanford CoreNLP neural network parser is not available for Arabic and Hungarian."
                 + CoreNLP_web,
             )
             not_available = True

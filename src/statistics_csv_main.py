@@ -288,7 +288,7 @@ def run():
                     mb.showwarning(
                         title="Missing fields",
                         message="Inter-annotator agreement requires at least 2 annotator/tool columns.\n\n"
-                        "Select one column per annotator, e.g. Value column = Stanza tags, Group column = spaCy tags. "
+                        "Select one column per annotator, e.g., Value column = Stanza tags, Group column = spaCy tags. "
                         "Add more columns (Word / Freq / Corpus selectors) for 3+ annotators (Fleiss' kappa).\n\n"
                         "Please, select the columns and try again.",
                     )

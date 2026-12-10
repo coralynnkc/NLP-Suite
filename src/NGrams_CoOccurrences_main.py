@@ -357,7 +357,7 @@ def run():
         if (ngrams_viewer_var == True or CoOcc_Viewer_var == True) and (chartPackage == "No charts"):
             mb.showwarning(
                 title="Warning",
-                message="The checkbox to compute Excel charts is unticked. Since the VIEWER produces Excel charts as output, the script will abort.\n\nPlease, tick the checkbox to produce Excel charts and try again.",
+                message="The checkbox to compute Excel charts is unticked. Since the viewer produces Excel charts as output, the script will abort.\n\nPlease, tick the checkbox to produce Excel charts and try again.",
             )
             return
 
@@ -388,7 +388,7 @@ def run():
         if search_words == "" and (ngrams_viewer_var == True or CoOcc_Viewer_var == True):
             mb.showwarning(
                 title="Warning",
-                message="You have selected to run a VIEWER but you have not entered any search strings in the Search widget.\n\nPlease, enter search values  and try again.",
+                message="You have selected to run a viewer but you have not entered any search strings in the Search widget.\n\nPlease, enter search values and try again.",
             )
             return
 
@@ -1132,9 +1132,9 @@ def activate_all_options():
     if ngrams_viewer_var.get() and ("(Date: " not in GUI_util.IO_setup_var.get()):
         mb.showwarning(
             title="Warning",
-            message="The N-grams VIEWER option requires file(s) with a date embedded in the filename.\n\nYour current "
+            message="The N-grams viewer option requires file(s) with a date embedded in the filename.\n\nYour current "
             + input_label
-            + ' selection does not show the Date option (THE DATE OPTION IS SET IN THE I/O SETUP GUI; CLICK THE "Setup INPUT/OUTPUT configuration" BUTTON TO OPEN THE GUI).\n\nPlease, select a different Input configuration or run the Co-Occurrences VIEWER option instead that does not require a date embedded in filenames.',
+            + ' selection does not show the Date option (the date option is set in the I/O setup GUI; click the "Setup INPUT/OUTPUT configuration" button to open the GUI).\n\nPlease, select a different Input configuration or run the Co-Occurrences viewer option instead that does not require a date embedded in filenames.',
         )
         ngrams_viewer_var.set(0)
 

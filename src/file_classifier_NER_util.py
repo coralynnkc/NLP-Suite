@@ -286,13 +286,13 @@ def main(
     mb.showinfo(
         title="Final results",
         message=str(num_doc)
-        + " SOURCE document processed\n"
+        + " source document processed\n"
         + str(num_class)
-        + " SOURCE documents classified in TARGET subdirectories\n"
+        + " source documents classified in target subdirectories\n"
         + str(num_multiclass)
-        + " SOURCE documents classified in MULTIPLE TARGET subdirectories\n"
+        + " source documents classified in multiple target subdirectories\n"
         + str(num_unclass)
-        + " SOURCE documents unclassified",
+        + " source documents unclassified",
     )
 
     print("Number of unclassified documents processed in input: " + str(num_doc))

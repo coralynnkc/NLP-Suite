@@ -5940,7 +5940,7 @@ def update_all_identifiers(inputDir):
 
     mb.showwarning(
         title="Warning",
-        message="ALL complex objects identifiers in both data_Complex.xlsx and data_Complex.pkl have been updated",
+        message="All complex objects identifiers in both data_Complex.xlsx and data_Complex.pkl have been updated",
     )
 
     return data_Complex_lib

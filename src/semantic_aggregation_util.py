@@ -199,7 +199,7 @@ def aggregate_VerbNet(inputFile, outputDir, noun_verb, chartPackage, dataTransfo
     if noun_verb != "VERB":
         mb.showwarning(
             title="VerbNet",
-            message="VerbNet classifies VERBS only - it has no nouns.\n\nPlease select VERB "
+            message="VerbNet classifies verbs only - it has no nouns.\n\nPlease select verb "
             "as the Lexical category for the VerbNet knowledge base.",
         )
         return []
@@ -443,7 +443,7 @@ def _write_word_list(rows, resource, outputDir, category_col):
         mb.showwarning(
             title="%s word list" % resource,
             message="%s found no words for the category/categories you entered.\n\nCheck the "
-            "spelling - e.g. a VerbNet class like 'murder-42.1' (or a member verb like "
+            "spelling - e.g., a VerbNet class like 'murder-42.1' (or a member verb like "
             "'murder'), or a FrameNet frame like 'Killing'." % resource,
         )
         return []

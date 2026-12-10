@@ -204,7 +204,7 @@ def compute_word2vec_distances(
         else:
             mb.showerror(
                 title="csv file error",
-                message="The selected csv file does NOT contain Vector column.\n\nPlease, select a different csv file and try again.",
+                message="The selected csv file does not contain Vector column.\n\nPlease, select a different csv file and try again.",
             )
 
     # find top most-frequent words, in the form the model was trained on (lemmas when lemmatized)

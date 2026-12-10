@@ -658,7 +658,7 @@ def Wordnet_bySentenceID(
         except Exception as e:
             mb.showwarning(
                 "By-sentence chart",
-                "The by-sentence category TABLE was produced, but the chart could not be rendered:\n\n"
+                "The by-sentence category table was produced, but the chart could not be rendered:\n\n"
                 + str(e)
                 + "\n\nThe table is here:\n"
                 + str(outputFilename),

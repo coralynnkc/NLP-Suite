@@ -70,7 +70,7 @@ if not os.path.isfile(ratings):
     )
     mb.showerror(
         title="File not found",
-        message="The ICONICITY analysis routine expects a csv dictionary file 'iconicity_ratings.csv' in a directory 'lib' expected to be a subdirectory of the directory where the style_analysis_iconicity_analysis_util.py script is stored.\n\nPlease, check your lib directory and try again.",
+        message="The iconicity analysis routine expects a csv dictionary file 'iconicity_ratings.csv' in a directory 'lib' expected to be a subdirectory of the directory where the style_analysis_iconicity_analysis_util.py script is stored.\n\nPlease, check your lib directory and try again.",
     )
     sys.exit()
 # "null" and "none" are rated words: read_ratings_csv keeps them, and the lookup skips a blank word instead of

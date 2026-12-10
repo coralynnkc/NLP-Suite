@@ -171,8 +171,8 @@ def run():
             cur.close()
             conn.close()
             mb.showinfo(
-                title="SQL UPDATE",
-                message=f"{_sql_verb} completed successfully.\n\n{affected} row(s) affected.\n\nNote: the change has been applied to the SQLite database only. The source xlsx/pkl files are NOT modified. If you need the change in the source files, re-export from the SQLite database or edit the xlsx files directly.",
+                title="SQL update",
+                message=f"{_sql_verb} completed successfully.\n\n{affected} row(s) affected.\n\nNote: the change has been applied to the SQLite database only. The source xlsx/pkl files are not modified. If you need the change in the source files, re-export from the SQLite database or edit the xlsx files directly.",
             )
             return
 
@@ -483,7 +483,7 @@ def _auto_build_sqlite(*args):
                 message="No SQLite database available.\n\nThe input directory\n\n"
                 + in_dir
                 + "\n\ncontains no xlsx or csv data files and no SQLite database, so there is "
-                "nothing to query.\n\nThis script needs an INPUT DIRECTORY that is ONE of:\n\n"
+                "nothing to query.\n\nThis script needs an INPUT directory that is one of:\n\n"
                 "1. a PC-ACE export folder (the usual case: its tables also get the PC-ACE "
                 "column names); or\n\n"
                 "2. any folder of xlsx/csv data files sharing overlapping ID fields, from which an "
@@ -879,8 +879,8 @@ def _toggle_required_sql():
     new_str = "TRUE (Required)" if new_val else "FALSE (Not required)"
     old_str = "TRUE (Required)" if current_val else "FALSE (Not required)"
     proceed = mb.askyesno(
-        "Change REQUIRED value",
-        f"You are about to change the REQUIRED value for:\n\n"
+        "Change required value",
+        f"You are about to change the required value for:\n\n"
         f"  Object type: {obj_type}\n"
         f"  Object name: {obj_name}\n\n"
         f"  Current value: {old_str}\n"
@@ -894,14 +894,14 @@ def _toggle_required_sql():
         )
         if success:
             mb.showwarning(
-                title="REQUIRED updated",
-                message=f'The REQUIRED value for "{obj_name}" has been changed to {new_str}.\n\n'
+                title="Required updated",
+                message=f'The required value for "{obj_name}" has been changed to {new_str}.\n\n'
                 f"The xlsx, pkl, and grammar files have been updated.",
             )
         else:
             mb.showwarning(
                 title="Error",
-                message=f'Failed to update the REQUIRED value for "{obj_name}".\nCheck the command line for details.',
+                message=f'Failed to update the required value for "{obj_name}".\nCheck the command line for details.',
             )
 
 

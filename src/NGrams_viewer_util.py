@@ -120,7 +120,7 @@ def ngrams_viewer(
         mb.showwarning(
             title="No dated files",
             message="No txt file in the input directory has a date in the filename in the configured format and "
-            "position, so there is nothing for the N-grams VIEWER to plot.",
+            "position, so there is nothing for the N-grams viewer to plot.",
         )
         return []
 

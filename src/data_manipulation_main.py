@@ -74,7 +74,7 @@ def run():
     if operation_name_var.get() == "":
         mb.showwarning(
             title="Warning",
-            message="You must click the 'OK' button to approve the selections made before running the algorithm.\n\nUpon clicking OK, your current selection will be displayed above in the large text box. If the selections is OK, click RUN; otherwise, click the Reset all button and start over.",
+            message="You must click the 'OK' button to approve the selections made before running the algorithm.\n\nUpon clicking OK, your current selection will be displayed above in the large text box. If the selections is OK, click Run; otherwise, click the Reset all button and start over.",
         )
         return
 
@@ -98,7 +98,7 @@ def run():
         if selectedCsvFile == inputFilename:
             mb.showwarning(
                 title="Warning",
-                message="You have selected the merge operation. This requires two different csv files in input.\n\nPlease, click on the + button next to File, select another csv file, select the field that yu want to use in this file as the overlaping field(s) with the previous file (the key(s)), click OK and RUN.",
+                message="You have selected the merge operation. This requires two different csv files in input.\n\nPlease, click on the + button next to File, select another csv file, select the field that yu want to use in this file as the overlaping field(s) with the previous file (the key(s)), click OK and Run.",
             )
             return
         operation_results_text_list = operation_results_text.get(0.1, tk.END)
@@ -313,7 +313,7 @@ if __name__ == "__main__":
             if not mb.askyesno(
                 "Reset the INPUT csv file list?",
                 "You currently have " + str(len(csv_files_list)) + " csv files in the roll-through "
-                "list.\n\nSelecting a new INPUT csv file will CLEAR that list and start over with "
+                "list.\n\nSelecting a new INPUT csv file will clear that list and start over with "
                 "only the file you pick.\n\nDo you want to continue?",
             ):
                 return
@@ -617,7 +617,7 @@ if __name__ == "__main__":
             if character_separator_entry.get() == "":
                 mb.showwarning(
                     title="Missing separator",
-                    message="The SPLIT operation requires a character separator.\n\nPlease, enter it in the Character separator box and try again.",
+                    message="The split operation requires a character separator.\n\nPlease, enter it in the Character separator box and try again.",
                 )
                 return True  # error
             buildString = buildString + "," + character_separator_entry.get()
@@ -626,7 +626,7 @@ if __name__ == "__main__":
             if character_separator_entry.get() == "":
                 mb.showwarning(
                     title="Missing new name",
-                    message="The RENAME operation requires a new field name.\n\nPlease, type it in the Character separator box and try again.",
+                    message="The rename operation requires a new field name.\n\nPlease, type it in the Character separator box and try again.",
                 )
                 return True  # error
             buildString = buildString + "," + character_separator_entry.get()
@@ -637,7 +637,7 @@ if __name__ == "__main__":
                     title="Warning",
                     message="You have selected the comparator value "
                     + comparator_var.get()
-                    + "\n\nYou MUST enter a WHERE value or press ESC to cancel.",
+                    + "\n\nYou must enter a WHERE value or press Esc to cancel.",
                 )
                 return True  # error
             # always enter the value even if empty to ensure a similarly formatted string
@@ -1035,7 +1035,7 @@ if __name__ == "__main__":
         if tracedInputFile[-4:] != ".csv":
             mb.showerror(
                 title="Input file error",
-                message="The Data manipulation functions expect in input a csv file.\n\nPlease, select a csv file for your Default or GUI-specific I/O configuration and try again.\n\nThe RUN button is disabled until the required Input/Output option is entered.",
+                message="The Data manipulation functions expect in input a csv file.\n\nPlease, select a csv file for your Default or GUI-specific I/O configuration and try again.\n\nThe Run button is disabled until the required Input/Output option is entered.",
             )
             error = True
         else:

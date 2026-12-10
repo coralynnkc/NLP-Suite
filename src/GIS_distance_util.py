@@ -228,7 +228,7 @@ def computePairwiseDistances(
     if latCol is None or lonCol is None:
         mb.showwarning(
             title="Missing coordinates",
-            message="To compute pairwise distances the input csv must be a GEOCODED file containing Latitude and Longitude columns.\n\nColumns found:\n"
+            message="To compute pairwise distances the input csv must be a geocoded file containing Latitude and Longitude columns.\n\nColumns found:\n"
             + str(list(df.columns))
             + "\n\nPlease, geocode your locations first (GIS mapping tool) and select the geocoded csv, then try again.",
         )
@@ -250,7 +250,7 @@ def computePairwiseDistances(
     if docCol is None and "per-document" in requested:
         mb.showwarning(
             title="No Document column",
-            message="PER-DOCUMENT pairwise distances need a 'Document' column to group by, which is missing from the input csv.\n\nThe tool will compute WHOLE-CORPUS pairwise distances instead (all-pairs across every location in the file).",
+            message="Per-document pairwise distances need a 'Document' column to group by, which is missing from the input csv.\n\nThe tool will compute whole-corpus pairwise distances instead (all-pairs across every location in the file).",
         )
         requested = ["whole-corpus"]  # collapse (avoids a duplicate run when '*' was selected)
 
@@ -290,7 +290,7 @@ def computePairwiseDistances(
                 + one_scope
                 + " option will compute "
                 + str(total_pairs)
-                + " location pairs, which may take a long time.\n\nConsider PER-DOCUMENT scope to reduce the number of pairs.\n\nDo you want to continue?",
+                + " location pairs, which may take a long time.\n\nConsider per-document scope to reduce the number of pairs.\n\nDo you want to continue?",
             ):
                 continue
 
@@ -688,7 +688,7 @@ def computeConsecutiveDistances(
     if latCol is None or lonCol is None:
         mb.showwarning(
             title="Missing coordinates",
-            message="To compute movement (consecutive-location) distances the input csv must be a GEOCODED file containing Latitude and Longitude columns.\n\nColumns found:\n"
+            message="To compute movement (consecutive-location) distances the input csv must be a geocoded file containing Latitude and Longitude columns.\n\nColumns found:\n"
             + str(list(df.columns))
             + "\n\nPlease, geocode your locations first (GIS mapping tool) and select the geocoded csv, then try again.",
         )

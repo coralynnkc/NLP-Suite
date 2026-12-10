@@ -81,9 +81,9 @@ def run():
         mb.showwarning(
             title="No analysis selected",
             message="Please tick at least one option:\n\n"
-            "  • Extract characters in non-geocodable space… (BUILD)\n"
-            "  • MAP characters moving… (DYNAMIC)\n"
-            "  • Distribution of characters… (STATIC)",
+            "  • Extract characters in non-geocodable space… (build)\n"
+            "  • map characters moving… (dynamic)\n"
+            "  • Distribution of characters… (static)",
         )
         return
 
@@ -98,10 +98,10 @@ def run():
                 outputDir, GUI_util.inputFilename.get(), GUI_util.input_main_dir_path.get()
             )
             if conlls and mb.askyesno(
-                title="Use this CoNLL for BUILD?",
+                title="Use this CoNLL for build?",
                 message="Found a CoNLL table for your corpus:\n\n"
                 + os.path.basename(conlls[0])
-                + "\n\nUse it as the BUILD input?",
+                + "\n\nUse it as the build input?",
             ):
                 _apply_selected_csv(conlls[0])  # populate the input textbox + enable RUN
                 grabbed = conlls[0]
@@ -112,17 +112,17 @@ def run():
 
             if mb.askyesno(
                 title="No CoNLL input",
-                message="The BUILD step needs a CoNLL table of your corpus, and none was found.\n\n"
+                message="The build step needs a CoNLL table of your corpus, and none was found.\n\n"
                 "Open the Parsers & annotators GUI now to parse your corpus into a CoNLL table?\n\n"
-                "(Then come back and click RUN again: this tool will pick up the CoNLL table for you.)",
+                "(Then come back and click Run again: this tool will pick up the CoNLL table for you.)",
             ):
                 run_script_util.run_script("parsers_annotators_main.py")
             return
         else:
             mb.showwarning(
                 title="No input file",
-                message="The DYNAMIC / STATIC analyses need a Social-actors csv.\n\nClick Select INPUT "
-                "csv. The picker lists the tables the BUILD step produces, or you can Browse to one.",
+                message="The dynamic / static analyses need a Social-actors csv.\n\nClick Select INPUT "
+                "csv. The picker lists the tables the build step produces, or you can Browse to one.",
             )
             return
 
@@ -160,14 +160,14 @@ def run():
                 _total = _kept + dropped_pronouns
                 mb.showinfo(
                     title="Pronoun actors dropped",
-                    message=f"{dropped_pronouns:,} of {_total:,} actor-in-space events ({100.0 * dropped_pronouns / _total if _total else 0:.0f}%) had a PRONOUN as their "
+                    message=f"{dropped_pronouns:,} of {_total:,} actor-in-space events ({100.0 * dropped_pronouns / _total if _total else 0:.0f}%) had a pronoun as their "
                     'actor ("he", "they", "which") and were left out. A pronoun is a '
                     "reference to a character, not a character: kept in, they become the "
                     'largest "actors" in every table while naming nobody.\n\n'
                     f"{_kept:,} events were kept.\n\n"
-                    "To recover the dropped ones, run COREFERENCE RESOLUTION on your corpus "
+                    "To recover the dropped ones, run coreference resolution on your corpus "
                     "first (Parsers & annotators), then parse the coref-resolved text and "
-                    "BUILD from that CoNLL table: the pronouns are replaced by the people "
+                    "build from that CoNLL table: the pronouns are replaced by the people "
                     "they stand for, and those events come back with a name on them.",
                 )
             # push the BUILD output into the input box (replacing the CoNLL) so the DYNAMIC / STATIC
@@ -183,18 +183,18 @@ def run():
                 # the events existed; every one of them was a pronoun
                 mb.showwarning(
                     title="Only pronoun actors found",
-                    message=f"{dropped_pronouns:,} actor-in-space events were found, and EVERY one of them had a "
+                    message=f"{dropped_pronouns:,} actor-in-space events were found, and every one of them had a "
                     'pronoun as its actor ("he", "they", "which"), so nothing was '
                     "written.\n\n"
-                    "Run COREFERENCE RESOLUTION on your corpus first (Parsers & "
-                    "annotators), parse the resolved text, and BUILD from that CoNLL "
+                    "Run coreference resolution on your corpus first (Parsers & "
+                    "annotators), parse the resolved text, and build from that CoNLL "
                     "table: the pronouns become the people they stand for.",
                 )
             else:
                 mb.showwarning(
                     title="No events extracted",
                     message="No social-actor-in-non-geocodable-space events were found.\n\n"
-                    "The BUILD step expects a CoNLL table (parse your corpus first via the "
+                    "The build step expects a CoNLL table (parse your corpus first via the "
                     "Parsers & annotators or SVO GUI).",
                 )
             return
@@ -214,7 +214,7 @@ def run():
             message="The movement / distribution analyses need a Location column, the column "
             "holding the place words.\n\n"
             'Pick it in the "Location column" dropdown.\n\n'
-            "In a table produced by the BUILD step above, that column is called "
+            "In a table produced by the build step above, that column is called "
             "space_noun, and it is selected for you as soon as you choose the file. "
             "In a csv of your own, pick whichever column holds the place names.",
         )
@@ -240,11 +240,11 @@ def run():
             # naming what is missing
             mb.showwarning(
                 title="No attribute column",
-                message="The Distribution analysis crosses a social ATTRIBUTE against the kind "
+                message="The Distribution analysis crosses a social attribute against the kind "
                 "of space, so it needs a column holding that attribute (gender, race, "
                 "class).\n\n"
-                "The BUILD step cannot give you this one: it records the actor, not what "
-                "the actor IS. Add a column to the Social-actors table with the attribute "
+                "The build step cannot give you this one: it records the actor, not what "
+                "the actor is. Add a column to the Social-actors table with the attribute "
                 'for each actor, then pick it in the "Attribute column" dropdown.\n\n'
                 "For gender, the gender annotator can tag it for you. For race and class "
                 "there is no annotator, so code the list of actors once and join it on the "
@@ -306,7 +306,7 @@ def run():
             mb.showwarning(
                 title="No movement",
                 message="No transitions between classifiable spaces were found.\n\n"
-                "The dynamic view needs the rows in narrative ORDER (pick a "
+                "The dynamic view needs the rows in narrative order (pick a "
                 "Sequence column) and place words the typology recognizes.",
             )
         else:
@@ -443,8 +443,8 @@ def select_csv_file():
         mb.showinfo(
             title="No Social-actors table yet",
             message="No Social-actors table (NLP_GIS_symbolic_actor_space_events_*.csv) was found for "
-            "this corpus.\n\nProduce one with the BUILD step: tick 'Extract characters in "
-            "non-geocodable space (BUILD)', select a CoNLL table of your corpus, and RUN. Then this "
+            "this corpus.\n\nProduce one with the build step: tick 'Extract characters in "
+            "non-geocodable space (build)', select a CoNLL table of your corpus, and Run. Then this "
             "picker will list it.\n\nOr browse now for a table you already have.",
         )
         f = filedialog.askopenfilename(

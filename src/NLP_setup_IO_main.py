@@ -925,14 +925,14 @@ def save_config(config_input_output_alphabetic_options):
     answer = tk.messagebox.askyesnocancel(
         "Warning",
         "Where would you like to save your changes?\n\n\n"
-        + "YES to save changes to the CURRENTLY SELECTED CONFIG file\n\n   "
+        + "Yes to save changes to the currently selected config file\n\n   "
         + tail
         + "\n\n"
-        + "NO to save changes to a NEW CONFIG FILE with the name\n\n"
+        + "No to save changes to a new config file with the name\n\n"
         + "   "
         + new_config_filename
         + "\n\n\n"
-        + "CANCEL to make NO changes",
+        + "Cancel to make no changes",
     )
     if answer == None:  # Cancel
         return
@@ -1029,7 +1029,7 @@ if err_msg != "":
         title="Warning",
         message="The config file "
         + config_filename
-        + " could not be found in the sub-directory 'config' of your main NLP Suite folder.\n\nPlease, setup the default Input/Output (I/O) options then click on the CLOSE button to save your options.",
+        + " could not be found in the sub-directory 'config' of your main NLP Suite folder.\n\nPlease, setup the default Input/Output (I/O) options then click on the close button to save your options.",
     )
 
 
@@ -1054,7 +1054,7 @@ if os.path.isfile(os.path.join(GUI_IO_util.configPath, config_filename)):
     except Exception:
         mb.showwarning(
             title="Warning",
-            message='The config file is an old file without the new "Sort order" field.\n\nPlease, select the appropriate values for the "Filename embeds multiple items" and "Filename embeds date" and save any changes when clicking on CLOSE.',
+            message='The config file is an old file without the new "Sort order" field.\n\nPlease, select the appropriate values for the "Filename embeds multiple items" and "Filename embeds date" and save any changes when clicking on close.',
         )
         Error = True
 

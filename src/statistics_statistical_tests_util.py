@@ -1535,7 +1535,7 @@ def run_adjusted_rand_test(
     df[labels_col1] = df[labels_col1].astype(str).str.strip()
     df[labels_col2] = df[labels_col2].astype(str).str.strip()
     if len(df) < 2:
-        mb.showwarning(title="Insufficient data", message="At least 2 items (rows) labeled in BOTH columns are needed.")
+        mb.showwarning(title="Insufficient data", message="At least 2 items (rows) labeled in both columns are needed.")
         return filesToOpen
 
     from sklearn.metrics import adjusted_rand_score, normalized_mutual_info_score
@@ -1770,7 +1770,7 @@ def run_silhouette_test(
     if not feats:
         mb.showwarning(
             title="No feature columns",
-            message="Silhouette needs at least one NUMERIC feature column besides the cluster "
+            message="Silhouette needs at least one numeric feature column besides the cluster "
             "labels.\n\nSelect the Group column as the cluster labels; all numeric columns "
             "are used as features.",
         )

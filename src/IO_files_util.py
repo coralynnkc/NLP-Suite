@@ -819,7 +819,7 @@ def checkDirectory(path, message=True):
                 title="Directory error",
                 message="The directory "
                 + path
-                + " does not exist. It may have been renamed, deleted, moved.\n\nPlease, check the DIRECTORY and try again",
+                + " does not exist. It may have been renamed, deleted, moved.\n\nPlease, check the directory and try again",
             )
         return False
 
@@ -834,7 +834,7 @@ def checkFile(inputFilename, extension=None, silent=False):
                 title="Input file not found",
                 message="Error in input filename and path.\n\nThe file "
                 + inputFilename
-                + " could not be found.\n\nPlease, check the INPUT FILE PATH and try again.",
+                + " could not be found.\n\nPlease, check the INPUT file path and try again.",
             )
         return False
     if extension != None and not "." + inputFilename.rsplit(".", 1)[1] == extension:
@@ -846,7 +846,7 @@ def checkFile(inputFilename, extension=None, silent=False):
                 + inputFilename
                 + " does not have the expected extension "
                 + extension
-                + "\n\nPlease, check the INPUT FILE and try again.",
+                + "\n\nPlease, check the INPUT file and try again.",
             )
         return False
     else:

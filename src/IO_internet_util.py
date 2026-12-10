@@ -144,10 +144,10 @@ def report_download_failure(script, err, resource="a language model"):
     mb.showerror(
         title="Language model could not be downloaded",
         message="The NLP Suite could not download " + resource + " needed by '" + script + "'.\n\n"
-        "TECHNICAL DETAIL\n" + detail + "\n\n"
-        "The models are fetched from the internet the FIRST time they are used, then cached, so "
+        "Technical detail\n" + detail + "\n\n"
+        "The models are fetched from the internet the first time they are used, then cached, so "
         "this normally happens only once.\n\n"
-        "WHAT TO DO\n"
+        "What to do\n"
         "  1. Check that you are connected to the internet, and try again.\n"
         "  2. A VPN, a proxy or an institutional firewall may block the download even when other "
         "sites open normally: the models come from raw.githubusercontent.com and "

@@ -1055,7 +1055,7 @@ def geocode(
             # locations WERE found but none could be geocoded -> a geocoding problem, not a missing-location one
             mb.showwarning(
                 title="No locations geocoded",
-                message=str(len(locations)) + " location(s) were found in the input, but NONE could be geocoded.\n\n"
+                message=str(len(locations)) + " location(s) were found in the input, but none could be geocoded.\n\n"
                 "This is a geocoding problem, not a missing-location problem:\n"
                 "  1. Your internet connection or the geocoding service ('" + str(geocoder) + "') is unavailable "
                 "or rate-limited (Nominatim allows about 1 request per second; large location lists can be throttled).\n"
@@ -1089,7 +1089,7 @@ def geocode(
         mb.showwarning(
             title="Geocoder service errors",
             message=str(len(serviceErrors))
-            + " location(s) were NOT geocoded because the '"
+            + " location(s) were not geocoded because the '"
             + str(geocoder)
             + "' service failed, not because the place names are wrong (first: "
             + str(first_location)
@@ -1189,7 +1189,7 @@ def convertToGEP(date):
                 + date
                 + "'.\n\nThe date format '"
                 + fmt
-                + "' was automatically applied to process the date, where format values are as follows:\n%B or %b   alphabetic month name in full or first 3 characters;\n%m   2-digit month (1 to 12);\n%d   2-digit day of the month (1 to 31);\n%Y   4-digit and %y 2-digit year (1918, 18).\n\nBut... either\n1.   the format automatically applied is incorrect for the date;\n2.   the date is in unrecognized format (e.g., it contains time besides date);\n3.   the date is prior to 1900. The library 'strftime' used here to deal with dates cannot process dates prior to 1900 in Windows.",
+                + "' was automatically applied to process the date, where format values are as follows:\n%B or %b alphabetic month name in full or first 3 characters;\n%m 2-digit month (1 to 12);\n%d 2-digit day of the month (1 to 31);\n%Y 4-digit and %y 2-digit year (1918, 18).\n\nBut... either\n1. the format automatically applied is incorrect for the date;\n2. the date is in unrecognized format (e.g., it contains time besides date);\n3. the date is prior to 1900. The library 'strftime' used here to deal with dates cannot process dates prior to 1900 in Windows.",
             )
         # years before 1900 cannot be used
         # pre 1900 dates may give a problem in Windows: ValueError: format %y requires year >= 1900 on Windows
@@ -1202,6 +1202,6 @@ def convertToGEP(date):
                 + date
                 + "'.\n\nThe date format '"
                 + fmt
-                + "' was automatically applied to process the date, where format values are as follows:\n%B or %b   alphabetic month name in full or first 3 characters;\n%m   2-digit month (1 to 12);\n%d   2-digit day of the month (1 to 31);\n%Y   4-digit and %y 2-digit year (1918, 18).\n\nBut... either\n1.   the format automatically applied is incorrect for the date;\n2.   the date is in unrecognized format (e.g., it contains time besides date);\n3.   the date is prior to 1900. The library 'strftime' used here to deal with dates cannot process dates prior to 1900 in Windows.",
+                + "' was automatically applied to process the date, where format values are as follows:\n%B or %b alphabetic month name in full or first 3 characters;\n%m 2-digit month (1 to 12);\n%d 2-digit day of the month (1 to 31);\n%Y 4-digit and %y 2-digit year (1918, 18).\n\nBut... either\n1. the format automatically applied is incorrect for the date;\n2. the date is in unrecognized format (e.g., it contains time besides date);\n3. the date is prior to 1900. The library 'strftime' used here to deal with dates cannot process dates prior to 1900 in Windows.",
             )
         return GEPdateFormat

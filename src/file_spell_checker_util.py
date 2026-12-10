@@ -284,7 +284,7 @@ def nltk_unusual_words(
                 "Excel charts",
                 "You have "
                 + str(nFile)
-                + " files for which to compute Excel charts.\n\nTHIS WILL TAKE A LONG TIME.\n\nAre you sure you want to do that?",
+                + " files for which to compute Excel charts.\n\nThis will take A long time.\n\nAre you sure you want to do that?",
             )
             if result == False:
                 pass
@@ -864,7 +864,7 @@ def spellcheck(inputFilename, inputDir, checker_value_var, check_withinDir):
 
     mb.showwarning(
         title="Spell checking",
-        message="Spell checker algorithms are not very accurate, perhaps pyspellchecker perfoming better than autocorrect and textblob performing the worse.\n\nThe spell checkers generate in output\n  1. corrected txt file(s) in a subdirectory 'spell_checked' of the input file and/or input directory;\n  2. csv files (one for each of the 3 available algorithms if run together) with the headers 'Original' and 'Corrected' that list all the words that would have been edited for misspellings in the output files.\n\nPLEASE, CAREFULLY INSPECT THE OUTPUT csv FILE(S), DELETE ANY WRONGLY CORRECTED WORDS FROM EACH CELL UNDER THE 'Corrected' COLUMN, THEN, RUN THE 'Find & Replace string (Spelling checker cleaner)' SCRIPT TO EDIT THE ORIGINAL INPUT FILE(S).",
+        message="Spell checker algorithms are not very accurate, perhaps pyspellchecker perfoming better than autocorrect and textblob performing the worse.\n\nThe spell checkers generate in output\n 1. corrected txt file(s) in a subdirectory 'spell_checked' of the input file and/or input directory;\n 2. csv files (one for each of the 3 available algorithms if run together) with the headers 'Original' and 'Corrected' that list all the words that would have been edited for misspellings in the output files.\n\nPlease, carefully inspect the OUTPUT csv file(s), delete any wrongly corrected words from each cell under the 'Corrected' column, then, Run the 'Find & Replace string (Spelling checker cleaner)' script to edit the original INPUT file(s).",
     )
     return autocorrect_df, pyspellchecker_df, textblob_df
 

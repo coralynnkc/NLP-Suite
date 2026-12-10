@@ -231,7 +231,7 @@ def write_NLP_package_language_config_file(
         except Exception:
             mb.showwarning(
                 title="Permission error?",
-                message="The command failed to create the Config directory.\n\nIf you look at your command line and you see a 'Permission error', it means that the folder where you installed your NLP Suite is Read only.\n\nOn Windows, you can check whether that's the case by right clicking on the folder name, clicking on 'Properties'. Make sure that the 'Attributes' setting, the last one on the display window, is NOT set to 'Read only'. If so, click on the checkbox until the Read only is cleared, click on 'Apply' and then 'OK', exit the NLP Suite and try again.\n\nOn a Mac, select the folder in Finder, choose File > Get Info, and make sure that under 'Sharing & Permissions' you have 'Read & Write' access; then exit the NLP Suite and try again.",
+                message="The command failed to create the Config directory.\n\nIf you look at your command line and you see a 'Permission error', it means that the folder where you installed your NLP Suite is Read only.\n\nOn Windows, you can check whether that's the case by right clicking on the folder name, clicking on 'Properties'. Make sure that the 'Attributes' setting, the last one on the display window, is not set to 'Read only'. If so, click on the checkbox until the Read only is cleared, click on 'Apply' and then 'OK', exit the NLP Suite and try again.\n\nOn a Mac, select the folder in Finder, choose File > Get Info, and make sure that under 'Sharing & Permissions' you have 'Read & Write' access; then exit the NLP Suite and try again.",
             )
             return
 
@@ -265,7 +265,7 @@ def write_NLP_package_language_config_file(
             title="Permission error?",
             message="The command failed to save the config file\n\n"
             + config_filename
-            + "\n\nIf you look at your command line and you see a 'Permission error', it means that the folder where you installed your NLP Suite is Read only.\n\nOn Windows, you can check whether that's the case by right clicking on the folder name, clicking on 'Properties'. Make sure that the 'Attributes' setting, the last one on the display window, is NOT set to 'Read only'. If so, click on the checkbox until the Read only is cleared, click on 'Apply' and then 'OK', exit the NLP Suite and try again.\n\nOn a Mac, select the folder in Finder, choose File > Get Info, and make sure that under 'Sharing & Permissions' you have 'Read & Write' access; then exit the NLP Suite and try again.",
+            + "\n\nIf you look at your command line and you see a 'Permission error', it means that the folder where you installed your NLP Suite is Read only.\n\nOn Windows, you can check whether that's the case by right clicking on the folder name, clicking on 'Properties'. Make sure that the 'Attributes' setting, the last one on the display window, is not set to 'Read only'. If so, click on the checkbox until the Read only is cleared, click on 'Apply' and then 'OK', exit the NLP Suite and try again.\n\nOn a Mac, select the folder in Finder, choose File > Get Info, and make sure that under 'Sharing & Permissions' you have 'Read & Write' access; then exit the NLP Suite and try again.",
         )
 
 
@@ -452,7 +452,7 @@ def read_config_file(config_filename, config_input_output_numeric_options):
                 if os.path.isfile(configFilePath) == False:
                     mb.showwarning(
                         title="Missing IO configuration data ",
-                        message="You must enter the appropriate Input/output configuration options in NLP_setup_IO_main.py and SAVE them to exit this loop.",
+                        message="You must enter the appropriate Input/output configuration options in NLP_setup_IO_main.py and save them to exit this loop.",
                     )
             # read the newly saved options
             csv_file = open(configFilePath, newline="")
@@ -641,7 +641,7 @@ def write_IO_config_file(
         except Exception:
             mb.showwarning(
                 title="Permission error?",
-                message="The command failed to create the Config directory.\n\nIf you look at your command line and you see a 'Permission error', it means that the folder where you installed your NLP Suite is Read only.\n\nOn Windows, you can check whether that's the case by right clicking on the folder name, clicking on 'Properties'. Make sure that the 'Attributes' setting, the last one on the display window, is NOT set to 'Read only'. If so, click on the checkbox until the Read only is cleared, click on 'Apply' and then 'OK', exit the NLP Suite and try again.\n\nOn a Mac, select the folder in Finder, choose File > Get Info, and make sure that under 'Sharing & Permissions' you have 'Read & Write' access; then exit the NLP Suite and try again.",
+                message="The command failed to create the Config directory.\n\nIf you look at your command line and you see a 'Permission error', it means that the folder where you installed your NLP Suite is Read only.\n\nOn Windows, you can check whether that's the case by right clicking on the folder name, clicking on 'Properties'. Make sure that the 'Attributes' setting, the last one on the display window, is not set to 'Read only'. If so, click on the checkbox until the Read only is cleared, click on 'Apply' and then 'OK', exit the NLP Suite and try again.\n\nOn a Mac, select the folder in Finder, choose File > Get Info, and make sure that under 'Sharing & Permissions' you have 'Read & Write' access; then exit the NLP Suite and try again.",
             )
             return
 
@@ -674,7 +674,7 @@ def write_IO_config_file(
             title="Permission error?",
             message="The command failed to save the config file\n\n"
             + config_filename
-            + "\n\nIf you look at your command line and you see a 'Permission error', it means that the folder where you installed your NLP Suite is Read only.\n\nOn Windows, you can check whether that's the case by right clicking on the folder name, clicking on 'Properties'. Make sure that the 'Attributes' setting, the last one on the display window, is NOT set to 'Read only'. If so, click on the checkbox until the Read only is cleared, click on 'Apply' and then 'OK', exit the NLP Suite and try again.\n\nOn a Mac, select the folder in Finder, choose File > Get Info, and make sure that under 'Sharing & Permissions' you have 'Read & Write' access; then exit the NLP Suite and try again.",
+            + "\n\nIf you look at your command line and you see a 'Permission error', it means that the folder where you installed your NLP Suite is Read only.\n\nOn Windows, you can check whether that's the case by right clicking on the folder name, clicking on 'Properties'. Make sure that the 'Attributes' setting, the last one on the display window, is not set to 'Read only'. If so, click on the checkbox until the Read only is cleared, click on 'Apply' and then 'OK', exit the NLP Suite and try again.\n\nOn a Mac, select the folder in Finder, choose File > Get Info, and make sure that under 'Sharing & Permissions' you have 'Read & Write' access; then exit the NLP Suite and try again.",
         )
 
     if config_filename != "license_config.csv":
