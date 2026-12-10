@@ -541,8 +541,8 @@
   "search_distances_checkbox": "Tick the checkbox to search a word-distance csv file computed by an earlier run (..._Cos_Similarity.csv or ..._Euclidean_dist.csv) for the Keywords below, closest pairs first, without running BERT or Word2Vec again.",
   "distance_file_row": "Select the word-distance csv file of an earlier run. Its name shows beside the button; point at it for the whole path, and its ↗ opens it.",
   "method_row": [
-   "BERT encodes each distinct word of your corpus on its own, as a one-word sentence, with the Embedding model chosen in Setup > Parser and language (all-distilroberta-v1, English, unless you chose another): the vector of 'bank' is the same whatever your corpus and however your corpus uses the word. Your corpus decides only which words get a vector, not where they sit (GitHub issue #1671). With an English model, BERT is greyed for a corpus in another language: choose a 50+ language model in Setup for it.",
-   "Gensim Word2Vec (Tomas Mikolov and his team at Google, 2013) is trained on your corpus, so its vectors describe how your corpus uses each word. Comparing the two compares general language with your corpus."
+   "BERT reads every sentence of your corpus with the Embedding model chosen in Setup > Parser and language (all-distilroberta-v1, English, unless you chose another), and gives each word the average of its vectors in your corpus's own sentences: in a corpus about rivers 'bank' lands near 'shore', in one about loans near 'money' (GitHub issue #1671). With an English model, BERT is greyed for a corpus in another language: choose a 50+ language model in Setup for it.",
+   "Gensim Word2Vec (Tomas Mikolov and his team at Google, 2013) is trained on your corpus, so its vectors describe how your corpus uses each word. It needs a large corpus; BERT starts from a model of general English and adapts each word to your sentences."
   ],
   "sg_row": [
    "The model architecture for training Word2Vec: Skip-Gram or CBOW (Continuous Bag of Words).",
