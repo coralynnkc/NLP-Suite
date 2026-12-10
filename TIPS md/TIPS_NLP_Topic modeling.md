@@ -20,9 +20,9 @@ For MALLET and Gensim you set the **Number of topics** (default 20). The window 
 
 Put the documents in one folder, as .txt files. What a document is depends on your question: a whole article, a chapter, a paragraph, a diary entry. The model compares documents with each other, so the unit you choose is the unit it can tell apart.
 
-**How many documents?** There is no magic number, but the number of documents matters more than their length. Tens of documents rarely work, even long ones; a few hundred usually do, and results keep improving up to about a thousand. Documents of fewer than about ten words do not work, however many there are. If you have a few long documents, split them into chapters or sections with **File splitter (file content)**. If you have far too many, sample them.
+**How many documents?** There is no magic number, but the number of documents matters more than their length. Tens of documents rarely work, even long ones; a few hundred usually do, and results keep improving up to about a thousand. Documents of fewer than about ten words do not work, however many there are. If you have a few long documents, split them into chapters or sections with **File splitter (file content)** (see [File splitter](<TIPS_NLP_File splitter.pdf>)). If you have far too many, sample them.
 
-If your file names carry dates (see **Date embedded in filename**), you can follow topics over time by charting the composition file by date:
+If your file names carry dates (see [Dates embedded in file names](<TIPS_NLP_Date embedded in filename.pdf>)), you can follow topics over time by charting the composition file by date:
 
 ![](media/TIPS_NLP_Topic_modeling/01-0002-07.png)
 

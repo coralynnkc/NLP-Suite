@@ -8,7 +8,7 @@ Sentiment analysis scores how positive or negative a text is, sentence by senten
 
 The algorithms come in three families, as in the window’s **Algorithm** menu.
 
-**Large language models.** BERT reads each sentence as a whole, so it handles negation (*not bad*), sarcasm and context far better than a word list. It is the best choice for most work. Use the English model for English and the multilingual one otherwise. See the TIPS **BERT: Sentiment analysis**.
+**Large language models.** BERT reads each sentence as a whole, so it handles negation (*not bad*), sarcasm and context far better than a word list. It is the best choice for most work. Use the English model for English and the multilingual one otherwise. See [BERT sentiment analysis](<TIPS_NLP_BERT Sentiment Analysis.pdf>).
 
 **Dictionary approaches.** These look each word up in a list of rated words and combine the ratings. They are fast, transparent (you can see why a sentence scored as it did) and easy to explain in a paper, but they miss what the words do together. On benchmarks they score below BERT (Ribeiro et al. 2016; Reagan et al. 2017).
 
@@ -34,12 +34,12 @@ The ANEW, hedonometer and VADER word lists ship with the NLP Suite, in `lib/sent
 
 Each algorithm writes a csv file with one row per sentence: its score, a label (negative, neutral, positive) where the algorithm gives one, the sentence itself, and its document. The window then charts the scores along each document (a line chart, one point a sentence, showing the sentence when you hover over it) and the share of each label (a pie chart), with the chart package chosen in the window (Excel or Plotly).
 
-Sentence-by-sentence scores jump around. To see the trend, smooth the line (see the TIPS **Excel smoothing data series**).
+Sentence-by-sentence scores jump around. To see the trend, smooth the line (see [Smoothing a data series in Excel](<TIPS_NLP_Excel smoothing data series.pdf>)).
 
 # Going further
 
-- **Character emotion arcs.** Tick it to follow the emotions around each person, organization or place the text names (Stanza finds them, NRC scores the sentences they appear in). English only. See the TIPS **Character emotion arcs**.
-- **Do sentiments fluctuate across documents?** Tick it to open **Shape of stories** with the new scores: it groups documents whose sentiment rises and falls alike. See the TIPS **Shape of stories**.
+- **Character emotion arcs.** Tick it to follow the emotions around each person, organization or place the text names (Stanza finds them, NRC scores the sentences they appear in). English only. See [Character emotion arcs](<TIPS_NLP_Character emotion arcs.pdf>).
+- **Do sentiments fluctuate across documents?** Tick it to open **Shape of stories** with the new scores: it groups documents whose sentiment rises and falls alike. See [Shape of stories](<TIPS_NLP_Shape of stories.pdf>).
 
 # References
 
