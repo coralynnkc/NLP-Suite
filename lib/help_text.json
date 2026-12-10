@@ -715,7 +715,7 @@
   "num_histogram": "HISTOGRAM: the distribution of the Y-axis column. Bins 0 lets the chart choose; Group by colors the bars by a column; Marginal adds a rug, box or violin plot on the side.",
   "num_violin": "VIOLIN PLOT: the shape of the Y-axis column's distribution, with a box plot inside. Choose the data points to draw, and optionally a column to split the violins by.",
   "cat_chart": [
-   "Choose the chart, or * for all of them.",
+   "Choose the chart, or All for all of them.",
    "Grouped bar, stacked bar, sunburst, treemap and waffle charts need only the fields below. The colormap/heatmap and the comparative bar charts have their own row."
   ],
   "cat_levels": [
@@ -725,7 +725,7 @@
   "cat_filter": "Filtering of sunburst and treemap charts. No filtering shows everything; Fixed parameter hides items below a fixed frequency; Propagating parameter uses a rate and a base that carry through the levels.",
   "cat_colormap": "COLORMAP/HEATMAP: the most rows shown, the start and end colors of the gradient, and a transformation of the data (Min-Max, Z-score and others) before plotting.",
   "cat_comparative": "COMPARATIVE BAR CHARTS: the same column compared across csv files. Choose the column, then add csv files: at least two, starting with the INPUT file. Reset goes back to the INPUT file alone.",
-  "rel_chart": "Choose the chart, or * for all of them. Gephi must be installed (Setup menu); when it is not, * skips it.",
+  "rel_chart": "Choose the chart, or All for all of them. Gephi must be installed (Setup menu); when it is not, All skips it.",
   "rel_fields": [
    "The columns to connect, in order. Gephi and vis.js need three: node, edge, node (e.g. Subject, Verb, Object). Sankey needs two or three.",
    "vis.js shows images for nodes: if the csv has an Image or Photo column with URLs, nodes show as portraits."
@@ -742,5 +742,53 @@
   "geo_optional": "Optionally the column that orders the movements (a date or sequence), and Latitude and Longitude columns when the places are already geocoded.",
   "tree_columns": "Each row of the csv is one edge, parent to child, and the tree is built from all of them. For a genealogy, the parent is the ancestor and the child the descendant.",
   "tree_optional": "Optionally the name shown on each node (the child's value when not set), text shown when hovering over a node, and a column whose categories color the nodes (e.g. generation, department, type)."
+ },
+ "SRL": {
+  "other_tools": "Open another tool for the semantics of the corpus: Subject-Verb-Object (SVO), the simpler relations SRL builds on, Semantic analysis, Parsers & annotators, N-grams & Co-Occurrences, the CoNLL table analyzer, WordNet (Semantic aggregation) or the Corpus profiler. The tool opens without pressing RUN.",
+  "SRL": [
+   "Tick the SRL (Semantic Role Labeling) checkbox to identify, for every verb (predicate) in a sentence, WHO did WHAT to WHOM:\n   ARG0 = the Agent (the doer);\n   ARG1 = the Patient (the one acted upon/affected);\n   ARG2 = the Recipient or Beneficiary;\n   plus modifiers Where (ARGM-LOC), When (ARGM-TMP), How (ARGM-MNR), and Why (ARGM-CAU).",
+   "English only. In INPUT a txt file or a folder of txt files; in OUTPUT a csv file with one row per sentence and verb, with each verb's VerbNet class and FrameNet frame, a 'who did what to whom' network and Sankey flow, and charts.",
+   "SRL runs in its own Python 3.8 engine, set up once with  python setup_SRL.py. The first run takes 30 to 60 seconds to start, and then shows no progress: on a large corpus the window can look frozen for hours. Read Me has the details.",
+   "{msg_Esc}"
+  ]
+ },
+ "GIS_distance": {
+  "input_csv": [
+   "Choose the GEOCODED csv file to process: one with Location, Latitude and Longitude columns, typically written by the GIS mapping tool. The list shows only the geocoded csv files found for your corpus; you can also browse for another file.",
+   "The distances need Latitude and Longitude, so a csv of place names that are not geocoded yet goes through the GIS mapping tool first. {msg_Esc}"
+  ],
+  "other_tools": "Open another GIS tool: Mapping locations (geocodable places in time and space), Google Earth Pro, or Symbolic space (characters moving in places with no map coordinates: house, field, forest, threshold). The tool opens without pressing RUN.",
+  "encoding": "The encoding of the csv file. Place names in other languages may need one other than the default utf-8 (e.g. latin-1 for French or Italian).",
+  "pairwise": [
+   "PAIRWISE distances: between every two DISTINCT locations in the file. The tool forms the pairs itself from the one Location column.",
+   "Scope. Per-document (the default): pairs within each document only, cheap and true to each story; needs a Document column. Whole-corpus: pairs across all distinct locations, which grows with the square of their number and pairs places from unrelated documents. All: both, in two output files. The 'Geographic distances' TIPS has the computing cost."
+  ],
+  "baseline": "Distances from one BASELINE location (e.g. Atlanta) to every location in the file. Type its name; it is geocoded, and the file's Location column is found by its header.",
+  "consecutive": [
+   "MOVEMENT distances: from each location to the NEXT one in the same document, ordered by Sentence ID, i.e. how far a story moves from place to place.",
+   "In OUTPUT each consecutive pair, with its geodesic and great-circle distances in miles and km, the Document and the sentences it moves from and to. {msg_Esc}"
+  ]
+ },
+ "GIS_symbolic": {
+  "input_csv": [
+   "The csv file to analyze. For DYNAMIC and STATIC, a Social-actors table from the BUILD step (NLP_GIS_symbolic_actor_space_events_*.csv): the list shows only those tables, and you can browse for a csv of your own with a column of place names. For BUILD, a CoNLL table of the corpus; with none chosen, RUN offers the newest one found.",
+   "This tool analyzes NON-geocodable space: kinds of place with no map coordinates (house, field, threshold, woods, market). Place words are classified via lib/symbolic_space_typology.csv, which you can edit to add your domain's terms. {msg_Esc}"
+  ],
+  "other_tools": "Open another tool: GIS, this tool's geocodable sibling (real map coordinates); SVO, who did what where; NER, place mentions without the actor; Semantic analysis (WordNet, VerbNet, FrameNet); Narrative analysis (story grammar and narrative structure). The tool opens without pressing RUN.",
+  "build": [
+   "BUILD: the step that makes the input table when you start from TEXT. It reads a CoNLL table of the corpus (parse it first with Parsers & annotators or SVO) and, for every non-geocodable place noun (cupboard, hall, forest, dungeon…), finds the actor acting there (the subject), classifying the place by lib/symbolic_space_typology.csv.",
+   "In OUTPUT NLP_GIS_symbolic_actor_space_events_<corpus>.csv, one row per actor-in-space event (actor, actor type, space noun, space type, order), which DYNAMIC and STATIC read. The actor type (what kind of person: a sheriff, a farmer, the mob) comes from lib/social_actor_typology.csv and WordNet; a proper name (Harry) gets no type, so name those characters in the csv, or add a gender, race or class column of your own."
+  ],
+  "dynamic": [
+   "DYNAMIC: how characters MOVE between kinds of space over the narrative (door → house → field → woods), as a directed movement graph. Movements are counted within each document, ordered by the Sequence column, so the end of one text is never joined to the start of the next.",
+   "In OUTPUT symbolic_space_transitions.csv (each from-space → to-space transition and its count) and symbolic_space_movement.png (arrows as wide as their count)."
+  ],
+  "static": [
+   "STATIC: which actors appear in which kind of space, a cross-tabulation of the ATTRIBUTE column (gender, race, class) against the space type.",
+   "In OUTPUT the contingency table and its standardized residuals (csv), and a heatmap with chi-square, Cramer's V and the over- and under-represented cells (png)."
+  ],
+  "location": "The column of place names (door, house, field, woods). In a BUILD table, space_noun (the place word, chosen for you) or space_type (its category, e.g. domestic_interior).",
+  "sequence": "Optional: the column giving narrative ORDER (a step index or a date), for the movement view. In a BUILD table, Sentence ID (chosen for you).",
+  "attribute": "The column of the actor's social attribute. In a BUILD table, actor_type (what kind of person each actor is, chosen for you); or a gender, race or class column you add (the gender annotator can tag gender)."
  }
 }

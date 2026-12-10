@@ -889,7 +889,7 @@ def kind_is(kind, chart_var=None, *charts):
     def shown():
         if kind_var.get() != kind:
             return False
-        return not charts or (chart_var is not None and chart_var.get() in ("*", *charts))
+        return not charts or (chart_var is not None and chart_var.get() in ("All", "*", *charts))
 
     return shown
 
@@ -1025,7 +1025,7 @@ categorical_menu = labelled(
     theme.menu_button(
         cat_row,
         [
-            "*",
+            "All",
             "Colormap/heatmap",
             "Comparative bar charts",
             "Grouped bar",
@@ -1181,7 +1181,9 @@ relations_menu_var.set("Gephi")
 rel_field_vars = (tk.StringVar(), tk.StringVar(), tk.StringVar())
 rel_row = theme.row_frame(P)
 relations_menu = labelled(
-    rel_row, "Chart", theme.menu_button(rel_row, ["*", "Gephi", "Network graph (vis.js)", "Sankey"], relations_menu_var)
+    rel_row,
+    "Chart",
+    theme.menu_button(rel_row, ["All", "Gephi", "Network graph (vis.js)", "Sankey"], relations_menu_var),
 )
 gephi_note = note(rel_row)
 place_row(rel_row, "rel_chart")
@@ -1236,7 +1238,7 @@ def gephi_missing():
 
 def activate_gephi_note(*args):
     # a note on the row in place of a popup each time anything changed while All was chosen
-    missing = relations_menu_var.get() == "*" and gephi_missing()
+    missing = relations_menu_var.get() in ("All", "*") and gephi_missing()
     gephi_note.configure(text="Gephi is not installed: All skips it" if missing else "")
 
 
@@ -1454,6 +1456,11 @@ def run_reason():
 GUI_util.run_requirement = run_reason
 
 
+def all_as_star(chart):
+    """The menus say All (1.6.58); run_relational and run_categorical test for "*"."""
+    return "*" if chart == "All" else chart
+
+
 def run_command():
     import charts_util
 
@@ -1467,7 +1474,7 @@ def run_command():
             inputFile,
             outputDir,
             openOutputFiles,
-            relations_menu_var.get(),
+            all_as_star(relations_menu_var.get()),
             csv_field_relational_var.get(),
             relational_fields(),
             dynamic_network_field_var.get(),
@@ -1480,7 +1487,7 @@ def run_command():
             inputFile,
             outputDir,
             openOutputFiles,
-            categorical_menu_var.get(),
+            all_as_star(categorical_menu_var.get()),
             csv_field_categorical_var.get(),
             case_sensitive_var.get(),
             csv_file_categorical_field_list,

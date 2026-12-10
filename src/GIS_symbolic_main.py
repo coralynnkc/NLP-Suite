@@ -471,230 +471,87 @@ def select_csv_file():
         _apply_selected_csv(f)
 
 
-csv_file_button = tk.Button(
-    window,
-    width=GUI_IO_util.select_file_directory_button_width,
-    text="Select INPUT CSV file",
-    command=lambda: select_csv_file(),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, csv_file_button, True
-)
+P = GUI_IO_util.tool_parent(window)
 
-openInputFile_button = theme.open_button(
-    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, csv_file_var.get())
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
-    y_multiplier_integer,
-    openInputFile_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Open the INPUT csv file",
-)
 
-csv_file = theme.file_field(GUI_IO_util.tool_parent(window), csv_file_var)
+def place_row(row, key, x=GUI_IO_util.labels_x_coordinate):
+    global y_multiplier_integer
+    y_multiplier_integer = GUI_IO_util.placeWidget(
+        window, x, y_multiplier_integer, row, row_help=GUI_IO_util.help_text("GIS_symbolic", key)
+    )
+    return row
+
+
+def pack(widget, gap=16):
+    widget.pack(side="left", padx=(0, gap))
+    return widget
+
+
+input_row = theme.row_frame(P)
+csv_file_button = pack(theme.button(input_row, "Select INPUT csv file", select_csv_file), 10)
+csv_file = pack(theme.file_field(input_row, csv_file_var), 0)
 csv_file.config(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, csv_file
-)
+place_row(input_row, "input_csv")
+
+OTHER_TOOLS = {
+    "GIS: map geocodable space": "GIS_main.py",
+    "SVO: who did what where": "SVO_main.py",
+    "NER: extract place mentions": "NER_main.py",
+    "Semantic analysis": "semantic_analysis_main.py",
+    "Narrative analysis": "narrative_analysis_ALL_main.py",
+}
 
 
-# ---- Related GUIs (quick launch) ------------------------------------------
 def open_GUI(*args):
     import run_script_util
 
-    sel = extra_GUIs_menu_var.get()
-    if not sel:
-        return
-    if "GIS" in sel or "geocodable" in sel:
-        run_script_util.run_script("GIS_main.py")
-    elif "SVO" in sel:
-        run_script_util.run_script("SVO_main.py")
-    elif "NER" in sel:
-        run_script_util.run_script("NER_main.py")
-    elif "Semantic" in sel:
-        run_script_util.run_script("semantic_analysis_main.py")
-    elif "Narrative" in sel:
-        run_script_util.run_script("narrative_analysis_ALL_main.py")
-    else:
-        mb.showwarning(
-            title="Warning",
-            message="The selected option is not available.\n\nPlease, select a different option and try again.",
-        )
+    script = OTHER_TOOLS.get(extra_GUIs_menu_var.get())
+    if script:
+        run_script_util.run_script(script)
 
 
 extra_GUIs_var.set(0)
 extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
     y_multiplier_integer,
-    [
-        "GIS: map geocodable space (Open GUI)",
-        "SVO: who did what where (Open GUI)",
-        "NER: extract place mentions (Open GUI)",
-        "Semantic analysis (Open GUI)",
-        "Narrative analysis (Open GUI)",
-    ],
+    list(OTHER_TOOLS),
     extra_GUIs_menu_var,
     extra_GUIs_var,
-    text_info="Other analyses you may want to run, opened without leaving this GUI:\n\n"
-    "GIS, the geocodable sibling of this tool, maps real map-coordinate space.\n"
-    "SVO (who-did-what-where) scaffolds the actor + place (+ order) rows; you "
-    "still add the ATTRIBUTE column by hand (gender can be tagged by the gender "
-    "annotator; race/class you code).\n"
-    "NER extracts place mentions (a location-level view, no actor).\n"
-    "Semantic analysis runs WordNet / VerbNet / FrameNet on the same corpus.\n"
-    "Narrative analysis runs story-grammar / narrative-structure tools on the same corpus.\n\n"
-    "The selected GUI opens without pressing RUN.",
+    text_info=GUI_IO_util.help_text("GIS_symbolic", "other_tools"),
 )
-
 extra_GUIs_menu_var.trace_add("write", open_GUI)
 
-
-# ---- BUILD — extract the actor-in-space table from a text corpus -----------
-extract_var.set(0)
-extract_checkbox = tk.Checkbutton(window, variable=extract_var, onvalue=1, offvalue=0)
-extract_checkbox.config(text="Extract characters in non-geocodable space from a corpus  (BUILD)")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    extract_checkbox,
-    False,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "BUILD step. Runs the extraction pipeline on a CoNLL parse of your corpus: "
-    "for each place noun that maps to a non-geocodable space type, it walks the "
-    "dependency parse to the acting character (subject), producing the "
-    "actor-in-space table the DYNAMIC and STATIC analyses read.\n\nInput here is "
-    "a CoNLL table (parse the corpus first via Parsers & annotators or SVO).",
+TICKS = (
+    ("build", "Extract characters in non-geocodable space from a corpus (BUILD)", extract_var),
+    ("dynamic", "Map characters moving in time and non-geocodable space (DYNAMIC)", map_var),
+    ("static", "Distribution of characters across non-geocodable space (STATIC)", distribution_var),
 )
+for _key, _text, _var in TICKS:
+    _var.set(0)
+    place_row(theme.checkbox(P, _text, _var), _key)
 
 
-# ---- Row 1: DYNAMIC — movement through non-geocodable space ----------------
-map_var.set(0)
-map_checkbox = tk.Checkbutton(window, variable=map_var, onvalue=1, offvalue=0)
-map_checkbox.config(text="MAP characters moving in time and non-geocodable space  (DYNAMIC)")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    map_checkbox,
-    False,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "DYNAMIC view. Traces how characters MOVE between kinds of space "
-    "over the narrative (door → house → field → woods…) as a "
-    "directed movement graph.\n\nNeeds the rows in narrative ORDER: pick a "
-    "Sequence column below (or a date/index).",
-)
+# ---- Column pickers (filled from the selected csv's headers), each shown with the views that read it
+def column_row(key, text, col_var, optional=False):
+    row = theme.row_frame(P)
+    pack(theme.label(row, text), 10)
+
+    def pick(value):
+        if value == "None":
+            col_var.set("")
+
+    menu = pack(theme.menu_button(row, [], col_var, command=pick, placeholder="None" if optional else "Choose"), 0)
+    setattr(menu, "optional", optional)  # noqa: B010
+    place_row(row, key, GUI_IO_util.labels_x_indented_coordinate)
+    return row, menu
 
 
-# ---- Row 2: STATIC — distribution across non-geocodable space --------------
-distribution_var.set(0)
-distribution_checkbox = tk.Checkbutton(window, variable=distribution_var, onvalue=1, offvalue=0)
-distribution_checkbox.config(text="Distribution of characters across non-geocodable space  (STATIC)")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    distribution_checkbox,
-    False,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "STATIC view. Cross-tabulates a social ATTRIBUTE (gender, race, class…) "
-    "against the KIND of space, with a heatmap + chi-square / Cramer's V.\n\n"
-    "Answers: which actors appear in which kind of space.",
-)
-
-
-# ---- Column pickers (populated from the selected CSV's headers) -----------
-def _column_menu(col_var):
-    menu = tk.OptionMenu(window, col_var, "")
-    menu.configure(state="disabled")
-    return menu
-
-
-location_col_label = tk.Label(window, text="Location column  (both)")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, location_col_label, True
-)
-location_col_menu = _column_menu(location_col_var)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
-    y_multiplier_integer,
-    location_col_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Select the CSV column that holds the place / location names "
-    "(e.g. door, house, field, woods).\n\nIf your input is a Social-actors "
-    "table from the BUILD step, pick 'space_noun' (the raw place word) or "
-    "'space_type' (its category, e.g. domestic_interior).",
-)
-
-sequence_col_label = tk.Label(window, text="Sequence column  (DYNAMIC)")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, sequence_col_label, True
-)
-sequence_col_menu = _column_menu(sequence_col_var)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
-    y_multiplier_integer,
-    sequence_col_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Optional. The CSV column giving narrative ORDER (a step index or date) "
-    "so the movement view knows the sequence. Only used by the dynamic view."
-    "\n\nIn a Social-actors table from the BUILD step, pick 'Sentence ID'.",
-)
-
-attribute_col_label = tk.Label(window, text="Attribute column  (STATIC)")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, attribute_col_label, True
-)
-attribute_col_menu = _column_menu(attribute_col_var)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
-    y_multiplier_integer,
-    attribute_col_menu,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Select the CSV column holding the social attribute of the actor "
-    "(gender, race, class…). Required for the Distribution analysis.\n\n"
-    "The BUILD step does not create this column: it gives you 'actor' "
-    "(who acts) but not their attribute. Add a gender / race / class column "
-    "to the Social-actors table (by hand, or gender via the gender "
-    "annotator), then pick it here.",
-)
+location_row, location_col_menu = column_row("location", "Location column", location_col_var)
+sequence_row, sequence_col_menu = column_row("sequence", "Sequence column", sequence_col_var, optional=True)
+attribute_row, attribute_col_menu = column_row("attribute", "Attribute column", attribute_col_var)
+GUI_IO_util.show_when(lambda: map_var.get() or distribution_var.get(), [map_var, distribution_var], location_row)
+GUI_IO_util.show_when(map_var.get, [map_var], sequence_row)
+GUI_IO_util.show_when(distribution_var.get, [distribution_var], attribute_row)
 
 
 def refresh_columns(*args):
@@ -726,13 +583,27 @@ def refresh_columns(*args):
         (attribute_col_var, attribute_col_menu),
         (sequence_col_var, sequence_col_menu),
     ):
-        m = menu["menu"]
-        m.delete(0, "end")
-        for opt in [""] + cols:
-            m.add_command(label=opt, command=lambda v=col_var, o=opt: v.set(o))
+        menu.set_values((["None", None] if getattr(menu, "optional", False) else []) + [str(c) for c in cols])
         col_var.set(preselect.get(id(col_var)) or "")
         menu.configure(state="normal" if cols else "disabled")
 
+
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement), or "" when it can start: the popups run() gave after RUN."""
+    if not (extract_var.get() or map_var.get() or distribution_var.get()):
+        return "Tick an option"
+    if extract_var.get():  # the columns come from the table BUILD writes, and RUN finds a CoNLL table itself
+        return ""
+    if not csv_file_var.get():
+        return "Choose a Social-actors csv"
+    if not location_col_var.get():
+        return "Choose the location column"
+    if distribution_var.get() and not attribute_col_var.get():
+        return "Choose the attribute column"
+    return ""
+
+
+GUI_util.run_requirement = run_reason
 
 csv_file_var.trace_add("write", refresh_columns)
 
@@ -763,138 +634,6 @@ TIPS_options = (
     "csv files - Problems & solutions",
 )
 
-
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_corpusData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Select an INPUT csv file that has (at least) a column of place / location names, and a column of the actor's "
-        "social attribute (gender, race, class). For the movement (dynamic) view, the rows should be in narrative ORDER, "
-        "or have a sequence / date column.\n\nThis tool analyzes NON-geocodable space: kinds of place that do not resolve "
-        "to map coordinates (house, field, threshold, woods, market). Place words are classified via "
-        "lib/symbolic_space_typology.csv, which you can edit to add your domain's terms." + GUI_IO_util.msg_openFile,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Tick 'GUIs available for more analyses' to open a related tool of interest without leaving this GUI:\n"
-        "   • GIS, the geocodable sibling of this analyzer (maps real map-coordinate space);\n"
-        "   • SVO (who-did-what-where), which scaffolds the actor + place (+ order) rows; you still add the attribute "
-        "column by hand (gender can be tagged by the gender annotator; race/class you code);\n"
-        "   • NER, which extracts place mentions (a location-level view, no actor);\n"
-        "   • Semantic analysis: WordNet / VerbNet / FrameNet on the same corpus;\n"
-        "   • Narrative analysis: story-grammar / narrative-structure tools on the same corpus.\n\n"
-        "Tip: if you have no input csv yet, the 'Select INPUT CSV file' picker will offer to open the SVO extractor "
-        "for you." + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "BUILD step (the pipeline). This is how you get the input table when you start from TEXT rather than a ready csv.\n\n"
-        "In INPUT it expects a CoNLL dependency table (parse your corpus first via the Parsers & annotators or SVO GUI). "
-        "It walks the parse to find, for every non-geocodable place noun (cupboard, hall, forest, dungeon…), the social "
-        "actor acting there (the subject), classifying the place into a space type via lib/symbolic_space_typology.csv.\n\n"
-        "In OUTPUT it writes NLP_GIS_symbolic_actor_space_events_<corpus>.csv, with one row per actor-in-space event "
-        "(actor, space noun, space type, order). That file is the actor-location table the DYNAMIC and STATIC analyses "
-        "read; you add the actor ATTRIBUTE (gender/race/class) column to it (the gender annotator can tag gender)."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "DYNAMIC view (movement). Traces how characters move between KINDS of space over the narrative "
-        "(e.g. door → house → field → woods) and draws a directed movement graph.\n\n"
-        "In INPUT it expects the table the BUILD step above produces, NLP_GIS_symbolic_actor_space_events_"
-        "<corpus>.csv. Run BUILD first (tick it, give it a CoNLL table of your corpus, RUN): its output is "
-        "pushed straight into the INPUT box, and the Select INPUT CSV picker lists only these tables. Then set\n"
-        "   Location column = space_noun     (the place word)\n"
-        "   Sequence column = Sentence ID    (the narrative order)\n\n"
-        "You do NOT assemble this file by hand. A corpus of 199 documents is ordered by document and then by "
-        "sentence, and movements are counted WITHIN each document, so the end of one text is never joined to the "
-        "start of the next. Place words are classified into space types via lib/symbolic_space_typology.csv "
-        "(you can edit it to add your domain's place words).\n\n"
-        "A hand-made csv still works, as long as it has a location column and a sequence column.\n\n"
-        "In OUTPUT the algorithm produces:\n"
-        "   1. symbolic_space_transitions.csv: each from-space → to-space transition and its count;\n"
-        "   2. symbolic_space_movement.png: the directed movement graph (arrow width scaled by transition count)."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "STATIC view (distribution). Cross-tabulates a social attribute (gender, race, class) against the kind of "
-        "space, showing which actors appear in which kind of space.\n\n"
-        "In INPUT it expects the table the BUILD step above produces, NLP_GIS_symbolic_actor_space_events_"
-        "<corpus>.csv. Run BUILD first; its output is pushed straight into the INPUT box. Then set\n"
-        "   Location column = space_noun\n"
-        "   Attribute column = your attribute\n\n"
-        "The ATTRIBUTE column is the ONE thing BUILD cannot give you: it writes the actor, not what the actor IS. "
-        "Add a column to the BUILD output holding the social attribute for each actor (gender, race, class). The "
-        "gender annotator can tag gender for you; race and class have no annotator and are your own coding. With "
-        "199 documents, code the actor list once and join it on the actor column rather than row by row.\n\n"
-        "Place words are classified into space types via lib/symbolic_space_typology.csv (editable).\n\n"
-        "In OUTPUT the algorithm produces:\n"
-        "   1. symbolic_space_<attribute>_x_space.csv: the contingency table (attribute × space type), plus "
-        "symbolic_space_<attribute>_x_space_residuals.csv (standardized residuals);\n"
-        "   2. symbolic_space_<attribute>_x_space_heatmap.png: a heatmap annotated with chi-square, Cramer's V, "
-        "and the over/under-represented cells." + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Select the CSV column that holds the place / location names (e.g. door, house, field, woods).\n\n"
-        "If your input is a Social-actors table produced by the BUILD step, pick 'space_noun' (the raw place word) "
-        "or 'space_type' (its category, e.g. domestic_interior)." + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Optional. The CSV column giving narrative ORDER (a step index or a date) so the movement view knows the "
-        "sequence. Only used by the dynamic view.\n\nIn a Social-actors table from the BUILD step, pick 'Sentence ID'."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Select the CSV column holding the actor's social attribute (gender, race, class…). Required for the "
-        "Distribution analysis; used to colour trajectories in the movement view.\n\nThe BUILD step does NOT create "
-        "this column: it gives 'actor' but not their attribute. Add a gender / race / class column to the "
-        "Social-actors table (by hand, or gender via the gender annotator), then pick it here." + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
 
 readMe_message = (
     "This script analyzes non-geocodable space: the kinds of place that carry social / symbolic "
@@ -927,7 +666,6 @@ readMe_message = (
 )
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 # the file fields have their own ↗ (1.6.58)
-GUI_IO_util.hide(openInputFile_button)
 
 GUI_util.GUI_bottom(
     config_filename,
