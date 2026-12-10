@@ -8,6 +8,8 @@ The NLP Suite is a free, open-source set of tools for analyzing and visualizing 
 
 The NLP Suite menu lists its tools by kind on the left; click a kind to see its tools, or type in **Search all tools** (*topic*, *sentiment*), then open one. Each tool is a window: choose your INPUT (a txt file, a folder of them, or a csv file) and OUTPUT folder (see [Setting up INPUT and OUTPUT](<TIPS_NLP_Setup INPUT-OUTPUT options.pdf>)), set its options, and click **RUN**. The results, csv files, charts and maps, go to the OUTPUT folder and open when the run ends.
 
+![](media/TIPS_NLP_NLP_Suite_Package_description/menu-1.6.58.png)
+
 Help is at three levels: the ⓘ beside a row explains that row, **Read Me** explains the window, and **Open TIPS files** opens pages like this one. Many tools parse the text first, with Stanza (the default), spaCy or Stanford CoreNLP, in the language chosen in **Setup › Parser & language** (see [NLP packages](<TIPS_NLP_NLP software options.pdf>)).
 
 # The tools

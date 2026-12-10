@@ -12,6 +12,8 @@ Going from text to a map takes three steps, and the **GIS** window does all thre
 2. **Geocode locations** finds the latitude and longitude of each place, with the **Geocoder** Nominatim (free, from OpenStreetMap) or Google (more accurate, but needs an API key: see [Google API key](<TIPS_NLP_GIS_Google API Key.pdf>)). A **Country bias** prefers places in one country (with United States, *Florence* is in Alabama, not Italy); an **Area** of two corner coordinates prefers, or with **Restrict** requires, places inside it.
 3. **Map locations** draws them, with the **Software** chosen: **Python folium pin map & heatmap** (the default, nothing to install), **Proportional circle map** (a circle per place, sized by how often it is named), **Google Earth Pro**, **Google Maps**, or both Google programs. Google Maps needs an API key.
 
+![](media/TIPS_NLP_GIS_Geographic_Information_System/gis-window-1.6.58.png)
+
 Each step writes a csv file, and each can start from one: choose a csv file of locations (a column of names) or of coordinates (latitude and longitude) with **Select csv file of locations**, and the window skips the steps already done. So you can correct the locations or the coordinates by hand and run again.
 
 **Map characters moving in time and geocodable space** follows the people of a narrative instead: it maps where each person is, sentence after sentence, with lines from place to place.

@@ -15,6 +15,8 @@ In the **SVO** window, choose a txt file or a folder of them, then:
 - **Visualize SVO relations (networks, charts and a wordcloud)**, **Visualize Where (maps of the locations)** and **Map S(ubjects) moving in time and space**: the outputs below.
 - **Compare the SVO results of two parsers (two csv files)** compares two SVO csv files you already have.
 
+![](media/TIPS_NLP_SVO_extraction_and_visualization/svo-window-1.6.58.png)
+
 ## Filtering by word lists
 
 A parser extracts every triplet, *door – be – blue* as readily as *mob – lynch – negro*. If you study social actors and social action, keep only those: the default lists, in `lib/wordLists`, are `social-actor-list.csv` (people and groups: over 30,000 words, built from WordNet's person, group and act categories) and `social-action-list.csv` (over 12,000 verbs). Choose another list with the button beside each row.

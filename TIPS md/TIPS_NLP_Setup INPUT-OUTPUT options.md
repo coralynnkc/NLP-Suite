@@ -12,11 +12,15 @@ You will run most tools on the same corpus, so you set it up once. In the NLP Su
 - **Select OUTPUT files directory**, for where the results go.
 - If your file names hold a date (*The New York Times_12-01-1992.txt*), tick **Filename embeds date** and give its **Date format** and **Date item position**, so that tools can chart results over time (see [Dates embedded in file names](<TIPS_NLP_Date embedded in filename.pdf>)). **Filename embeds multiple items** describes names with several parts (newspaper, date, page) and their **Separator**.
 
-The choices are saved, in `config/NLP_default_IO_config.csv`, when you close the window. Every tool then opens on them, shown at the top of its window. Until there is an INPUT and an OUTPUT, a tool's **RUN** stays greyed.
+![](media/TIPS_NLP_Setup_INPUT-OUTPUT_options/setup-window-1.6.58.png)
+
+Click **Save** to keep the choices, in `config/NLP_default_IO_config.csv`; it is red while there is something to save, and **Close** does not save them for you. Every tool then opens on them, shown at the top of its window. Until there is an INPUT and an OUTPUT, a tool's **RUN** stays greyed.
 
 # A different INPUT for one tool
 
 At the top of every tool, a menu shows **Default I/O configuration**. To give that tool its own INPUT, for instance a csv file for the maps, or a sample file to test on, choose **Select any I/O csv config file** in the menu: pick a configuration saved earlier, or cancel to make a new one with **Setup INPUT/OUTPUT configuration**. When you close the setup window, the NLP Suite asks whether to save your choices as the default or in the tool's own configuration, which the tool opens on next time; the other tools keep the default. Choose **Default I/O configuration** again to go back.
+
+![](media/TIPS_NLP_Setup_INPUT-OUTPUT_options/io-row-1.6.58.png)
 
 The tool's own window offers the INPUT it accepts: **Select INPUT csv file**, **Select INPUT CoNLL table**, **Select INPUT file (txt, csv)** and so on.
 

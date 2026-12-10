@@ -6,8 +6,6 @@ title: "Stanford CoreNLP annotators: dates, gender, OpenIE"
 
 ### The Stanford CoreNLP normalized date extractor
 
-![](media/TIPS_NLP_Stanford_CoreNLP_annotators/01-0001-03.png)
-
 Stanford CoreNLP provides a way to extract a normalized date from a text (see Chang and Manning, 2012). In the NLP Suite, open **Parsers & annotators**, choose **Annotator** in its **Task** menu and **Normalized NER date annotator (CoreNLP)** in its **Annotator** menu.
 
 ### What does a normalized date look like?
