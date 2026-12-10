@@ -42,7 +42,10 @@ const config = {
         title: 'Documentation',
         logo: {alt: 'NLP Suite', src: 'img/nlp-suite-logo.png'},
         items: [
-          {type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'TIPS'},
+          {type: 'docSidebar', sidebarId: 'start', position: 'left', label: 'Get started'},
+          {type: 'docSidebar', sidebarId: 'tools', position: 'left', label: 'Tools'},
+          {type: 'docSidebar', sidebarId: 'ideas', position: 'left', label: 'Ideas'},
+          {type: 'docSidebar', sidebarId: 'reference', position: 'left', label: 'Reference'},
           {type: 'search', position: 'right'},
           {href: 'https://github.com/NLP-Suite/NLP-Suite/releases', label: 'Releases', position: 'right'},
           {href: 'https://github.com/NLP-Suite/NLP-Suite', label: 'GitHub', position: 'right'},

@@ -42,7 +42,7 @@ def test_a_link_to_another_tips_pdf_becomes_a_link_to_its_page(tmp_path, monkeyp
     sync.main()
     text = (tmp_path / "docs" / "ideas" / "things-to-do-with-words-frame-analysis.md").read_text(encoding="utf-8")
     assert "TIPS_NLP_Sentiment analysis.pdf" not in text
-    assert "](../sentiment/sentiment-analysis.md)" in text
+    assert "](../tools/sentiment/sentiment-analysis.md)" in text
 
 
 def test_every_rule_goes_to_a_section_of_the_sidebar():

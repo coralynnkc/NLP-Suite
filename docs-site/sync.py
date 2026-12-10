@@ -202,23 +202,58 @@ def front(title, position, extra=""):
     return f"---\ntitle: {json.dumps(title)}\nsidebar_position: {position}\n{extra}---\n\n"
 
 
+# The site has four tabs, each with its own sidebar (sidebars.js): a section is a folder under its tab's folder.
+TABS = [
+    ("start", "Get started", ("getting-started",)),
+    (
+        "tools",
+        "Tools",
+        ("files", "words-and-style", "meaning", "parsers", "narrative", "maps", "sentiment", "charts", "pc-ace"),
+    ),
+    ("ideas", "Ideas", ("ideas",)),
+    ("reference", "Reference", ("reference", "about")),
+]
+# a tab whose one section is the tab itself: its pages sit at the top of the tab's sidebar
+TAB_ROOT = {"getting-started": "start", "ideas": "ideas", "reference": "reference"}
+
+
+def path(folder):
+    """The folder of a section on disk: start/troubleshooting for getting-started/troubleshooting, tools/maps/qgis for
+    maps/qgis, reference/about for about."""
+    top, _, rest = folder.partition("/")
+    if top in TAB_ROOT:
+        return TAB_ROOT[top] + ("/" + rest if rest else "")
+    tab = next(t for t, _, tops in TABS if top in tops)
+    return tab + "/" + folder
+
+
 def link(src_folder, folder, page, anchor=""):
     """A Markdown link from a page in src_folder to folder/page.md, relative, as Docusaurus resolves file links."""
-    return "](" + os.path.relpath(os.path.join(folder, page + ".md"), src_folder).replace(os.sep, "/") + anchor + ")"
+    target = os.path.join(path(folder), page + ".md")
+    return "](" + os.path.relpath(target, path(src_folder)).replace(os.sep, "/") + anchor + ")"
 
 
 def main():
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
-    tops = [f for f, _, _ in CATEGORIES if "/" not in f]
+    order = [f for f, _, _ in CATEGORIES]
+    for tab, label, _ in TABS:
+        os.makedirs(os.path.join(OUT, tab))
+        with open(os.path.join(OUT, tab, "_category_.json"), "w") as f:
+            json.dump({"label": label, "position": [t for t, _, _ in TABS].index(tab) + 1}, f)
     for folder, label, description in CATEGORIES:
-        parent, _, sub = folder.partition("/")
-        position = tops.index(folder) + 1 if not sub else 200 + [f for f, _, _ in CATEGORIES].index(folder)
-        os.makedirs(os.path.join(OUT, folder))
-        category = {"label": label, "position": position, "collapsed": folder != "getting-started"}
-        if folder not in ("getting-started", "about"):  # a page with a card for each of the section's pages
+        if folder in TAB_ROOT:
+            continue
+        # a group sorts after the pages of the folder it is in (their sidebar_position is small); Tools' sections
+        # have no pages beside them and keep the list's order
+        position = order.index(folder) + (
+            0 if path(folder).count("/") == 1 and path(folder).startswith("tools/") else 200
+        )
+        os.makedirs(os.path.join(OUT, path(folder)))
+        category = {"label": label, "position": position, "collapsed": True}
+        if not folder.startswith("about"):  # a page with a card for each of the section's pages
             category["link"] = {"type": "generated-index", "description": description}
-        with open(os.path.join(OUT, folder, "_category_.json"), "w") as f:
+        with open(os.path.join(OUT, path(folder), "_category_.json"), "w") as f:
             json.dump(category, f)
 
     # the wiki: its links are page names (Installation-of-the-NLP-Suite); they become links to the page's file
@@ -238,7 +273,7 @@ def main():
         title = WIKI_TITLES.get(name, name.replace("-", " "))
         md = headings_down(first_heading(title, md))
         pos = WIKI_SECTIONS[folder].index(name) + 1
-        with open(os.path.join(OUT, folder, s + ".md"), "w", encoding="utf-8") as f:
+        with open(os.path.join(OUT, path(folder), s + ".md"), "w", encoding="utf-8") as f:
             f.write(front(title, pos, "slug: /\n" if name == "Home" else "") + md)
 
     # the TIPS, after the wiki's pages, alphabetical by title in each folder
@@ -257,7 +292,9 @@ def main():
     for name, (folder, s) in placed.items():
         md = open(os.path.join(TIPS, name + ".md"), encoding="utf-8").read()
         for d in set(re.findall(r"\]\(media/([^/)]+)/", md)):
-            shutil.copytree(os.path.join(TIPS, "media", d), os.path.join(OUT, folder, "media", d), dirs_exist_ok=True)
+            shutil.copytree(
+                os.path.join(TIPS, "media", d), os.path.join(OUT, path(folder), "media", d), dirs_exist_ok=True
+            )
 
         def tips_link(m, src=folder):
             # a link to another TIPS pdf (TIPS_NLP_Statistical%20measures.pdf) goes to its page
@@ -272,7 +309,7 @@ def main():
     counts = {}
     for folder, _, page_title, s, md in sorted(pages):
         counts[folder] = counts.get(folder, 0) + 1
-        with open(os.path.join(OUT, folder, s + ".md"), "w", encoding="utf-8") as f:
+        with open(os.path.join(OUT, path(folder), s + ".md"), "w", encoding="utf-8") as f:
             f.write(front(page_title, 100 + counts[folder]) + md)
     summary = ", ".join(f"{folder} {n}" for folder, n in counts.items())
     sys.stdout.write(f"{sum(counts.values())} TIPS and {len(where)} wiki pages: {summary}\n")
