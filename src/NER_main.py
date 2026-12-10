@@ -754,7 +754,7 @@ TIPS_options = (
 
 
 # change the value of the readMe_message
-readMe_message = "This Python 3 script will extract NER tags from either tetxt file(s) using different packages for NER  annotation: BERT, GLiNER, spaCy, Stanford CoreNLP, Stanza.\n\nIn INPUT the algorith expects a single txt file or a set of txt files in a directory.\n\nIn OUTPUT the algorithm exports a csv file of extracted NER values and several bar charts (if the checkbox 'Create chart(s)' is not ticked off)."
+readMe_message = "This Python 3 script will extract NER tags from either tetxt file(s) using different packages for NER annotation: BERT, GLiNER, spaCy, Stanford CoreNLP, Stanza.\n\nIn INPUT the algorith expects a single txt file or a set of txt files in a directory.\n\nIn OUTPUT the algorithm exports a csv file of extracted NER values and several bar charts (if the checkbox 'Create chart(s)' is not ticked off)."
 readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
 GUI_util.GUI_bottom(
     config_filename,
