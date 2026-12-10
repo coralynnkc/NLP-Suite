@@ -37,6 +37,54 @@ pd.set_option("display.max_columns", 500)
 # written by Yi Wang April 2020
 
 
+def zoom_out_from_texts(
+    semantic_aggregation_util,
+    *,
+    outputDir,
+    inputFilename,
+    inputDir,
+    noun_verb,
+    knowledge_base,
+    WordNetDir,
+    config_filename,
+    openOutputFiles,
+    chartPackage,
+    dataTransformation,
+    keywords,
+):
+    """Zoom OUT/UP from the texts: the nouns or verbs of the corpus's CoNLL table (the newest found, parsed with
+    the package set in the setup), aggregated as the "lemmatized words in csv file" option does. Returns the
+    files written, or None when there is no CoNLL table (the user is offered Parsers & annotators)."""
+    conlls = CoNLL_util.find_corpus_CoNLL(outputDir, inputFilename, inputDir)
+    if not conlls:
+        if mb.askyesno(
+            title="No CoNLL table",
+            message="Zoom OUT/UP from the texts reads the nouns and verbs of a CoNLL table of your corpus, and "
+            "none was found.\n\nOpen Parsers & annotators now to parse the corpus?\n\n"
+            "(Then come back and press RUN again: this option finds the CoNLL table itself.)",
+        ):
+            run_script_util.run_script("parsers_annotators_main.py")
+        return None
+    _noun_form, noun_lemma, _verb_form, verb_lemma = CoNLL_util.get_nouns_verbs_CoNLL(conlls[0], outputDir)
+    lemma_csv = noun_lemma if noun_verb == "NOUN" else verb_lemma
+    outputFiles = semantic_aggregation_util.aggregate(
+        knowledge_base,
+        WordNetDir,
+        lemma_csv,
+        outputDir,
+        config_filename,
+        noun_verb,
+        openOutputFiles,
+        chartPackage,
+        dataTransformation,
+        "English",  # WordNet, VerbNet and FrameNet are English
+        keywords,
+    )
+    if isinstance(outputFiles, str):
+        outputFiles = [outputFiles]
+    return [lemma_csv] + list(outputFiles or [])
+
+
 def run():
     # widget values read here at RUN time (was: run_script_command lambda + run() params)
     import semantic_aggregation_WordNet_util
@@ -92,6 +140,7 @@ def run():
         and aggregate_lemmatized_var == False
         and aggregate_bySentenceID_var == False
         and extract_nouns_verbs_from_CoNLL_var == False
+        and not aggregate_POS_var.get()
     ):
         mb.showerror(
             title="Missing required information",
@@ -250,6 +299,25 @@ def run():
                 filesToOpen.append(outputFiles)
             else:
                 filesToOpen.extend(outputFiles)
+
+    if aggregate_POS_var.get():
+        outputFiles = zoom_out_from_texts(
+            semantic_aggregation_util,
+            outputDir=outputDir,
+            inputFilename=inputFilename,
+            inputDir=inputDir,
+            noun_verb=noun_verb,
+            knowledge_base=knowledge_base,
+            WordNetDir=WordNetDir,
+            config_filename=config_filename,
+            openOutputFiles=openOutputFiles,
+            chartPackage=chartPackage,
+            dataTransformation=dataTransformation,
+            keywords=wordNet_keyword_list,
+        )
+        if outputFiles is None:
+            return
+        filesToOpen = list(filesToOpen or []) + outputFiles
 
     if disambiguate_var == True:
         # Word Sense Disambiguation (WordNet): disambiguate each noun/verb IN CONTEXT (Lesk) from a CoNLL
@@ -980,9 +1048,9 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     False,
     90,
     GUI_IO_util.labels_x_coordinate,
-    "Tick the checkbox to run the default POS tagger that extracts NOUN and VERB POS tags and then aggregate these values into WordNet, VerbNet, FrameNet categories."
-    "\nIn INPUT the algorithm expects a single txt file or a set of txt files."
-    "\nIn OUTPUT the algorithm produces a csv file of POS tags with their WordNet/VerbNet/FrameNet category (e.g., the verb 'go' as the WordNet category 'motion').",
+    "Tick the checkbox to aggregate the nouns (or verbs, per Lexical categories) of your txt corpus into WordNet, VerbNet or FrameNet categories."
+    "\nThe words come from the newest CoNLL table of the corpus, parsed with the package set in the setup; if there is none, you are offered Parsers & annotators."
+    "\nIn OUTPUT the algorithm produces the lemma list and a csv file of each lemma with its category (e.g., the verb 'go' as the WordNet category 'motion').",
 )
 
 # aggregate_bySentenceID_var.set(0)
@@ -1340,7 +1408,7 @@ def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
         help_button_x_coordinate,
         y_multiplier_integer,
         "NLP Suite Help",
-        "Please, tick the checkbox if you wish to classify your document(s) by the selected Knowledge base (WordNet, VerbNet, or FrameNet).\n\nThe algorithm uses the default POS tagger to extract Nouns and Verbs to be then classified via the selected Knowledge base.\n\nIn INPUT the algorithm expects either a single txt file or a directory of txt files.\n\nIn OUTPUT the algorithm produces a csv file of nouns and verbs classified by the selected resource's categories.",
+        "Please, tick the checkbox if you wish to classify your document(s) by the selected Knowledge base (WordNet, VerbNet, or FrameNet).\n\nThe nouns or verbs (per Lexical categories) come from the newest CoNLL table of your corpus, parsed with the package set in the setup (Parsers & annotators); if there is none, you are offered to parse the corpus first.\n\nIn INPUT the algorithm expects a single txt file or a directory of txt files.\n\nIn OUTPUT the algorithm produces the lemma list and a csv file of each lemma classified by the selected resource's categories.",
     )
     # y_multiplier_integer = GUI_IO_util.place_help_button(window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help",
     #                               "Please, tick the checkbox if you wish to run the Python 3 script 'Zoom OUT/UP by Sentence Index' to provide a csv file and an Excel line plot of the aggregate WordNet/VerbNet/FrameNet categories by sentence index for more in-grained linguistic analyses.\n\nIn INPUT, the algorithm expects 2 csv files:\n  1. a csv CoNLL file (you can select this file using the 'Select INPUT/OUTPUT configuration' widget or the 'Select INPUT CSV file' widget);\n  2. a csv dictionary file containing the aggregated WordNet/VerbNet/FrameNet classification of LEMMATIZED words into higher-level aggregates generated by the 'Zoom OUT/UP' widget (LEMMATIZED, since WordNet only contains lemmatized values) (you will be prompted to select this csv file when you tick the checkbox).\n\nIn OUTPUT, the script produces a csv file and an Excel line plot of the aggregate WordNet/VerbNet/FrameNet categories by sentence index.")
