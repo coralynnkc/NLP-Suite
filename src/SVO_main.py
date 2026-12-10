@@ -1569,7 +1569,7 @@ TIPS_lookup = {
     "Excel - Enabling Macros": "TIPS_NLP_Excel Enabling macros.pdf",
     "Excel smoothing data series": "TIPS_NLP_Excel smoothing data series.pdf",
 }
-# 'Java download install run': 'TIPS_NLP_Java download install run.pdf'}
+# 'Running from source (Python, Java)': 'TIPS_NLP_Running from source.pdf'}
 
 TIPS_options = (
     "Coreference resolution",
@@ -1596,7 +1596,7 @@ TIPS_options = (
     "Geocoding",
     "Geocoding: How to Improve Nominatim",
     "Gephi network graphs",
-)  # , 'Java download install run'
+)  # , 'Running from source (Python, Java)'
 
 
 # change the value of the readMe_message

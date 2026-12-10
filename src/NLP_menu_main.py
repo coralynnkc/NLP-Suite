@@ -1082,7 +1082,7 @@ videos_options = "Setup the NLP Suite"
 
 TIPS_lookup = {
     "NLP Suite: Package description": "TIPS_NLP_NLP Suite Package description.pdf",
-    "From source code: pip install & Anaconda environments": "TIPS_NLP_Anaconda NLP environment pip.pdf",
+    "Running from source (Python, Java)": "TIPS_NLP_Running from source.pdf",
     "Things to do with words: NLP approach": "TIPS_NLP_Things to do with words NLP approach.pdf",
     "Setup Input/Output configuration for your corpus": "TIPS_NLP_Setup INPUT-OUTPUT options.pdf",
     "Setup external software (e.g., Gephi)": "TIPS_NLP_Setup external software.pdf",
@@ -1101,8 +1101,6 @@ TIPS_lookup = {
     "Excel - Enabling Macros": "TIPS_NLP_Excel Enabling macros.pdf",
     "csv files - Problems & solutions": "TIPS_NLP_csv files - Problems & solutions.pdf",
     "Statistical measures": "TIPS_NLP_Statistical measures.pdf",
-    "From source code: Python download, install, run": "TIPS_NLP_Python download install run.pdf",
-    "From source code: Anaconda & pip useful commands": "TIPS_NLP_Anaconda & pip useful commands.pdf",
     "NLP software options": "TIPS_NLP_NLP software options.pdf",
     "Acknowledgments: external programs": "TIPS_NLP_Acknowledgments External Programs.pdf",
     "Web scraping (background reading)": "TIPS_NLP_Web scraping.pdf",
@@ -1131,9 +1129,7 @@ TIPS_options = (
     "NLP software options",
     "Acknowledgments: external programs",
     "Web scraping (background reading)",
-    "From source code: pip install & Anaconda environments",
-    "From source code: Python download, install, run",
-    "From source code: Anaconda & pip useful commands",
+    "Running from source (Python, Java)",
 )
 
 

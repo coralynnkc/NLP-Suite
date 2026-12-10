@@ -34,7 +34,7 @@ The parser requires a reasonable amount of memory (at least 100MB to run as a PC
 
 ### Java
 
-Stanford CoreNLP is an NLP package written in Java. The NLP Suite downloaded as a zip (Windows or Mac) includes Java, so you need nothing more. Only when running the NLP Suite from source code do you need to install the **freeware** Java on your machine (see [Installing Java](<TIPS_NLP_Java download install run.pdf>)).
+Stanford CoreNLP is an NLP package written in Java. The NLP Suite downloaded as a zip (Windows or Mac) includes Java, so you need nothing more. Only when running the NLP Suite from source code do you need to install the **freeware** Java on your machine (see [Installing Java](<TIPS_NLP_Running from source.pdf>)).
 
 When running from source code, install Java 17, for instance from [adoptium.net](https://adoptium.net). If Java cannot be started, the NLP Suite tells you so when you run Stanford CoreNLP.
 

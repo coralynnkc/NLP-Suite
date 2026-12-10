@@ -150,9 +150,9 @@ Gensim topic modeling visualization of the five sample newspaper book reviews (l
 
 Try out the NLP Suite Topic modeling GUI (main menu: Topic modeling (via MALLET & Gensim)).
 
-- [Topic modeling with Gensim](<TIPS_NLP_Topic modeling Gensim.pdf>)
-- [Topic modeling with MALLET](<TIPS_NLP_Topic modeling MALLET.pdf>)
-- [Topic modeling and corpus size](<TIPS_NLP_Topic modeling and corpus size.pdf>)
+- [Topic modeling with Gensim](<TIPS_NLP_Topic modeling.pdf>)
+- [Topic modeling with MALLET](<TIPS_NLP_Topic modeling.pdf>)
+- [Topic modeling and corpus size](<TIPS_NLP_Topic modeling.pdf>)
 
 The Corpus Profiler’s other options (Who said what, and when?; What do the words mean?; Where does it all happen?) answer a series of questions about your corpus:
 
@@ -201,7 +201,7 @@ Try out the NLP Suite tool N-grams/Co-Occurrences VIEWER (main menu).
 
 Natural language **parsers** are computer programs that work out the grammatical structure of sentences: which words in a text are nouns, verbs, adjectives? Which words are the subject or object of a verb? Stanford CoreNLP is one of the best freeware, open source parsers; the NLP Suite also offers spaCy and Stanza. Try out what they can do for you in the Parsers & annotators (CoreNLP, spaCy, Stanza) GUI.
 
-- [Installing Stanford CoreNLP](<TIPS_NLP_Stanford CoreNLP download install run.pdf>)
+- [Installing Stanford CoreNLP](<TIPS_NLP_Setup external software.pdf>)
 - [The Stanford CoreNLP parser](<TIPS_NLP_Stanford CoreNLP parser.pdf>)
 - [Open information extraction (CoreNLP OpenIE)](<TIPS_NLP_Stanford CoreNLP OpenIE.pdf>)
 

@@ -143,8 +143,8 @@ The **TIPS subdirectory** contains some 170 pdf help files for the various NLP t
 ```
 TIPS/
     TIPS_NLP_Acknowledgments External Programs.pdf
-    TIPS_NLP_Anaconda & pip useful commands.pdf
-    TIPS_NLP_Anaconda NLP environment pip.pdf
+    TIPS_NLP_Running from source.pdf
+    TIPS_NLP_Running from source.pdf
     TIPS_NLP_Annotator DBpedia.pdf
     ...
 ```
@@ -153,13 +153,13 @@ TIPS/
 
 From source code, to run the Python and Java NLP tools you will also need to install both Python and Java. Read the TIPS files
 
-[Installing Python (Anaconda)](<TIPS_NLP_Python download install run.pdf>)
+[Installing Python (Anaconda)](<TIPS_NLP_Running from source.pdf>)
 
-[Installing Java](<TIPS_NLP_Java download install run.pdf>)
+[Installing Java](<TIPS_NLP_Running from source.pdf>)
 
 ## Install Python libraries (from source code only)
 
-There is an important file inside your NLP directory: requirements.txt (on the function of a requirements.txt file, see [Installing Python (Anaconda)](<TIPS_NLP_Python download install run.pdf>)). The file contains all the Python libraries used by the various scripts of the NLP Suite. Run it, to install automatically all the libraries once and for all.
+There is an important file inside your NLP directory: requirements.txt (on the function of a requirements.txt file, see [Installing Python (Anaconda)](<TIPS_NLP_Running from source.pdf>)). The file contains all the Python libraries used by the various scripts of the NLP Suite. Run it, to install automatically all the libraries once and for all.
 
 ```bash
 pip install -r requirements.txt
@@ -170,7 +170,7 @@ pip install -r requirements-windows.txt   # on a Mac: requirements-mac.txt
 
 Depending upon which tools you use you will also need to install various other **freeware** tools. One such fundamental tool is the suite of NLP tools by [Stanford CoreNLP](https://stanfordnlp.github.io/CoreNLP/download.html). Read the TIPS file
 
-[Installing Stanford CoreNLP](<TIPS_NLP_Stanford CoreNLP download install run.pdf>)
+[Installing Stanford CoreNLP](<TIPS_NLP_Setup external software.pdf>)
 
 ## Download and install Gephi: A network software
 

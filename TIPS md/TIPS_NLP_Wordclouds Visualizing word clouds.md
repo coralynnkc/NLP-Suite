@@ -2,9 +2,9 @@
 title: "Word clouds"
 ---
 
-# Visualizing Word Clouds
+## Visualizing Word Clouds
 
-## What is a word cloud?
+### What is a word cloud?
 
 A word cloud (also known as tag cloud, or weighted list) is a visual representation of text data, typically used to depict keyword metadata (tags) on websites, or to visualize free-form text. **In word cloud representations the most frequent words in a document are graphically represented with larger sizes.** This helps in quickly visualizing the important words in a document.
 
@@ -22,7 +22,7 @@ Let’s take the following article from the _Atlanta Constitution_ of February 9
 
 The words of this article would be displayed in [TagCrowd](http://tagcrowd.com/) like this.
 
-![](media/TIPS_NLP_Wordclouds_Visualizing_word_clouds/0001-10.png)
+![](media/TIPS_NLP_Wordclouds_Visualizing_word_clouds/01-0001-10.png)
 
 In all these word cloud programs, you can change fonts, colors, play with the images.
 
@@ -30,8 +30,22 @@ In all these word cloud programs, you can change fonts, colors, play with the im
 
 The same newspaper article in WordArt (then called Tagul) looks like this, in the shape of a heart.
 
-![](media/TIPS_NLP_Wordclouds_Visualizing_word_clouds/0003-02.png)
+![](media/TIPS_NLP_Wordclouds_Visualizing_word_clouds/01-0003-02.png)
 
 Perhaps, more appropriately, we could use the shape of the STOP sign:
 
-![](media/TIPS_NLP_Wordclouds_Visualizing_word_clouds/0004-00.png)
+![](media/TIPS_NLP_Wordclouds_Visualizing_word_clouds/01-0004-00.png)
+
+## TagCrowd
+
+[TagCrowd](https://tagcrowd.com/), one of the online word cloud services offered in the Wordclouds GUI, has some useful options:
+
+- You can lemmatize words, i.e., consider some words as the same word (e.g., worked, work, works, working)
+
+- You can exclude a set of words by copying and pasting a list of words **not** to be counted for graphing.
+
+- You can show the word count next to each word.
+
+![](media/TIPS_NLP_Wordclouds_Visualizing_word_clouds/02-0001-05.png)
+
+In TagCrowd you can paste text, give a web page URL or upload a file. Only plain text (.txt) files can be uploaded.

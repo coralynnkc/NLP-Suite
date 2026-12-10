@@ -739,7 +739,7 @@ videos_lookup = {"Parsers & annotators": "https://youtu.be/ItEVxCXm2rc"}
 videos_options = "Parsers & annotators"
 
 TIPS_lookup = {
-    "Stanford CoreNLP download": "TIPS_NLP_Stanford CoreNLP download install run.pdf",
+    "Stanford CoreNLP download": "TIPS_NLP_Setup external software.pdf",
     "Stanford CoreNLP performance & accuracy": "TIPS_NLP_Stanford CoreNLP performance and accuracy.pdf",
     "Stanford CoreNLP parser": "TIPS_NLP_Stanford CoreNLP parser.pdf",
     "Stanford CoreNLP memory issues": "TIPS_NLP_Stanford CoreNLP memory issues.pdf",
@@ -766,7 +766,7 @@ TIPS_lookup = {
     "Function Words Analysis": "TIPS_NLP_Function Words Analysis.pdf",
     "Clause Analysis": "TIPS_NLP_Clause analysis.pdf",
     "Universal dependencies": "TIPS_NLP_Universal dependencies.pdf",
-    "Java download install run": "TIPS_NLP_Java download install run.pdf",
+    "Running from source (Python, Java)": "TIPS_NLP_Running from source.pdf",
 }
 # 'Stanford CoreNLP quote annotator' NOT available
 TIPS_options = (
@@ -793,7 +793,7 @@ TIPS_options = (
     "Stanford CoreNLP gender annotator",
     "Sentiment analysis",
     "Things to do with words: Overall view",
-)  # , 'Java download install run','Universal dependencies'
+)  # , 'Running from source (Python, Java)','Universal dependencies'
 
 
 # change the value of the readMe_message

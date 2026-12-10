@@ -118,25 +118,25 @@ _Hierarchical Clustering (HC)_
 
 Hierarchical Clustering (HC) is the first “Shape of Stories” Algorithm provided by the NLP Suite.
 
-To learn more about Hierarchical Clustering, read [Data reduction: hierarchical clustering (HC)](<TIPS_NLP_Data reduction algorithms_Hierarchical clustering (HC).pdf>).
+To learn more about Hierarchical Clustering, read [Data reduction: hierarchical clustering (HC)](<TIPS_NLP_Data reduction algorithms.pdf>).
 
 _Singular Value Decomposition (SVD)_
 
 Singular Value Decomposition (SVD) is the second “Shape of Stories” Algorithm provided by the NLP Suite.
 
-To learn more about Singular Value Decomposition, read [Data reduction: singular value decomposition (SVD)](<TIPS_NLP_Data reduction algorithms_Singular Value Decomposition (SVD).pdf>).
+To learn more about Singular Value Decomposition, read [Data reduction: singular value decomposition (SVD)](<TIPS_NLP_Data reduction algorithms.pdf>).
 
 _Non-Negative Matrix Factorization (NMF)_
 
 Non-Negative Matrix Factorization (NMF) is the third “Shape of Stories” Algorithm provided by the NLP Suite.
 
-To learn more about Non-Negative Matrix Factorization, read [Data reduction: non-negative matrix factorization (NMF)](<TIPS_NLP_Data reduction algorithms_Non-negative Matrix Factorization (NMF).pdf>).
+To learn more about Non-Negative Matrix Factorization, read [Data reduction: non-negative matrix factorization (NMF)](<TIPS_NLP_Data reduction algorithms.pdf>).
 
 ### Parameters GUIs
 
 The NLP Suite allows you to tune parameters of the algorithms in order to get personalized results answering best to your needs and type of Analysis.
 
-To learn more about Parameter Tuning, read [Data reduction: parameters and formulae](<TIPS_NLP_Data reduction algorithms Parameters formulae.pdf>).
+To learn more about Parameter Tuning, read [Data reduction: parameters and formulae](<TIPS_NLP_Data reduction algorithms.pdf>).
 
 ### Best Topic Estimation
 

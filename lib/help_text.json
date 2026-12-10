@@ -64,7 +64,7 @@
   "map_row": [
    "Tick the checkbox to map the geocoded locations, with the software chosen in the menu: by default a Python folium pin map & heatmap.",
    "Google Maps requires an API key, asked for when you choose it. When applying for an API key you need to enter billing information, although it is very unlikely you will be charged since you are not producing maps on a massive scale (https://developers.google.com/maps/documentation/embed/get-api-key).",
-   "QGIS: the NLP Suite does not drive QGIS; choose any of the options to geocode your locations and write the kml file, then import that file into QGIS. The TIPS menu carries 24 QGIS documents covering the whole process."
+   "QGIS: the NLP Suite does not drive QGIS; choose any of the options to geocode your locations and write the kml file, then import that file into QGIS. The TIPS menu carries three QGIS documents covering the whole process: getting your data in, making maps, and problems."
   ],
   "API_row": "Select the Google API key you wish to see, then click on the ↗ to open its config file and view or change the key. The row shows while Google geocodes or maps."
  },

@@ -60,7 +60,7 @@ The Stanford CoreNLP parser uses a state-of-the-art Probabilistic Context free G
 
 Klein, Dan and Christopher D. Manning. 2003. “Accurate Unlexicalized Parsing.” In _Proceedings of the 41st Annual Meeting on Association for Computational Linguistics_, pp. 423–430. Association for Computational Linguistics.
 
-**Stanford CoreNLP is optional. The downloaded NLP Suite comes with Java, so you only download Stanford CoreNLP, from the menu’s Setup for external software. See [Installing Stanford CoreNLP](<TIPS_NLP_Stanford CoreNLP download install run.pdf>).**
+**Stanford CoreNLP is optional. The downloaded NLP Suite comes with Java, so you only download Stanford CoreNLP, from the menu’s Setup for external software. See [Installing Stanford CoreNLP](<TIPS_NLP_Setup external software.pdf>).**
 
 If Java stops with the error below, CoreNLP was given more memory than Java can use; see [Stanford CoreNLP: memory problems](<TIPS_NLP_Stanford CoreNLP memory issues.pdf>).
 

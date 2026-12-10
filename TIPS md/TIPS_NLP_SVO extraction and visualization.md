@@ -136,7 +136,7 @@ The SVO pipeline also produces several kinds of Excel bar and line charts to hel
 
 # References
 
-[Installing Java](<TIPS_NLP_Java download install run.pdf>)
+[Installing Java](<TIPS_NLP_Running from source.pdf>)
 
 [The Stanford CoreNLP parser](<TIPS_NLP_Stanford CoreNLP parser.pdf>)
 

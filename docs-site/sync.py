@@ -40,17 +40,14 @@ CATEGORIES = [
     ("words-and-style", "Words and style", "Counting words, and what the counts say about how a text is written."),
     ("words-and-style/n-grams", "N-grams", "Sequences of words and characters, and their frequency over time."),
     ("words-and-style/sentences", "Sentences and readability", "Sentence length, complexity and readability."),
-    ("words-and-style/word-clouds", "Word clouds", "Word clouds, and how to read them."),
     ("words-and-style/statistics", "Statistics", "The statistical tools and measures the windows use."),
     ("meaning", "Topics and meaning", "What a corpus is about, and what its words mean in it."),
-    ("meaning/topics", "Topic modeling", "LDA (MALLET, Gensim) and BERTopic."),
     ("meaning/embeddings", "Word and document embeddings", "Word2Vec, BERT and document similarity."),
     (
         "meaning/annotators",
         "Annotators, dictionaries and ontologies",
         "Tagging words from dictionaries, DBpedia, YAGO and WordNet.",
     ),
-    ("meaning/data-reduction", "Data reduction", "Clustering and matrix factorization (HC, SVD, NMF)."),
     (
         "parsers",
         "Parsers and the CoNLL table",
@@ -79,7 +76,7 @@ CATEGORIES = [
 
 # Each TIPS file goes in the folder of the first rule its title (the file name without TIPS_NLP_ and .md) matches.
 SECTIONS = [
-    ("about/running-from-source", r"^(Java |Python |Anaconda)"),
+    ("about/running-from-source", r"^Running from source"),
     ("getting-started/optional-software", r"^(Setup external software|Stanford CoreNLP download)"),
     ("about", r"^(NLP Suite (Package description|General tools|Tools of linguistic analysis))"),
     ("reference", r"^NLP software options"),
@@ -100,16 +97,16 @@ SECTIONS = [
     ),
     ("words-and-style/n-grams", r"^Ngram"),
     ("words-and-style/sentences", r"^(Sentence|Text readability|Clause analysis)"),
-    ("words-and-style/word-clouds", r"^Wordclouds"),
+    ("words-and-style", r"^Wordclouds"),
     ("words-and-style/statistics", r"^Statistical"),
     (
         "words-and-style",
         r"^(Stopwords|Style analysis|Yule|Function Words|Nominalization|Noun analysis|Verb analysis|Iconic language|Language concreteness|Word similarity|Multi-Word|Objectivity)",
     ),
-    ("meaning/topics", r"^Topic modeling"),
+    ("meaning", r"^Topic modeling"),
     ("meaning/embeddings", r"^(Word2Vec|BERT (Brief|word)|Semantic similarity)"),
     ("meaning/annotators", r"^(Annotator|YAGO|W3C|WordNet|Lexical databases)"),
-    ("meaning/data-reduction", r"^Data reduction"),
+    ("meaning", r"^Data reduction"),
     ("meaning", r"^(Word Sense|Text classifier)"),
     ("parsers/corenlp", r"^Stanford CoreNLP"),
     ("parsers", r"^(NLP searches|Coreference|NER|Quote attribution)"),
