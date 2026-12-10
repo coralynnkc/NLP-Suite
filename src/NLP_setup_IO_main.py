@@ -209,7 +209,7 @@ if file_type != 0:
 
     GUI_util.inputFilename.set(config_input_output_alphabetic_options[0][1] + label)
 
-    inputFile_lb = theme.value_field(parent, GUI_util.inputFilename, width=0)
+    inputFile_lb = theme.value_field(parent, GUI_util.inputFilename, width=0, display=theme.short_IO_path)
 
     date_hover_over_label = ""
     date_hover_over_label = ""
@@ -241,9 +241,9 @@ if file_type != 0:
         False,
         90,
         GUI_IO_util.IO_configuration_menu,
-        date_hover_over_label,
         row_help=FILE_HELP[file_type] + GUI_IO_util.msg_save_uponClose if file_type in FILE_HELP else None,
     )
+    theme.add_field_hover(inputFile_lb, date_hover_over_label)  # on the field's own hover, under the whole path
 
 # TODO Must relay the widget here to display hover-over information, although the widget has been laid in GUI_util
 # DIR INPUT
@@ -279,7 +279,7 @@ if config_input_output_numeric_options[1] != 0:  # input dir
     else:
         GUI_util.input_main_dir_path.set(config_input_output_alphabetic_options[1][1])
 
-    inputMainDir_lb = theme.value_field(parent, GUI_util.input_main_dir_path, width=0)
+    inputMainDir_lb = theme.value_field(parent, GUI_util.input_main_dir_path, width=0, display=theme.short_IO_path)
     date_hover_over_label = ""
     if "  (Date: " in label:
         filename_embeds_multiple_items_var.set(1)
@@ -311,9 +311,9 @@ if config_input_output_numeric_options[1] != 0:  # input dir
         False,
         90,
         GUI_IO_util.IO_configuration_menu,
-        date_hover_over_label,
         row_help=INPUT_DIR_HELP,
     )
+    theme.add_field_hover(inputMainDir_lb, date_hover_over_label)  # on the field's own hover, under the whole path
 
 # the secondary and output directory rows are GUI_util's: their ⓘ goes on the row here
 if config_input_output_numeric_options[2] != 0:  # input secondary dir

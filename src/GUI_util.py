@@ -1544,7 +1544,9 @@ def _IO_card(config_filename, scriptName):
     if not isinstance(box, theme.PathsBox) or box.frame.master is not body:
         if box is not None and box.winfo_exists():
             box.frame.destroy()  # one made by set_IO_brief_values before the card's existed
-        box = IO_setup_brief_display_area = theme.PathsBox(body, side_by_side=True)
+        # stacked to begin with: the window takes its width from this first layout, and two long paths side by side
+        # made it ~140 px wider (SVO, 10 Dec); place_paths puts them side by side where the room is already there
+        box = IO_setup_brief_display_area = theme.PathsBox(body, side_by_side=False)
     # each line as wide as its text, not the card: a shaded line across a wide window is mostly empty (Cora, 7 Dec)
     box.frame.grid(row=1, column=1, columnspan=2, sticky="w", pady=(8, 0))
     update_display_area(IO_setup_display_string, box)
@@ -1573,10 +1575,12 @@ def _IO_card(config_filename, scriptName):
 def _make_paths_box():
     """The INPUT and OUTPUT lines (GUI_theme_util.PathsBox): stacked, or side by side in a GUI still laid out by
     pixel, whose rows are 40 px apart."""
-    parent = window
     if io_card is not None and io_card.winfo_exists():
-        parent = getattr(io_card, "body")  # noqa: B009 (CTkFrame declares no body)
-    return theme.PathsBox(parent, side_by_side=True)
+        # stacked in the card to begin with: the window takes its width from this first layout, and two long paths
+        # side by side made it ~140 px wider (SVO, 10 Dec); _IO_card's place_paths sets them side by side where
+        # the room is already there
+        return theme.PathsBox(getattr(io_card, "body"), side_by_side=False)  # noqa: B009 (CTkFrame declares no body)
+    return theme.PathsBox(window, side_by_side=True)
 
 
 def _io_path_lines(display_string):
@@ -1766,7 +1770,7 @@ def IO_config_setup_full(window, y_multiplier_integer):
             "Open INPUT file",
         )
 
-        inputFile_lb = theme.value_field(parent, inputFilename, width=0)
+        inputFile_lb = theme.value_field(parent, inputFilename, width=0, display=theme.short_IO_path)
         date_label = ""
         if "(Date: " in str(inputFilename.get()):
             date_label = "The input file has a date embedded in the filename"
@@ -1782,8 +1786,8 @@ def IO_config_setup_full(window, y_multiplier_integer):
             False,
             90,
             GUI_IO_util.about_button_x_coordinate,
-            date_label,
         )
+        theme.add_field_hover(inputFile_lb, date_label)  # on the field's own hover, under the whole path
 
     # primary INPUT directory ______________________________________________
     if config_input_output_numeric_options[1] == 1:  # main directory input
@@ -1822,7 +1826,7 @@ def IO_config_setup_full(window, y_multiplier_integer):
             "Open INPUT files directory",
         )
 
-        inputMainDir_lb = theme.value_field(parent, input_main_dir_path, width=0)
+        inputMainDir_lb = theme.value_field(parent, input_main_dir_path, width=0, display=theme.short_IO_path)
         date_label = ""
         if "(Date: " in str(input_main_dir_path.get()):
             date_label = "The input directory contains txt files with a date embedded in the filename"
@@ -1838,8 +1842,8 @@ def IO_config_setup_full(window, y_multiplier_integer):
             False,
             90,
             GUI_IO_util.about_button_x_coordinate,
-            date_label,
         )
+        theme.add_field_hover(inputMainDir_lb, date_label)  # on the field's own hover, under the whole path
 
     # secondary INPUT directory ______________________________________________
     if config_input_output_numeric_options[2] == 1:  # secondary directory input
@@ -1875,7 +1879,7 @@ def IO_config_setup_full(window, y_multiplier_integer):
             "Open INPUT files SECONDARY directory",
         )
 
-        inputSecondaryDir_lb = theme.value_field(parent, input_secondary_dir_path, width=0)
+        inputSecondaryDir_lb = theme.value_field(parent, input_secondary_dir_path, width=0, display=theme.short_IO_path)
         y_multiplier_integer = GUI_IO_util.placeWidget(
             window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, inputSecondaryDir_lb
         )
@@ -1915,7 +1919,7 @@ def IO_config_setup_full(window, y_multiplier_integer):
             "Open OUTPUT files directory",
         )
 
-        outputDir_lb = theme.value_field(parent, output_dir_path, width=0)
+        outputDir_lb = theme.value_field(parent, output_dir_path, width=0, display=theme.short_IO_path)
         y_multiplier_integer = GUI_IO_util.placeWidget(
             window, GUI_IO_util.entry_box_x_coordinate, y_multiplier_integer, outputDir_lb
         )

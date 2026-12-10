@@ -70,6 +70,21 @@ def test_paths_are_shown_as_folder_and_place():
     assert theme.shorten_path(os.path.join(os.sep, "data", "corpus"), home) == ("corpus", os.path.join(os.sep, "data"))
 
 
+def test_a_long_path_does_not_widen_the_window():
+    # the I/O row: folder name and place each cut in the middle (1.6.58, Cora 10 Dec: "ellipses")
+    name = "Fall 2026 newspaper corpus, cleaned and deduplicated"
+    assert len(theme.middle_ellipsis(name, theme.PATH_NAME_CHARS)) == theme.PATH_NAME_CHARS
+    assert theme.middle_ellipsis("corpus_txt", theme.PATH_NAME_CHARS) == "corpus_txt"
+    assert theme.PATH_NAME_CHARS <= 24 and theme.PATH_WHERE_CHARS <= 32
+    # the INPUT/OUTPUT setup window: the path shortened, its date settings kept whole
+    long = "/Users/you/Documents/school/QTM 446/final project/data/newspaperArticles"
+    shown = theme.short_IO_path(long + "  (Date: mm-dd-yyyy, _, 4)")
+    assert shown.endswith("newspaperArticles  (Date: mm-dd-yyyy, _, 4)") and "\u2026" in shown
+    assert len(shown) == theme.SETUP_PATH_CHARS + len("  (Date: mm-dd-yyyy, _, 4)")
+    assert theme.short_IO_path("/Users/you/NLP_output") == "/Users/you/NLP_output"
+    assert theme.short_IO_path("") == ""
+
+
 def test_no_customtkinter_or_tk_root_at_import():
     assert "customtkinter" not in vars(theme)
 

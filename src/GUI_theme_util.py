@@ -123,6 +123,19 @@ def shorten_path(path, home=None):
     return os.path.basename(path), parent
 
 
+# A path is cut in the middle to these many characters, so where the corpus lives does not set a window's width
+# (1.6.58: 40 and 48 let a deep folder widen a tool's window by 200 px; the full path shows on hover)
+PATH_NAME_CHARS = 24  # the folder or file name, in bold, in a tool's I/O row
+PATH_WHERE_CHARS = 32  # "in ~/Documents/...", after it
+SETUP_PATH_CHARS = 48  # a whole path in the INPUT/OUTPUT setup window
+
+
+def short_IO_path(text):
+    """A path as the INPUT/OUTPUT setup window shows it: cut in the middle, its "  (Date: ...)" settings kept whole."""
+    path, mark, date = text.partition("  (Date: ")
+    return middle_ellipsis(path, SETUP_PATH_CHARS) + mark + date
+
+
 def middle_ellipsis(text, limit=48):
     """text cut in the middle to at most limit characters, so both ends of a long path stay readable."""
     if len(text) <= limit:
@@ -585,10 +598,39 @@ def stepper(parent, variable, *, low=0, high=None):
     return Stepper()
 
 
-def value_field(parent, variable, width=420):
-    """A read-only value on a light field (a path, a url, a list), in place of a disabled tk.Entry: it follows variable."""
+def value_field(parent, variable, width=420, display=None):
+    """A read-only value on a light field (a path, a url, a list), in place of a disabled tk.Entry: it follows variable.
+
+    With display, the field shows display(value) and the whole value on hover; the variable keeps the whole value
+    (short_IO_path: a long path no longer widens the INPUT/OUTPUT setup window)."""
     import customtkinter as ctk
 
+    if display is not None:
+        field = ctk.CTkLabel(
+            parent,
+            text="",
+            width=width,
+            height=28,
+            font=font(13),
+            text_color=TEXT,
+            fg_color=FIELD,
+            corner_radius=CORNER,
+            anchor="w",
+            padx=10,
+        )
+        tip = Tooltip(field, "")
+        setattr(field, "hover_extra", "")  # noqa: B010 (more to say on hover: add_field_hover)
+
+        def show(*_):
+            value = str(variable.get())
+            field.configure(text=display(value))
+            whole = value if display(value) != value else ""
+            tip.text = "\n\n".join(part for part in (whole, getattr(field, "hover_extra")) if part)  # noqa: B009
+
+        setattr(field, "refresh", show)  # noqa: B010
+        variable.trace_add("write", show)
+        show()
+        return field
     return ctk.CTkLabel(
         parent,
         textvariable=variable,
@@ -601,6 +643,12 @@ def value_field(parent, variable, width=420):
         anchor="w",
         padx=10,
     )
+
+
+def add_field_hover(field, text):
+    """More to say on a value_field's hover (with display), under its whole value: the setup window's date notes."""
+    setattr(field, "hover_extra", text)  # noqa: B010 (CTkLabel declares no such attribute)
+    getattr(field, "refresh")()  # noqa: B009
 
 
 def entry_width(chars, char_px):
@@ -964,8 +1012,10 @@ def file_field(parent, variable, empty="No file chosen"):
             colour = DISABLED_TEXT if self.state == "disabled" and not path else TEXT
             if path:
                 name, where = shorten_path(path)
-                self.name.configure(text=middle_ellipsis(name, 40), text_color=colour, font=font(13, "bold"))
-                self.where.configure(text=("  in " + middle_ellipsis(where)) if where else "")
+                self.name.configure(
+                    text=middle_ellipsis(name, PATH_NAME_CHARS), text_color=colour, font=font(13, "bold")
+                )
+                self.where.configure(text=("  in " + middle_ellipsis(where, PATH_WHERE_CHARS)) if where else "")
                 self.tip.text = path
                 if not self.opener.winfo_manager():
                     self.opener.pack(side="left", padx=(0, 6))
@@ -1008,9 +1058,11 @@ class PathsBox:
             label(line, caption, muted=True, size=12).pack(side="left", padx=(10, 8))
             if path:
                 name, where = shorten_path(path)
-                label(line, middle_ellipsis(name, 40), bold=True).pack(side="left")
+                label(line, middle_ellipsis(name, PATH_NAME_CHARS), bold=True).pack(side="left")
                 if where:
-                    label(line, "  in " + middle_ellipsis(where), muted=True, size=12).pack(side="left")
+                    label(line, "  in " + middle_ellipsis(where, PATH_WHERE_CHARS), muted=True, size=12).pack(
+                        side="left"
+                    )
                 open_button(line, command, tip).pack(side="right", padx=(8, 3), pady=1)
                 Tooltip(line, path)
             else:
