@@ -154,6 +154,7 @@ Decided by Cora on 3 Dec: Docusaurus on GitHub Pages under the NLP-Suite organiz
 - **What the PDFs cannot do** (Cora, 4 Dec): one scrolling page per TIPS, with links to the other TIPS and to the code in place of TIPS file names, and interactive parts (a sample input and its output, the menu's categories as a visual).
 - **Design it with** the new menu and the course site mock-up (cards for each tool, search, a picture of the categories; artifact "QTM 446W course site", #corpora) so the three look like one product.
 - **Cora on the preview (7 Dec):** no "read all docs" entry; the nav pane's +/− toggles sit too low (align them with their row's text); use the Suite's logo and colours.
+- **Started (10 Dec, branch `docs-site`):** `docs-site/` is the Docusaurus project, in the Suite's look (grey ground, white cards, the logo, light only; the course site has the same theme). `docs-site/sync.py` writes its pages from the 176 TIPS and 13 wiki pages into eleven sections plus About, by title rules (`tests/test_docs_site.py` fails on a TIPS or wiki page with no section); a TIPS's front-matter title is the page's title, a link to another TIPS pdf becomes a link to its page, and the build fails on any broken link. Preview: artifact "NLP Suite documentation preview". Left: the GitHub Pages workflow (and `publish-wiki.yml` replaced), checking each page renders, Help › TIPS opening the page, and the TIPS pictures, which still show the old windows.
 
 ## Performance
 

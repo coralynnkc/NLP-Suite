@@ -1,0 +1,48 @@
+// @ts-check
+// The NLP Suite's documentation: the TIPS and the wiki, one page each (sync.py writes docs/ from them).
+import {themes as prismThemes} from 'prism-react-renderer';
+
+/** @type {import('@docusaurus/types').Config} */
+const config = {
+  title: 'NLP Suite documentation',
+  tagline: 'Text analysis for the social sciences and humanities',
+  favicon: 'img/favicon.ico',
+  url: 'https://nlp-suite.github.io',
+  baseUrl: '/NLP-Suite/',
+  organizationName: 'NLP-Suite',
+  projectName: 'NLP-Suite',
+  onBrokenLinks: 'throw',
+  // the TIPS are plain Markdown with some HTML (<br> in tables, <sup>): read .md as CommonMark, not MDX
+  markdown: {format: 'detect', hooks: {onBrokenMarkdownLinks: 'throw'}},
+  i18n: {defaultLocale: 'en', locales: ['en']},
+  presets: [
+    [
+      'classic',
+      /** @type {import('@docusaurus/preset-classic').Options} */
+      ({
+        docs: {routeBasePath: '/', sidebarPath: './sidebars.js'},
+        blog: false,
+        theme: {customCss: './src/css/custom.css'},
+      }),
+    ],
+  ],
+  themeConfig:
+    /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
+    ({
+      // light only, as the NLP Suite's windows are (GUI_theme_util)
+      colorMode: {defaultMode: 'light', disableSwitch: true, respectPrefersColorScheme: false},
+      navbar: {
+        title: 'Documentation',
+        logo: {alt: 'NLP Suite', src: 'img/nlp-suite-logo.png'},
+        items: [
+          {type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'TIPS'},
+          {href: 'https://github.com/NLP-Suite/NLP-Suite/releases', label: 'Releases', position: 'right'},
+          {href: 'https://github.com/NLP-Suite/NLP-Suite', label: 'GitHub', position: 'right'},
+        ],
+      },
+      footer: {style: 'light', copyright: 'NLP Suite. Each page is also a TIPS pdf, opened from the TIPS menu of the tool it is about.'},
+      prism: {theme: prismThemes.github, additionalLanguages: ['python', 'bash']},
+    }),
+};
+
+export default config;
