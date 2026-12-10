@@ -314,8 +314,7 @@ extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     ["Statistics csv file", "Data visualization", "Parsers & annotators"],
     extra_GUIs_menu_var,
     extra_GUIs_var,
-    text_info="Select other related types of analysis you wish to perform"
-    "\nThe selected GUI will open without having to press RUN",
+    text_info=GUI_IO_util.help_text("wordclouds", "extra_GUIs"),
 )
 
 
@@ -334,68 +333,43 @@ def open_GUI(*args):
 extra_GUIs_menu_var.trace_add("write", open_GUI)
 
 
-def activate_GUI_options():
-    pass
+P = GUI_IO_util.tool_parent(window)
+
+
+def python_service():
+    return "Python" in wordclouds_var.get()
+
+
+def place_row(row, key, x=GUI_IO_util.labels_x_indented_coordinate):
+    global y_multiplier_integer
+    y_multiplier_integer = GUI_IO_util.placeWidget(
+        window, x, y_multiplier_integer, row, row_help=GUI_IO_util.help_text("wordclouds", key)
+    )
+    return row
+
+
+def pack(widget, gap=16):
+    widget.pack(side="left", padx=(0, gap))
+    return widget
 
 
 wordclouds_var.set("Python WordCloud")
-selectedImage_var.set("")
-use_contour_only_var.set(1)
-wordclouds = tk.OptionMenu(window, wordclouds_var, "Python WordCloud", "TagCrowd", "WordArt", "Wordclouds")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate + 120, y_multiplier_integer, wordclouds, True
+service_row = theme.row_frame(P)
+pack(theme.label(service_row, "Word cloud service"), 10)
+wordclouds = pack(
+    theme.menu_button(service_row, ["Python WordCloud", "TagCrowd", "WordArt", "Wordclouds"], wordclouds_var)
 )
-wordclouds_lb = tk.Label(window, text="Select the word cloud service you wish to use (txt file(s)/CoNLL table)")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, wordclouds_lb
-)
+place_row(service_row, "service", GUI_IO_util.labels_x_coordinate)
 
-y_multiplier_integer_SV = y_multiplier_integer
-
-differentPOS_differentColor_var.set(0)
-differentPOS_differentColor_checkbox = tk.Checkbutton(
-    window, variable=differentPOS_differentColor_var, onvalue=1, offvalue=0
-)
-
-wordcloud_title_lb = tk.Label(window, text="Wordcloud title")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, wordcloud_title_lb, True
-)
-
-wordcloud_title = tk.Entry(window, width=GUI_IO_util.widget_width_medium, textvariable=wordcloud_title_var)
-# selectedImage.config(state='disabled')
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.wordcloud_title,
-    y_multiplier_integer,
-    wordcloud_title,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Enter a preferred title for the wordcloud image.\n"
-    "If left blank, the chart title will be automatically created from the input fiilename or input directory.",
-)
-
-prefer_horizontal_checkbox = tk.Checkbutton(window, variable=prefer_horizontal_var, onvalue=1, offvalue=0)
-
-prefer_horizontal_checkbox.config(text="Horizontal")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.wordclouds_lowercase_pos,
-    y_multiplier_integer,
-    prefer_horizontal_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Tick the checkbox to visualize words horizontally.\nHorizontal layout may be more readable but low-frequency words may need to be dropped.\nUntick the checkbox to displays words both horizontally and vertically to maximize space and number of words displayed.",
-)
+# the Python WordCloud options, shown only with it (the other services are web pages)
+title_row = theme.row_frame(P)
+pack(theme.label(title_row, "Title"), 10)
+wordcloud_title = pack(tk.Entry(title_row, width=36, textvariable=wordcloud_title_var), 24)
+pack(theme.label(title_row, "Font"), 10)
+font_var.set("Default")
+font = pack(theme.combo(title_row, ["Default"], font_var, width=220), 24)
+prefer_horizontal_checkbox = pack(theme.checkbox(title_row, "Horizontal", prefer_horizontal_var), 0)
+place_row(title_row, "title_row")
 
 
 def warnUser(*args):
@@ -410,284 +384,28 @@ def warnUser(*args):
 
 prefer_horizontal_var.trace_add("write", warnUser)
 
-## import wordclouds_util
-# font_list = wordclouds_util.get_font_list()
-
-font_var.set("Default")
-font_lb = tk.Label(window, text="Font")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.wordclouds_collocation_pos,
-    y_multiplier_integer,
-    font_lb,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.wordclouds_font_lb,
-    "Select the font you want to use in the wordclouds visualization; default font is the Adobe Droid Sans Mono font.",
-)
-
-font = ttk.Combobox(window, width=15, textvariable=font_var)
-# font['values'] = font_list
-y_multiplier_integer = GUI_IO_util.placeWidget(window, GUI_IO_util.wordclouds_font_menu, y_multiplier_integer, font)
-# font.config(state='disabled')
-
-max_words_var = tk.StringVar()
-max_words_var.set(100)
-
-max_words_lb = tk.Label(window, text="Max no. of words")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, max_words_lb, True
-)
-max_words = tk.Entry(window, width=4, textvariable=max_words_var)
-max_words.config(state="normal")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.wordclouds_max_words_number,
-    y_multiplier_integer,
-    max_words,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.wordclouds_max_words_number,
-    "Enter the maximum number of words to be displayed on the wordclouds image.\nIncrease the number, if words are not displayed as expected.",
-)
-
+max_words_var = tk.StringVar(value="100")
 lemmatize_var.set(1)
-lemmatize_checkbox = tk.Checkbutton(window, variable=lemmatize_var, onvalue=1, offvalue=0)
-lemmatize_checkbox.config(text="Lemmas")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.wordclouds_lemmas_pos,
-    y_multiplier_integer,
-    lemmatize_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.wordclouds_lemmas_pos,
-    "Untick the checkbox to NOT lemmatize words; tick the checkbox to lemmatize words in the corpus."
-    "\nLemmatization is based on Stanza.\nLemmatization is NOT applied when a csv file is used in input.",
+exclude_stopwords_var.set(1)
+exclude_punctuation_var.set(1)
+lowercase_var.set(1)
+collocation_var.set(0)
+words_row = theme.row_frame(P)
+pack(theme.label(words_row, "Max no. of words"), 10)
+max_words = pack(theme.stepper(words_row, max_words_var, low=1), 24)
+stopwords_checkbox = pack(theme.checkbox(words_row, "Stopwords", exclude_stopwords_var))
+lemmatize_checkbox = pack(theme.checkbox(words_row, "Lemmas", lemmatize_var))
+punctuation_checkbox = pack(theme.checkbox(words_row, "Punctuation", exclude_punctuation_var))
+lowercase_checkbox = pack(theme.checkbox(words_row, "Lowercase", lowercase_var), 0)
+place_row(words_row, "words_row")
+
+differentPOS_differentColor_var.set(0)
+together_row = theme.row_frame(P)
+collocation_checkbox = pack(theme.checkbox(together_row, "Collocations", collocation_var))
+differentPOS_differentColor_checkbox = pack(
+    theme.checkbox(together_row, "Different colors by POS tags", differentPOS_differentColor_var), 0
 )
-
-stopwords_checkbox = tk.Checkbutton(window, variable=exclude_stopwords_var, onvalue=1, offvalue=0)
-
-stopwords_checkbox.config(text="Stopwords")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.wordclouds_stopwords_pos,
-    y_multiplier_integer,
-    stopwords_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Untick the checkbox to INCLUDE stopwords; tick the checkbox to EXCLUDE stopwords."
-    "\nStopwords are provided by the Wordclouds package and printed in command line/terminal when stopwords are included.",
-)
-
-punctuation_checkbox = tk.Checkbutton(window, variable=exclude_punctuation_var, onvalue=1, offvalue=0)
-
-punctuation_checkbox.config(text="Punctuation")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.wordclouds_punctuation_pos,
-    y_multiplier_integer,
-    punctuation_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.wordclouds_punctuation_pos,
-    "Untick the checkbox to EXCLUDE punctuation; tick the checkbox to INCLUDE punctuation.\nPunctuation is NOT applied when a csv file is used in input.",
-)
-
-lowercase_checkbox = tk.Checkbutton(window, variable=lowercase_var, onvalue=1, offvalue=0)
-
-lowercase_checkbox.config(text="Lowercase")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.wordclouds_lowercase_pos,
-    y_multiplier_integer,
-    lowercase_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_reminders_x_coordinate,
-    "Untick the checkbox to NOT process corpus words in lowercase; tick the checkbox to process corpus words in lowercase",
-)
-
-collocation_checkbox = tk.Checkbutton(window, variable=collocation_var, onvalue=1, offvalue=0)
-
-collocation_checkbox.config(text="Collocation")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.wordclouds_collocation_pos,
-    y_multiplier_integer,
-    collocation_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_TIPS_x_coordinate,
-    "Tick the checkbox to process multiple words together (e.g., standing up); untick the checkbox NOT to process multiple words together;\nTICKING THE COLLOCATION CHECKBOX MAY RESULT IN THE UNWANTED DUPLICATION OF SOME WORDS",
-)
-
-differentPOS_differentColor_checkbox.config(text="Different colors by POS tags")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.wordclouds_color_by_POS_tags,
-    y_multiplier_integer,
-    differentPOS_differentColor_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Untick the checkbox to NOT process words in different colors by their POS value; tick the checkbox to process in different colors words by their POS value: nouns, verbs, adjectives, and adverbs.\n"
-    "POS values are computed by Stanza. Must have text file(s) as INPUT."
-    "\nRED for NOUNS (including proper nouns), BLUE for VERBS, GREEN for ADJECTIVES, and GREY for ADVERBS.",
-)
-
-menu_values = ""
-if os.path.isfile(inputFilename.get()):
-    if inputFilename.get().endswith("csv"):
-        menu_values = IO_csv_util.get_csvfile_headers(inputFilename.get())
-
-prepare_image_checkbox = tk.Checkbutton(window, variable=prepare_image_var, onvalue=1, offvalue=0)
-
-prepare_image_checkbox.config(text="Prepare image")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    prepare_image_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Tick/untick the checkbox to open the web service Removebg to prepare an image for use in the Python wordclouds algorithm",
-)
-
-# width=20,
-select_image_file_button = tk.Button(
-    window,
-    text="Select png image file",
-    command=lambda: get_image(window, "Select INPUT png file", [("png files", "*.png")]),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    select_image_file_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Click on the button to select the png image file",
-)
-
-# setup a button to open Windows Explorer on open the png image file
-openImage_button = theme.open_button(
-    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, selectedImage_var.get())
-)
-openImage_button.configure(state="disabled")
-# the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info
-# the two x-coordinate and x-coordinate_hover_over must have the same values
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.wordclouds_openImage_button,
-    y_multiplier_integer,
-    openImage_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.wordclouds_openImage_button,
-    "Open png image file",
-)
-
-selectedImage = tk.Entry(window, width=GUI_IO_util.wordclouds_selectedImage_width, textvariable=selectedImage_var)
-selectedImage.config(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.wordclouds_selectedImage_file_path, y_multiplier_integer, selectedImage, True
-)
-
-use_contour_only_var.set(1)
-use_contour_only_checkbox = tk.Checkbutton(window, variable=use_contour_only_var, onvalue=1, offvalue=0)
-use_contour_only_checkbox.config(text="Use image contour only")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.contour_only_pos,
-    y_multiplier_integer,
-    use_contour_only_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.wordclouds_punctuation_pos,
-    "Tick/untick the checkbox to use (or not use) only the image contour rather than the image itself",
-)
-
-
-def get_image(window, title, fileType):
-    selectedImage_var.set("")
-    initialFolder = os.path.dirname(os.path.abspath(__file__))
-    filePath = tk.filedialog.askopenfilename(title=title, initialdir=initialFolder, filetypes=fileType)
-    if len(filePath) > 0:
-        selectedImage_var.set(filePath)
-        prepare_image_var.set(0)
-
-
-# labeling each group of words with separate colors"
-differentColumns_differentColor_var.set(0)
-differentColumns_differentColor_checkbox = tk.Checkbutton(
-    window, variable=differentColumns_differentColor_var, onvalue=1, offvalue=0
-)
-differentColumns_differentColor_checkbox.config(text="Use different colors for different columns (csv file as INPUT)")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    differentColumns_differentColor_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "The option is available only when a non-CoNLL csv file is selected as INPUT. CoNLL files are automatically processed for wordclouds visualization.\nThe Stopwords, Lemmas, and Punctuation options are NOT applied when a csv file is used in input.",
-)
+place_row(together_row, "together_row")
 
 
 def displayWarning(*args):
@@ -701,89 +419,44 @@ def displayWarning(*args):
 collocation_var.trace_add("write", displayWarning)
 differentPOS_differentColor_var.trace_add("write", displayWarning)
 
-menu_values = ""
 
-if os.path.isfile(inputFilename.get()):
-    if inputFilename.get().endswith("csv"):
-        menu_values = IO_csv_util.get_csvfile_headers(inputFilename.get())
+def get_image(window, title, fileType):
+    selectedImage_var.set("")
+    initialFolder = os.path.dirname(os.path.abspath(__file__))
+    filePath = tk.filedialog.askopenfilename(title=title, initialdir=initialFolder, filetypes=fileType)
+    if len(filePath) > 0:
+        selectedImage_var.set(filePath)
+        prepare_image_var.set(0)
 
-field_lb = tk.Label(window, text="Select csv field")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, field_lb, True
+
+selectedImage_var.set("")
+use_contour_only_var.set(1)
+image_row = theme.row_frame(P)
+prepare_image_checkbox = pack(theme.checkbox(image_row, "Prepare image (remove.bg)", prepare_image_var))
+select_image_file_button = pack(
+    theme.button(
+        image_row, "Select png image", lambda: get_image(window, "Select INPUT png file", [("png files", "*.png")])
+    ),
+    10,
 )
+selectedImage = pack(theme.file_field(image_row, selectedImage_var, empty="No image"))
+use_contour_only_checkbox = pack(theme.checkbox(image_row, "Image contour only", use_contour_only_var), 0)
+place_row(image_row, "image_row")
 
-if menu_values != "":
-    csv_field_menu = tk.OptionMenu(window, csv_field_var, *menu_values)
-else:
-    csv_field_menu = tk.OptionMenu(window, csv_field_var, menu_values)
-csv_field_menu.configure(state="disabled")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.wordclouds_select_csv_field,
-    y_multiplier_integer,
-    csv_field_menu,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "The option is available only when a non-CoNLL csv file is selected. CoNLL files are automatically processed for wordclouds visualization.",
+differentColumns_differentColor_var.set(0)
+differentColumns_differentColor_checkbox = theme.checkbox(
+    P, "Different colors for different columns (csv file as INPUT)", differentColumns_differentColor_var
 )
-# y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.wordclouds_select_csv_field,y_multiplier_integer,csv_field_menu,True)
+place_row(differentColumns_differentColor_checkbox, "differentColumns_differentColor", GUI_IO_util.labels_x_coordinate)
 
-# def activateCsvOptions(*args):
-#     csv_field_var.set('')
-#     if differentColumns_differentColor_var.get()==True:
-#         if os.path.isfile(inputFilename.get()):
-#             if inputFilename.get()[-4:]!='.csv':
-#                 mb.showwarning(title='Input file error', message='The Python 3 wordclouds algorithm expects in input a csv type file.\n\nPlease, select a csv input file and try again.')
-#                 # differentColumns_differentColors_var.set(0)
-#                 return
-#             differentColumns_differentColor_checkbox.config(state='normal')
-#             csv_field_menu.configure(state='normal')
-#
-#     else:
-#         differentColumns_differentColor_checkbox.config(state='disabled')
-#         csv_field_menu.configure(state='disabled')
-# differentColumns_differentColor_var.trace_add('write',activateCsvOptions)
-#
-# activateCsvOptions()
-
-color_var.set(0)
-color_checkbox = tk.Checkbutton(window, text="Color ", state="disabled", variable=color_var, onvalue=1, offvalue=0)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.wordclouds_color_checkbox_pos,
-    y_multiplier_integer,
-    color_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.wordclouds_color_checkbox_pos,
-    "Tick the 'Color' checkbox to open the RGB color pallette to select the desired color for your selected csv field",
-)
-
-color_lb = tk.Label(window, text="RGB color code ")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.wordclouds_RGB_lb, y_multiplier_integer, color_lb, True
-)
-color_entry = tk.Entry(window, width=10, textvariable=color_style_var)
-color_entry.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.wordclouds_RGB, y_multiplier_integer, color_entry, True
-)
+colors_row = theme.row_frame(P)
+pack(theme.label(colors_row, "csv field"), 10)
+csv_field_menu = pack(theme.menu_button(colors_row, [], csv_field_var), 24)
+color_checkbox = pack(theme.checkbox(colors_row, "Color", color_var, enabled=False), 10)
+color_entry = pack(theme.value_field(colors_row, color_style_var, width=110), 24)
 
 
 def activate_color_palette(*args):
-    # tkcolorpicker requires tkinter and pillow to be installed (https://libraries.io/pypi/tkcolorpicker)
-    # tkcolorpicker is both the package and module name
-    # pillow is the Python 3 version of PIL which was an older Python 2 version
-    # PIL being the commmon module for both packages, you need to check for PIL and trap PIL to tell the user to install pillow
     from tkcolorpicker import askcolor
 
     if color_var.get() == 1:
@@ -804,26 +477,6 @@ def update_csvFields():
     color_var.set(0)
 
 
-add_button = tk.Button(
-    window, text="+", width=GUI_IO_util.add_button_width, height=1, state="disabled", command=lambda: update_csvFields()
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.wordclouds_add_button, y_multiplier_integer, add_button, True
-)
-
-reset_button = tk.Button(
-    window,
-    text="Reset ",
-    width=GUI_IO_util.reset_button_width,
-    height=1,
-    state="disabled",
-    command=lambda: clear_field_color_list(),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.wordclouds_reset_button, y_multiplier_integer, reset_button, True
-)
-
-
 def showList():
     if len(csvField_color_list) == 0:
         mb.showwarning(
@@ -838,19 +491,26 @@ def showList():
         )
 
 
-show_columns_button = tk.Button(
-    window, text="Show", width=GUI_IO_util.show_button_width, height=1, state="disabled", command=lambda: showList()
+add_button = pack(theme.button(colors_row, "+", update_csvFields), 8)
+reset_button = pack(theme.button(colors_row, "Reset", clear_field_color_list), 8)
+show_columns_button = pack(theme.button(colors_row, "Show", showList), 0)
+for _b in (add_button, reset_button, show_columns_button):
+    _b.configure(state="disabled")
+place_row(colors_row, "colors_row")
+
+GUI_IO_util.show_when(python_service, [wordclouds_var], title_row, words_row, together_row, image_row)
+GUI_IO_util.show_when(
+    lambda: python_service() and differentColumns_differentColor_var.get() == 1,
+    [wordclouds_var, differentColumns_differentColor_var],
+    colors_row,
 )
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.wordclouds_show_button, y_multiplier_integer, show_columns_button
-)
+GUI_IO_util.show_when(python_service, [wordclouds_var], differentColumns_differentColor_checkbox)
 
 
 def activateCsvField(*args):
     if csv_field_var.get() != "":
         color_checkbox.configure(state="normal")
-        state = str(csv_field_menu["state"])
-        if state != "disabled":
+        if str(csv_field_menu.cget("state")) != "disabled":
             if csv_field_var.get() in csvField_color_list:
                 mb.showwarning(
                     title="Warning",
@@ -859,20 +519,15 @@ def activateCsvField(*args):
                     + ", has already been selected.\n\nPlease, select a different value. You can display all selected values by clicking on SHOW.",
                 )
                 return
-            add_button.configure(state="normal")
-            reset_button.configure(state="normal")
-            show_columns_button.configure(state="normal")
             csvField_color_list.append(csv_field_var.get())
             csv_field_menu.configure(state="disabled")
         else:
-            add_button.configure(state="normal")
-            reset_button.configure(state="normal")
-            show_columns_button.configure(state="normal")
             csv_field_menu.configure(state="normal")
+        for b in (add_button, reset_button, show_columns_button):
+            b.configure(state="normal")
     else:
-        add_button.configure(state="disabled")
-        reset_button.configure(state="disabled")
-        show_columns_button.configure(state="disabled")
+        for b in (add_button, reset_button, show_columns_button):
+            b.configure(state="disabled")
         color_checkbox.configure(state="disabled")
 
 
@@ -880,74 +535,26 @@ csv_field_var.trace_add("write", activateCsvField)
 
 
 def activate_Python_options(*args):
-
-    if "Python" not in wordclouds_var.get():
+    if not python_service():  # the web services take no image
         selectedImage_var.set("")
+        prepare_image_var.set(0)
         use_contour_only_var.set(1)
-        use_contour_only_checkbox.config(state="disabled")
-        prepare_image_checkbox.config(state="disabled")
-        select_image_file_button.config(state="disabled")
-        openImage_button.configure(state="disabled")
-        differentColumns_differentColor_checkbox.config(state="disabled")
-        prefer_horizontal_checkbox.config(state="disabled")
-        font.config(state="disabled")
-        max_words.config(state="disabled")
-        lemmatize_checkbox.config(state="disabled")
-        stopwords_checkbox.config(state="disabled")
-        punctuation_checkbox.config(state="disabled")
-        lowercase_checkbox.config(state="disabled")
-        collocation_checkbox.config(state="disabled")
-        differentPOS_differentColor_checkbox.config(state="disabled")
-    else:
-        differentColumns_differentColor_checkbox.config(state="normal")
-        prefer_horizontal_checkbox.config(state="normal")
-        font.config(state="normal")
-        max_words.config(state="normal")
-        lemmatize_checkbox.config(state="normal")
-        stopwords_checkbox.config(state="normal")
-        punctuation_checkbox.config(state="normal")
-        lowercase_checkbox.config(state="normal")
-        collocation_checkbox.config(state="normal")
-        differentPOS_differentColor_checkbox.config(state="normal")
-        exclude_stopwords_var.set(1)
-        exclude_punctuation_var.set(1)
-        lowercase_var.set(1)
-        collocation_var.set(0)
-
-        prepare_image_checkbox.config(state="normal")
-        select_image_file_button.config(state="normal")
-        openImage_button.configure(state="normal")
-        use_contour_only_checkbox.config(state="normal")
+        differentColumns_differentColor_var.set(0)
 
 
 wordclouds_var.trace_add("write", activate_Python_options)
-activate_Python_options()
 
 
 def changed_filename(*args):
-    # if differentColumns_differentColors_var.get()==True:
     clear_field_color_list()
-    # menu_values is the number of headers in the csv dictionary file
-    if os.path.isfile(inputFilename.get()):
-        if not inputFilename.get().endswith("csv"):
-            differentColumns_differentColor_var.set(0)
-            differentColumns_differentColor_checkbox.config(state="disabled")
-            csv_field_menu.configure(state="disabled")
-            return
-        else:
-            differentColumns_differentColor_checkbox.config(state="normal")
-            csv_field_menu.configure(state="normal")
-            menu_values = IO_csv_util.get_csvfile_headers(inputFilename.get())
-            m = csv_field_menu["menu"]
-            m.delete(0, "end")
-            for s in menu_values:
-                m.add_command(label=s, command=lambda value=s: csv_field_var.set(value))
-            # activateCsvOptions()
+    if os.path.isfile(inputFilename.get()) and inputFilename.get().endswith("csv"):
+        differentColumns_differentColor_checkbox.configure(state="normal")
+        csv_field_menu.configure(state="normal")
+        csv_field_menu.set_values(IO_csv_util.get_csvfile_headers(inputFilename.get()))  # pyright: ignore[reportAttributeAccessIssue]
     else:
         differentColumns_differentColor_var.set(0)
-        differentColumns_differentColor_checkbox.config(state="disabled")
+        differentColumns_differentColor_checkbox.configure(state="disabled")
         csv_field_menu.configure(state="disabled")
-        return
 
 
 inputFilename.trace_add("write", changed_filename)
@@ -956,24 +563,21 @@ input_main_dir_path.trace_add("write", changed_filename)
 changed_filename()
 
 doNotCreateIntermediateFiles_var.set(1)
-doNotCreateIntermediateFiles_checkbox = tk.Checkbutton(
-    window, variable=doNotCreateIntermediateFiles_var, onvalue=1, offvalue=0
+doNotCreateIntermediateFiles_checkbox = theme.checkbox(
+    P,
+    "Do NOT produce intermediate word cloud files when processing all txt files in a directory",
+    doNotCreateIntermediateFiles_var,
 )
-doNotCreateIntermediateFiles_checkbox.config(
-    text="Do NOT produce intermediate word cloud files when processing all txt files in a directory"
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, doNotCreateIntermediateFiles_checkbox
-)
+place_row(doNotCreateIntermediateFiles_checkbox, "doNotCreateIntermediateFiles", GUI_IO_util.labels_x_coordinate)
 
 
 def changeLabel_nomin(*args):
     if doNotCreateIntermediateFiles_var.get() == 1:
-        doNotCreateIntermediateFiles_checkbox.config(
+        doNotCreateIntermediateFiles_checkbox.configure(
             text="Do NOT produce intermediate word cloud files when processing all txt files in a directory"
         )
     else:
-        doNotCreateIntermediateFiles_checkbox.config(
+        doNotCreateIntermediateFiles_checkbox.configure(
             text="Produce intermediate word cloud files when processing all txt files in a directory"
         )
 
@@ -982,13 +586,26 @@ doNotCreateIntermediateFiles_var.trace_add("write", changeLabel_nomin)
 
 
 def turnOff_doNotCreateIntermediateFiles_checkbox(*args):
-    if len(input_main_dir_path.get()) > 0:
-        doNotCreateIntermediateFiles_checkbox.config(state="normal")
-    else:
-        doNotCreateIntermediateFiles_checkbox.config(state="disabled")
+    state = "normal" if len(input_main_dir_path.get()) > 0 else "disabled"
+    doNotCreateIntermediateFiles_checkbox.configure(state=state)
 
 
 input_main_dir_path.trace_add("write", turnOff_doNotCreateIntermediateFiles_checkbox)
+
+
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement), or "" when it can start: the popups run() showed."""
+    if python_service() and differentColumns_differentColor_var.get():
+        if not inputFilename.get().endswith(".csv"):
+            return "Select a csv file as INPUT"
+        if not csvField_color_list:
+            return "Choose a csv field"
+        if "|" not in csvField_color_list:
+            return "Pick a color"
+    return ""
+
+
+GUI_util.run_requirement = run_reason
 
 videos_lookup = {"Wordcloud 1": "https://youtu.be/CfRV9V7-OCM", "Wordcloud 2": "https://youtu.be/5Q-AvG45rHY"}
 videos_options = "Wordcloud 1", "Wordcloud 2"
@@ -1014,92 +631,6 @@ TIPS_options = (
 # add all the lines to the end to every special GUI
 # change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
 # any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_CoNLL
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_corpusData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the 'GUIs available' checkbox if you wish to see and select the range of other available tools suitable for searches and style analysis.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, using the dropdown menu, select the word cloud service you want to use to generate a worldcloud.\n\nFor 'TagCrowd', 'WordArt' and 'Wordclouds' you must be connected to the internet. You will also need to copy/paste text or upload a text file, depending upon the word clouds service. If you wish to visualize the words in all the files in a directory, you would need to merge the files first via the file_merger_main, then use your merged file.\n\nThe Python algorithm uses Andreas Mueller's Python package wordclouds (https://amueller.github.io/word_cloud/) can be run without internet connection.\n\nIn INPUT the algorithm expects a single txt file or a directory of txt files or a csv CoNLL table file.\n\nIn OUTPUT the algorithm creates word cloud image file(s).",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "\n\nThe filter options are only available when selecting Python as the wordclouds service to use. When available,\n\n   1. tick the 'Horizonal' checkbox if you wish to display words in the wordclouds horizonally only;\n   2. select the preferred font; default font is the Adobe Droid Sans Mono font.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "\n\nThe filter options are only available when selecting Python as the wordclouds service to use. When available,\n\n   1. enter the maximum number of words to be displayed;\n   2. tick the 'Stopwords' checkbox if you wish to exclude from processing stopwords present in the input file(s);\n   3. tick the 'Lemmas' checkbox if you wish to lemmatize the words in the input file(s);\n   4. tick the 'Punctuation' checkbox if you wish to exclude from processing punctuation symbols present in the input file(s);\n   5. tick the 'Lowercase' checkbox if you wish to convert all words to lowercase to avoid having some words capitalized simply because they are the first words in a sentence;\n   6. tick the 'Collocation' checkbox if you wish to keep together common combinations of words (e.g., South Carolina; White House); TICKING THE COLLOCATION CHECKBOX MAY RESULT IN THE UNWANTED DUPLICATION OF SOME WORDS;\n   7. tick the 'Different colors for different POS tags' checkbox if you wish to display different POSTAG values (namely, nouns, verbs, adjectives, and adverbs) in different colors (RED for NOUNS (including proper nouns), BLUE for VERBS, GREEN for ADJECTIVES, and GREY for ADVERBS). For greater control over the use of different colors for different items, you can use the csv file option below with a CoNLL table as input. You will then be able to use NER or DEPREL and not just POSTAG (or more POSTAG values).\n\nStanford CoreNLP STANZA will be used to tokenize sentences, lemmatize words, and compute POS tags. Depending upon the number of files processed and length of files, the process can be time consuming. Please, be patient.\n\nREGARDLESS OF OPTIONS SELECTED, THE S OF THE SAXON GENITIVE WILL NOT BE DISPLAYED.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to open the web service Removebg (https://www.remove.bg/) that will prepare an image for use in the Python wordclouds algorithm, removing all image background and turning it into white.\n\nYou can then use the output png image file to create the wordclouds (see the widget 'Select png image' file).\n\nYOU MUST BE CONNECTED TO THE INTERNET.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, select a png image file to be used to display the word cloud in the image.\n\nThe image must have a white background.\n\nYou can use the image file created via removebg (see the widget 'Prepare image').\n\nClick on the button to the right of the widget 'Select png image file' to open the file.\n\nTick the checkbox 'Use image contour only' if you want to use the contour of the image rather than the full image.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you are using a csv file in input and you wish to run the Python 3 Andreas Mueller's package WordCloud (https://amueller.github.io/word_cloud/) assigning different colors to the values of different columns of the csv file.\n\nThus, if, from a file, you have extracted SVOs (Subjects, Verbs, Objects) or POSTAG values (nouns, verbs, and adjectives), saving these values in different columns, this function will allow you to display the values in the different columns in different, user-selected colors (e.g., RED for the column of NOUNS, BLUE for the column of VERBS).\n\nThe wordclouds algorithm can color all the values of a column differently from all the values of another column. The algorithm is NOT setup to color differently the different values within a column (to accomplish this goal, you would need to manipulate first the csv file; for instance, if the input file is a CoNLL table, you could extract all the NER values COUNTRY, CITY, and STATE_OR_PROVINCE and the NER tag PERSON and ORGANIZATION, save them as two separate columns, and then use this new csv file in the current wordclouds algorithm).\n\nIn INPUT the algorithm expects a single csv file rather than a text file or a directory.\n\nIn OUTPUT the algorithm creates a word cloud image file.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Pease, select the sets of csv file fields and colors.\n\nPress the + button to add more csv file fields.\n\nPress the RESET button (or simply ESCape) to delete all values entered and start fresh.\n\nPress SHOW to display all selected values.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, untick the checkbox if you want to create intermediate image files for every txt file in a directory when processing all the txt files in a directory. These image files will be in addition to the final file which will include the words from all files in the directory (so, if there is 1 file in the directory, this will lead to 2 files, although in this case, the image utput will be exactly the same for each of he 2 files).\n\nWARNING! Unticking the checkbox may result in a very large number of intermediate files (1 word cloud image file for every txt file in the directory).",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
 
 # change the value of the readMe_message
 readMe_message = "The Python 3 script and online services display the content of text files as word cloud.\n\nA word cloud, also known as text cloud or tag cloud, is a collection of words depicted visually in different sizes (and colors). The bigger and bolder the word appears, the more often it’s mentioned within a given text and the more important it is.\n\nThree free online word cloud services are available: 'TagCrowd', 'WordArt' (formerly Tagul), and 'Wordclouds'. They require an internet connection.\n\nThe script also provides Python word clouds (via Andreas Mueller's Python package WordCloud https://amueller.github.io/word_cloud/) for which no internet connection is required.\n\nIn INPUT the algorithm expects a single txt file or a directory of txt files or a csv file. When a csv CoNLL file is selected the algorithm processes automatically the wordclouds visualization. When a non-CoNLL csv file is selected, you must select the csv field to be used for wordclouds visualization.\n\nIn OUTPUT the algorithms create word cloud image file(s)."
@@ -1173,6 +704,6 @@ reminders_util.checkReminder(scriptName, title, message)
 import wordclouds_fonts_util  # not wordclouds_util: its matplotlib, wordcloud and pandas are needed only at RUN
 
 font_list = wordclouds_fonts_util.get_font_list()
-font["values"] = font_list
+font.configure(values=font_list)
 
 GUI_util.window.mainloop()

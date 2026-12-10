@@ -630,5 +630,52 @@
    "In INPUT the scripts expect a set of txt files in a directory.",
    "In OUTPUT the algorithm will export all the txt files that contain the search words to a directory called 'subcorpus_search' inside the input directory. It will also generate a csv file with information about the document, sentence, word/collocation searched, and, most importantly, about the relative position where the search word appears in a document.{msg_Esc}"
   ]
+ },
+ "wordclouds": {
+  "extra_GUIs": "Open another tool of the NLP Suite: Statistics csv file, Data visualization, or Parsers & annotators (to make the CoNLL table a word cloud can read). It opens at once, without Run.",
+  "service": [
+   "Please, using the dropdown menu, select the word cloud service you want to use to generate a word cloud.",
+   "For 'TagCrowd', 'WordArt' and 'Wordclouds' you must be connected to the internet. You will also need to copy/paste text or upload a text file, depending upon the word clouds service. If you wish to visualize the words in all the files in a directory, you would need to merge the files first via the file_merger_main, then use your merged file.",
+   "The Python algorithm uses Andreas Mueller's Python package wordclouds (https://amueller.github.io/word_cloud/) and can be run without internet connection. Its options show only when it is chosen.",
+   "In INPUT the algorithm expects a single txt file or a directory of txt files or a csv CoNLL table file.",
+   "In OUTPUT the algorithm creates word cloud image file(s).{msg_Esc}"
+  ],
+  "title_row": [
+   "Enter a preferred title for the word cloud image; if left blank, the title is created from the input filename or input directory.",
+   "Select the preferred font; the default font is the Adobe Droid Sans Mono font.",
+   "Tick 'Horizontal' to display words horizontally only. A horizontal layout may be more readable, but low-frequency words may need to be dropped; untick it to display words both horizontally and vertically, to fit more words."
+  ],
+  "words_row": [
+   "   1. Enter the maximum number of words to be displayed; increase it if words are not displayed as expected.\n   2. Tick 'Stopwords' to exclude stopwords present in the input file(s).\n   3. Tick 'Lemmas' to lemmatize the words in the input file(s).\n   4. Tick 'Punctuation' to exclude punctuation symbols.\n   5. Tick 'Lowercase' to convert all words to lowercase, to avoid having some words capitalized simply because they are the first words in a sentence.",
+   "Stopwords, lemmas and punctuation are NOT applied when a csv file is used in input.",
+   "Stanza will be used to tokenize sentences, lemmatize words, and compute POS tags. Depending upon the number of files processed and length of files, the process can be time consuming. Please, be patient.",
+   "REGARDLESS OF OPTIONS SELECTED, THE S OF THE SAXON GENITIVE WILL NOT BE DISPLAYED."
+  ],
+  "together_row": [
+   "Tick 'Collocations' to keep together common combinations of words (e.g., South Carolina; White House). TICKING IT MAY RESULT IN THE UNWANTED DUPLICATION OF SOME WORDS.",
+   "Tick 'Different colors by POS tags' to display nouns, verbs, adjectives, and adverbs in different colors: RED for NOUNS (including proper nouns), BLUE for VERBS, GREEN for ADJECTIVES, and GREY for ADVERBS. POS values are computed by Stanza; it needs txt file(s) as INPUT. For greater control over the colors, use the csv option below with a CoNLL table as input: you can then use NER or DEPREL and not just POSTAG."
+  ],
+  "image_row": [
+   "Tick 'Prepare image' to open the web service remove.bg (https://www.remove.bg/), which removes an image's background and turns it white, for use in the Python word cloud. YOU MUST BE CONNECTED TO THE INTERNET.",
+   "Click 'Select png image' to display the word cloud in an image; the image must have a white background (for instance, one prepared via remove.bg). The ↗ after the file opens it.",
+   "Tick 'Image contour only' to use the contour of the image rather than the full image."
+  ],
+  "differentColumns_differentColor": [
+   "Please, tick the checkbox if you are using a csv file in input and you wish to assign different colors to the values of different columns of the csv file. Available only when a csv file (not a CoNLL table, which is processed automatically) is the INPUT.",
+   "Thus, if, from a file, you have extracted SVOs (Subjects, Verbs, Objects) or POSTAG values (nouns, verbs, and adjectives), saving these values in different columns, this function will allow you to display the values in the different columns in different, user-selected colors (e.g., RED for the column of NOUNS, BLUE for the column of VERBS).",
+   "The algorithm colors all the values of a column differently from all the values of another column; it does NOT color differently the different values within a column (for that, manipulate the csv file first; for instance, extract from a CoNLL table the NER values COUNTRY, CITY, and STATE_OR_PROVINCE and the NER tags PERSON and ORGANIZATION as two separate columns).",
+   "Stopwords, lemmas and punctuation are NOT applied when a csv file is used in input.",
+   "In OUTPUT the algorithm creates a word cloud image file."
+  ],
+  "colors_row": [
+   "Please, select the sets of csv file fields and colors: choose a field, then tick 'Color' to pick its color in the RGB palette.",
+   "Press + to add more csv file fields.",
+   "Press Reset (or simply ESCape) to delete all values entered and start fresh.",
+   "Press Show to display all selected values."
+  ],
+  "doNotCreateIntermediateFiles": [
+   "Please, untick the checkbox if you want to create intermediate image files for every txt file in a directory when processing all the txt files in a directory. These image files will be in addition to the final file which will include the words from all files in the directory.",
+   "WARNING! Unticking the checkbox may result in a very large number of intermediate files (1 word cloud image file for every txt file in the directory).{msg_Esc}"
+  ]
  }
 }
