@@ -55,7 +55,7 @@ def run():
     folder_character_separator_var = globals()["folder_character_separator_var"].get()
     by_embedded_items_var = globals()["by_embedded_items_var"].get()
     comparison_var = globals()["comparison_var"].get()
-    number_of_items_var = globals()["number_of_items_var"].get()
+    number_of_items_var = whole_number(globals()["number_of_items_var"], 0)
     embedded_item_character_value_var = globals()["embedded_item_character_value_var"].get()
     include_exclude_var = globals()["include_exclude_var"].get()
     character_count_file_manager_var = globals()["character_count_file_manager_var"].get()
@@ -589,6 +589,22 @@ inputFilename = GUI_util.inputFilename
 
 GUI_util.GUI_top(config_input_output_numeric_options, config_filename, IO_setup_display_brief, scriptName)
 
+P = GUI_IO_util.tool_parent(window)
+
+
+def place_row(row, key, x=GUI_IO_util.labels_x_coordinate):
+    global y_multiplier_integer
+    y_multiplier_integer = GUI_IO_util.placeWidget(
+        window, x, y_multiplier_integer, row, row_help=GUI_IO_util.help_text("file_manager", key)
+    )
+    return row
+
+
+def pack(widget, gap=16):
+    widget.pack(side="left", padx=(0, gap))
+    return widget
+
+
 selectedCsvFile_var = tk.StringVar()
 select_csv_field_var = tk.StringVar()
 selectedCsvFile_colNum = 0
@@ -600,7 +616,6 @@ rename_new_entry_var = tk.StringVar()
 copy_var = tk.IntVar()
 move_var = tk.IntVar()
 delete_var = tk.IntVar()
-# renamed from count_var so that the count_var used in Excel charts can be easily found
 count_file_manager_var = tk.IntVar()
 split_file_manager_var = tk.IntVar()
 use_csv_var = tk.IntVar()
@@ -615,372 +630,106 @@ by_substring_var = tk.IntVar()
 string_entry_var = tk.StringVar()
 by_foldername_var = tk.IntVar()
 folder_character_separator_var = tk.StringVar()
-
-position_in_string_var = tk.IntVar()
-
-comparison_var = tk.StringVar()
+comparison_var = tk.StringVar(value="=")
 by_embedded_items_var = tk.IntVar()
 number_of_items_var = tk.IntVar()
-embedded_item_character_value_var = tk.StringVar()
-include_exclude_var = tk.IntVar()
-
+embedded_item_character_value_var = tk.StringVar(value="_")
+include_exclude_var = tk.IntVar(value=1)
 character_count_file_manager_var = tk.IntVar()
 character_entry_var = tk.StringVar()
-
 include_subdir_var = tk.IntVar()
 fileName_embeds_date = tk.IntVar()
-date_format = tk.StringVar()  # the following 3 fields are also used by SSR and NGRAMS
-items_separator_var = tk.StringVar()
-date_position_var = tk.IntVar()
+date_format = tk.StringVar(value="mm-dd-yyyy")  # the following 3 fields are also used by SSR and NGRAMS
+items_separator_var = tk.StringVar(value="_")
+date_position_var = tk.IntVar(value=2)
 
-
-def clear(e):
-    selectedCsvFile_var.set("")
-    selectedCsvFile.configure(state="disabled")
-    select_csv_field_var.set("")
-    select_csv_field_menu.configure(state="disabled")
-    GUI_util.clear("Escape")
-
-
-window.bind("<Escape>", clear)
-
-menu_values = " "
+headers = []
+noHeaders = False
 
 
 def add_csvFile(window, title, fileType):
     global headers, noHeaders
-    noHeaders = False
-    menu_values = []
     import os
 
     initialFolder = os.path.dirname(os.path.abspath(__file__))
     filePath = tk.filedialog.askopenfilename(title=title, initialdir=initialFolder, filetypes=fileType)
-    if len(filePath) > 0:
-        select_csv_field_menu.configure(state="normal")
-        selectedCsvFile.config(state="normal")
-        selectedCsvFile_var.set(filePath)
-        if IO_csv_util.get_csvfile_headers(filePath, True) == "":
-            noHeaders = True
-            nRecords, nColumns = IO_csv_util.GetNumberOf_Records_Columns_inCSVFile(filePath)
-            menu_values = range(1, nColumns + 1)
-        else:
-            data, headers = IO_csv_util.get_csv_data(filePath, True)
-            menu_values = headers
-            noHeaders = False
-        m = select_csv_field_menu["menu"]
-        m.delete(0, "end")
-        for s in menu_values:
-            m.add_command(label=s, command=lambda value=s: select_csv_field_var.set(value))
-
-
-# def activate_csvfile_column(*args):
-# 	if selectedCsvFile_var.get()!='':
-# 		if noHeaders == False:
-# 			print(IO_csv_util.get_columnNumber_from_headerValue(headers, select_csv_field_var.get()))
-# 			selectedCsvFile_colNum= IO_csv_util.get_columnNumber_from_headerValue(headers, select_csv_field_var.get())
-# 		else:
-# 			selectedCsvFile_colNum= select_csv_field_var.get()-1
-# select_csv_field_var.trace_add('write',activate_csvfile_column)
-
-# add_file_button = tk.Button(window, text='csv file', width=2,height=1,state='disabled',command=lambda: add_csvFile(window,'Select INPUT csv file', [("csv files", "*.csv")]))
-add_file_button = tk.Button(
-    window, text="csv file", command=lambda: add_csvFile(window, "Select INPUT csv file", [("csv files", "*.csv")])
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, add_file_button, True
-)
-
-# setup a button to open Windows Explorer on the selected input directory
-current_y_multiplier_integer = y_multiplier_integer - 1
-openInputFile_button = theme.open_button(
-    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, selectedCsvFile_var.get())
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 70, y_multiplier_integer, openInputFile_button, True
-)
-
-selectedCsvFile = theme.file_field(GUI_IO_util.tool_parent(window), selectedCsvFile_var)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 120, y_multiplier_integer, selectedCsvFile, True
-)
-
-select_csv_field_lb = tk.Label(window, text="Select csv field")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 800, y_multiplier_integer, select_csv_field_lb, True
-)
-
-if menu_values != " ":
-    select_csv_field_menu = tk.OptionMenu(window, select_csv_field_var, *menu_values)
-else:
-    select_csv_field_menu = tk.OptionMenu(window, select_csv_field_var, menu_values)
-select_csv_field_menu.configure(state="disabled", width=12)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 900, y_multiplier_integer, select_csv_field_menu
-)
-
-# the utf-8 and non-ASCII filename options never worked and are gone from the GUI; the File checker
-# does both jobs on file content. The variables stay at 0 because file_filename_util still takes them.
-utf8_var.set(0)
-ASCII_var.set(0)
-
-list_var.set(0)
-list_checkbox = tk.Checkbutton(window, text="List", variable=list_var, onvalue=1, offvalue=0)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, list_checkbox, True
-)
-
-rename_var.set(0)
-rename_checkbox = tk.Checkbutton(window, text="Rename", variable=rename_var, onvalue=1, offvalue=0)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 60, y_multiplier_integer, rename_checkbox, True
-)
-
-copy_var.set(0)
-copy_checkbox = tk.Checkbutton(window, text="Copy", variable=copy_var, onvalue=1, offvalue=0)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 160, y_multiplier_integer, copy_checkbox, True
-)
-
-move_var.set(0)
-move_checkbox = tk.Checkbutton(window, text="Move", variable=move_var, onvalue=1, offvalue=0)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 260, y_multiplier_integer, move_checkbox, True
-)
-
-delete_var.set(0)
-delete_checkbox = tk.Checkbutton(window, text="Delete", variable=delete_var, onvalue=1, offvalue=0)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 360, y_multiplier_integer, delete_checkbox, True
-)
-
-count_file_manager_var.set(0)
-count_checkbox = tk.Checkbutton(
-    window, text="Count", state="normal", variable=count_file_manager_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 460, y_multiplier_integer, count_checkbox, True
-)
-
-split_file_manager_var.set(0)
-split_checkbox = tk.Checkbutton(
-    window, text="Split", state="normal", variable=split_file_manager_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 560, y_multiplier_integer, split_checkbox
-)
-
-# use_csv_var.set(0)
-# use_csv_checkbox = tk.Checkbutton(window, text='Use csv for Source & Target fields', state="normal", variable=use_csv_var, onvalue=1, offvalue=0)
-# y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.labels_x_coordinate+560,y_multiplier_integer,use_csv_checkbox)
-
-
-def activate_list_options(*args):
-    if list_var.get() == 1:
-        rename_checkbox.configure(state="disabled")
-        copy_checkbox.configure(state="disabled")
-        move_checkbox.configure(state="disabled")
-        delete_checkbox.configure(state="disabled")
-        count_checkbox.configure(state="disabled")
-        split_checkbox.configure(state="disabled")
-        character_count_checkbox.configure(state="normal")
-        fileName_embeds_date_checkbox.config(state="normal")
-        by_creation_date_checkbox.configure(state="normal")
-        by_author_checkbox.configure(state="normal")
+    if len(filePath) == 0:
+        return
+    selectedCsvFile_var.set(filePath)
+    select_csv_field_var.set("")
+    if IO_csv_util.get_csvfile_headers(filePath, True) == "":
+        noHeaders = True
+        nRecords, nColumns = IO_csv_util.GetNumberOf_Records_Columns_inCSVFile(filePath)
+        menu_values = [str(n) for n in range(1, nColumns + 1)]
     else:
-        rename_checkbox.configure(state="normal")
-        copy_checkbox.configure(state="normal")
-        move_checkbox.configure(state="normal")
-        delete_checkbox.configure(state="normal")
-        count_checkbox.configure(state="normal")
-        split_checkbox.configure(state="normal")
-        character_count_checkbox.configure(state="disabled")
-        fileName_embeds_date.set(0)
-        fileName_embeds_date_checkbox.config(state="disabled")
-        date_format_menu.config(state="disabled")
-        date_separator.config(state="disabled")
-        date_position_menu.config(state="disabled")
-        by_creation_date_checkbox.configure(state="disabled")
-        by_author_checkbox.configure(state="disabled")
-    # rename_new_entry.configure(state="disabled")
+        data, headers = IO_csv_util.get_csv_data(filePath, True)
+        menu_values = [str(h) for h in headers]
+        noHeaders = False
+    getattr(select_csv_field_menu, "set_values")(menu_values)
 
 
-list_var.trace_add("write", activate_list_options)
-
-
-def activate_rename_options(*args):
-    if rename_var.get() == 1:
-        list_checkbox.configure(state="disabled")
-        copy_checkbox.configure(state="disabled")
-        move_checkbox.configure(state="disabled")
-        delete_checkbox.configure(state="disabled")
-        count_checkbox.configure(state="disabled")
-        split_checkbox.configure(state="disabled")
-        rename_new_entry.configure(state="normal")
-        position_in_string_value.configure(state="normal")
-        by_foldername_checkbox.config(state="normal")
-    else:
-        list_checkbox.configure(state="normal")
-        copy_checkbox.configure(state="normal")
-        move_checkbox.configure(state="normal")
-        delete_checkbox.configure(state="normal")
-        count_checkbox.configure(state="normal")
-        split_checkbox.configure(state="normal")
-        rename_new_entry.configure(state="disabled")
-        position_in_string_value.configure(state="disabled")
-        by_foldername_checkbox.config(state="disabled")
-    # activate_prefix_options()
-    character_count_checkbox.configure(state="disabled")
-    by_creation_date_checkbox.configure(state="disabled")
-    by_author_checkbox.configure(state="disabled")
-
-
-rename_var.trace_add("write", activate_rename_options)
-
-
-def activate_copy_options(*args):
-    if copy_var.get() == 1:
-        list_checkbox.configure(state="disabled")
-        rename_checkbox.configure(state="disabled")
-        move_checkbox.configure(state="disabled")
-        delete_checkbox.configure(state="disabled")
-        count_checkbox.configure(state="disabled")
-        split_checkbox.configure(state="disabled")
-    else:
-        list_checkbox.configure(state="normal")
-        rename_checkbox.configure(state="normal")
-        move_checkbox.configure(state="normal")
-        delete_checkbox.configure(state="normal")
-        count_checkbox.configure(state="normal")
-        split_checkbox.configure(state="normal")
-    character_count_checkbox.configure(state="disabled")
-    rename_new_entry.configure(state="disabled")
-    position_in_string_value.configure(state="disabled")
-    by_creation_date_checkbox.configure(state="disabled")
-    by_author_checkbox.configure(state="disabled")
-
-
-copy_var.trace_add("write", activate_copy_options)
-
-
-def activate_move_options(*args):
-    if move_var.get() == 1:
-        list_checkbox.configure(state="disabled")
-        rename_checkbox.configure(state="disabled")
-        copy_checkbox.configure(state="disabled")
-        delete_checkbox.configure(state="disabled")
-        count_checkbox.configure(state="disabled")
-        split_checkbox.configure(state="disabled")
-    else:
-        list_checkbox.configure(state="normal")
-        rename_checkbox.configure(state="normal")
-        copy_checkbox.configure(state="normal")
-        delete_checkbox.configure(state="normal")
-        count_checkbox.configure(state="normal")
-        split_checkbox.configure(state="normal")
-    character_count_checkbox.configure(state="disabled")
-    rename_new_entry.configure(state="disabled")
-    position_in_string_value.configure(state="disabled")
-    by_creation_date_checkbox.configure(state="disabled")
-    by_author_checkbox.configure(state="disabled")
-
-
-move_var.trace_add("write", activate_move_options)
-
-
-def activate_delete_options(*args):
-    if delete_var.get() == 1:
-        list_checkbox.configure(state="disabled")
-        rename_checkbox.configure(state="disabled")
-        copy_checkbox.configure(state="disabled")
-        move_checkbox.configure(state="disabled")
-        split_checkbox.configure(state="disabled")
-    else:
-        list_checkbox.configure(state="normal")
-        rename_checkbox.configure(state="normal")
-        copy_checkbox.configure(state="normal")
-        move_checkbox.configure(state="normal")
-        split_checkbox.configure(state="normal")
-    character_count_checkbox.configure(state="disabled")
-    by_creation_date_checkbox.configure(state="disabled")
-    by_author_checkbox.configure(state="disabled")
-
-
-delete_var.trace_add("write", activate_delete_options)
-
-
-def activate_count_options(*args):
-    if count_file_manager_var.get() == 1:
-        list_checkbox.configure(state="disabled")
-        rename_checkbox.configure(state="disabled")
-        copy_checkbox.configure(state="disabled")
-        move_checkbox.configure(state="disabled")
-        delete_checkbox.configure(state="disabled")
-        split_checkbox.configure(state="disabled")
-    else:
-        list_checkbox.configure(state="normal")
-        rename_checkbox.configure(state="normal")
-        copy_checkbox.configure(state="normal")
-        move_checkbox.configure(state="normal")
-        delete_checkbox.configure(state="normal")
-        split_checkbox.configure(state="normal")
-    character_count_checkbox.configure(state="disabled")
-    rename_new_entry.configure(state="disabled")
-    position_in_string_value.configure(state="disabled")
-
-
-count_file_manager_var.trace_add("write", activate_count_options)
-
-
-def activate_split_options(*args):
-    if split_file_manager_var.get() == 1:
-        list_checkbox.configure(state="disabled")
-        rename_checkbox.configure(state="disabled")
-        copy_checkbox.configure(state="disabled")
-        move_checkbox.configure(state="disabled")
-        delete_checkbox.configure(state="disabled")
-        count_checkbox.configure(state="disabled")
-        by_embedded_items_checkbox.configure(state="normal")
-
-        by_creation_date_checkbox.configure(state="disabled")
-        by_author_checkbox.configure(state="disabled")
-        character_count_checkbox.configure(state="disabled")
-        rename_new_entry.configure(state="disabled")
-        by_prefix_checkbox.configure(state="disabled")
-        by_substring_checkbox.configure(state="disabled")
-
-    else:
-        list_checkbox.configure(state="normal")
-        rename_checkbox.configure(state="normal")
-        copy_checkbox.configure(state="normal")
-        move_checkbox.configure(state="normal")
-        delete_checkbox.configure(state="normal")
-        count_checkbox.configure(state="normal")
-
-        by_embedded_items_checkbox.configure(state="normal")
-        by_creation_date_checkbox.configure(state="normal")
-        by_author_checkbox.configure(state="normal")
-        character_count_checkbox.configure(state="normal")
-        rename_new_entry.configure(state="normal")
-        position_in_string_value.configure(state="normal")
-        by_prefix_checkbox.configure(state="normal")
-        by_substring_checkbox.configure(state="normal")
-
-
-split_file_manager_var.trace_add("write", activate_split_options)
-
-by_file_type_var.set(0)
-by_file_type_checkbox = tk.Checkbutton(window, text="By file type", variable=by_file_type_var, onvalue=1, offvalue=0)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, by_file_type_checkbox, True
+# a csv of filenames limits the operation to those files
+csv_row = theme.row_frame(P)
+add_file_button = pack(
+    theme.button(
+        csv_row,
+        "Files listed in a csv",
+        lambda: add_csvFile(window, "Select INPUT csv file", [("csv files", "*.csv")]),
+    ),
+    10,
+)
+openInputFile_button = pack(
+    theme.open_button(csv_row, lambda: IO_files_util.openFile(window, selectedCsvFile_var.get())), 10
+)
+selectedCsvFile = pack(theme.file_field(csv_row, selectedCsvFile_var))
+csv_field_label = pack(theme.label(csv_row, "Column"), 6)
+select_csv_field_menu = pack(theme.menu_button(csv_row, [], select_csv_field_var, placeholder="column"), 0)
+place_row(csv_row, "csv")
+GUI_IO_util.show_when(
+    lambda: bool(selectedCsvFile_var.get()), [selectedCsvFile_var], csv_field_label, select_csv_field_menu
 )
 
-file_type_menu_lb = tk.Label(window, text="Select file type ")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 280, y_multiplier_integer, file_type_menu_lb, True
-)
-file_type_menu = tk.OptionMenu(
-    window,
-    file_type_menu_var,
+# seven ticks that excluded each other (each greyed the other six), now one menu writing them (1.6.58);
+# the tool sweep's recipes set the variables
+OPERATIONS = {
+    "List": "list_var",
+    "Rename": "rename_var",
+    "Copy to OUTPUT": "copy_var",
+    "Move to OUTPUT": "move_var",
+    "Delete": "delete_var",
+    "Count": "count_file_manager_var",
+    "Split the names into items": "split_file_manager_var",
+}
+operation_var = tk.StringVar()
+
+
+def operation_chosen(*args):
+    chosen = OPERATIONS.get(operation_var.get(), "")
+    for name in OPERATIONS.values():
+        globals()[name].set(1 if name == chosen else 0)
+    # a filter only one operation takes is unticked with the others, as it was greyed and unticked
+    if chosen != "list_var":
+        for var in (character_count_file_manager_var, fileName_embeds_date, by_creation_date_var, by_author_var):
+            var.set(0)
+    if chosen != "rename_var":
+        by_foldername_var.set(0)
+
+
+operation_var.trace_add("write", operation_chosen)
+
+
+def operation():
+    """The ticked operation's variable name, also when a recipe set the variable without the menu."""
+    return next((name for name in OPERATIONS.values() if globals()[name].get()), "")
+
+
+operation_row = theme.row_frame(P)
+pack(theme.label(operation_row, "Operation"), 6)
+operation_menu = pack(theme.menu_button(operation_row, list(OPERATIONS), operation_var, placeholder="Choose…"))
+include_subdir_checkbox = pack(theme.checkbox(operation_row, "Include subdirectories", include_subdir_var), 0)
+place_row(operation_row, "operation")
+
+EXTENSIONS = [
     "*",
     "bmp",
     "csv",
@@ -997,339 +746,180 @@ file_type_menu = tk.OptionMenu(
     "xls",
     "xlsm",
     "xlsx",
-)
-file_type_menu.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 370, y_multiplier_integer, file_type_menu
-)
+]
+type_row = theme.row_frame(P)
+by_file_type_checkbox = pack(theme.checkbox(type_row, "By file type", by_file_type_var))
+file_type_menu = pack(theme.menu_button(type_row, EXTENSIONS, file_type_menu_var, placeholder="type"), 0)
+place_row(type_row, "file_type")
+# run() filters by file_type_menu_var whenever it is set: emptied with the tick, as before
+by_file_type_var.trace_add("write", lambda *a: file_type_menu_var.set(""))
+GUI_IO_util.show_when(lambda: bool(by_file_type_var.get()), [by_file_type_var], file_type_menu)
+
+# By prefix value / By sub-string value excluded each other (1.6.58: a menu writing both)
+NAMES = {"Any name": (0, 0), "Starting with": (1, 0), "Containing": (0, 1)}
+name_var = tk.StringVar(value="Any name")
 
 
-def activate_file_type_options(*args):
-    file_type_menu_var.set("")
-    if by_file_type_var.get() == 1:
-        file_type_menu.configure(state="normal")
-    else:
-        file_type_menu.configure(state="disabled")
-
-
-by_file_type_var.trace_add("write", activate_file_type_options)
-
-by_creation_date_checkbox = tk.Checkbutton(
-    window, text="By creation & modification date", variable=by_creation_date_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, by_creation_date_checkbox, True
-)
-# before_date,
-# after_date,
-# on_date,
-
-by_author_checkbox = tk.Checkbutton(
-    window, text="By author (Windows Office files)", variable=by_author_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 370, y_multiplier_integer, by_author_checkbox
-)
-
-by_prefix_var.set(0)
-by_prefix_checkbox = tk.Checkbutton(window, text="By prefix value", variable=by_prefix_var, onvalue=1, offvalue=0)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, by_prefix_checkbox, True
-)
-
-by_substring_var.set(0)
-by_substring_checkbox = tk.Checkbutton(
-    window, text="By sub-string value", variable=by_substring_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 140, y_multiplier_integer, by_substring_checkbox, True
-)
-
-string_entry_lb = tk.Label(window, text="Old value")
-# (case sensitive)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 280, y_multiplier_integer, string_entry_lb, True
-)
-
-string_entry = tk.Entry(window, width=20, textvariable=string_entry_var)
-string_entry.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 370, y_multiplier_integer, string_entry, True
-)
-
-rename_new_entry_lb = tk.Label(window, text="New value")
-# (case sensitive)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 580, y_multiplier_integer, rename_new_entry_lb, True
-)
-
-rename_new_entry = tk.Entry(window, width=20, textvariable=rename_new_entry_var)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 680, y_multiplier_integer, rename_new_entry, True
-)
-
-y_multiplier_integer_save = y_multiplier_integer - 1
-
-# rename_new_entry_lb.place_forget() #invisible
-# rename_new_entry.place_forget() #invisible
-#
-rename_new_entry.configure(state="disabled")
-
-position_in_string_lb = tk.Label(window, text="Position in string")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 850, y_multiplier_integer, position_in_string_lb, True
-)
-position_in_string_value = tk.Entry(window, width=2, textvariable=position_in_string_var)
-position_in_string_value.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 970, y_multiplier_integer, position_in_string_value
-)
-
-
-# We can easily replace a character at a specific index by
-#   converting the string into a list of characters using the list() method.
-#   then modifying the character at the desired index
-#   converting the list back to the string using the join() method.
-
-
-def activate_prefix_substring_options(*args):
-    by_foldername_var.set(0)
-    by_embedded_items_var.set(0)
-    if by_prefix_var.get() == 1 or by_substring_var.get() == 1:
-        if by_prefix_var.get() == 1:
-            by_substring_checkbox.configure(state="disabled")
-        if by_substring_var.get() == 1:
-            by_prefix_checkbox.configure(state="disabled")
-        else:
-            by_prefix_checkbox.configure(state="normal")
-        string_entry.configure(state="normal")
-        rename_new_entry.configure(state="normal")
-        position_in_string_value.configure(state="normal")
-
-        # if rename_var.get()==False:
-        #     rename_new_entry_lb.place_forget() #invisible
-        #     rename_new_entry.place_forget() #invisible
-        # else:
-        #     y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.entry_box_x_coordinate + 400,y_multiplier_integer_save,rename_new_entry_lb,True)
-        #     y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.entry_box_x_coordinate+ 600,y_multiplier_integer_save,rename_new_entry)
-    else:
-        if by_substring_var.get() == 0:
-            by_prefix_checkbox.configure(state="normal")
-        by_substring_checkbox.configure(state="normal")
-        string_entry.configure(state="disabled")
-        rename_new_entry.configure(state="disabled")
-        position_in_string_value.configure(state="disabled")
-        # rename_new_entry_lb.place_forget() #invisible
-        # rename_new_entry.place_forget() #invisible
+def name_chosen(*args):
+    prefix, substring = NAMES[name_var.get()]
+    by_prefix_var.set(prefix)
+    by_substring_var.set(substring)
     string_entry_var.set("")
     rename_new_entry_var.set("")
 
 
-by_prefix_var.trace_add("write", activate_prefix_substring_options)
-by_substring_var.trace_add("write", activate_prefix_substring_options)
-
-by_foldername_var.set(0)
-by_foldername_checkbox = tk.Checkbutton(
-    window, text="By subfolder name (renaming only)", variable=by_foldername_var, onvalue=1, offvalue=0
-)
-by_foldername_checkbox.config(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, by_foldername_checkbox, True
-)
-
-folder_character_separator_lb = tk.Label(window, text="Separator character(s)")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 280, y_multiplier_integer, folder_character_separator_lb, True
-)
-folder_character_separator = tk.Entry(window, textvariable=folder_character_separator_var)
-folder_character_separator.configure(width=2, state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 420, y_multiplier_integer, folder_character_separator
+name_var.trace_add("write", name_chosen)
+name_row = theme.row_frame(P)
+pack(theme.label(name_row, "By name"), 6)
+pack(theme.menu_button(name_row, list(NAMES), name_var))
+string_entry = pack(theme.text_field(name_row, string_entry_var, 16))
+new_value_label = pack(theme.label(name_row, "New value"), 6)
+rename_new_entry = pack(theme.text_field(name_row, rename_new_entry_var, 16), 0)
+place_row(name_row, "name")
+GUI_IO_util.show_when(lambda: name_var.get() != "Any name", [name_var], string_entry)
+GUI_IO_util.show_when(
+    lambda: name_var.get() != "Any name" and rename_var.get() == 1,
+    [name_var, rename_var],
+    new_value_label,
+    rename_new_entry,
 )
 
-
-def activateFolderCharacterSeparator(*args):
-    folder_character_separator_var.set("")
-    if by_foldername_var.get() == 1:
-        folder_character_separator.configure(width=2, state="normal")
-    else:
-        folder_character_separator.configure(width=2, state="disabled")
-
-
-by_foldername_var.trace_add("write", activateFolderCharacterSeparator)
-
-by_embedded_items_var.set(0)
-by_embedded_items_checkbox = tk.Checkbutton(
-    window, text="By number of embedded items", variable=by_embedded_items_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, by_embedded_items_checkbox, True
-)
-# by_embedded_items_checkbox.configure(state="disabled")
-
-comparison_var.set("=")
-comparison_menu = tk.OptionMenu(window, comparison_var, "=", "<=", ">=")
-comparison_menu.configure(width=4)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 280, y_multiplier_integer, comparison_menu, True
+folder_row = theme.row_frame(P)
+by_foldername_checkbox = pack(theme.checkbox(folder_row, "Add the subfolder's name", by_foldername_var))
+folder_separator_label = pack(theme.label(folder_row, "joined by"), 6)
+folder_character_separator = pack(theme.text_field(folder_row, folder_character_separator_var, 3), 0)
+place_row(folder_row, "subfolder")
+GUI_IO_util.show_when(lambda: rename_var.get() == 1, [rename_var], by_foldername_checkbox)
+GUI_IO_util.show_when(
+    lambda: rename_var.get() == 1 and by_foldername_var.get() == 1,
+    [rename_var, by_foldername_var],
+    folder_separator_label,
+    folder_character_separator,
 )
 
-number_of_items_lb = tk.Label(window, text="Number of items")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 400, y_multiplier_integer, number_of_items_lb, True
+# Include first # items only / Exclude first # items was one tick that changed its own label
+KEEP = {"keep the first items": 1, "drop the first items": 0}
+keep_var = tk.StringVar(value="keep the first items")
+keep_var.trace_add("write", lambda *a: include_exclude_var.set(KEEP[keep_var.get()]))
+items_row = theme.row_frame(P)
+by_embedded_items_checkbox = pack(theme.checkbox(items_row, "By number of items in the name", by_embedded_items_var))
+place_row(items_row, "items")
+items_options_row = theme.row_frame(P)
+items_separator_label = pack(theme.label(items_options_row, "Separated by"), 6)
+embedded_item_character_value = pack(theme.text_field(items_options_row, embedded_item_character_value_var, 3))
+comparison_menu = pack(theme.menu_button(items_options_row, ["=", "<=", ">="], comparison_var), 6)
+number_of_items_value = pack(theme.stepper(items_options_row, number_of_items_var, low=0, high=50), 10)
+include_exclude_menu = pack(theme.menu_button(items_options_row, list(KEEP), keep_var), 0)
+place_row(items_options_row, "items_options", GUI_IO_util.labels_x_indented_coordinate)
+GUI_IO_util.show_when(
+    lambda: by_embedded_items_var.get() == 1,
+    [by_embedded_items_var],
+    items_separator_label,
+    embedded_item_character_value,
 )
-number_of_items_value = tk.Entry(window, width=2, textvariable=number_of_items_var)
-number_of_items_value.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 530, y_multiplier_integer, number_of_items_value, True
-)
-
-embedded_item_character_value_var.set("_")
-embedded_item_character_value_lb = tk.Label(window, text="Separator character(s)")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 580, y_multiplier_integer, embedded_item_character_value_lb, True
-)
-embedded_item_character_value = tk.Entry(window, width=2, textvariable=embedded_item_character_value_var)
-embedded_item_character_value.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 750, y_multiplier_integer, embedded_item_character_value, True
-)
-
-include_exclude_var.set(1)
-include_exclude_checkbox = tk.Checkbutton(
-    window,
-    variable=include_exclude_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: GUI_util.trace_checkbox_NoLabel(
-        include_exclude_var, include_exclude_checkbox, "Include first # items only", "Exclude first # items"
-    ),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 850, y_multiplier_integer, include_exclude_checkbox
-)
-include_exclude_checkbox.config(text="Include first # items only", state="disabled")
-
-
-def activate_numberEmbeddedItems_options(*args):
-    number_of_items_var.set(0)
-    embedded_item_character_value_var.set("_")
-    if by_embedded_items_var.get() == 1:
-        if split_file_manager_var.get() == False:
-            comparison_menu.configure(state="normal")
-            number_of_items_value.configure(state="normal")
-            include_exclude_checkbox.config(state="normal")
-        else:
-            comparison_menu.configure(state="disabled")
-            number_of_items_value.configure(state="disabled")
-            include_exclude_checkbox.config(state="disabled")
-        embedded_item_character_value.configure(state="normal")
-    else:
-        comparison_menu.configure(state="disabled")
-        embedded_item_character_value.configure(state="disabled")
-        number_of_items_value.configure(state="disabled")
-        include_exclude_checkbox.config(state="disabled")
-
-
-by_embedded_items_var.trace_add("write", activate_numberEmbeddedItems_options)
-
-# applies to list files only
-character_count_file_manager_var.set(0)
-character_count_checkbox = tk.Checkbutton(
-    window, text="By number of embedded character(s)", variable=character_count_file_manager_var, onvalue=1, offvalue=0
-)
-character_count_checkbox.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, character_count_checkbox, True
+# splitting needs only the separator
+GUI_IO_util.show_when(
+    lambda: by_embedded_items_var.get() == 1 and split_file_manager_var.get() == 0,
+    [by_embedded_items_var, split_file_manager_var],
+    comparison_menu,
+    number_of_items_value,
+    include_exclude_menu,
 )
 
-characters_entry_lb = tk.Label(window, text="Enter character(s) ")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 280, y_multiplier_integer, characters_entry_lb, True
+# four filters for listing only (greyed for the other operations)
+characters_row = theme.row_frame(P)
+character_count_checkbox = pack(
+    theme.checkbox(characters_row, "Count a character in the names", character_count_file_manager_var)
+)
+characters_entry = pack(theme.text_field(characters_row, character_entry_var, 3), 0)
+place_row(characters_row, "characters")
+GUI_IO_util.show_when(lambda: list_var.get() == 1, [list_var], character_count_checkbox)
+GUI_IO_util.show_when(
+    lambda: list_var.get() == 1 and character_count_file_manager_var.get() == 1,
+    [list_var, character_count_file_manager_var],
+    characters_entry,
 )
 
-characters_entry = tk.Entry(window, width=2, textvariable=character_entry_var)
-characters_entry.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 420, y_multiplier_integer, characters_entry
+date_row = theme.row_frame(P)
+fileName_embeds_date_checkbox = pack(theme.checkbox(date_row, "The date in the filenames", fileName_embeds_date))
+date_format_label = pack(theme.label(date_row, "Format"), 6)
+date_format_menu = pack(
+    theme.menu_button(
+        date_row, ["mm-dd-yyyy", "dd-mm-yyyy", "yyyy-mm-dd", "yyyy-dd-mm", "yyyy-mm", "yyyy"], date_format
+    )
+)
+date_separator_label = pack(theme.label(date_row, "Separator"), 6)
+date_separator = pack(theme.text_field(date_row, items_separator_var, 2))
+date_position_label = pack(theme.label(date_row, "Position"), 6)
+date_position_menu = pack(theme.menu_button(date_row, ["1", "2", "3", "4", "5"], date_position_var), 0)
+place_row(date_row, "date")
+GUI_IO_util.show_when(lambda: list_var.get() == 1, [list_var], fileName_embeds_date_checkbox)
+GUI_IO_util.show_when(
+    lambda: list_var.get() == 1 and fileName_embeds_date.get() == 1,
+    [list_var, fileName_embeds_date],
+    date_format_label,
+    date_format_menu,
+    date_separator_label,
+    date_separator,
+    date_position_label,
+    date_position_menu,
 )
 
-
-def activate_characters_entry_option(*args):
-    character_entry_var.set("")
-    if character_count_file_manager_var.get() == 1:
-        characters_entry.configure(state="normal")
-    else:
-        characters_entry.configure(state="disabled")
+created_row = theme.row_frame(P)
+by_creation_date_checkbox = pack(theme.checkbox(created_row, "Creation and modification dates", by_creation_date_var))
+by_author_checkbox = pack(theme.checkbox(created_row, "Author (Office files)", by_author_var), 0)
+place_row(created_row, "creation_author")
+GUI_IO_util.show_when(lambda: list_var.get() == 1, [list_var], by_creation_date_checkbox, by_author_checkbox)
 
 
-character_count_file_manager_var.trace_add("write", activate_characters_entry_option)
-
-date_format.set("mm-dd-yyyy")
-items_separator_var.set("_")
-date_position_var.set(2)
-
-fileName_embeds_date_checkbox = tk.Checkbutton(
-    window, text="Filename embeds date", variable=fileName_embeds_date, onvalue=1, offvalue=0
-)
-fileName_embeds_date_checkbox.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, fileName_embeds_date_checkbox, True
-)
-
-date_format_lb = tk.Label(window, text="Date format ")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate + 280, y_multiplier_integer, date_format_lb, True
-)
-date_format_menu = tk.OptionMenu(
-    window, date_format, "mm-dd-yyyy", "dd-mm-yyyy", "yyyy-mm-dd", "yyyy-dd-mm", "yyyy-mm", "yyyy"
-)
-date_format_menu.configure(width=10)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate + 80, y_multiplier_integer, date_format_menu, True
-)
-
-date_separator_lb = tk.Label(window, text="Date character separator ")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate + 210, y_multiplier_integer, date_separator_lb, True
-)
-date_separator = tk.Entry(window, textvariable=items_separator_var)
-date_separator.configure(width=2)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate + 350, y_multiplier_integer, date_separator, True
-)
-
-date_position_menu_lb = tk.Label(window, text="Date position ")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate + 400, y_multiplier_integer, date_position_menu_lb, True
-)
-date_position_menu = tk.OptionMenu(window, date_position_var, 1, 2, 3, 4, 5)
-date_position_menu.configure(width=2)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.entry_box_x_coordinate + 490, y_multiplier_integer, date_position_menu
-)
+def clear(e):
+    selectedCsvFile_var.set("")
+    select_csv_field_var.set("")
+    operation_var.set("")
+    name_var.set("Any name")
+    by_file_type_var.set(0)
+    by_embedded_items_var.set(0)
+    GUI_util.clear("Escape")
 
 
-def check_CoreNLP_dateFields(*args):
-    if fileName_embeds_date.get() == 1:
-        date_format_menu.config(state="normal")
-        date_separator.config(state="normal")
-        date_position_menu.config(state="normal")
-    else:
-        date_format_menu.config(state="disabled")
-        date_separator.config(state="disabled")
-        date_position_menu.config(state="disabled")
+window.bind("<Escape>", clear)
 
 
-fileName_embeds_date.trace_add("write", check_CoreNLP_dateFields)
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement): the warnings run() gave after starting, before."""
+    chosen = operation()
+    if not chosen:
+        return "Choose an operation"
+    if selectedCsvFile_var.get() and not noHeaders and not select_csv_field_var.get():
+        return "Choose the csv column of filenames"
+    if by_file_type_var.get() and not file_type_menu_var.get():
+        return "Choose the file type"
+    if (by_prefix_var.get() or by_substring_var.get()) and not string_entry_var.get():
+        return "Type the name's value"
+    if by_embedded_items_var.get() and not embedded_item_character_value_var.get():
+        return "Type the items' separator"
+    if chosen == "rename_var":
+        if not (
+            by_prefix_var.get() or by_substring_var.get() or by_foldername_var.get() or by_embedded_items_var.get()
+        ):
+            return "Choose how to rename"
+        if by_foldername_var.get() and not folder_character_separator_var.get():
+            return "Type the subfolder separator"
+    if character_count_file_manager_var.get() and not character_entry_var.get():
+        return "Type the character to count"
+    return ""
 
-include_subdir_var.set(0)
-include_subdir_checkbox = tk.Checkbutton(
-    window, text="Include subdirectories", variable=include_subdir_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, include_subdir_checkbox
-)
+
+GUI_util.run_requirement = run_reason
+
+
+def whole_number(var, default):
+    """An IntVar's value, or default when its field is empty or not a number (Tk raises on .get())."""
+    try:
+        return int(var.get())
+    except (tk.TclError, ValueError):
+        return default
+
 
 videos_lookup = {"File manager": "https://youtu.be/nMtjoIE4-gA"}
 videos_options = "File manager"
@@ -1362,105 +952,13 @@ TIPS_options = (
 )
 
 
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_csvFile
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click to select a csv file containing a list of filenames to be handled by a selected file operation: Rename, Copy, Delete, Count, Split.\n\nThe csv file can contain several columns. Once a csv file has been selected, using the dropdown menu, select the field containing the filenames to be processed.\n\nWHEN THE FILENAME IN THE SELECTED FIELD CONTAINS A FULL PATH, THE SELECTED INPUT FILE DIRECTORY WILL BE IGNORED.\n\nSuch csv file can be obtained, for instance, by using the List option.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the appropriate checkbox for the file operation you wish to run.\n\nNot all filter options (By_...) are available for all operations (e.g., the filter option 'Filename embeds date' is only available when listing files).",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, using the dropdown menu, select the file type to restrict the selected file handling option.\n\nThe 'By file type' option can be used in conjuction with the options 'By prefix value' or 'By sub-string value.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to restrict by file creation/modification date and by author the selected file handling option.\n\nThe 'By author' option is available for Windows Office files only (doc, docx, xls, xlsx, xlsm).",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to restrict the selected file handling option by prefix value (e.g., all filenames starting with ._) or sub-string value (e.g., all filenames that contain the string _NLP_SSR_).\n\nAppropriate prefix and sub-string values will need to be entered.\n\nWhen renaming files, the 'New substring for renaming' will also need to be entered.\n\nThe options 'By prefix value' or 'By sub-string value can be used in conjuction with the 'By file type' option.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to rename files in a folder by embedding the LAST PART of folder path in the renamed filename (e.g., The Boston Globe_19-19-1919 found in the subfolder 'John Willis' of a folder path 'c:\\mydata\\newspapers\\lynching\\John Willis' will be remamed as The Boston Globe_19-19-1919__John Willis if __ is selected as the separator character(s).\n\nThe option is available only when renaming files.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to list, copy, move files in a folder by filtering files by the number of items embedded in a filename and separated by specific character(s).\n\nThe user can choose to exclude or include the selected items.\n\nThus, for instance, given the file The Chicago Tribune_17-22-1922_4_3__Ben Treppard, and the options Separator character(s) __, Number of characters 1, and Exclude would result in th filename The Chicago Tribune_17-22-1922_4_3   items embedding the directory name in the renamed filename (e.g., The Boston Globe_19-19-1919 found in the folder John Willis will be remamed as The Boston Globe_19-19-1919__John Willis if __ is selected as the separator character(s).\n\nThe option is available only when listing, copying, moving, or splitting files.\n\nWhen splitting files, all is needed is the 'Separator character(s)' value.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "The 'By number of embedded character(s)' checkbox is available only when listing files in a folder.\n\nWhen available, tick the checkbox to provide a list of files with a count of characters embedded in the filename (e.g., the character _ counted).\n\nOnce ticked, you must enter appropriate character value(s) (e.g. _).",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "The 'Filename embeds date' checkbox is available only when listing files in a folder.\n\nWHEN THE OPTION IS SELECTED, SINCE THE DATE FUNCTION AUTOMATICALLY CHECKS EMBEDDED DATES FOR THE CORRECT FORMAT, THE OPTION CAN BE USED TO CHECK THAT FILENAMES HAVE THE CORRECT DATE FORMAT. FAULTY DATES ARE EXPORTED AS BLANK.\n\nWhen available, tick the checkbox if filenames contain a date (e.g., The New York Time_2-18-1872). Once the checkbox is ticked, date options will become available. The date in the filename will then be exported, along with filename and path, to the output csv file that lists all files in a folder.\n\nThe embedded date will be checked automatically to ensure that the date has the correct date format. Detected incorrect dates will be listed with a BLANK date.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to process all files found in the input directory and all its subdirectories.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
-
 # change the value of the readMe_message
 readMe_message = "The Python 3 scripts provide several ways of handling files in a directory:\n\nLIST, RENAME, COPY, MOVE, DELETE, COUNT, SPLIT files in a directory (and subdirectories), by a variety of filename filters.\n\nMore specialized file managment options based on the filename are available as separate tools (e.g., Filename checker, File matcher, File classifier)\n\nAll these tools deal with the name of a file, rather than its content. A number of other tools deal with file content (e.g., File merger, File splitter, File type converter, File utf-8 encoding checker)."
-readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
-# the file fields have their own ↗ (1.6.58)
-GUI_IO_util.hide(openInputFile_button)
+
+
+def readMe_command():
+    GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+
 
 GUI_util.GUI_bottom(
     config_filename,

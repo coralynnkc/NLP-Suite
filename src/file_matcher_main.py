@@ -14,7 +14,6 @@ import tkinter as tk
 import file_matcher_util
 import GUI_IO_util
 import GUI_theme_util as theme
-import IO_files_util
 import IO_user_interface_util
 
 # RUN section ______________________________________________________________________________________________________________________________________________________
@@ -26,18 +25,13 @@ def run():
     outputPath = GUI_util.output_dir_path.get()
     selectedCsvFile_var = globals()["selectedCsvFile_var"].get()
     openOutputFiles = GUI_util.open_csv_output_checkbox.get()
-    chartPackage = GUI_util.charts_package_options_widget.get()
-    dataTransformation = GUI_util.data_transformation_options_widget.get()
-    find_var = globals()["find_var"].get()
     source_extension_var = source_file_type_menu_var.get()
     target_extension_var = target_file_type_menu_var.get()
     matching_var = globals()["matching_var"].get()
     copy_var = globals()["copy_var"].get()
     move_var = globals()["move_var"].get()
     character_value = character_value_var.get()
-    number_of_items = number_of_items_var.get()
-
-    config_filename = GUI_util.config_filename_selected_config.get()
+    number_of_items = whole_number(number_of_items_var, 1)
 
     startTime = IO_user_interface_util.timed_alert(
         GUI_util.window, 2000, "Analysis start", "Started running File Matcher at", True, "", True, "", False
@@ -135,275 +129,140 @@ inputFilename = GUI_util.inputFilename
 
 GUI_util.GUI_top(config_input_output_numeric_options, config_filename, IO_setup_display_brief, scriptName)
 
-selectedCsvFile_var = tk.StringVar()
+P = GUI_IO_util.tool_parent(window)
+
+
+def place_row(row, key, x=GUI_IO_util.labels_x_coordinate):
+    global y_multiplier_integer
+    y_multiplier_integer = GUI_IO_util.placeWidget(
+        window, x, y_multiplier_integer, row, row_help=GUI_IO_util.help_text("file_matcher", key)
+    )
+    return row
+
+
+def pack(widget, gap=16):
+    widget.pack(side="left", padx=(0, gap))
+    return widget
+
+
+selectedCsvFile_var = tk.StringVar()  # no longer asked for: run_default never read the csv (1.6.58)
 find_var = tk.IntVar()
 source_file_type_menu_var = tk.StringVar()
 target_file_type_menu_var = tk.StringVar()
 matching_var = tk.IntVar()
-# by_embedded_items_var=tk.IntVar()
 character_value_var = tk.StringVar()
 number_of_items_var = tk.IntVar()
 include_exclude_var = tk.IntVar()
 copy_var = tk.IntVar()
 move_var = tk.IntVar()
 
+find_var.set(1)
+source_file_type_menu_var.set("*")
+target_file_type_menu_var.set("*")
+matching_var.set(1)
+character_value_var.set("_")
+number_of_items_var.set(2)
+include_exclude_var.set(1)
+copy_var.set(0)
+move_var.set(0)
+
+EXTENSIONS = [
+    "*",
+    "bmp",
+    "csv",
+    "doc",
+    "docx",
+    "gexf",
+    "html",
+    "jpg",
+    "kml",
+    "pdf",
+    "png",
+    "tif",
+    "txt",
+    "xls",
+    "xlsm",
+    "xlsx",
+]
+
+types_row = theme.row_frame(P)
+pack(theme.label(types_row, "Match files of type"), 6)
+source_file_type_menu = pack(theme.menu_button(types_row, EXTENSIONS, source_file_type_menu_var), 10)
+pack(theme.label(types_row, "with files of type"), 6)
+target_file_type_menu = pack(theme.menu_button(types_row, EXTENSIONS, target_file_type_menu_var), 10)
+pack(theme.label(types_row, "(* for any)", muted=True), 0)
+place_row(types_row, "types")
+
+# Exact match / Partial match was one tick that changed its own label (1.6.58: a menu writing matching_var)
+MATCHING = {"The whole filename": 1, "Its first items": 0}
+matching_choice_var = tk.StringVar(value="The whole filename")
+matching_row = theme.row_frame(P)
+pack(theme.label(matching_row, "Match on"), 6)
+matching_menu = pack(theme.menu_button(matching_row, list(MATCHING), matching_choice_var))
+separator_label = pack(theme.label(matching_row, "Separator"), 6)
+character_value = pack(theme.text_field(matching_row, character_value_var, 3))
+items_label = pack(theme.label(matching_row, "Items"), 6)
+number_of_items_value = pack(theme.stepper(matching_row, number_of_items_var, low=1, high=20), 0)
+place_row(matching_row, "matching")
+matching_choice_var.trace_add("write", lambda *a: matching_var.set(MATCHING[matching_choice_var.get()]))
+GUI_IO_util.show_when(
+    lambda: matching_var.get() == 0,
+    [matching_var],
+    separator_label,
+    character_value,
+    items_label,
+    number_of_items_value,
+)
+
+# COPY and MOVE were two ticks that excluded each other (1.6.58: a menu writing copy_var and move_var)
+THEN = {"List them only": (0, 0), "Copy them to OUTPUT": (1, 0), "Move them to OUTPUT": (0, 1)}
+then_var = tk.StringVar(value="List them only")
+
+
+def then_chosen(*args):
+    copy, move = THEN[then_var.get()]
+    copy_var.set(copy)
+    move_var.set(move)
+
+
+then_var.trace_add("write", then_chosen)
+then_row = theme.row_frame(P)
+pack(theme.label(then_row, "Matched files"), 6)
+pack(theme.menu_button(then_row, list(THEN), then_var), 0)
+place_row(then_row, "copy_move")
+
 
 def clear(e):
-    selectedCsvFile_var.set("")
-    source_file_type_menu_var.set("")
-    target_file_type_menu_var.set("")
+    source_file_type_menu_var.set("*")
+    target_file_type_menu_var.set("*")
+    matching_choice_var.set("The whole filename")
+    then_var.set("List them only")
     GUI_util.tips_dropdown_field.set("Open TIPS files")
 
 
 window.bind("<Escape>", clear)
 
 
-def add_csvFile(window, title, fileType):
-    import os
-
-    initialFolder = os.path.dirname(os.path.abspath(__file__))
-    filePath = tk.filedialog.askopenfilename(title=title, initialdir=initialFolder, filetypes=fileType)
-    if len(filePath) > 0:
-        selectedCsvFile.config(state="normal")
-        selectedCsvFile_var.set(filePath)
+def whole_number(var, default):
+    """An IntVar's value, or default when its field is empty or not a number (Tk raises on .get())."""
+    try:
+        return int(var.get())
+    except (tk.TclError, ValueError):
+        return default
 
 
-add_file_button = tk.Button(
-    window,
-    text="Select csv file",
-    command=lambda: add_csvFile(window, "Select INPUT csv file", [("csv files", "*.csv")]),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    add_file_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Click on the button to select the csv file to be used to find file matches",
-)
-
-openInputFile_button = theme.open_button(
-    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, selectedCsvFile_var.get())
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.file_matcher_openInputFile_button_pos,
-    y_multiplier_integer,
-    openInputFile_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.file_matcher_openInputFile_button_pos,
-    "Open INPUT csv file",
-)
-
-selectedCsvFile = theme.file_field(GUI_IO_util.tool_parent(window), selectedCsvFile_var)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.file_matcher_selectedCsvFile_pos, y_multiplier_integer, selectedCsvFile
-)
-
-find_var.set(1)
-find_checkbox = tk.Checkbutton(window, text="Match files", variable=find_var, onvalue=1, offvalue=0)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, find_checkbox, True
-)
-
-source_file_type_menu_lb = tk.Label(window, text="Source file type ")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.open_TIPS_x_coordinate, y_multiplier_integer, source_file_type_menu_lb, True
-)
-
-source_file_type_menu = tk.OptionMenu(
-    window,
-    source_file_type_menu_var,
-    "*",
-    "bmp",
-    "csv",
-    "doc",
-    "docx",
-    "gexf",
-    "html",
-    "jpg",
-    "kml",
-    "pdf",
-    "png",
-    "tif",
-    "txt",
-    "xls",
-    "xlsm",
-    "xlsx",
-)
-source_file_type_menu.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.file_matcher_source_file_type_menu_pos, y_multiplier_integer, source_file_type_menu, True
-)
-
-target_file_type_menu_lb = tk.Label(window, text="Target file type ")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.file_matcher_target_file_type_menu_lb_pos, y_multiplier_integer, target_file_type_menu_lb, True
-)
-
-target_file_type_menu = tk.OptionMenu(
-    window,
-    target_file_type_menu_var,
-    "*",
-    "bmp",
-    "csv",
-    "doc",
-    "docx",
-    "gexf",
-    "html",
-    "jpg",
-    "kml",
-    "pdf",
-    "png",
-    "tif",
-    "txt",
-    "xls",
-    "xlsm",
-    "xlsx",
-)
-target_file_type_menu.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.file_matcher_target_file_type_menu_pos, y_multiplier_integer, target_file_type_menu
-)
-
-matching_var.set(1)
-matching_checkbox = tk.Checkbutton(
-    window,
-    variable=matching_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: GUI_util.trace_checkbox_NoLabel(
-        matching_var, matching_checkbox, "Exact match", "Partial match (by number of embedded items)"
-    ),
-)
-matching_checkbox.config(text="Exact match")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, matching_checkbox, True
-)
-
-character_value_var.set("_")
-character_lb = tk.Label(window, text="Separator character(s)")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.open_TIPS_x_coordinate, y_multiplier_integer, character_lb, True
-)
-
-character_value = tk.Entry(window, width=2, textvariable=character_value_var)
-character_value.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.file_matcher_character_value_pos, y_multiplier_integer, character_value, True
-)
-
-number_of_items_lb = tk.Label(window, text="Number of items")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.file_matcher_number_of_items_lb_pos, y_multiplier_integer, number_of_items_lb, True
-)
-
-number_of_items_value = tk.Entry(window, width=2, textvariable=number_of_items_var)
-number_of_items_value.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.file_matcher_number_of_items_value_pos, y_multiplier_integer, number_of_items_value, True
-)
-
-include_exclude_var.set(1)
-include_exclude_checkbox = tk.Checkbutton(
-    window,
-    variable=include_exclude_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: GUI_util.trace_checkbox_NoLabel(
-        include_exclude_var, include_exclude_checkbox, "Include first # items only", "Exclude first # items"
-    ),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.file_matcher_include_exclude_pos, y_multiplier_integer, include_exclude_checkbox
-)
-include_exclude_checkbox.config(text="Include first # items only", state="disabled")
-
-copy_var.set(0)
-copy_checkbox = tk.Checkbutton(window, variable=copy_var, onvalue=1, offvalue=0)
-copy_checkbox.config(text="COPY processed files")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, copy_checkbox, True
-)
-
-move_var.set(0)
-move_checkbox = tk.Checkbutton(window, variable=move_var, onvalue=1, offvalue=0)
-move_checkbox.config(state="disabled", text="MOVE processed files")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.open_TIPS_x_coordinate, y_multiplier_integer, move_checkbox
-)
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement)."""
+    if matching_var.get() == 0:
+        if not character_value_var.get():
+            return "Type the separator"
+        if whole_number(number_of_items_var, 0) < 1:
+            return "Set the number of items"
+    return ""
 
 
-def activate_options(*args):
-    copy_checkbox.config(state="normal")
-    move_checkbox.config(state="normal")
-    if copy_var.get() == True:
-        move_checkbox.config(state="disabled")
-        move_var.set(0)
-    if move_var.get() == True:
-        copy_checkbox.config(state="disabled")
-        copy_var.set(0)
-        # TODO need to set move_var.set(0)
-        # but the question gets repeated twice
-        # command = mb.askyesno("MOVE files", "You have selected to MOVE any mathed files from the INPUT directory to the OUTPUT directory?\n\nAre you sure you want to do that? Matched files will be removed from their original locations.",default='no')
-        # if command==False:
-        # 	move_var.set(0)
-        # 	copy_checkbox.config(state='normal')
+GUI_util.run_requirement = run_reason
 
-
-copy_var.trace_add("write", activate_options)
-move_var.trace_add("write", activate_options)
-
-
-def activate_find_options(*args):
-    source_file_type_menu_var.set("*")
-    target_file_type_menu_var.set("*")
-    if find_var.get() == True:
-        source_file_type_menu.configure(state="normal")
-        target_file_type_menu.configure(state="normal")
-        # currently the matcher only works with exact match
-        # need to use a csv file for partial matches
-        # matching_checkbox.config(text="Exact match",state='normal')
-        matching_checkbox.config(text="Exact match", state="normal")
-        matching_var.set(1)
-    else:
-        source_file_type_menu.configure(state="disabled")
-        target_file_type_menu.configure(state="disabled")
-        matching_var.set(1)
-        matching_checkbox.config(text="Exact match", state="disabled")
-
-
-find_var.trace_add("write", activate_find_options)
-
-activate_find_options()
-
-
-def activate_numberEmbeddedItems_options(*args):
-    character_value_var.set("_")
-    number_of_items_var.set(0)
-    if matching_var.get() == 1:
-        character_value.configure(state="disabled")
-        number_of_items_value.configure(state="disabled")
-        include_exclude_checkbox.config(state="disabled")
-    else:
-        character_value.configure(state="normal")
-        number_of_items_value.configure(state="normal")
-        include_exclude_checkbox.config(state="normal")
-
-
-matching_var.trace_add("write", activate_numberEmbeddedItems_options)
-activate_numberEmbeddedItems_options()
 
 videos_lookup = {"No videos available": ""}
 videos_options = "No videos available"
@@ -436,64 +295,13 @@ TIPS_options = (
 )
 
 
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_csvFile
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click to select a csv file containing a list of filenames to be used for finding matches.\n\nTO GENERATE A LIST OF FILES FOR PARTIAL MATCH YOU CAN USE THE FILE_MANAGER_MAIN.PY, WITH THE LIST OPTION AND THE FILTER 'By number of embedded items'.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to use the script 'Match files'.\n\nThe script identifies files having the same filename and different extensions (e.g., The Atlanta Journal_3-12-1956_4_2.pdf and The Atlanta Journal_3-12-1956_8_2.txt). All subdirectories of a selected directory will be searched for a selected pair of source and target extensions (e.g., pdf and docx).\n\nThe script is very useful, for instance, for identifying pdf files that have been manually transcribed (or automatically converted) to doc/docx or txt format. But it can be used more generally to identify files with the same filename and different extensions.\n\nUsing * * for both source and target will identify any file with the same exact filename and different extensions of any type.\n\nYou can select to match files with an exact match with the baseline filename (e.g., The Atlanta Journal_3-12-1956_8_2), or with a partial match (e.g., only the first two items in the filenames, The Atlanta Journal_3-12-1956).",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to find files with an exact match with the SOURCE filename (e.g., The Atlanta Journal_3-12-1956_8_2), or with a partial match (e.g., only the first two items in the filenames, The Atlanta Journal_3-12-1956).\n\nFor a partial match, untick the Exact match checkbox and enter the character separating items (e.g., _) and the number of items (e.g., 2) and whether you want to include only the first # items. For instance, if you want a partial match based on newspaper name and date of newspaper articles such as Alexandria Gazette_04-16-1910_3_1, enter _ as the Separator character(s), 2 as Number of items, and tick the checkbox Include first # items only.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick one or the other checkboxes to COPY or MOVE the matched files from the INPUT directory to the OUTPUT directory.\n\nIn the OUTPUT directory, the algorithm will create a new sub-directory 'file_matcher_OUTPUT' (any previous 'file_matcher_OUTPUT' subdirectory will be overwritten). Inside this sub-directory, three sub-directories will be created: matched, unmatched, duplicates where matched, unmatched, and duplicate files will be copied/moved.\n\nLeave the checkboxes unticked if you just want to get a list of files.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
-
 # change the value of the readMe_message
 readMe_message = "The Python 3 script allows you to find matches between any SOURCE file of a selected type (e.g., pdf) and TARGET files with the same filename but same/different type (e.g., docx).\n\nThe script is very useful, for instance, for identifying pdf files that have been manually transcribed (or automatically converted) to doc/docx or txt format. But it can be used more generally to identify files with the same filename and different extensions.\n\nIn INPUT the algorithm expects a directory containing a set of files. All files in that directory will be processed against all selected-type files in all subdirectories (thus, to search your entire computer drive, select your top directory).\n\nIn OUTPUT the algorithm will produce 3 csv files listing MATCHED and UNMATCHED files. It will also list all DUPLICATE files found.\n\nThe output files will be placed inside the top searched INPUT directory regardless of selected OUTPUT directory in the I/O configuration."
-readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
-# the file fields have their own ↗ (1.6.58)
-GUI_IO_util.hide(openInputFile_button)
+
+
+def readMe_command():
+    GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+
 
 GUI_util.GUI_bottom(
     config_filename,

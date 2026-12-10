@@ -920,5 +920,37 @@
    "Classify the SOURCE files by their named entities (locations, dates, persons, organizations), as tagged by the NLP package chosen in Setup: a dictionary of them is built for the documents of each TARGET subfolder, and each SOURCE document goes to the most similar.",
    "The similarity threshold (0.25 by default): above 0.6 fewer documents are classified; below 0.25, many may go to more than one subfolder."
   ]
+ },
+ "file_matcher": {
+  "types": [
+   "Find files with the same name and different extensions, in the INPUT folder and all its subfolders: The Atlanta Journal_3-12-1956_8_2.pdf and The Atlanta Journal_3-12-1956_8_2.txt, a pdf and its transcription.",
+   "* and * match any two files with the same name, whatever their extensions."
+  ],
+  "matching": "Match the whole filename, or only its first items: with _ as the separator and 2 items, Alexandria Gazette_04-16-1910_3_1 and Alexandria Gazette_04-16-1910_5_2 match on Alexandria Gazette_04-16-1910. File manager's List, with the filter by number of embedded items, lists files this way.",
+  "copy_move": "List the matched files only, or copy or move them to OUTPUT, into a subfolder file_matcher_OUTPUT (overwritten if it exists) with three subfolders: matched, unmatched and duplicates."
+ },
+ "file_manager": {
+  "csv": [
+   "Limit the operation to the files named in a csv file (made, for instance, by List), then choose the column that holds the filenames. The csv may have several columns.",
+   "When the filenames in that column include their path, the INPUT folder is ignored."
+  ],
+  "operation": [
+   "What to do with the files of the INPUT folder: list them in a csv file, rename, copy or move them to OUTPUT, delete them, count them, or split their names into items (one column each).",
+   "The filters below narrow the files; a filter that only one operation takes shows when that operation is chosen. Include subdirectories processes the files of every subfolder too."
+  ],
+  "file_type": "Only the files of one type. It can be combined with the name filter.",
+  "name": [
+   "Only the files whose name starts with a value (._) or contains it (_NLP_SSR_). It can be combined with the file type.",
+   "To rename, type the new value that replaces it."
+  ],
+  "subfolder": "Renaming only: add the name of the file's subfolder to its name. The Boston Globe_19-19-1919 in the subfolder John Willis becomes The Boston Globe_19-19-1919__John Willis with __ as the separator.",
+  "items": "Only the files with a number of items in their name, the items being separated by a character (_ in The Chicago Tribune_17-22-1922_4_3). To split names, only the separator is needed.",
+  "items_options": "The separator, how many items (=, at most, at least), and whether to keep or drop the first items: The Chicago Tribune_17-22-1922_4_3__Ben Treppard, separated by __, with 1 item dropped, gives The Chicago Tribune_17-22-1922_4_3.",
+  "characters": "Listing only: add a column counting a character (_) in each filename.",
+  "date": [
+   "Listing only: add a column with the date in each filename (The New York Times_2-18-1872): its format, the character that separates the parts of the name, and which part is the date.",
+   "The dates are checked: a date that does not fit the format is left blank, so the list also finds filenames with faulty dates."
+  ],
+  "creation_author": "Listing only: add the files' creation and modification dates, and their author (Office files on Windows: doc, docx, xls, xlsx, xlsm)."
  }
 }

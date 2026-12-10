@@ -657,7 +657,6 @@ GRID_OPT_OUT = {
     "NLP_menu_main.py": "all",
     "DB_SQL_main.py": "all",
     "charts_Excel_main.py": "darwin",
-    "file_manager_main.py": "darwin",
 }
 
 
