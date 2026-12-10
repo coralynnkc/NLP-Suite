@@ -652,7 +652,7 @@
    "REGARDLESS OF OPTIONS SELECTED, THE S OF THE SAXON GENITIVE WILL NOT BE DISPLAYED."
   ],
   "together_row": [
-   "Tick 'Collocations' to keep together common combinations of words (e.g., South Carolina; White House). TICKING IT MAY RESULT IN THE UNWANTED DUPLICATION OF SOME WORDS.",
+   "Tick 'Collocations' to keep together common combinations of words (e.g., South Carolina; White House). TICKING IT MAY RESULT IN THE UNWANTED DUPLICATION OF SOME WORDS. With 'Different colors by POS tags' also ticked, collocations are not colored by POS: for the collocation \"huff puff\", the verbs huff and puff are not shown in blue.",
    "Tick 'Different colors by POS tags' to display nouns, verbs, adjectives, and adverbs in different colors: RED for NOUNS (including proper nouns), BLUE for VERBS, GREEN for ADJECTIVES, and GREY for ADVERBS. POS values are computed by Stanza; it needs txt file(s) as INPUT. For greater control over the colors, use the csv option below with a CoNLL table as input: you can then use NER or DEPREL and not just POSTAG."
   ],
   "image_row": [
@@ -668,10 +668,8 @@
    "In OUTPUT the algorithm creates a word cloud image file."
   ],
   "colors_row": [
-   "Please, select the sets of csv file fields and colors: choose a field, then tick 'Color' to pick its color in the RGB palette.",
-   "Press + to add more csv file fields.",
-   "Press Reset (or simply ESCape) to delete all values entered and start fresh.",
-   "Press Show to display all selected values."
+   "Please, choose a csv file field, then click 'Pick color…' to choose its color in the RGB palette; the field and its color are listed beside the buttons. Repeat for each field.",
+   "Click 'Reset' (or simply ESCape) to delete all fields and colors and start fresh."
   ],
   "doNotCreateIntermediateFiles": [
    "Please, untick the checkbox if you want to create intermediate image files for every txt file in a directory when processing all the txt files in a directory. These image files will be in addition to the final file which will include the words from all files in the directory.",
@@ -696,13 +694,12 @@
    "In OUTPUT, the script generates a csv file of frequencies for the selected field."
   ],
   "freq_row": [
-   "Use the dropdown menu to select the csv file field whose frequencies are computed. ONLY ONE FIELD CAN BE SELECTED (although multiple group-by and hover-over fields can be selected).",
-   "Click 'Reset' to clear the selected csv field, group-by and hover-over fields and start fresh; click 'Show' to display them."
+   "Use the dropdown menu to select the csv file field whose frequencies are computed. ONLY ONE FIELD CAN BE SELECTED (although multiple group-by and hover-over fields can be selected).{msg_Esc}"
   ],
   "by_row": [
-   "Please, using the dropdown menu, for the selected csv field, select one or more group-by fields (e.g., compute the frequencies of POSTAG values by DocumentID in a CoNLL table displaying both words and lemmas in hover over.)",
-   "Multiple fields can be selected by pressing the + button.",
-   "Use the Hover-over menu to select the csv file field(s) whose values are displayed when hovering over a chart; press its + to add another. THE OPTION IS AVAILABLE FOR EXCEL CHARTS ONLY."
+   "Tick in the Group by menu one or more csv file fields to group the frequencies by (e.g., compute the frequencies of POSTAG values by DocumentID in a CoNLL table).",
+   "Tick in the Hover-over menu the csv file field(s) whose values are displayed when hovering over a chart (e.g., both words and lemmas). THE OPTION IS AVAILABLE FOR EXCEL CHARTS ONLY.",
+   "Each menu's Reset unticks all its fields."
   ],
   "stat_test": [
    "Please, tick the checkbox to run statistical hypothesis tests.",

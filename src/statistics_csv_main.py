@@ -409,8 +409,6 @@ groupBy_list = []
 all_csv_stats_var = tk.IntVar()
 csv_field_freq_var = tk.IntVar()
 csv_field_var = tk.StringVar()
-csv_hover_over_field_var = tk.StringVar()
-csv_groupBy_field_var = tk.StringVar()
 
 # CSV file display row ─────────────────────────────────────────────────────────
 input_csv_file_var = tk.StringVar()
@@ -537,19 +535,15 @@ menu_values = [""]
 freq_row = theme.row_frame(P)
 pack(theme.label(freq_row, "csv field"), 10)
 csv_field_menu = pack(theme.menu_button(freq_row, [], csv_field_var), 24)
-reset_csv_button = pack(theme.button(freq_row, "Reset", lambda: reset_csv_list()), 8)
-show_csv_button = pack(theme.button(freq_row, "Show", lambda: show_csv_list()), 0)
 place_row(freq_row, "freq_row")
 
+# group-by and hover-over take several fields: a menu of ticks each, in place of a menu that greyed after each pick
+# with a + to open it again, and Reset and Show buttons (batch 5 review, question 5)
 by_row = theme.row_frame(P)
 pack(theme.label(by_row, "Group by"), 10)
-csv_groupBy_field_menu = pack(theme.menu_button(by_row, [], csv_groupBy_field_var), 8)
-add_field3_button = pack(theme.button(by_row, "+", lambda: activate_groupBy_field_menu()), 24)
+csv_groupBy_field_menu = pack(theme.tick_menu(by_row, [], groupBy_list, defaults=[], empty="None"), 24)
 pack(theme.label(by_row, "Hover-over"), 10)
-csv_hover_over_field_menu = pack(theme.menu_button(by_row, [], csv_hover_over_field_var), 8)
-add_field2_button = pack(theme.button(by_row, "+", lambda: activate_hover_over_field_menu()), 0)
-for _b in (add_field2_button, add_field3_button):
-    _b.configure(state="disabled")
+csv_hover_over_field_menu = pack(theme.tick_menu(by_row, [], hover_over_list, defaults=[], empty="None"), 0)
 place_row(by_row, "by_row")
 GUI_IO_util.show_when(lambda: csv_field_freq_var.get() == 1, [csv_field_freq_var], freq_row, by_row)
 
@@ -559,96 +553,17 @@ def reset_csv_list():
     hover_over_list.clear()
     groupBy_list.clear()
     csv_field_var.set("")
-    csv_groupBy_field_var.set("")
-    csv_hover_over_field_var.set("")
-    csv_field_menu.configure(state="normal")
-
-
-def show_csv_list():
-    if len(csv_list) == 0:
-        mb.showwarning(title="Warning", message="There are no currently selected csv field options.")
-    else:
-        mb.showwarning(
-            title="Warning",
-            message="The currently selected csv field options are:\n"
-            "\n   CSV FIELD: "
-            + ", ".join(csv_list)
-            + "\n   GROUP-BY FIELD(S): "
-            + ", ".join(groupBy_list)
-            + "\n   HOVER-OVER FIELD(S): "
-            + ", ".join(hover_over_list)
-            + "\n\nPlease, press the RESET button (or ESCape) to start fresh.",
-        )
+    for menu in (csv_groupBy_field_menu, csv_hover_over_field_menu):
+        menu.refresh()  # pyright: ignore[reportAttributeAccessIssue]
 
 
 def activate_plus1(*args):
-    # if csv_field_var.get() in csv_list:
-    # 	mb.showwarning(title='Warning', message='The csv field "'+ csv_field_var.get() + '" is already in your selection list: '+ str(csv_list) + '.\n\nPlease, select another field.')
-    # 	window.focus_force()
-    # 	return
+    csv_list.clear()  # only 1 value is allowed
     if csv_field_var.get() != "":
-        csv_list.clear()  # only 1 value is now allowed
         csv_list.append(csv_field_var.get())
-        csv_hover_over_field_menu.configure(state="normal")
-        csv_groupBy_field_menu.configure(state="normal")
 
 
-# csv_field_menu.configure(state="disabled")
-# add_field1_button.configure(state='normal')
 csv_field_var.trace_add("write", activate_plus1)
-
-
-def activate_hover_over_field_menu():
-    if csv_hover_over_field_var.get() != "":
-        csv_hover_over_field_menu.configure(state="normal")
-
-
-# add extra group_by field
-def activate_plus2(*args):
-    if csv_hover_over_field_var.get() in hover_over_list:
-        mb.showwarning(
-            title="Warning",
-            message='The csv field "'
-            + csv_hover_over_field_var.get()
-            + '" is already in your selection list: '
-            + str(hover_over_list)
-            + ".\n\nPlease, select another field.",
-        )
-        window.focus_force()
-        return
-    if csv_hover_over_field_var.get() != "":
-        hover_over_list.append(csv_hover_over_field_var.get())
-        csv_hover_over_field_menu.configure(state="disabled")
-        add_field2_button.configure(state="normal")
-
-
-csv_hover_over_field_var.trace_add("write", activate_plus2)
-
-
-def activate_groupBy_field_menu():
-    if csv_groupBy_field_var.get() != "":
-        csv_groupBy_field_menu.configure(state="normal")
-
-
-def activate_plus3(*args):
-    if csv_groupBy_field_var.get() in groupBy_list:
-        mb.showwarning(
-            title="Warning",
-            message='The csv field "'
-            + csv_groupBy_field_var.get()
-            + '" is already in your selection list: '
-            + str(groupBy_list)
-            + ".\n\nPlease, select another field.",
-        )
-        window.focus_force()
-        return
-    if csv_groupBy_field_var.get() != "":
-        groupBy_list.append(csv_groupBy_field_var.get())
-        csv_groupBy_field_menu.configure(state="disabled")
-        add_field3_button.configure(state="normal")
-
-
-csv_groupBy_field_var.trace_add("write", activate_plus3)
 
 
 def activate_all_options(menu_values, from_csv_field_freq_var=False):
@@ -697,19 +612,8 @@ def activate_all_options(menu_values, from_csv_field_freq_var=False):
         # n_grams_checkbox.configure(state='disabled')
         # n_grams_menu.configure(state='disabled')
         # n_grams_options_menu .configure(state='disabled')
-        reset_csv_button.configure(state="normal")
-        show_csv_button.configure(state="normal")
-        csv_field_menu.configure(state="normal")
-        csv_hover_over_field_menu.configure(state="disabled")
-        csv_groupBy_field_menu.configure(state="disabled")
     else:
-        csv_field_var.set("")
-        reset_csv_button.configure(state="normal")
-        show_csv_button.configure(state="normal")
-        csv_hover_over_field_var.set("")
-        csv_field_menu.configure(state="disabled")
-        csv_hover_over_field_menu.configure(state="disabled")
-        csv_groupBy_field_menu.configure(state="disabled")
+        reset_csv_list()
 
     # if n_grams_var.get() == 1:
     #     # corpus_statistics_checkbox.configure(state='disabled')
@@ -739,10 +643,10 @@ def changed_filename(*args):
     csv_file = input_csv_file_var.get() if input_csv_file_var.get() else inputFilename.get()
     if csv_file != "" and csv_file[-4:] == ".csv":
         menu_values = IO_csv_util.get_csvfile_headers(csv_file)
+        for menu in (csv_hover_over_field_menu, csv_groupBy_field_menu):
+            menu.set_options(menu_values)  # pyright: ignore[reportAttributeAccessIssue]
         for menu in (
             csv_field_menu,
-            csv_hover_over_field_menu,
-            csv_groupBy_field_menu,
             stat_value_col_menu,
             stat_group_col_menu,
             stat_word_col_menu,

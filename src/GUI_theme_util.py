@@ -367,12 +367,13 @@ def tick_menu(parent, options, chosen, *, switches=None, defaults=None, command=
     insensitive" stands for "Case sensitive (default)"). defaults: chosen after Reset (by default, as it is now).
     empty: the label with nothing ticked ("Defaults" where the defaults still apply).
     The menu stays open while you tick; Reset, Done, Escape or a click outside closes it. refresh() reads the ticks
-    back from chosen after the tool's own code changed it."""
+    back from chosen after the tool's own code changed it; set_options(new) replaces the options."""
     import tkinter as tk
 
     import customtkinter as ctk
 
     switches = switches or {}
+    options = list(options)
     managed = set(options) | set(switches.values())
     defaults = list(chosen) if defaults is None else list(defaults)
     variables = {option: tk.IntVar(value=0) for option in options}
@@ -471,8 +472,20 @@ def tick_menu(parent, options, chosen, *, switches=None, defaults=None, command=
         popup.focus_force()
         popup.grab_set()
 
+    def set_options(new_options):
+        """New options (a csv file's columns, when another file is chosen): what was ticked is cleared."""
+        close()
+        managed.difference_update(options)
+        options[:] = list(new_options)
+        managed.update(options)
+        chosen[:] = [entry for entry in chosen if entry not in options]
+        variables.clear()
+        variables.update({option: tk.IntVar(value=0) for option in options})
+        refresh()
+
     b.configure(command=open_popup)
     setattr(b, "refresh", refresh)  # noqa: B010
+    setattr(b, "set_options", set_options)  # noqa: B010
     setattr(b, "close", close)  # noqa: B010
     setattr(b, "variables", variables)  # noqa: B010
     refresh()

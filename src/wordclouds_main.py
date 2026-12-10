@@ -262,7 +262,6 @@ font_var = tk.StringVar()
 prepare_image_var = tk.IntVar()
 selectedImage_var = tk.StringVar()
 use_contour_only_var = tk.IntVar()
-color_var = tk.IntVar()
 color_style_var = tk.StringVar()
 
 csvField_color_list = []
@@ -283,7 +282,6 @@ def clear(e):
     lowercase_var.set(0)
     collocation_var.set(0)
     differentPOS_differentColor_var.set(0)
-    color_var.set(0)
     color_style_var.set("")
     csvField_color_list.clear()
     GUI_util.clear("Escape")
@@ -293,11 +291,9 @@ window.bind("<Escape>", clear)
 
 
 def clear_field_color_list():
-    csv_field_var.set("")
-    csv_field_menu.configure(state="normal")
-    color_var.set(0)
-    color_style_var.set("")
     csvField_color_list.clear()
+    csv_field_var.set("")
+    color_style_var.set("")
 
 
 # def run_clouds(window,y_multiplier_integer, wordclouds_var,selectedImage_var,
@@ -403,17 +399,18 @@ differentPOS_differentColor_var.set(0)
 together_row = theme.row_frame(P)
 collocation_checkbox = pack(theme.checkbox(together_row, "Collocations", collocation_var))
 differentPOS_differentColor_checkbox = pack(
-    theme.checkbox(together_row, "Different colors by POS tags", differentPOS_differentColor_var), 0
+    theme.checkbox(together_row, "Different colors by POS tags", differentPOS_differentColor_var)
 )
 place_row(together_row, "together_row")
 
 
+# a note on the row in place of a popup on every tick while both were on (batch 5 review, question 2)
+together_note = pack(theme.label(together_row, "", muted=True), 0)
+
+
 def displayWarning(*args):
-    if collocation_var.get() == True and differentPOS_differentColor_var.get() == True:
-        mb.showwarning(
-            title="Warning",
-            message='The joint use of the flter options "Collocation" and "Different colors by POS tags" is likely to distort the default color scheme of POS tags, since the individual words in the collocations would not be recognized by the color scheme function.\n\nThus, for the collocation "huff puff," the individual verbs - huff, puff - would not be displayed in the expected color blue.',
-        )
+    both = collocation_var.get() and differentPOS_differentColor_var.get()
+    together_note.configure(text="collocations are not colored by POS" if both else "")
 
 
 collocation_var.trace_add("write", displayWarning)
@@ -449,54 +446,58 @@ differentColumns_differentColor_checkbox = theme.checkbox(
 )
 place_row(differentColumns_differentColor_checkbox, "differentColumns_differentColor", GUI_IO_util.labels_x_coordinate)
 
+# a field and its color in one step (batch 5 review, question 5): pick the field, then "Pick color…" adds the pair,
+# listed beside it; in place of a Color tick, a + to pick another field, and a Show button whose popup listed them.
+# csvField_color_list keeps the form wordclouds_util reads: field, color, "|" for each pair
 colors_row = theme.row_frame(P)
 pack(theme.label(colors_row, "csv field"), 10)
-csv_field_menu = pack(theme.menu_button(colors_row, [], csv_field_var), 24)
-color_checkbox = pack(theme.checkbox(colors_row, "Color", color_var, enabled=False), 10)
-color_entry = pack(theme.value_field(colors_row, color_style_var, width=110), 24)
+csv_field_menu = pack(theme.menu_button(colors_row, [], csv_field_var), 10)
 
 
-def activate_color_palette(*args):
+def field_colors():
+    """The pairs chosen, as "field (r, g, b)", for the line beside the buttons."""
+    pairs, group = [], []
+    for item in csvField_color_list:
+        if item == "|":
+            pairs += [f"{field} {group[-1]}" for field in group[:-1]]
+            group = []
+        else:
+            group.append(item)
+    return "; ".join(pairs)
+
+
+def pick_color():
     from tkcolorpicker import askcolor
 
-    if color_var.get() == 1:
-        style = ttk.Style(window)
-        style.theme_use("clam")
-        color_list = askcolor((255, 255, 0), window)
-        color_style = color_list[0]
-        color_style_var.set(color_style)
-        csvField_color_list.append(str(color_style))
-        csvField_color_list.append("|")
+    field = csv_field_var.get()
+    if not field:
+        return
+    style = ttk.Style(window)
+    style.theme_use("clam")
+    rgb = askcolor((255, 255, 0), window)[0]
+    if rgb is None:  # cancelled
+        return
+    csvField_color_list.extend([field, str(rgb), "|"])
+    color_style_var.set(field_colors())
+    csv_field_var.set("")
 
 
-color_var.trace_add("write", activate_color_palette)
-
-
-def update_csvFields():
-    csv_field_menu.configure(state="normal")
-    color_var.set(0)
-
-
-def showList():
-    if len(csvField_color_list) == 0:
-        mb.showwarning(
-            title="Warning", message="There are no currently selected combinations of csv fields and colors."
-        )
-    else:
-        mb.showwarning(
-            title="Warning",
-            message="The currently selected combination of csv fields and colors is:\n\n"
-            + ",".join(csvField_color_list)
-            + "\n\nPlease, press the RESET button (or ESCape) to start fresh.",
-        )
-
-
-add_button = pack(theme.button(colors_row, "+", update_csvFields), 8)
-reset_button = pack(theme.button(colors_row, "Reset", clear_field_color_list), 8)
-show_columns_button = pack(theme.button(colors_row, "Show", showList), 0)
-for _b in (add_button, reset_button, show_columns_button):
-    _b.configure(state="disabled")
+color_button = pack(theme.button(colors_row, "Pick color…", pick_color), 10)
+reset_button = pack(theme.button(colors_row, "Reset", lambda: clear_field_color_list()), 16)
+color_entry = pack(theme.label(colors_row, "", muted=True), 0)
+color_entry.configure(textvariable=color_style_var)
 place_row(colors_row, "colors_row")
+
+
+def activateCsvField(*args):
+    taken = csv_field_var.get() in csvField_color_list
+    color_button.configure(state="normal" if csv_field_var.get() and not taken else "disabled")
+    reset_button.configure(state="normal" if csvField_color_list else "disabled")
+
+
+csv_field_var.trace_add("write", activateCsvField)
+color_style_var.trace_add("write", activateCsvField)
+activateCsvField()
 
 GUI_IO_util.show_when(python_service, [wordclouds_var], title_row, words_row, together_row, image_row)
 GUI_IO_util.show_when(
@@ -505,33 +506,6 @@ GUI_IO_util.show_when(
     colors_row,
 )
 GUI_IO_util.show_when(python_service, [wordclouds_var], differentColumns_differentColor_checkbox)
-
-
-def activateCsvField(*args):
-    if csv_field_var.get() != "":
-        color_checkbox.configure(state="normal")
-        if str(csv_field_menu.cget("state")) != "disabled":
-            if csv_field_var.get() in csvField_color_list:
-                mb.showwarning(
-                    title="Warning",
-                    message="The selected csv field value, "
-                    + csv_field_var.get()
-                    + ", has already been selected.\n\nPlease, select a different value. You can display all selected values by clicking on SHOW.",
-                )
-                return
-            csvField_color_list.append(csv_field_var.get())
-            csv_field_menu.configure(state="disabled")
-        else:
-            csv_field_menu.configure(state="normal")
-        for b in (add_button, reset_button, show_columns_button):
-            b.configure(state="normal")
-    else:
-        for b in (add_button, reset_button, show_columns_button):
-            b.configure(state="disabled")
-        color_checkbox.configure(state="disabled")
-
-
-csv_field_var.trace_add("write", activateCsvField)
 
 
 def activate_Python_options(*args):
@@ -599,9 +573,7 @@ def run_reason():
         if not inputFilename.get().endswith(".csv"):
             return "Select a csv file as INPUT"
         if not csvField_color_list:
-            return "Choose a csv field"
-        if "|" not in csvField_color_list:
-            return "Pick a color"
+            return "Pick a field's color"
     return ""
 
 
