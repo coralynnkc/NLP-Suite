@@ -87,9 +87,9 @@ def run_option(option, inputFilename, inputDir, outputDir, common):
 
 
 def run():
-    """Every option chosen runs, in the order check, convert, clean (Cora, 10 Dec: one at a time was confusing).
-    After a conversion the cleaning runs on the converted txt files, written to a fresh "converted" subfolder of the
-    output folder, not on the originals."""
+    """Every option chosen runs, in the order convert, check, clean (Cora, 10 Dec: one at a time was confusing).
+    After a conversion the check and the cleaning read the converted txt files, written to a fresh "converted"
+    subfolder of the output folder, not the originals."""
     inputFilename = GUI_util.inputFilename.get()
     inputDir = GUI_util.input_main_dir_path.get()
     outputDir = GUI_util.output_dir_path.get()
@@ -116,13 +116,14 @@ def run():
         )
         return
 
-    # the folders the cleaning reads: the input, or the converted files when there was a conversion
-    clean_inputs = [(inputFilename, inputDir)]
+    # the files the check and the cleaning read: the input, or the converted files once there was a conversion
+    txt_inputs = [(inputFilename, inputDir)]
+    common = (config_filename, openOutputFiles, chartPackage, dataTransformation)
     for kind, option in steps:
-        common = (config_filename, openOutputFiles, chartPackage, dataTransformation)
         if kind == "convert":
+            more_steps = bool(check_tools or clean_tools)
             convert_out = outputDir
-            if clean_tools:
+            if more_steps:
                 convert_out = IO_files_util.make_output_subdirectory(
                     inputFilename, inputDir, outputDir, label="converted", silent=True
                 )
@@ -132,27 +133,21 @@ def run():
             if files is None:
                 return
             filesToOpen.extend(files)
-            if clean_tools:
+            if more_steps:
                 folders = file_checker_util.txt_folders(convert_out)
-                if folders:
-                    clean_inputs = [("", folder) for folder in folders]
-                else:
+                if not folders:
                     mb.showwarning(
-                        title="Nothing to clean",
-                        message="The conversion wrote no txt file, so there is nothing to clean.\n\n" + option,
+                        title="Nothing to check or clean",
+                        message="The conversion wrote no txt file, so there is nothing to check or clean.\n\n" + option,
                     )
                     break
-        elif kind == "clean":
-            for clean_filename, clean_dir in clean_inputs:
-                files = run_option(option, clean_filename, clean_dir, outputDir, common)
+                txt_inputs = [("", folder) for folder in folders]
+        else:  # check or clean, on the input or the converted files
+            for txt_filename, txt_dir in txt_inputs:
+                files = run_option(option, txt_filename, txt_dir, outputDir, common)
                 if files is None:
                     return
                 filesToOpen.extend(files)
-        else:
-            files = run_option(option, inputFilename, inputDir, outputDir, common)
-            if files is None:
-                return
-            filesToOpen.extend(files)
 
     if openOutputFiles:
         IO_files_util.OpenOutputFiles(GUI_util.window, openOutputFiles, filesToOpen, outputDir, scriptName)

@@ -101,12 +101,13 @@ def _helper(name):
     return namespace[name]
 
 
-def test_the_chosen_options_run_check_then_convert_then_clean():
-    # every option chosen runs, where a pick in one menu cleared the other two (Cora, 10 Dec)
+def test_the_chosen_options_run_convert_then_check_then_clean():
+    # every option chosen runs, where a pick in one menu cleared the other two; the check reads the converted txt
+    # (Cora, 10 Dec)
     steps = _helper("steps_in_order")
     assert steps("Check empty file", "Document converter (docx --> txt)", "Remove blank lines from text file(s)") == [
-        ("check", "Check empty file"),
         ("convert", "Document converter (docx --> txt)"),
+        ("check", "Check empty file"),
         ("clean", "Remove blank lines from text file(s)"),
     ]
     assert steps("", "", "Remove blank lines from text file(s)") == [("clean", "Remove blank lines from text file(s)")]

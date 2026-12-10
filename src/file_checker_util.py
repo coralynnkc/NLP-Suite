@@ -42,8 +42,8 @@ import IO_user_interface_util
 
 def steps_in_order(check, convert, clean):
     """The options chosen in the File checker/converter/cleaner's three menus, as (kind, option) in the order they
-    run: check the files as they are, convert them, then clean (Cora, 10 Dec: every option chosen runs)."""
-    return [(kind, option) for kind, option in (("check", check), ("convert", convert), ("clean", clean)) if option]
+    run: convert, so that the check and the cleaning read txt files, then check, then clean (Cora, 10 Dec)."""
+    return [(kind, option) for kind, option in (("convert", convert), ("check", check), ("clean", clean)) if option]
 
 
 def txt_folders(root):
@@ -312,9 +312,13 @@ def check_empty_file(inputFilename, inputDir, configFileName):
     else:
         msg = (
             str(emptyFiles)
-            + "files are empty in the directory\n\n"
+            + " files are empty in the directory\n\n"
             + inputDir
             + '\n\nPlease, check the command line/prompt searching for the word "empty."'
         )
-    mb.showerror(title="File empty", message=msg)
+    # an empty file is a warning; none is news, not an error (it showed an error titled "File empty" either way)
+    if emptyFiles:
+        mb.showwarning(title="Empty files", message=msg)
+    else:
+        mb.showinfo(title="No empty files", message=msg)
     return

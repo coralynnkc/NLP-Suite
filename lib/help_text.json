@@ -858,7 +858,7 @@
   "clean": [
    "Clean the txt files: find and replace exact expressions (several words, no punctuation), typed or listed in a csv file; remove blank lines, hard returns at line ends, end-of-line hyphenation, or everything between two characters (such as []); add a missing blank after punctuation, or a full stop where a paragraph has none; or put newspaper titles in files of their own.",
    "Of particular importance is the change to ASCII: Word's slanted apostrophes and quotes show as odd characters in a csv file on Windows, and a % sign breaks the Stanford CoreNLP parser, which reads it as the start of an escape. Slanted apostrophes and quotes become straight, and % becomes the word percent.",
-   "Pick in one menu, two or all three: Run does them in order, check, convert, then clean. After a conversion the cleaning works on the converted txt files (in a new subfolder, converted, of the OUTPUT folder), not on the originals."
+   "Pick in one menu, two or all three: Run does them in order, convert, check, then clean. After a conversion the check and the cleaning work on the converted txt files (in a new subfolder, converted, of the OUTPUT folder), not on the originals."
   ],
   "csv": "The csv of replacements for Find & Replace: its first two columns, old string and new string. With none chosen, Run asks for one."
  },
