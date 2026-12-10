@@ -952,5 +952,20 @@
    "The dates are checked: a date that does not fit the format is left blank, so the list also finds filenames with faulty dates."
   ],
   "creation_author": "Listing only: add the files' creation and modification dates, and their author (Office files on Windows: doc, docx, xls, xlsx, xlsm)."
+ },
+ "html_annotator_gender": {
+  "method": [
+   "The CoreNLP gender annotator tags first names and personal pronouns (he, him, his, she, her, hers). It is a neural network, needs much memory, and is right about 60% of the time.",
+   "A dictionary of first names tags the first names it lists. Some names are both (Jamie in the US), or differ by country (Andrea is male in Italy, female in the US).",
+   "US Social Security first names charts the use of the names you type by state, by year of birth, or both."
+  ],
+  "dictionary": [
+   "The csv of first names, with at least the columns Name and Gender. lib/nameGender holds several: the 1990 US census, the US Social Security list, the Carnegie Mellon lists, NLTK. Any file of your own works too."
+  ],
+  "names": "By state, by year of birth, or both; then the first names, separated by commas (double names, such as Jo Ann, as they are).",
+  "ss_files": [
+   "Only needed when the US Social Security Administration releases new data: download its National data and State-specific data from its website and unzip them, then make the files the NLP Suite reads from the two folders (names and namesbystate).",
+   "The names are those on Social Security card applications for births after 1879."
+  ]
  }
 }

@@ -235,7 +235,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
 )  # to be added for full display
 
 
-GUI_label = "Graphical User Interface (GUI) for Annotating First Names & Pronouns in Documents for Gender (Male/Female)"
+GUI_label = "Graphical User Interface (GUI) for Gender Annotator: First Names and Pronouns"
 config_filename = "NLP_default_IO_config.csv"
 head, scriptName = os.path.split(os.path.basename(__file__))
 
@@ -268,15 +268,31 @@ def clear(e):
     annotator_dictionary_var.set(0)
     annotator_dictionary_file_var.set("")
     plot_var.set(0)
+    method_var.set("")
     year_state_var.set("")
     firstName_entry_var.set("")
 
 
 window.bind("<Escape>", clear)
 
-CoreNLP_gender_annotator_var = tk.IntVar()
+P = GUI_IO_util.tool_parent(window)
 
-CoreNLP_download_gender_file_var = tk.IntVar()
+
+def place_row(row, key, x=GUI_IO_util.labels_x_coordinate):
+    global y_multiplier_integer
+    y_multiplier_integer = GUI_IO_util.placeWidget(
+        window, x, y_multiplier_integer, row, row_help=GUI_IO_util.help_text("html_annotator_gender", key)
+    )
+    return row
+
+
+def pack(widget, gap=16):
+    widget.pack(side="left", padx=(0, gap))
+    return widget
+
+
+CoreNLP_gender_annotator_var = tk.IntVar()
+CoreNLP_download_gender_file_var = tk.IntVar()  # their ticks were always greyed; run() still reads them
 CoreNLP_upload_gender_file_var = tk.IntVar()
 annotator_dictionary_var = tk.IntVar()  # to annotate a document using a dictionary
 annotator_dictionary_file_var = tk.StringVar()  # dictionary file used to annotate
@@ -289,220 +305,91 @@ new_SS_folder_var = tk.StringVar()
 last_SS_year_var = tk.IntVar()
 new_SS_folders = []
 
-CoreNLP_gender_annotator_checkbox = tk.Checkbutton(
-    window,
-    text="Annotate nouns & pronouns gender (via CoreNLP Gender annotator - Neural Network)",
-    variable=CoreNLP_gender_annotator_var,
-    onvalue=1,
-    offvalue=0,
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, CoreNLP_gender_annotator_checkbox
-)
+# three ticks that greyed each other, and run() took the first ticked (1.6.58: one menu writing them)
+METHODS = {
+    "the CoreNLP gender annotator (names and pronouns)": "CoreNLP_gender_annotator_var",
+    "a dictionary of first names": "annotator_dictionary_var",
+    "US Social Security first names (by state or year)": "plot_var",
+}
+method_var = tk.StringVar()
 
-# TODO list of male/female names https://nlp.stanford.edu/projects/gender.shtml
-CoreNLP_download_gender_file_checkbox = tk.Checkbutton(
-    window, text="Download CoreNLP gender file", variable=CoreNLP_download_gender_file_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, CoreNLP_download_gender_file_checkbox, True
-)
 
-CoreNLP_upload_gender_file_checkbox = tk.Checkbutton(
-    window, text="Upload CoreNLP gender file", variable=CoreNLP_upload_gender_file_var, onvalue=1, offvalue=0
-)
-# html_annotator_gender_select_dictionary_file_annotator
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.open_TIPS_x_coordinate, y_multiplier_integer, CoreNLP_upload_gender_file_checkbox
-)
+def method_chosen(*args):
+    chosen = METHODS.get(method_var.get(), "")
+    for name in METHODS.values():
+        globals()[name].set(1 if name == chosen else 0)
+    if chosen != "plot_var":
+        year_state_var.set("")
+        firstName_entry_var.set("")
 
-annotator_dictionary_var.set(0)
-annotator_dictionary_checkbox = tk.Checkbutton(
-    window,
-    text="Annotate first names by gender (via selected dictionary file)",
-    variable=annotator_dictionary_var,
-    onvalue=1,
-    offvalue=0,
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, annotator_dictionary_checkbox
-)
 
-annotator_dictionary_button = tk.Button(
-    window,
-    text="Select dictionary file ",
-    command=lambda: get_dictionary_file(window, "Select INPUT dictionary file", [("dictionary files", "*.csv")]),
-)
-annotator_dictionary_button.config(state="disabled")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_indented_coordinate,
-    y_multiplier_integer,
-    annotator_dictionary_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "The lib/nameGender subdirectory contains several US names files (Carnegie Mellon list, US Social Security list, US census, NLTK)\nBut... you can also selected a file of names of your own chosing",
-)
-
-# setup a button to open Windows Explorer on the selected input directory
-openInputFile_button = theme.open_button(
-    GUI_IO_util.tool_parent(window), lambda: IO_files_util.openFile(window, annotator_dictionary_file_var.get())
-)
-openInputFile_button.configure(state="disabled")
-# the button widget has hover-over effects (no_hover_over_widget=False) and the info displayed is in text_info
-# the two x-coordinate and x-coordinate_hover_over must have the same values
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.html_annotator_gender_select_dictionary_file_button,
-    y_multiplier_integer,
-    openInputFile_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.html_annotator_gender_select_dictionary_file_button,
-    "Open csv dictionary file",
-)
-
-annotator_dictionary_file = theme.file_field(GUI_IO_util.tool_parent(window), annotator_dictionary_file_var)
-annotator_dictionary_file.config(state="disabled")
-# html_annotator_gender_select_dictionary_file_annotator
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.open_TIPS_x_coordinate, y_multiplier_integer, annotator_dictionary_file
-)
+method_var.trace_add("write", method_chosen)
+method_row = theme.row_frame(P)
+pack(theme.label(method_row, "Annotate gender with"), 6)
+pack(theme.menu_button(method_row, list(METHODS), method_var, placeholder="Choose…"), 0)
+place_row(method_row, "method")
 
 
 def get_dictionary_file(window, title, fileType):
-    # annotator_dictionary_var.set('')
     filePath = tk.filedialog.askopenfilename(
         title=title, initialdir=GUI_IO_util.namesGender_libPath, filetypes=fileType
     )
     if len(filePath) > 0:
-        # annotator_dictionary_file.config(state='normal')
         annotator_dictionary_file_var.set(filePath)
 
 
-# personal_pronouns_var.set(1)
-# personal_pronouns_checkbox = tk.Checkbutton(window, text='Process personal pronouns', variable=personal_pronouns_var, onvalue=1, offvalue=0)
-# y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.labels_x_indented_coordinate,y_multiplier_integer,personal_pronouns_checkbox)
-#
-plot_var.set(0)
-plot_checkbox = tk.Checkbutton(window, text="Process names via US SS", variable=plot_var, onvalue=1, offvalue=0)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_coordinate,
-    y_multiplier_integer,
-    plot_checkbox,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_coordinate,
-    "Tick the checkbox to search for use of first names by state/year of birth using the US Social Security first names databases",
+dictionary_row = theme.row_frame(P)
+annotator_dictionary_button = pack(
+    theme.button(
+        dictionary_row,
+        "Select dictionary file",
+        lambda: get_dictionary_file(window, "Select INPUT dictionary file", [("dictionary files", "*.csv")]),
+    ),
+    10,
+)
+openInputFile_button = pack(
+    theme.open_button(dictionary_row, lambda: IO_files_util.openFile(window, annotator_dictionary_file_var.get())), 10
+)
+annotator_dictionary_file = pack(theme.file_field(dictionary_row, annotator_dictionary_file_var), 0)
+place_row(dictionary_row, "dictionary", GUI_IO_util.labels_x_indented_coordinate)
+GUI_IO_util.show_when(
+    lambda: annotator_dictionary_var.get() == 1,
+    [annotator_dictionary_var],
+    annotator_dictionary_button,
+    openInputFile_button,
+    annotator_dictionary_file,
 )
 
-year_state_lb = tk.Label(window, text="By US state/year")
-# html_annotator_gender_select_dictionary_file_annotator
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.open_TIPS_x_coordinate, y_multiplier_integer, year_state_lb, True
+names_row = theme.row_frame(P)
+year_state_menu = pack(
+    theme.menu_button(
+        names_row, ["State", "Year of birth", "State & Year of birth"], year_state_var, placeholder="By state or year"
+    )
 )
-
-year_state_menu = tk.OptionMenu(window, year_state_var, "State", "Year of birth", "State & Year of birth")
-year_state_menu.configure(state="disabled")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.html_annotator_gender_by_type_dropdown,
-    y_multiplier_integer,
-    year_state_menu,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.html_annotator_gender_by_type_dropdown,
-    "Use the dropdown menu to select the desired first name search",
-)
-
-firstName_entry_lb = tk.Label(window, text="Enter name(s)")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.open_setup_x_coordinate, y_multiplier_integer, firstName_entry_lb, True
-)
-
-firstName_entry = tk.Entry(window, width=GUI_IO_util.widget_width_short, textvariable=firstName_entry_var)
-firstName_entry.configure(state="disabled")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.html_annotator_gender_firstName_entry_pos + 100,
-    y_multiplier_integer,
-    firstName_entry,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.html_annotator_gender_firstName_entry_pos,
-    "Enter the comma-separated first names whose use by state/year of birth you wish to process",
-)
-
-open_SS_website_button = tk.Button(window, text="Open US SS website ", command=lambda: open_SS_website())
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.labels_x_indented_coordinate,
-    y_multiplier_integer,
-    open_SS_website_button,
-    True,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.labels_x_indented_coordinate,
-    "Open the US Social Security website where you can download first name databases: National data and State-specific data\nYou must be connected to the internet",
-)
-#
-# https://www.ssa.gov/oact/babynames/limits.html
-new_SS_folders_var.set(0)
-new_SS_folders_checkbox = tk.Checkbutton(
-    window,
-    text="Generate new US Social Security files (by US State, Year of birth, US State & Year of birth)",
-    variable=new_SS_folders_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: get_new_SS_folders(window),
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.open_TIPS_x_coordinate,
-    y_multiplier_integer,
-    new_SS_folders_checkbox,
-    False,
-    False,
-    True,
-    False,
-    90,
-    GUI_IO_util.open_TIPS_x_coordinate,
-    "After downloading the US SS Nation data and State-specific data, tick the checkbox to prepare the data for NLP Suite algorithms",
-)
+pack(theme.label(names_row, "First names"), 6)
+firstName_entry = pack(theme.text_field(names_row, firstName_entry_var, 24), 0)
+place_row(names_row, "names", GUI_IO_util.labels_x_indented_coordinate)
 
 
 def open_SS_website():
     url = "https://www.ssa.gov/oact/babynames/limits.html"
+    IO_libraries_util.open_url("US Social Security", url, ask_to_open=False, message_title="", message="")
 
-    message_title = ""
-    message = ""
-    website_name = "US Social Security"
-    IO_libraries_util.open_url(website_name, url, ask_to_open=False, message_title=message_title, message=message)
+
+ss_row = theme.row_frame(P)
+open_SS_website_button = pack(theme.button(ss_row, "US Social Security website", open_SS_website), 10)
+new_SS_folders_button = pack(
+    theme.button(ss_row, "Make new Social Security files…", lambda: get_new_SS_folders(window)), 0
+)
+place_row(ss_row, "ss_files", GUI_IO_util.labels_x_indented_coordinate)
+GUI_IO_util.show_when(
+    lambda: plot_var.get() == 1,
+    [plot_var],
+    year_state_menu,
+    *names_row.winfo_children()[1:],
+    open_SS_website_button,
+    new_SS_folders_button,
+)
 
 
 def get_new_SS_folders(window):
@@ -536,6 +423,7 @@ def get_new_SS_folders(window):
         )
         new_SS_folder_var.set("")
         new_SS_folders.clear()
+        return  # it went on to read the two folders it did not have
 
     a1 = new_SS_folders[0]
     a2 = new_SS_folders[1]
@@ -622,66 +510,21 @@ def process_namesbystate_folder(input_folder, output_file):
 #                     True)
 
 
-def activate_all_options(*args):
-    CoreNLP_gender_annotator_checkbox.configure(state="normal")
-    annotator_dictionary_checkbox.configure(state="normal")
-    plot_checkbox.configure(state="normal")
-    CoreNLP_download_gender_file_checkbox.configure(state="disabled")
-    CoreNLP_upload_gender_file_checkbox.configure(state="disabled")
-    annotator_dictionary_button.config(state="disabled")
-    openInputFile_button.configure(state="disabled")
-    annotator_dictionary_file.config(state="disabled")
-    # personal_pronouns_checkbox.configure(state='disabled')
-    # year_state_var.set('')
-    year_state_menu.configure(state="disabled")
-    firstName_entry.configure(state="disabled")
-    # new_SS_folders_checkbox.configure(state="disabled")
-    # new_SS_select_button.config(state='disabled')
-    # open_new_SS_folder_button.config(state='disabled')
-    # new_SS_folder_var.set("")
-    # new_SS_folder.config(state='disabled')
-    new_SS_folders.clear()
-    if CoreNLP_gender_annotator_var.get() == True:
-        annotator_dictionary_checkbox.configure(state="disabled")
-        plot_checkbox.configure(state="disabled")
-        # CoreNLP_download_gender_file_checkbox.configure(state='normal')
-        # CoreNLP_upload_gender_file_checkbox.configure(state='normal')
-    if annotator_dictionary_var.get() == True:
-        # checkUSSSUpdate()
-        CoreNLP_gender_annotator_checkbox.configure(state="normal")
-        plot_checkbox.configure(state="disabled")
-        annotator_dictionary_button.config(state="normal")
-        openInputFile_button.configure(state="normal")
-        # annotator_dictionary_file.config(state='normal')
-        # personal_pronouns_checkbox.configure(state='normal')
-    if plot_var.get() == True:
-        # checkUSSSUpdate()
-        CoreNLP_gender_annotator_checkbox.configure(state="disabled")
-        annotator_dictionary_checkbox.configure(state="disabled")
-        new_SS_folders_checkbox.configure(state="normal")
-        year_state_menu.configure(state="normal")
-        # new_SS_select_button.config(state='normal')
-        # open_new_SS_folder_button.config(state='normal')
-        # new_SS_select_button.config(state='normal')
-    else:
-        year_state_menu.configure(state="disabled")
-        firstName_entry.configure(state="disabled")
-        year_state_var.set("")
-        firstName_entry_var.set("")
-    if year_state_var.get() != "":
-        firstName_entry.configure(state="normal")
-    # if new_SS_folders_checkbox:
-    #     new_SS_select_button.config(state='normal')
-    # else:
-    #     new_SS_select_button.config(state='disabled')
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement): the warnings run() gave, before it starts."""
+    if not (CoreNLP_gender_annotator_var.get() or annotator_dictionary_var.get() or plot_var.get()):
+        return "Choose how to annotate"
+    if annotator_dictionary_var.get() and not annotator_dictionary_file_var.get():
+        return "Select the dictionary file"
+    if plot_var.get():
+        if not year_state_var.get():
+            return "Choose state or year"
+        if not firstName_entry_var.get().strip():
+            return "Type the first names"
+    return ""
 
 
-CoreNLP_gender_annotator_var.trace_add("write", activate_all_options)
-annotator_dictionary_var.trace_add("write", activate_all_options)
-plot_var.trace_add("write", activate_all_options)
-year_state_var.trace_add("write", activate_all_options)
-
-activate_all_options()
+GUI_util.run_requirement = run_reason
 
 videos_lookup = {"Gender annotator": "https://youtu.be/w7yIGy19VvA"}
 videos_options = "Gender annotator"
@@ -702,80 +545,13 @@ TIPS_options = (
 )
 
 
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_txtFile
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_corpusData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to run the Stanford CoreNLP gender annotator. The CoreNLP gender annotator is based on CoreNLP annotator which, unfortunately, only has about 60% accuracy. The algorithm annotates the gender of both first names and personal pronouns (he, him, his, she, her, hers).\n\nThe CoreNLP annotator uses a neural network approach. This annotator requires a great deal of memory.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the DOWNLOAD checkbox to dowload the Stanford CoreNLP gender file for editing.\n\nTick the UPLOAD checkbox to upload the edited Stanford CoreNLP gender file.\n\nThe CoreNLP gender file has the format JOHN\\MALE with one NAME\\GENDER entry per line. The default gender mappings file is in the Stanford CoreNLP models jar (stanford-corenlp-<version>-models.jar, in the CoreNLP folder set up in Setup external software), as edu/stanford/nlp/models/gender/first_name_map_small",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to annotate the first names found in a text using an input dictionary list of gender annotated first names. As a caveat, keep in mind that some first names may be both male and female names (e.g., Jamie in the US) or male and female depending upon the country (e.g., Andrea is a male name in Italy, a female name in the US).\n\nThe 'Select dictionary file' widget will become available when the 'Annotate first names by gender' checkbox is ticked off.\n\nIN INPUT THE ANNOTATOR ALGORITHM EXPECTS A CSV FILE WITH AT LEAST TWO COLUMNS LABELED 'Name' AND 'Gender' CONTAINING RESPECTIVELY THE FIRST NAMES AND GENDER TO BE TAGGED (GENDER VALUES ARE CASE-SENSITIVE 'Male' or 'Female').",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click on the 'Select dictionary file' to select the first name file to be used to annotate the first names found in the input text(s) by gender.\n\nSeveral files are available as default files in the lib subdirectory (e.g., the 1990 US census lists, the US Social Security list, Carnegie Mellon lists). But, users can also select any file of their choice.\n\nThe 'Select dictionary file' widget will become available when the 'Annotate first names by gender' checkbox is ticked off.\n\nIN INPUT THE ANNOTATOR ALGORITHM EXPECTS A CSV FILE WITH AT LEAST TWO COLUMNS LABELED 'Name' AND 'Gender' CONTAINING RESPECTIVELY THE FIRST NAMES AND GENDER TO BE TAGGED (GENDER VALUES ARE CASE-SENSITIVE 'Male' or 'Female').",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to process selected first name(s) by US State, by Year of birth of individuals bearing the first name, or State & Year of birth, using United States Social Security lists.\n   Then, using the dropdown menu, select the desired display: by State, by Year of birth, by State & year of birth \n   Finally, enter comma-separated first names, including double names, e.g., Jo Ann.\n\nThe name database is downloadable from the US Social Security website\n\nhttps://www.ssa.gov/oact/babynames/limits.html\n\nAll names are from Social Security card applications for births that occurred in the United States after 1879. Note that many people born before 1937 never applied for a Social Security card, so their names are not included in our data. For others who did apply, our records may not show the place of birth, and again their names are not included in our data.\n\nNAMES FOR THE US ARE AVAILABLE SINCE 1879.\n\nNAMES BY STATE ARE AVAILABLE SINCE 1910.\n\nTHE ALGORITHM WILL PLOT BUT NOT ANNOTATE THE SELECTED NAMES. IF YOU WISH TO ANNOTATE YOUR CORPUS WITH US SOCIAL SECURITY NAMES, USE THE 'Annotate first names by gender' WIDGET INSTEAD.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, click on the 'Open US Social Security website' button to download the Nation data and State-specific data from the US Social Security website.\n\nTick the checkbox if you wish to generate new US Social Security files (by US State, Year of birth,  US State & Year of birth) required by the NLP Suite algorithms.\n\nTHIS IS ONLY NECESSARY WHEN THE US SOCIAL SECURITY ADMINISTRATION RELEASES NEW GENDER NAMES DATA.\n\nThe name database is downloadable from the US Social Security website\n\nhttps://www.ssa.gov/oact/babynames/limits.html\n\nAll names are from Social Security card applications for births that occurred in the United States after 1879. Note that many people born before 1937 never applied for a Social Security card, so their names are not included in our data. For others who did apply, our records may not show the place of birth, and again their names are not included in our data.\n\nNAMES FOR THE US ARE AVAILABLE SINCE 1879.\n\nNAMES BY STATE ARE AVAILABLE SINCE 1910.",
-    )
-    # y_multiplier_integer = GUI_IO_util.place_help_button(window,help_button_x_coordinate,y_multiplier_integer,"NLP Suite Help", 'Please, click on the \'Select new SS folders\' button to select the two folders where you downloaded and unzipped the most up-to-date gender names databases \'National data\' and \'State-specific data\' from the US Social Security website\n\nhttps://www.ssa.gov/oact/babynames/limits.html\n\nAll names are from Social Security card applications for births that occurred in the United States after 1879. Note that many people born before 1937 never applied for a Social Security card, so their names are not included in our data. For others who did apply, our records may not show the place of birth, and again their names are not included in our data.\n\nNAMES FOR THE US ARE AVAILABLE SINCE 1879.\n\nNAMES BY STATE ARE AVAILABLE SINCE 1910.')
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
-
 # change the value of the readMe_message
 readMe_message = "The Python 3 scripts provide ways of annotating text files for the gender (female/male) of first names found in the text.\n\nTwo different types of gender annotation are applied.\n\n  1. Stanford CoreNLP gender annotator. This annotator requires Coref annotator which only has about 60% accuracy.\n\n  2. A second approach is based on a variety of first name lists (e.g., US Census name lists, Social Security lists, Carnegie Mellon lists). As a point of warning, it should be noted that many first names may be both male or female first names (e.g., Jamie in the US), sometimes depending upon the country (e.g., Andrea is a male name in Italy and a female name in the US)."
-readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
-# the file fields have their own ↗ (1.6.58)
-GUI_IO_util.hide(openInputFile_button)
+
+
+def readMe_command():
+    GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+
 
 GUI_util.GUI_bottom(
     config_filename,
