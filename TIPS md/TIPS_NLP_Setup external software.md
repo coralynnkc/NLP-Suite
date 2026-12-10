@@ -2,7 +2,7 @@
 title: "Installing external software"
 ---
 
-The downloaded NLP Suite brings almost everything it needs: Python, a Java runtime, Stanza, spaCy, BERT models, MALLET and NLTK's WordNet. Language models download themselves the first time a tool needs them. Four programs are not included, and each is optional:
+The downloaded NLP Suite brings almost everything it needs: Python and its libraries (Stanza, spaCy, NLTK, the BERT libraries), a Java runtime and MALLET. The rest downloads itself the first time a tool needs it, so be online for that first run: the language models of Stanza, spaCy and BERT, and WordNet, VerbNet and FrameNet. Four programs are not included, and each is optional:
 
 | Program | Needed for | Without it |
 |---|---|---|
@@ -23,7 +23,7 @@ In the NLP Suite menu, click **Set up** beside **External software**. The window
 
 The locations are saved, in `NLP_setup_external_software_config.csv`, when you close the window. If you later move a program's folder, the NLP Suite says so and asks for the new place.
 
-Running from source rather than from the download, the window also offers **Java (JDK)**, which Stanford CoreNLP needs (see [Running from source](<TIPS_NLP_Running from source.pdf>)).
+The window also lists **WordNet**, but no tool reads an installed copy: they all use the one that downloads itself. Running from source rather than from the download, the window also offers **Java (JDK)**, which Stanford CoreNLP needs (see [Running from source](<TIPS_NLP_Running from source.pdf>)).
 
 # Stanford CoreNLP
 
