@@ -178,3 +178,32 @@ def test_a_hubs_buttons_are_as_wide_as_its_widest_label(gui_io):
     width = gui_io.hub_button_width(["Topic modeling", "Word embeddings"], len)
     assert width == len("Word embeddings") + gui_io.HUB_BUTTON_PAD
     assert gui_io.hub_button_width([], len) == gui_io.HUB_BUTTON_PAD
+
+
+def test_show_when_hides_a_widget_packed_in_a_row_and_shows_it_in_its_place(gui_io):
+    # show_when hid only gridded widgets: one packed in a row frame (GIS distance's Scope) stayed shown (10 Dec)
+    import tkinter as tk
+
+    try:
+        root = tk.Tk()
+    except tk.TclError as e:
+        pytest.skip(f"no Tk: {e}")
+    try:
+        row = tk.Frame(root)
+        row.grid(row=0, column=0)
+        tick, label, menu = (tk.Label(row, text=t) for t in ("tick", "Scope", "menu"))
+        for w in (tick, label, menu):
+            w.pack(side="left", padx=(0, 16))
+        gui_io._grid_done[0] = True
+        gui_io._apply_shown(lambda: False, (label, menu))
+        assert row.pack_slaves() == [tick]
+        gui_io._apply_shown(lambda: True, (label, menu))
+        assert row.pack_slaves() == [tick, label, menu]  # back in their places, not after the others
+        assert str(menu.pack_info()["padx"]) in ("0 16", "(0, 16)", "0 16 ")  # with their pack options
+        gui_io._apply_shown(lambda: False, (tick, label, menu))
+        assert not row.winfo_manager()  # a row with nothing shown leaves the grid: it takes no room
+        gui_io._apply_shown(lambda: True, (tick, label, menu))
+        assert row.winfo_manager() == "grid"
+    finally:
+        gui_io._grid_done[0] = False
+        root.destroy()

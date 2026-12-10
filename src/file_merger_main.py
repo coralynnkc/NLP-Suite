@@ -13,6 +13,7 @@ import tkinter as tk
 
 import file_merger_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_user_interface_util
 
 # RUN section ______________________________________________________________________________________________________________________________________________________
@@ -125,133 +126,87 @@ merge_separator_entry_begin_var = tk.StringVar()
 merge_separator_entry_end_var = tk.StringVar()
 
 
+P = GUI_IO_util.tool_parent(window)
+
+
+def place_row(row, key, x=GUI_IO_util.labels_x_coordinate):
+    global y_multiplier_integer
+    y_multiplier_integer = GUI_IO_util.placeWidget(
+        window, x, y_multiplier_integer, row, row_help=GUI_IO_util.help_text("file_merger", key)
+    )
+    return row
+
+
+def pack(widget, gap=16):
+    widget.pack(side="left", padx=(0, gap))
+    return widget
+
+
 def clear(e):
+    merge_save_fileName_var.set(0)
+    merge_subdir_var.set(0)
+    merge_separator_entry_begin_var.set("<@#")
+    merge_separator_entry_end_var.set("#@>")
+    merge_character_separator_var.set("__")
     GUI_util.clear("Escape")
 
 
 window.bind("<Escape>", clear)
 
-
-# setup GUI widgets
-
-# MERGE ________________________________________________________
-
-# merge_files_lb = tk.Label(window, text='Merge files',font=("Courier", 12, "bold"))
-# y_multiplier_integer=GUI_IO_util.placeWidget(window,GUI_IO_util.labels_x_coordinate,y_multiplier_integer,merge_files_lb)
-
+# each option shows once the option it refines is ticked (1.6.58), in place of fields greyed until then
 merge_save_fileName_var.set(0)
-merge_save_fileName_checkbox = tk.Checkbutton(
-    window, text="Save filename in output", variable=merge_save_fileName_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, merge_save_fileName_checkbox, True
-)
-
 merge_embed_filenames_inStringSeparators_var.set(0)
-merge_embed_filenames_inStringSeparators_checkbox = tk.Checkbutton(
-    window,
-    text="Embed filename in separators",
-    variable=merge_embed_filenames_inStringSeparators_var,
-    onvalue=1,
-    offvalue=0,
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.file_merger_merge_embed_filenames_inStringSeparators_pos,
-    y_multiplier_integer,
-    merge_embed_filenames_inStringSeparators_checkbox,
-    True,
-)
-
-merge_separator_entry_begin = tk.Entry(window, width=10, textvariable=merge_separator_entry_begin_var)
-merge_separator_entry_end = tk.Entry(window, width=10, textvariable=merge_separator_entry_end_var)
-
-
-def display_merge_separator(y_multiplier_integer):
-    merge_separator_entry_begin_var.set("<@#")
-    merge_separator_entry_begin.configure(state="disabled")
-    y_multiplier_integer = GUI_IO_util.placeWidget(
-        window,
-        GUI_IO_util.file_merger_merge_separator_entry_begin_pos,
-        y_multiplier_integer,
-        merge_separator_entry_begin,
-        True,
-    )
-
-    merge_separator_entry_end_var.set("#@>")
-    merge_separator_entry_end.configure(state="disabled")
-    y_multiplier_integer = GUI_IO_util.placeWidget(
-        window,
-        GUI_IO_util.file_merger_merge_separator_entry_end_pos,
-        y_multiplier_integer,
-        merge_separator_entry_end,
-        True,
-    )
-
-
-display_merge_separator(y_multiplier_integer)
-
-merge_embed_subdir_name_var.set(0)
-merge_embed_subdir_name_checkbox = tk.Checkbutton(
-    window, state="disabled", text="Embed subdirname", variable=merge_embed_subdir_name_var, onvalue=1, offvalue=0
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.file_merger_merge_embed_subdir_name_pos,
-    y_multiplier_integer,
-    merge_embed_subdir_name_checkbox,
-    True,
-)
-
-character_separator_lb = tk.Label(window, text="Character separator")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.file_merger_character_separator_lb_pos, y_multiplier_integer, character_separator_lb, True
-)
-
-merge_character_separator_var.set("__")
-merge_character_separator = tk.Entry(window, width=5, state="disabled", textvariable=merge_character_separator_var)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.file_merger_merge_character_separator_pos, y_multiplier_integer, merge_character_separator
+merge_separator_entry_begin_var.set("<@#")
+merge_separator_entry_end_var.set("#@>")
+save_row = theme.row_frame(P)
+pack(theme.checkbox(save_row, "Save each filename in the output", merge_save_fileName_var))
+embed_checkbox = pack(theme.checkbox(save_row, "between separators", merge_embed_filenames_inStringSeparators_var), 10)
+begin_field = pack(theme.text_field(save_row, merge_separator_entry_begin_var, 6), 6)
+end_field = pack(theme.text_field(save_row, merge_separator_entry_end_var, 6), 0)
+place_row(save_row, "save_filename")
+GUI_IO_util.show_when(merge_save_fileName_var.get, [merge_save_fileName_var], embed_checkbox)
+GUI_IO_util.show_when(
+    lambda: merge_save_fileName_var.get() and merge_embed_filenames_inStringSeparators_var.get(),
+    [merge_save_fileName_var, merge_embed_filenames_inStringSeparators_var],
+    begin_field,
+    end_field,
 )
 
 merge_subdir_var.set(0)
-merge_subdir_checkbox = tk.Checkbutton(
-    window, text="Process subdirectories", variable=merge_subdir_var, onvalue=1, offvalue=0
+merge_embed_subdir_name_var.set(0)
+merge_character_separator_var.set("__")
+subdir_row = theme.row_frame(P)
+pack(theme.checkbox(subdir_row, "Process subdirectories", merge_subdir_var))
+embed_subdir_checkbox = pack(
+    theme.checkbox(subdir_row, "Add the subdirectory's name to the filename", merge_embed_subdir_name_var), 10
 )
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, merge_subdir_checkbox
+separator_label = pack(theme.label(subdir_row, "joined by"), 6)
+separator_field = pack(theme.text_field(subdir_row, merge_character_separator_var, 4), 0)
+place_row(subdir_row, "subdirs")
+GUI_IO_util.show_when(
+    lambda: merge_save_fileName_var.get() and merge_subdir_var.get(),
+    [merge_save_fileName_var, merge_subdir_var],
+    embed_subdir_checkbox,
+)
+GUI_IO_util.show_when(
+    lambda: merge_save_fileName_var.get() and merge_subdir_var.get() and merge_embed_subdir_name_var.get(),
+    [merge_save_fileName_var, merge_subdir_var, merge_embed_subdir_name_var],
+    separator_label,
+    separator_field,
 )
 
 
-def activate_all_options(*args):
-    merge_save_fileName_checkbox.configure(state="normal")
-    merge_subdir_checkbox.configure(state="normal")
-    merge_embed_filenames_inStringSeparators_checkbox.configure(state="disabled")
-    merge_separator_entry_begin.configure(state="disabled")
-    merge_separator_entry_end.configure(state="disabled")
-    merge_embed_subdir_name_checkbox.configure(state="disabled")
-    merge_character_separator.configure(state="disabled")
-    if merge_save_fileName_var.get() == True:
-        merge_embed_filenames_inStringSeparators_checkbox.configure(state="normal")
-        if merge_embed_filenames_inStringSeparators_var.get() == True:
-            merge_separator_entry_begin.configure(state="normal")
-            merge_separator_entry_end.configure(state="normal")
-        if merge_subdir_var.get() == True:
-            merge_embed_subdir_name_checkbox.configure(state="normal")
-        if merge_embed_subdir_name_var.get() == True:
-            merge_character_separator.configure(state="normal")
-    else:
+def untick_hidden(*args):
+    """A refinement that no longer shows is not passed to the merger ticked (before, only the separators were)."""
+    if not merge_save_fileName_var.get():
         merge_embed_filenames_inStringSeparators_var.set(0)
+    if not (merge_save_fileName_var.get() and merge_subdir_var.get()):
+        merge_embed_subdir_name_var.set(0)
 
 
-merge_embed_filenames_inStringSeparators_var.trace_add("write", activate_all_options)
-merge_embed_filenames_inStringSeparators_var.trace_add("write", activate_all_options)
-merge_embed_subdir_name_var.trace_add("write", activate_all_options)
-merge_save_fileName_var.trace_add("write", activate_all_options)
-merge_embed_subdir_name_var.trace_add("write", activate_all_options)
-merge_subdir_var.trace_add("write", activate_all_options)
+merge_save_fileName_var.trace_add("write", untick_hidden)
+merge_subdir_var.trace_add("write", untick_hidden)
 
-activate_all_options()
 
 videos_lookup = {"No videos available": ""}
 videos_options = "No videos available"
@@ -284,48 +239,14 @@ TIPS_options = (
 )
 
 
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    clearOptions = "\n\nTo clear a previously selected option for any of the tools, click on the appropriate dropdown menu and press ESCape twice."
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, GUI_IO_util.msg_anyData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to save the filenames in the merged output file.\n\nTo make it easy to find files in the merged output, embed the filenames in unique start/end strings. Filenames will be saved with their path. WHEN SELECTING THE OPTION OF EMBEDDING THE SUBDIRECTORY NAME IN THE FILENAME, THE FILENAME WILL BE SAVED WITHOUT PATH.\n\nThe option of saving the subdirectory name when saving the file is only available when processing subdirectories.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to process files in subdirectories.\n\nWhen processing subdirectories, if the filename is saved in the merged output, the filename will be saved without a path. You will, however, have the option to save the filename with the suffix of the subdirectory name.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
-
 # change the value of the readMe_message
 readMe_message = "This Python 3 script merges txt files into a single txt file with a number of processing options.\n\nYou can also create simple merged files in command prompt/terminal. Please, read the TIPS file TIPS_NLP_File merger.pdf for instructions."
-readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+
+
+def readMe_command():
+    GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+
+
 GUI_util.GUI_bottom(
     config_filename,
     config_input_output_numeric_options,

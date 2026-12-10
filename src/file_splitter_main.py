@@ -14,6 +14,7 @@ import tkinter.messagebox as mb
 
 import config_util
 import GUI_IO_util
+import GUI_theme_util as theme
 import IO_files_util
 import IO_user_interface_util
 import reminders_util
@@ -36,8 +37,8 @@ def run():
     split_mergedFile_separator_entry_begin = split_mergedFile_separator_entry_begin_var.get()
     split_mergedFile_separator_entry_end = split_mergedFile_separator_entry_end_var.get()
     extract_BME_K_sentences = extract_BME_K_sentences_var.get()
-    Begin_K_sent = Begin_K_sent_var.get()
-    End_K_sent = End_K_sent_var.get()
+    Begin_K_sent = whole_number(Begin_K_sent_var)
+    End_K_sent = whole_number(End_K_sent_var)
     splitByTOC = TOC_var.get()
     TOC_filename = TOC_filename_var.get()
     splitByFileLength = docLength_var.get()
@@ -329,582 +330,217 @@ split_csv_by_documentID_var = tk.IntVar()
 split_csv_by_documentID_var = tk.IntVar()
 
 
+P = GUI_IO_util.tool_parent(window)
+
+
+def place_row(row, key, x=GUI_IO_util.labels_x_coordinate):
+    global y_multiplier_integer
+    y_multiplier_integer = GUI_IO_util.placeWidget(
+        window, x, y_multiplier_integer, row, row_help=GUI_IO_util.help_text("file_splitter", key)
+    )
+    return row
+
+
+def pack(widget, gap=16):
+    widget.pack(side="left", padx=(0, gap))
+    return widget
+
+
+# one menu in place of ten ticks that excluded each other (1.6.58); the menu sets the tick variables run() and the
+# tool sweep's recipes read, and the old run messages' names for the methods (menu_option)
+METHODS = {
+    "Number of words": ("docLength_var", "Split file by number of words"),
+    "Beginning, middle and end sentences": ("extract_BME_K_sentences_var", "Extract K sentences (BME)"),
+    "Table of contents (TOC)": ("TOC_var", "Split file by TOC"),
+    "Word(s)": ("keyword_var", "Split by word(s)"),
+    "Word(s), extracting their sentences": ("extract_sentences_var", "Split by word(s) (extract sentences)"),
+    "Filenames in separators (a merged file)": ("split_mergedFile_var", "Split merged file"),
+    "Blank lines": ("blankLine_var", "Split file by blank line"),
+    "Lines that start with a number": ("number_var", "Split file by number (bullet point)"),
+    "Page references (pp.)": ("string_var", "Split file by string"),
+    "Document ID (a merged csv file)": ("split_csv_by_documentID_var", "Split csv by Document ID"),
+}
+method_var = tk.StringVar()
+
+
+def method_chosen(*args):
+    global menu_option
+    method = method_var.get()
+    for label, (name, _old) in METHODS.items():
+        globals()[name].set(1 if label == method else 0)
+    menu_option = METHODS[method][1] if method in METHODS else ""
+    if method == "Number of words":
+        getDocLength()
+
+
+def method_is(label):
+    return lambda: method_var.get() == label
+
+
+method_row = theme.row_frame(P)
+pack(theme.label(method_row, "Split by"), 10)
+pack(theme.menu_button(method_row, list(METHODS), method_var, placeholder="Choose how to split"), 0)
+place_row(method_row, "method")
+method_var.trace_add("write", method_chosen)
+
+# the chosen method's own fields, each method on a row of its own under the menu: a row whose widgets are all hidden
+# takes no room
+
+
+def fields_row_placed(row):
+    global y_multiplier_integer
+    y_multiplier_integer = GUI_IO_util.placeWidget(
+        window, GUI_IO_util.labels_x_indented_coordinate, y_multiplier_integer, row
+    )
+
+
+fields_row = theme.row_frame(P)
+
+split_docLength_var.set("")
+words_label = pack(theme.label(fields_row, "Words per file"), 10)
+split_docLength = pack(theme.text_field(fields_row, split_docLength_var, 8), 10)
+current_docLength_label = pack(theme.label(fields_row, "", muted=True), 0)
+GUI_IO_util.show_when(method_is("Number of words"), [method_var], words_label, split_docLength, current_docLength_label)
+
+fields_row_placed(fields_row)
+fields_row = theme.row_frame(P)
+Begin_K_sent_var.set(2)
+End_K_sent_var.set(2)
+begin_label = pack(theme.label(fields_row, "First"), 6)
+Begin_K_sent_entry = pack(theme.stepper(fields_row, Begin_K_sent_var, low=1), 16)
+end_label = pack(theme.label(fields_row, "and last"), 6)
+End_K_sent_entry = pack(theme.stepper(fields_row, End_K_sent_var, low=1), 10)
+sentences_label = pack(theme.label(fields_row, "sentences, and as many from the middle", muted=True), 0)
+GUI_IO_util.show_when(
+    method_is("Beginning, middle and end sentences"),
+    [method_var],
+    begin_label,
+    Begin_K_sent_entry,
+    end_label,
+    End_K_sent_entry,
+    sentences_label,
+)
+
+
+fields_row_placed(fields_row)
+fields_row = theme.row_frame(P)
+
+
+def getTOCFile():
+    from tkinter import filedialog
+
+    filePath = filedialog.askopenfilename(
+        title="Select the Table of Contents txt file",
+        initialdir=os.path.dirname(TOC_filename_var.get() or GUI_util.inputFilename.get()),
+        filetypes=[("txt files", "*.txt")],
+    )
+    if filePath:
+        TOC_filename_var.set(filePath)
+
+
+TOC_button = pack(theme.button(fields_row, "Select TOC file", getTOCFile), 10)
+TOC_filename = pack(theme.file_field(fields_row, TOC_filename_var), 0)
+TOC_filename.config(state="disabled")
+GUI_IO_util.show_when(method_is("Table of contents (TOC)"), [method_var], TOC_button, TOC_filename)
+
+fields_row_placed(fields_row)
+fields_row = theme.row_frame(P)
+keyword_value_var.set("")
+keyword_value = pack(theme.text_field(fields_row, keyword_value_var, 24), 16)
+lemmatize_checkbox = pack(theme.checkbox(fields_row, "Lemmatize", lemmatize_var))
+first_occurrence_checkbox = pack(theme.checkbox(fields_row, "First occurrence only", first_occurrence_var), 0)
+GUI_IO_util.show_when(method_is("Word(s)"), [method_var], keyword_value, lemmatize_checkbox, first_occurrence_checkbox)
+
+fields_row_placed(fields_row)
+fields_row = theme.row_frame(P)
+extract_sentences_search_words_var.set("")
+search_words_entry = pack(theme.text_field(fields_row, extract_sentences_search_words_var, 36), 0)
+GUI_IO_util.show_when(method_is("Word(s), extracting their sentences"), [method_var], search_words_entry)
+
+fields_row_placed(fields_row)
+fields_row = theme.row_frame(P)
+split_mergedFile_separator_entry_begin_var.set("<@#")
+split_mergedFile_separator_entry_end_var.set("#@>")
+separators_label = pack(theme.label(fields_row, "Separators"), 10)
+split_mergedFile_separator_entry_begin = pack(
+    theme.text_field(fields_row, split_mergedFile_separator_entry_begin_var, 6), 6
+)
+split_mergedFile_separator_entry_end = pack(
+    theme.text_field(fields_row, split_mergedFile_separator_entry_end_var, 6), 0
+)
+GUI_IO_util.show_when(
+    method_is("Filenames in separators (a merged file)"),
+    [method_var],
+    separators_label,
+    split_mergedFile_separator_entry_begin,
+    split_mergedFile_separator_entry_end,
+)
+
+fields_row_placed(fields_row)
+fields_row = theme.row_frame(P)
+post_num_string_value_var.set("")
+post_num_label = pack(theme.label(fields_row, "followed by"), 6)
+post_num_string_value = pack(theme.text_field(fields_row, post_num_string_value_var, 4), 0)
+GUI_IO_util.show_when(method_is("Lines that start with a number"), [method_var], post_num_label, post_num_string_value)
+
+fields_row_placed(fields_row)
+
+
+def getDocLength():
+    """The input file's number of words, beside the field (a disabled field of its own before)."""
+    filename = GUI_util.inputFilename.get()
+    if filename[-4:] != ".txt" or not os.path.isfile(filename):
+        current_docLength_var.set("")
+        current_docLength_label.configure(text="")
+        return
+    with open(filename, encoding="utf-8", errors="ignore") as F:
+        length = len(F.read().split())
+    current_docLength_var.set(str(length))
+    current_docLength_label.configure(text=f"the input file has {length:,} words")
+
+
 def clear(e):
+    method_var.set("")
+    TOC_filename_var.set("")
+    keyword_value_var.set("")
+    extract_sentences_search_words_var.set("")
+    split_docLength_var.set("")
+    post_num_string_value_var.set("")
+    lemmatize_var.set(0)
+    first_occurrence_var.set(0)
     GUI_util.clear("Escape")
 
 
 window.bind("<Escape>", clear)
 
-# setup GUI widgets
 
-split_mergedFile_separator_entry_begin = tk.Entry(
-    window, width=GUI_IO_util.widget_width_extra_short, textvariable=split_mergedFile_separator_entry_begin_var
-)
-split_mergedFile_separator_entry_end = tk.Entry(
-    window, width=GUI_IO_util.widget_width_extra_short, textvariable=split_mergedFile_separator_entry_end_var
-)
-
-split_mergedFile_var.set(0)
-split_mergedFile_checkbox = tk.Checkbutton(
-    window,
-    text="Split a merged file with filename embedded in separator strings",
-    state="normal",
-    variable=split_mergedFile_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, split_mergedFile_checkbox, True
-)
+def whole_number(variable):
+    """An IntVar's value, or 0 when its field is empty or holds a letter (IntVar.get() raises then)."""
+    try:
+        return variable.get()
+    except tk.TclError:
+        return 0
 
 
-def display_split_mergedFile_separator(y_multiplier_integer):
-    split_mergedFile_separator_entry_begin_var.set("<#@")
-    split_mergedFile_separator_entry_begin.configure(state="disabled")
-    # place widget with hover-over info
-    y_multiplier_integer = GUI_IO_util.placeWidget(
-        window,
-        GUI_IO_util.file_splitter_split_mergedFile_separator_entry_begin_pos,
-        y_multiplier_integer,
-        split_mergedFile_separator_entry_begin,
-        True,
-        False,
-        False,
-        False,
-        90,
-        GUI_IO_util.open_TIPS_x_coordinate,
-        "Enter the character(s) that you wish to use to mark the beginning of every merged document (e.g., <@#The New York Times_11-02-1992_4_1#@>).",
-    )
-
-    # y_multiplier_integer = GUI_IO_util.placeWidget(window,GUI_IO_util.file_splitter_split_mergedFile_separator_entry_begin_pos, y_multiplier_integer,
-    #                                                split_mergedFile_separator_entry_begin, True)
-
-    split_mergedFile_separator_entry_end_var.set("#@>")
-    split_mergedFile_separator_entry_end.configure(state="disabled")
-    # place widget with hover-over info
-    y_multiplier_integer = GUI_IO_util.placeWidget(
-        window,
-        GUI_IO_util.file_splitter_split_mergedFile_separator_entry_end_pos,
-        y_multiplier_integer,
-        split_mergedFile_separator_entry_end,
-        False,
-        False,
-        False,
-        False,
-        90,
-        GUI_IO_util.open_TIPS_x_coordinate,
-        "Enter the character(s) that you wish to use to mark the end  of every merged document (e.g., <@#The New York Times_11-02-1992_4_1#@>).",
-    )
-    # y_multiplier_integer = GUI_IO_util.placeWidget(window,GUI_IO_util.file_splitter_split_mergedFile_separator_entry_end_pos, y_multiplier_integer,
-    #                                                split_mergedFile_separator_entry_end)
+def run_reason():
+    """Why Run waits (GUI_util.run_requirement): the warnings run() gave after starting, before."""
+    method = method_var.get()
+    if method not in METHODS and not any(globals()[name].get() for name, _old in METHODS.values()):
+        return "Choose how to split"
+    if docLength_var.get() and not split_docLength_var.get().strip().isdigit():
+        return "Type the number of words"
+    if extract_BME_K_sentences_var.get() and (whole_number(Begin_K_sent_var) < 1 or whole_number(End_K_sent_var) < 1):
+        return "Type the numbers of sentences"
+    if TOC_var.get() and not TOC_filename_var.get():
+        return "Select the TOC file"
+    if keyword_var.get() and not keyword_value_var.get().strip():
+        return "Type the word(s)"
+    if extract_sentences_var.get() and not extract_sentences_search_words_var.get().strip():
+        return "Type the word(s)"
+    return ""
 
 
-display_split_mergedFile_separator(y_multiplier_integer)
-y_multiplier_integer = y_multiplier_integer + 1
-
-docLength_var.set(0)
-docLength_checkbox = tk.Checkbutton(
-    window,
-    text="Split by number of words",
-    variable=docLength_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, docLength_checkbox, True
-)
-
-# current_docLength_lb = tk.Label(window, text='Word count in selected file')
-# y_multiplier_integer = GUI_IO_util.placeWidget(window,GUI_IO_util.current_docLength_lb_pos, y_multiplier_integer,
-#                                                current_docLength_lb, True)
-
-split_docLength = tk.Entry(window, width=GUI_IO_util.widget_width_extra_short, textvariable=split_docLength_var)
-split_docLength.configure(state="disabled")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.file_splitter_split_mergedFile_separator_entry_begin_pos,
-    y_multiplier_integer,
-    split_docLength,
-    True,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.file_splitter_split_mergedFile_separator_entry_begin_pos,
-    "Enter the maximum number of the desired words count in split files",
-)
-
-current_docLength = tk.Entry(
-    window, width=GUI_IO_util.widget_width_extra_short, state="disabled", textvariable=current_docLength_var
-)
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.file_splitter_split_mergedFile_separator_entry_end_pos,
-    y_multiplier_integer,
-    current_docLength,
-    False,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.file_splitter_split_mergedFile_separator_entry_end_pos,
-    "The widget, always disabled, displays the number of words in the input file",
-)
-
-# split_docLength_lb = tk.Label(window, text='Max word count in split files')
-# y_multiplier_integer = GUI_IO_util.placeWidget(window,GUI_IO_util.file_splitter_split_docLength_lb_pos, y_multiplier_integer,
-#                                                split_docLength_lb, True)
-
-
-def getDocLength():
-    if GUI_util.inputFilename.get() == "" or GUI_util.inputFilename.get()[-4:] != ".txt":
-        current_docLength_var.set("")
-        return
-    with open(GUI_util.inputFilename.get(), encoding="utf-8", errors="ignore") as F:
-        text = F.read()
-        length = len(text.split())
-    current_docLength_var.set(length)
-
-
-getDocLength()
-
-extract_BME_K_sentences_var.set(0)  # Beginning Middle and End
-extract_BME_K_sentences_checkbox = tk.Checkbutton(
-    window,
-    text="Split by Beginning-Middle-End K-sentences (extract sentences)",
-    variable=extract_BME_K_sentences_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, extract_BME_K_sentences_checkbox, True
-)
-
-# Begin_K_sent_entry_lb = tk.Label(window,
-#                                     text='Begin K-sentences')
-# y_multiplier_integer = GUI_IO_util.placeWidget(window,GUI_IO_util.file_splitter_split_mergedFile_separator_entry_begin_pos, y_multiplier_integer,
-#                                                Begin_K_sent_entry_lb, True)
-
-Begin_K_sent_entry = tk.Entry(window, textvariable=Begin_K_sent_var)
-Begin_K_sent_entry.configure(width=GUI_IO_util.widget_width_extra_short, state="disabled")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.file_splitter_split_mergedFile_separator_entry_begin_pos,
-    y_multiplier_integer,
-    Begin_K_sent_entry,
-    True,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.file_splitter_split_mergedFile_separator_entry_begin_pos,
-    "Enter the beginning number of sentences to be extracted from your input file(s)",
-)
-
-# End_K_sent_entry_lb = tk.Label(window,
-#                                     text='End K-sentences')
-# y_multiplier_integer = GUI_IO_util.placeWidget(window,GUI_IO_util.file_splitter_split_mergedFile_separator_entry_end_pos, y_multiplier_integer,
-#                                                End_K_sent_entry_lb, True)
-
-End_K_sent_entry = tk.Entry(window, textvariable=End_K_sent_var)
-End_K_sent_entry.configure(width=GUI_IO_util.widget_width_extra_short, state="disabled")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.file_splitter_split_mergedFile_separator_entry_end_pos,
-    y_multiplier_integer,
-    End_K_sent_entry,
-    False,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.file_splitter_split_mergedFile_separator_entry_end_pos,
-    "Enter the end number of sentences to be extracted from your input file(s)",
-)
-
-
-def getTOCFile():
-    if TOC_var.get() == True:
-        filePath = tk.filedialog.askopenfilename(
-            title="Select INPUT txt file", initialdir=GUI_util.inputFilename.get(), filetypes=[("txt files", "*.txt")]
-        )
-        if len(filePath) > 0:
-            TOC_filename_var.set(filePath)
-    else:
-        TOC_filename_var.set("")
-
-
-TOC_var.set(0)
-TOC_checkbox = tk.Checkbutton(
-    window,
-    text="Split using Table of Contents (TOC)",
-    variable=TOC_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, TOC_checkbox, True
-)
-
-TOC_filename = tk.Entry(window, width=GUI_IO_util.widget_width_extra_long, textvariable=TOC_filename_var)
-TOC_filename.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.IO_configuration_menu, y_multiplier_integer, TOC_filename
-)
-
-keyword_var.set(0)
-keyword_checkbox = tk.Checkbutton(
-    window, text="Split by word(s)", variable=keyword_var, onvalue=1, offvalue=0, command=lambda: activate_all_options()
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, keyword_checkbox, True
-)
-
-keyword_value_var.set("")
-keyword_value = tk.Entry(window, width=GUI_IO_util.widget_width_medium, textvariable=keyword_value_var)
-keyword_value.configure(state="disabled")
-# place widget with hover-over info
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window,
-    GUI_IO_util.IO_configuration_menu,
-    y_multiplier_integer,
-    keyword_value,
-    True,
-    False,
-    False,
-    False,
-    90,
-    GUI_IO_util.IO_configuration_menu,
-    "Enter the comma-separated, case-sensitive word(s) to be used as criterion for splitting the file(s)",
-)
-
-lemmatize_var.set(0)
-lemmatize_checkbox = tk.Checkbutton(window, text="Lemmatize", variable=lemmatize_var, onvalue=1, offvalue=0)
-lemmatize_checkbox.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.file_splitter_lemmatize_pos, y_multiplier_integer, lemmatize_checkbox, True
-)
-
-first_occurrence_var.set(0)
-first_occurrence_checkbox = tk.Checkbutton(
-    window, text="First occurrence", variable=first_occurrence_var, onvalue=1, offvalue=0
-)
-first_occurrence_checkbox.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.file_splitter_first_occurrence_pos, y_multiplier_integer, first_occurrence_checkbox
-)
-
-extract_sentences_var.set(0)
-extract_sentences_checkbox = tk.Checkbutton(
-    window,
-    text="Split by word(s) (extract sentences)",
-    variable=extract_sentences_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, extract_sentences_checkbox, True
-)
-
-extract_sentences_search_words_var.set("")
-search_words_entry = tk.Entry(window, textvariable=extract_sentences_search_words_var)
-search_words_entry.configure(width=GUI_IO_util.widget_width_extra_long, state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.IO_configuration_menu, y_multiplier_integer, search_words_entry
-)
-
-# extract_BME_K_sentences_var.set(0) # Beginning Middle and End
-# extract_BME_K_sentences_checkbox = tk.Checkbutton(window, text='Split by Beginning-Middle-End K-sentences (extract sentences)',
-#                                             variable=extract_BME_K_sentences_var, onvalue=1, offvalue=0)
-# y_multiplier_integer = GUI_IO_util.placeWidget(window,GUI_IO_util.labels_x_coordinate, y_multiplier_integer,
-#                                                extract_BME_K_sentences_checkbox, True)
-#
-# # Begin_K_sent_entry_lb = tk.Label(window,
-# #                                     text='Begin K-sentences')
-# # y_multiplier_integer = GUI_IO_util.placeWidget(window,GUI_IO_util.file_splitter_split_mergedFile_separator_entry_begin_pos, y_multiplier_integer,
-# #                                                Begin_K_sent_entry_lb, True)
-#
-# Begin_K_sent_entry = tk.Entry(window, textvariable=Begin_K_sent_var)
-# Begin_K_sent_entry.configure(width=3, state='disabled')
-# # place widget with hover-over info
-# y_multiplier_integer = GUI_IO_util.placeWidget(window, GUI_IO_util.file_splitter_split_mergedFile_separator_entry_begin_pos,
-#                                                y_multiplier_integer,
-#                                                Begin_K_sent_entry, True, False, False, False, 90,
-#                                                GUI_IO_util.file_splitter_split_mergedFile_separator_entry_begin_pos,
-#                                                "Enter the beginning number of sentences to be extracted from your input file(s)")
-#
-# # End_K_sent_entry_lb = tk.Label(window,
-# #                                     text='End K-sentences')
-# # y_multiplier_integer = GUI_IO_util.placeWidget(window,GUI_IO_util.file_splitter_split_mergedFile_separator_entry_end_pos, y_multiplier_integer,
-# #                                                End_K_sent_entry_lb, True)
-#
-# End_K_sent_entry = tk.Entry(window, textvariable=End_K_sent_var)
-# End_K_sent_entry.configure(width=3, state='disabled')
-# # place widget with hover-over info
-# y_multiplier_integer = GUI_IO_util.placeWidget(window, GUI_IO_util.file_splitter_split_mergedFile_separator_entry_end_pos,
-#                                                y_multiplier_integer,
-#                                                End_K_sent_entry, False, False, False, False, 90,
-#                                                GUI_IO_util.file_splitter_split_mergedFile_separator_entry_end_pos,
-#                                                "Enter the end number of sentences to be extracted from your input file(s)")
-
-string_var.set(0)
-string_checkbox = tk.Checkbutton(
-    window, text="Split by string", variable=string_var, onvalue=1, offvalue=0, command=lambda: getDocLength()
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, string_checkbox, True
-)
-
-string_value_var.set("")
-string_value = tk.Entry(window, width=GUI_IO_util.widget_width_extra_long, textvariable=string_value_var)
-string_value.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.IO_configuration_menu, y_multiplier_integer, string_value
-)
-
-blankLine_var.set(0)
-blankLine_checkbox = tk.Checkbutton(
-    window,
-    text="Split by an empty blank line",
-    variable=blankLine_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, blankLine_checkbox
-)
-
-number_var.set(0)
-number_checkbox = tk.Checkbutton(
-    window,
-    text="Split by a line that starts with a number (like a bullet point)",
-    variable=number_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, number_checkbox, True
-)
-# post_num is the string behind each number
-# (if the numbers in the txt are in the form of "1. ", "2. ", then the post_num should be ". ")
-
-post_num_string_value_lb = tk.Label(
-    window, text="Enter characters to be expected after a bullet-point number (e.g., . )"
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.file_splitter_post_num_string_value_lb_pos, y_multiplier_integer, post_num_string_value_lb, True
-)
-
-post_num_string_value_var.set("")
-post_num_string_value = tk.Entry(
-    window, width=GUI_IO_util.widget_width_extra_short, textvariable=post_num_string_value_var
-)
-post_num_string_value.configure(state="disabled")
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.file_splitter_post_num_string_value_pos, y_multiplier_integer, post_num_string_value
-)
-
-split_csv_by_documentID_var.set(0)
-split_csv_by_documentID_checkbox = tk.Checkbutton(
-    window,
-    text="Split csv merged file into separate files by Document ID",
-    variable=split_csv_by_documentID_var,
-    onvalue=1,
-    offvalue=0,
-    command=lambda: activate_all_options(),
-)
-y_multiplier_integer = GUI_IO_util.placeWidget(
-    window, GUI_IO_util.labels_x_coordinate, y_multiplier_integer, split_csv_by_documentID_checkbox
-)
-
-
-def activate_all_options(*args):
-    global menu_option
-    split_mergedFile_separator_entry_begin.configure(state="disabled")
-    split_mergedFile_separator_entry_end.configure(state="disabled")
-    Begin_K_sent_entry.configure(state="disabled")
-    End_K_sent_entry.configure(state="disabled")
-    TOC_checkbox.configure(state="disabled")
-    Begin_K_sent_var.set(0)
-    End_K_sent_var.set(0)
-    TOC_filename_var.set("")
-    string_value_var.set("")
-    split_docLength_var.set("")
-    split_docLength.configure(state="disabled")
-    keyword_value.configure(state="disabled")
-    keyword_value_var.set("")
-    lemmatize_checkbox.configure(state="disabled")
-    first_occurrence_checkbox.configure(state="disabled")
-    lemmatize_var.set(0)
-    first_occurrence_var.set(0)
-    extract_sentences_checkbox.configure(state="disabled")
-    search_words_entry.configure(state="disabled")
-
-    string_value.configure(state="disabled")
-    post_num_string_value.configure(state="disabled")
-    post_num_string_value_var.set("")
-
-    split_mergedFile_checkbox.configure(state="normal")
-    extract_BME_K_sentences_checkbox.configure(state="normal")
-    TOC_checkbox.configure(state="normal")
-    docLength_checkbox.configure(state="normal")
-    keyword_checkbox.configure(state="normal")
-    string_checkbox.configure(state="normal")
-    extract_sentences_checkbox.configure(state="normal")
-    blankLine_checkbox.configure(state="normal")
-    number_checkbox.configure(state="normal")
-    split_csv_by_documentID_checkbox.configure(state="normal")
-
-    if split_mergedFile_var.get() == True:
-        menu_option = "Split merged file"
-        split_mergedFile_separator_entry_begin.configure(state="normal")
-        split_mergedFile_separator_entry_end.configure(state="normal")
-        extract_BME_K_sentences_checkbox.configure(state="disabled")
-        Begin_K_sent_entry.configure(state="disabled")
-        End_K_sent_entry.configure(state="disabled")
-        TOC_checkbox.configure(state="disabled")
-        docLength_checkbox.configure(state="disabled")
-        keyword_checkbox.configure(state="disabled")
-        string_checkbox.configure(state="disabled")
-        extract_sentences_checkbox.configure(state="disabled")
-        blankLine_checkbox.configure(state="disabled")
-        number_checkbox.configure(state="disabled")
-        split_csv_by_documentID_checkbox.configure(state="disabled")
-    if extract_BME_K_sentences_var.get() == True:
-        menu_option = "Extract K sentences (BME)"
-        Begin_K_sent_entry.configure(state="normal")
-        End_K_sent_entry.configure(state="normal")
-        split_mergedFile_checkbox.configure(state="disabled")
-        split_mergedFile_separator_entry_begin.configure(state="disabled")
-        split_mergedFile_separator_entry_end.configure(state="disabled")
-        TOC_checkbox.configure(state="disabled")
-        docLength_checkbox.configure(state="disabled")
-        keyword_checkbox.configure(state="disabled")
-        string_checkbox.configure(state="disabled")
-        extract_sentences_checkbox.configure(state="disabled")
-        blankLine_checkbox.configure(state="disabled")
-        number_checkbox.configure(state="disabled")
-        split_csv_by_documentID_checkbox.configure(state="disabled")
-    if TOC_var.get() == True:
-        menu_option = "Split file by TOC"
-        split_mergedFile_checkbox.configure(state="disabled")
-        extract_BME_K_sentences_checkbox.configure(state="disabled")
-        Begin_K_sent_entry.configure(state="disabled")
-        End_K_sent_entry.configure(state="disabled")
-        docLength_checkbox.configure(state="disabled")
-        keyword_checkbox.configure(state="disabled")
-        extract_sentences_checkbox.configure(state="disabled")
-        string_checkbox.configure(state="disabled")
-        blankLine_checkbox.configure(state="disabled")
-        number_checkbox.configure(state="disabled")
-        split_csv_by_documentID_checkbox.configure(state="disabled")
-        getTOCFile()
-    if docLength_var.get() == True:
-        menu_option = "Split file by number of words"
-        split_docLength.configure(state="normal")
-        extract_BME_K_sentences_checkbox.configure(state="disabled")
-        Begin_K_sent_entry.configure(state="disabled")
-        End_K_sent_entry.configure(state="disabled")
-        TOC_checkbox.configure(state="disabled")
-        split_mergedFile_checkbox.configure(state="disabled")
-        keyword_checkbox.configure(state="disabled")
-        extract_sentences_checkbox.configure(state="disabled")
-        string_checkbox.configure(state="disabled")
-        blankLine_checkbox.configure(state="disabled")
-        number_checkbox.configure(state="disabled")
-        split_csv_by_documentID_checkbox.configure(state="disabled")
-        getDocLength()
-
-    if keyword_var.get() == True:
-        menu_option = "Split by word(s)"
-        keyword_value.configure(state="normal")
-        lemmatize_checkbox.configure(state="normal")
-        first_occurrence_checkbox.configure(state="normal")
-        split_mergedFile_checkbox.configure(state="disabled")
-        extract_BME_K_sentences_checkbox.configure(state="disabled")
-        Begin_K_sent_entry.configure(state="disabled")
-        End_K_sent_entry.configure(state="disabled")
-        TOC_checkbox.configure(state="disabled")
-        docLength_checkbox.configure(state="disabled")
-        extract_sentences_checkbox.configure(state="disabled")
-        string_checkbox.configure(state="disabled")
-        blankLine_checkbox.configure(state="disabled")
-        number_checkbox.configure(state="disabled")
-        split_csv_by_documentID_checkbox.configure(state="disabled")
-    if extract_sentences_var.get() == True:
-        menu_option = "Split by word(s) (extract sentences)"
-        search_words_entry.configure(state="normal")
-        keyword_value.configure(state="disabled")
-        lemmatize_checkbox.configure(state="disabled")
-        first_occurrence_checkbox.configure(state="disabled")
-        split_mergedFile_checkbox.configure(state="disabled")
-        extract_BME_K_sentences_checkbox.configure(state="disabled")
-        Begin_K_sent_entry.configure(state="disabled")
-        End_K_sent_entry.configure(state="disabled")
-        TOC_checkbox.configure(state="disabled")
-        docLength_checkbox.configure(state="disabled")
-        string_checkbox.configure(state="disabled")
-        blankLine_checkbox.configure(state="disabled")
-        number_checkbox.configure(state="disabled")
-        split_csv_by_documentID_checkbox.configure(state="disabled")
-
-    if string_var.get() == True:
-        menu_option = "Split file by string"
-        string_value.configure(state="normal")
-        split_mergedFile_checkbox.configure(state="disabled")
-        extract_BME_K_sentences_checkbox.configure(state="disabled")
-        Begin_K_sent_entry.configure(state="disabled")
-        End_K_sent_entry.configure(state="disabled")
-        TOC_checkbox.configure(state="disabled")
-        docLength_checkbox.configure(state="disabled")
-        keyword_checkbox.configure(state="disabled")
-        extract_sentences_checkbox.configure(state="disabled")
-        blankLine_checkbox.configure(state="disabled")
-        number_checkbox.configure(state="disabled")
-        split_csv_by_documentID_checkbox.configure(state="disabled")
-
-    if blankLine_var.get() == True:
-        menu_option = "Split file by blank line"
-        split_mergedFile_checkbox.configure(state="disabled")
-        extract_BME_K_sentences_checkbox.configure(state="disabled")
-        Begin_K_sent_entry.configure(state="disabled")
-        End_K_sent_entry.configure(state="disabled")
-        TOC_checkbox.configure(state="disabled")
-        docLength_checkbox.configure(state="disabled")
-        keyword_checkbox.configure(state="disabled")
-        extract_sentences_checkbox.configure(state="disabled")
-        string_checkbox.configure(state="disabled")
-        number_checkbox.configure(state="disabled")
-        split_csv_by_documentID_checkbox.configure(state="disabled")
-
-    if number_var.get() == True:
-        menu_option = "Split file by number (bullet point)"
-        post_num_string_value.configure(state="normal")
-        split_mergedFile_checkbox.configure(state="disabled")
-        extract_BME_K_sentences_checkbox.configure(state="disabled")
-        Begin_K_sent_entry.configure(state="disabled")
-        End_K_sent_entry.configure(state="disabled")
-        TOC_checkbox.configure(state="disabled")
-        docLength_checkbox.configure(state="disabled")
-        keyword_checkbox.configure(state="disabled")
-        extract_sentences_checkbox.configure(state="disabled")
-        string_checkbox.configure(state="disabled")
-        blankLine_checkbox.configure(state="disabled")
-        split_csv_by_documentID_checkbox.configure(state="disabled")
-
-
-activate_all_options()
+GUI_util.run_requirement = run_reason
 
 
 def changed_filename(*args):
@@ -912,8 +548,8 @@ def changed_filename(*args):
 
 
 GUI_util.inputFilename.trace_add("write", changed_filename)
-
 changed_filename()
+
 
 videos_lookup = {"No videos available": ""}
 videos_options = "No videos available"
@@ -946,108 +582,14 @@ TIPS_options = (
 )
 
 
-# add all the lines to the end to every special GUI
-# change the last item (message displayed) of each line of the function y_multiplier_integer = help_buttons
-# any special message (e.g., msg_anyFile stored in GUI_IO_util) will have to be prefixed by GUI_IO_util.
-def help_buttons(window, help_button_x_coordinate, y_multiplier_integer):
-    clearOptions = "\n\nTo clear a previously selected option for any of the tools, click on the appropriate dropdown menu and press ESCape twice."
-    if not IO_setup_display_brief:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_anyFile
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_anyData
-        )
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_outputDirectory
-        )
-    else:
-        y_multiplier_integer = GUI_IO_util.place_help_button(
-            window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_IO_setup
-        )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if the file to be split is a merged file with filenames embedded in start/end strings (e.g., <@#The New York Times_11-02-1992_4_1#@>).",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to split a txt file into separate files using a maximum number of words as the criterion for splitting.\n\nThe number of words in the selected file is displayed in the second widget, Word count in selected file. You will need to enter to desired maximum number of words in each split file in the third widget, Max word count in split files.\n\nIn INPUT, the script can either take a single txt file or a directory.\n\nIn OUTPUT, the script will generate the split files in a subdirectory, named split_files, of the directory of the input file or directory.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to extract all the Begin K-sentences, Middle K-sentences, End K-sentences by a user-specified K from your input txt file(s).\n\nThe widget where you can enter the Begin and End K will become available once you select the option.\n\nIn INPUT, the script expects a single txt file or a directory of txt files.\n\nIn OUTPUT the script produces two types of files:\n1. files ending with _extract.txt and containing, for each input file, all the sentences that have the search word(s);\n2. files ending with _extract_wo-searchword.txt and containing, for each input file, the sentences that do NOT have the search word(s)."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to split a txt file into separate files using a Table of Contents as the criterion for splitting. Once you tick the checkbox you will be asked to select the txt file containing the Table of Contents to be used.\n\nIn INPUT the Document splitter script expects two types of txt-type files:\n   1. a main txt file (e.g., The Philosopher’s Stone.txt) with the body of a text and section headings (e.g., chapter titles of the Harry Potter book);\n   2. a txt TOC file (Table of Content) that contains all the section headings of the main document (one section heading per line).\n\nSECTION HEADINGS IN THE TOC MUST MATCH EXACTLY THE SECTION HEADINGS IN THE MAIN DOCUMENT.\n   CASE WILL BE IGNORED IN MATCHING SECTION TITLE IN TOC AND MAIN DOCUMENT.\n   REMOVE TABLE OF CONTENTS FROM THE MAIN DOCUMENT TO BE SPLIT.\n\nIn OUTPUT, the script will split the main file into sub-documents, one document for each of the headings listed in the TOC file. The output documents will be placed in a new subdirectory where the main input file is stored. ANY TOC HEADINGS NOT FOUND IN THE MAIN DOCUMENT WILL BE LISTED IN A csv ERROR FILE.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to split a txt file into separate files using single words or collocations, i.e., combinations of words such as 'coming out,' 'standing in line,' as the criterion for splitting.\n\nThe widget where you can enter your words/collocations will become available once you select the option. Enter there the comma-separated words/set of words to be used for splitting the input file(s) (e.g, coming out, standing in line, boyfriend).\n\nYou have the option to LEMMATIZE the expression you entered (thus, the expression 'coming out', when the 'Lemmatize' checkbox is ticked, would be checked for 'coming out', 'come out', 'came out', 'comes out').\n\nYou also have the option to split a file by the FIRST OCCURRENCE of the expression entered (which would always result in two txt output files) or of splitting the file at every occurrence of the expression entered (thus leading to multiple output txt files, one for each occurrence of the expression).\n\nIn INPUT, the script can either take a single file or a directory. THE SCRIPT CAN EITHER SEARCH IN A CONLL TABLE OR IN TEXT FILE.\n\nIn OUTPUT, the script will generate the split files in a subdirectory, named split_files, of the directory of the input file or directory.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox if you wish to extract all the sentences from your input txt file(s) that contain specific words (single words or collocations, i.e., sets of words, such as coming out, falling in love).\n\nThe widget where you can enter your words/collocations will become available once you select the option. Enter there the comma-separated words/set of words that a sentence must contain in order to be extracted from input and saved in output (e.g, coming out, standing in line, boyfriend).\n\nIn INPUT, the script expects a single txt file or a directory of txt files.\n\nIn OUTPUT the script produces two types of files:\n1. files ending with _extract.txt and containing, for each input file, all the sentences that have the search word(s);\n2. files ending with _extract_wo-searchword.txt and containing, for each input file, the sentences that do NOT have the search word(s)."
-        + GUI_IO_util.msg_Esc,
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick then checkbox to split a txt file into separate files using string values as the criterion for splitting.\n\nIn INPUT, the script can either take a single file or a directory. \n\nIn OUTPUT, the script will generate the split files in a subdirectory, named split_files, of the directory of the input file or directory.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to split a txt file into separate files using a blank line in the text as the criterion for splitting.\n\nIn INPUT, the script can either take a single file or a directory. \n\nIn OUTPUT, the script will generate the split files in a subdirectory, named split_files, of the directory of the input file or directory.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to split a txt file into separate files using a number at the start of the line (like a bullet point) as the criterion for splitting.\n\nIn INPUT, the script can either take a single file or a directory. \n\nIn OUTPUT, the script will generate the split files in a subdirectory, named split_files, of the directory of the input file or directory.",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window,
-        help_button_x_coordinate,
-        y_multiplier_integer,
-        "NLP Suite Help",
-        "Please, tick the checkbox to split a merged csv file containing several different 'Document ID' and 'Document' into separate csv files one for each 'Document ID' and 'Document'.\n\nIn INPUT, the function expects a single merged csv file containing the fields 'Document ID' and 'Document'.\n\nIn OUTPUT, the function will create multiple csv files (as many as 'Document ID's in the INPUT merged csv file).",
-    )
-    y_multiplier_integer = GUI_IO_util.place_help_button(
-        window, help_button_x_coordinate, y_multiplier_integer, "NLP Suite Help", GUI_IO_util.msg_openOutputFiles
-    )
-    return y_multiplier_integer - 1
-
-
-y_multiplier_integer = help_buttons(window, GUI_IO_util.help_button_x_coordinate, 0)
-
 # change the value of the readMe_message
 readMe_message = "These Python 3 scripts split txt files into separate txt files with a number of processing options."
-readMe_command = lambda: GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+
+
+def readMe_command():
+    GUI_IO_util.display_help_button_info("NLP Suite Help", readMe_message)
+
+
 GUI_util.GUI_bottom(
     config_filename,
     config_input_output_numeric_options,

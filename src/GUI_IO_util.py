@@ -796,8 +796,20 @@ def _apply_shown(condition, widgets):
             _repack(group)
         except tk.TclError:
             continue
+    rows = []
     for w in widgets:
-        if getattr(w, "_group_frame", None) is not None:
+        row = _packed_row(w)
+        if row is not None:  # packed in a row frame (theme.row_frame): shown or not within its row
+            setattr(w, "_shown", show)  # noqa: B010
+            if row not in rows:
+                rows.append(row)
+    for row in rows:
+        try:
+            _repack_row(row)
+        except tk.TclError:
+            continue
+    for w in widgets:
+        if getattr(w, "_group_frame", None) is not None or _packed_row(w) is not None:
             continue
         try:
             if show and not w.winfo_manager():
@@ -809,9 +821,51 @@ def _apply_shown(condition, widgets):
     _sync_row_marks()
 
 
+def _packed_row(w):
+    """The row frame w is packed in, or None (1.6.58). Its children's order and pack options are noted the first
+    time, while all are packed: show_when hid only gridded widgets, so a widget packed in a row (GIS distance's
+    Scope and Location) stayed shown (10 Dec)."""
+    row = getattr(w, "_pack_row", None)
+    if row is not None:
+        return row
+    try:
+        if w.winfo_manager() != "pack":
+            return None
+        row = w.nametowidget(w.pack_info()["in"])
+    except (tk.TclError, KeyError, AttributeError):
+        return None
+    if getattr(row, "_pack_order", None) is None:
+        order = []
+        for child in row.pack_slaves():
+            order.append((child, {k: v for k, v in child.pack_info().items() if k != "in"}))
+            setattr(child, "_pack_row", row)  # noqa: B010
+        setattr(row, "_pack_order", order)  # noqa: B010
+    return row
+
+
+def _repack_row(row):
+    """A row frame's shown children, in their first order; the row leaves the grid while none is shown, so it
+    takes no room and its ⓘ goes too (_sync_row_marks)."""
+    order = getattr(row, "_pack_order")  # noqa: B009
+    for child, _options in order:
+        if child.winfo_exists():
+            child.pack_forget()
+    visible = [(c, o) for c, o in order if c.winfo_exists() and getattr(c, "_shown", True)]
+    for child, options in visible:
+        child.pack(in_=row, **options)
+    if visible and not row.winfo_manager() and getattr(row, "_grid_removed", False):
+        row.grid()
+        setattr(row, "_grid_removed", False)  # noqa: B010
+    elif not visible and row.winfo_manager() == "grid":
+        row.grid_remove()
+        setattr(row, "_grid_removed", True)  # noqa: B010
+
+
 def _sync_row_marks():
     """The ⓘ of a row that has show_when widgets is shown only while one of them is."""
     controlled = {id(w) for _c, ws in _shown_when for w in ws}
+    packed_rows = (getattr(w, "_pack_row", None) for _c, ws in _shown_when for w in ws)
+    controlled |= {id(row) for row in packed_rows if row is not None}
     for items in _grid_placements.values():
         others = [w for _x, w in items if getattr(w, "help_text", None) is None]
         if not any(id(w) in controlled for w in others):

@@ -860,5 +860,16 @@
   "parsers": "Parse your corpus with the NLP package chosen in Setup (Stanford CoreNLP, Stanza or spaCy). The CoNLL table it writes, a csv with each word's part of speech (POSTAG), dependency relation (DEPREL), lemma and named entity, is the input most syntactic tools need. You can also run single annotators.",
   "conll": "Count parts of speech and dependency relations, analyze clauses, and report on nouns, verbs, adjectives, adverbs and function words (pronouns, prepositions, articles, conjunctions, auxiliaries). You can also search the table by word, POS tag or dependency relation.",
   "svo": "Extract Subject-Verb-Object triples via dependency parsing, with CoreNLP, Stanza or spaCy, optionally adding Semantic Role Labelling. It writes csv files and charts, and can map the places and movements of the actors it finds."
+ },
+ "file_merger": {
+  "save_filename": "Write each file's name into the merged file, before its text, so you can find where each file starts. Between separators puts it inside unique start and end strings (<@# and #@> unless you type others), easy to search for. The name is saved with its path, unless the subdirectory's name is added to it (Process subdirectories).",
+  "subdirs": "Merge the files of the subdirectories too. With the filenames saved, each is saved without its path; you can add the subdirectory's name after it instead, joined by the separator you type (two underscores unless you change it): letter_1__Italy."
+ },
+ "file_splitter": {
+  "method": [
+   "How to split each txt file of the INPUT:",
+   "Number of words: into files of at most that many words, each ending at a sentence's end. Beginning, middle and end sentences: extract the first and last K sentences and K from the middle. Table of contents (TOC): at each title listed in a TOC txt file. Word(s): at each occurrence of the comma-separated, case-sensitive word(s), or only the first; lemmatized if you like. Word(s), extracting their sentences: write out every sentence holding one of the words.",
+   "Filenames in separators: split back a file merged by the File merger with its filenames saved between separators (<@#The New York Times_11-02-1992_4_1#@>). Blank lines: at each empty line. Lines that start with a number, like a numbered list, optionally followed by the characters you type (. or )). Page references: at each \"pp.\" page reference, as in a list of comments with their pages. Document ID: a csv written by an NLP Suite tool from a corpus, into one csv per document."
+  ]
  }
 }
