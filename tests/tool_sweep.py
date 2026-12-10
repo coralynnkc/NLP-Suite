@@ -56,6 +56,13 @@ MARK = "@@SWEEP@@"
 ORDER = {"CRASHED": 0, "TIMEOUT": 1, "FAILED": 2, "EMPTY": 3, "WARNED": 4, "SKIPPED": 5, "ok": 6}
 
 
+def answers_yes(keys, title, message):
+    """A recipe answers Yes to a question whose title or text holds one of its keys, case ignored: a copy edit
+    that only changes case ("ENTIRE corpus" -> "entire corpus") must not turn its Yes into No."""
+    text = f"{title} {message}".lower()
+    return any(key.lower() in text for key in keys)
+
+
 def out(line=""):
     sys.stdout.write(line + "\n")
     sys.stdout.flush()
@@ -552,9 +559,7 @@ def capture(record, recipe):
     for kind in ("askyesno", "askokcancel", "askyesnocancel", "askquestion", "askretrycancel"):
 
         def ask_yes_no(title="", message="", *a, _kind=kind, **k):
-            text = f"{title} {message}"
-            yes = any(key in text for key in recipe.yes)
-            if yes:
+            if answers_yes(recipe.yes, title, message):
                 answer = "yes" if _kind == "askquestion" else True
             else:  # a question the recipe does not name is answered no
                 answer = "no" if _kind == "askquestion" else False

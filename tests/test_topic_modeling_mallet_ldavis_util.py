@@ -63,3 +63,56 @@ def test_a_source_path_with_spaces_is_read(tmp_path):
         )
     _alpha, _beta, rows = ml.read_state(str(p))
     assert rows == [(0, "army", 1), (1, "rain", 0)]
+
+
+# ---- the topic map: MDS on any scikit-learn ----
+class _OldMDS:  # scikit-learn before 1.8
+    def __init__(
+        self, n_components=2, *, metric=True, n_init=4, max_iter=300, random_state=None, dissimilarity="euclidean"
+    ):
+        pass
+
+
+class _NewMDS:  # 1.8 on: metric_mds, metric="precomputed", and dissimilarity going or gone
+    def __init__(
+        self, n_components=2, *, metric_mds=True, n_init=1, init="warn", random_state=None, metric="euclidean"
+    ):
+        pass
+
+
+def test_the_mds_arguments_suit_the_installed_scikit_learn():
+    old = ml.mds_precomputed_kwargs(_OldMDS)
+    assert old["dissimilarity"] == "precomputed" and "metric_mds" not in old
+    new = ml.mds_precomputed_kwargs(_NewMDS)
+    assert new["metric"] == "precomputed" and new["metric_mds"] is True and "dissimilarity" not in new
+    for kw in (old, new):  # the arguments each takes
+        assert set(kw) - {"n_components"} <= set(
+            __import__("inspect").signature(_OldMDS.__init__ if kw is old else _NewMDS.__init__).parameters
+        )
+
+
+def test_the_topic_map_is_drawn_by_the_real_scikit_learn():
+    # numpy is a stub in this process (conftest): run it in a fresh one, where the libraries are real if installed
+    import os
+    import subprocess
+    import sys
+
+    import pytest
+
+    src = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src")
+    code = (
+        "import warnings; warnings.simplefilter('error', FutureWarning)\n"
+        "import topic_modeling_mallet_ldavis_util as ml\n"
+        "xy = ml.js_mmds([[0.7, 0.2, 0.1], [0.1, 0.8, 0.1], [0.2, 0.1, 0.7], [0.6, 0.3, 0.1]])\n"
+        "assert xy.shape == (4, 2), xy.shape\n"
+        "d = lambda i, j: ((xy[i] - xy[j]) ** 2).sum() ** 0.5\n"
+        "assert d(0, 3) < d(0, 1) and d(0, 3) < d(0, 2)\n"  # the two alike topics lie close together
+        "print('ok')\n"
+    )
+    probe = subprocess.run([sys.executable, "-c", "import sklearn, scipy"], capture_output=True)
+    if probe.returncode:
+        pytest.skip("scikit-learn and scipy are not installed (CI)")
+    r = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, env={**os.environ, "PYTHONPATH": src}
+    )
+    assert r.stdout.strip() == "ok", r.stderr[-2000:]

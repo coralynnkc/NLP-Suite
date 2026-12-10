@@ -11,8 +11,10 @@ beta and alpha), the document lengths, the vocabulary and the term frequencies. 
 
 import collections
 import gzip
+import inspect
 import os
 import re
+from typing import Any
 
 
 def read_state(path):
@@ -70,11 +72,43 @@ def mallet_to_ldavis(state_file, html_file):
     tt, dt, lengths, vocab, tf = ldavis_inputs(alpha, beta, rows)
     keep = [i for i, n in enumerate(lengths) if n > 0]  # a document every word of which was a stopword
     vis = pyLDAvis.prepare(
-        tt, [dt[i] for i in keep], [lengths[i] for i in keep], vocab, tf, mds="mmds", sort_topics=False
+        tt, [dt[i] for i in keep], [lengths[i] for i in keep], vocab, tf, mds=js_mmds, sort_topics=False
     )
     os.makedirs(os.path.dirname(os.path.abspath(html_file)), exist_ok=True)
     pyLDAvis.save_html(vis, html_file)
     return html_file
+
+
+def mds_precomputed_kwargs(mds_class) -> dict[str, Any]:
+    """The arguments of sklearn.manifold.MDS for a precomputed distance matrix, on old scikit-learn and new.
+
+    pyLDAvis's own mds="mmds" passes dissimilarity="precomputed", which scikit-learn deprecated in 1.8 (in favour of
+    metric="precomputed") and has since dropped: on the zip's newer scikit-learn, Gensim topic modeling failed
+    with "MDS.__init__() got an unexpected keyword argument 'dissimilarity'" and MALLET lost its pyLDAvis page.
+    n_init=4 and a random start were the defaults before 1.8, so the map is drawn as before."""
+    params = inspect.signature(mds_class.__init__).parameters
+    kw: dict[str, Any] = {"n_components": 2, "random_state": 0, "n_init": 4}
+    if "metric_mds" in params:
+        kw.update(metric_mds=True, metric="precomputed", init="random")
+    else:
+        kw["dissimilarity"] = "precomputed"
+    return kw
+
+
+def js_mmds(distributions):
+    """pyLDAvis's mmds (metric multidimensional scaling of the topics' Jensen-Shannon distances), passed to
+    pyLDAvis as a function so that pyLDAvis does not build the MDS itself (see mds_precomputed_kwargs)."""
+    import numpy as np
+    from scipy.spatial.distance import pdist, squareform
+    from scipy.stats import entropy
+    from sklearn.manifold import MDS
+
+    def jensen_shannon(p, q):
+        m = 0.5 * (p + q)
+        return 0.5 * (entropy(p, m) + entropy(q, m))
+
+    dist = squareform(pdist(np.asarray(distributions, dtype=float), metric=jensen_shannon))
+    return MDS(**mds_precomputed_kwargs(MDS)).fit_transform(dist)
 
 
 def document_number(source):
