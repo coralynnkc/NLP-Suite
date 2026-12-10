@@ -63,6 +63,14 @@ Most of these are about content and chrome, not the widget toolkit; CTk alone fi
 | 19 | The I/O paths are long plain strings (`/Users/…/Documents/…/corpus`). Proposal: one read-only path widget for both I/O layouts, the folder name in bold and the rest dimmed, middle ellipsis, the full path on hover, click to open the folder | `GUI_util.IO_config_setup_full`, `_brief` |
 | 20 | **The ⓘ, the one-line version label, "Paste text…", the chart row only where a GUI charts, and RUN and CLOSE in the bottom-right corner** are on `ui/chrome-fixes` (7 Dec; checked in a Tk 9 Mac gallery at 1470 px). Left to check by hand before it ships: Windows at 1920×1080 and at 150% (the ⓘ is now sized to a button's height, which should keep windows at their old height; Narrative analysis was 640 → 711 px with the 18 pt ⓘ), and the CI Mac runner's 1024 px gallery | `GUI_IO_util.help_mark`, `GUI_util.GUI_bottom` |
 
+### After 1.6.58: the setup windows
+
+Found on 10 Dec while taking the documentation's screenshots of the 1.6.58 windows (Mac, Tk 9).
+
+- **Save could close the window.** The three setup windows (Input & output, Parser & language, External software) save only with **Save**, and **Close** discards unsaved changes without asking (`close_GUI` in each, "Close no longer asks"). A student who sets the folders and clicks Close loses them. Proposal: Save saves and closes; Close asks once, and only when there is something unsaved (`GUI_util._setup_save_button` already knows, through `changed()`).
+- **Close cut off in a narrow setup window.** When the INPUT/OUTPUT setup or External software window opens narrow (1154 and 918 points wide here), **Close** runs past the right edge and the "Saved" label beside Save shows as a clipped "S". The window is sized before that label gets its text. `tests/gui_layout_gate.py` passes both (overflow −20), so it does not see it.
+- **WordNet in Setup external software is read by no tool.** `IO_libraries_util.external_software_choices` still offers it, and the window lists it as missing on every new install. The WordNet tools load WordNet through NLTK (`import_nltk_resource`; `semantic_aggregation_main` sets `WordNetDir = ""`), which downloads it on first use. Drop the entry and its config row, as was done for MALLET.
+
 ### Tk 9 on the Mac: disabled comboboxes
 
 On Tk 9 (aqua) a disabled ttk combobox draws like an enabled one (white field, separate arrow box) where 8.6 greyed it, and it is 7 px wider. In DB SQL the fourth Cross-complex query box now touches the + button; the same look shows in DB PC-ACE data validation, CoNLL table analyzer, Knowledge graphs, GIS and Semantic aggregation. It is Tk's own drawing: aqua's `Combobox.button` reads no style options and has no disabled case (`macosx/ttkMacOSXTheme.c`, unchanged on Tk's `main` on 28 Nov), so no style map fixes it. Options: accept it until Tk draws a disabled state; or, for DB SQL only, move the + button a few px right or give the four boxes width 19 on macOS + Tk 9 (measure on a Mac first).
@@ -96,6 +104,7 @@ Scanned 28 Nov 2026 from `requirements.txt`, the model IDs in `src/` and the GUI
 
 - **Stanford CoreNLP** (repo mentions 4.2.0 and 4.6.0): pre-transformer models; still released (4.5.9 / 4.5.10 in 2025), mostly maintenance ([releases](https://github.com/stanfordnlp/CoreNLP/releases)). Keep as an option.
 - **Stanza** (`>=1.12.2`): current and maintained ([release history](https://stanfordnlp.github.io/stanza/release_history.html)). Keep as default.
+- **A Stanza model counted as present when only partly downloaded.** `IO_internet_util.stanza_model_present` checks only for the tokenizer (`<lang>/tokenize/*.pt`). A first download stopped after the tokenizer (the app quit, the laptop slept) passes, so the Parser & language window does not download again; the missing parts (tagger, parser, NER) are then fetched when RUN builds the pipeline (`REUSE_RESOURCES`), with no progress window, or the run fails offline. Check every processor the default package lists in `resources.json` instead.
 
 ### NER and coreference
 

@@ -20,6 +20,8 @@ Decided by Cora on 7 Dec: two releases and the documentation site are the goal; 
 
 - **N-grams: one hapax entry, not two** (the "once-occurring words" one does nothing), with its ⓘ text (Cora, 10 Dec) [N-grams: two hapax entries].
 - **TIPS edits from forks**: the stale-PDF test only on `roberto`, PDFs rebuilt after a merge; after `docs-site` is merged (Cora, 10 Dec) [TIPS files].
+- **The setup windows after 1.6.58**, on their own branch: Save also closes and Close asks only when something is unsaved; Close cut off in a narrow window; the dead WordNet entry in Setup external software (Cora, 10 Dec) [After 1.6.58: the setup windows].
+- **A partly downloaded Stanza model counts as present**: check every processor, not only the tokenizer [Parsers].
 - **INPUT and OUTPUT in sentence case**, after 1.6.58, on its own branch (Cora, 10 Dec) [INPUT and OUTPUT in capitals].
 - **SRL** (#129) [SRL, SVO, OpenIE].
 - **A non-CoreNLP path** for OpenIE, dates and the gender annotator: little gain, since the zip bundles Java and clauses, quote attribution and SVO's enhanced dependencies already run on Stanza [Outdated NLP tools and models, Proposed order].
