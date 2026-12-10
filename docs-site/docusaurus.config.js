@@ -36,6 +36,9 @@ const config = {
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
+      // one section open at a time: opening another closes the last, so a jump to a page in another section
+      // (from search, a link, a tab) shows that section and not the one you were reading
+      docs: {sidebar: {autoCollapseCategories: true}},
       // light only, as the NLP Suite's windows are (GUI_theme_util)
       colorMode: {defaultMode: 'light', disableSwitch: true, respectPrefersColorScheme: false},
       navbar: {

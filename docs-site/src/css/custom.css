@@ -78,3 +78,6 @@ a:hover { color: #000; text-decoration-color: currentColor; }
 /* a section's index: its pages as white cards */
 .card { border: 1px solid var(--suite-line); box-shadow: none; }
 .card:hover { border-color: var(--suite-button-line); }
+
+/* the tab you are in: the navbar marks it, as the sidebar marks the page */
+.navbar__link--active { color: var(--ifm-font-color-base); font-weight: 650; box-shadow: inset 0 -2px 0 #b10a0a; }
