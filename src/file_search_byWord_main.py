@@ -208,7 +208,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=2,
 )  # to be added for full display
 
-GUI_label = "Graphical User Interface (GUI) for File Search by Single Word or Collocations"
+GUI_label = "Graphical User Interface (GUI) for Search by Word or Collocation"
 config_filename = "NLP_default_IO_config.csv"
 head, scriptName = os.path.split(os.path.basename(__file__))
 
@@ -268,13 +268,13 @@ create_subcorpus_var = tk.IntVar()
 search_by_var = tk.StringVar()
 within_document_var = tk.IntVar()  # "Search within document" ticked in the options menu: -K +K do not apply
 
-OTHER_TOOLS = {
-    "Spell checker": "file_spell_checker_main.py",
-    "CoNLL table searches": "CoNLL_table_analyzer_main.py",
-    "N-grams_Co-Occurrences searches & VIEWER": "NGrams_CoOccurrences_main.py",
-    "Wordnet searches": "semantic_aggregation_main.py",
-    "Style analysis": "style_analysis_main.py",
-}
+OTHER_TOOLS = GUI_IO_util.other_tools(
+    "file_spell_checker_main.py",
+    "CoNLL_table_analyzer_main.py",
+    "NGrams_CoOccurrences_main.py",
+    "semantic_aggregation_main.py",
+    "style_analysis_main.py",
+)
 
 
 def open_GUI(*args):

@@ -471,7 +471,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=1,
 )  # to be added for full display
 
-GUI_label = "Graphical User Interface (GUI) for PC-ACE Tables Analyzer (via Pandas)"
+GUI_label = "Graphical User Interface (GUI) for PC-ACE Table Analyzer"
 config_filename = "DB_PCACE_data_analysis_config.csv"
 head, scriptName = os.path.split(os.path.basename(__file__))
 

@@ -1221,14 +1221,14 @@ language = ""
 
 # the file checker was a full-width button, and SRL a tick that only opened its window on Run (it ran no SVO): both in
 # "Open another tool", with Coreference and GIS (1.6.58, as in Parsers & annotators and NER)
-OTHER_TOOLS = {
-    "File checking & cleaning": "file_checker_converter_cleaner_main.py",
-    "Coreference Resolution": "coreference_main.py",
-    "GIS (maps of locations)": "GIS_main.py",
-}
+OTHER_TOOLS = GUI_IO_util.other_tools(
+    "file_checker_converter_cleaner_main.py",
+    "coreference_main.py",
+    "GIS_main.py",
+)
 # the downloaded NLP Suite cannot set up SRL (it needs its own conda Python 3.8 environment)
 if not IO_libraries_util.downloaded_build():
-    OTHER_TOOLS["Semantic Role Labeling (SRL)"] = "SRL_main.py"
+    OTHER_TOOLS.update(GUI_IO_util.other_tools("SRL_main.py"))
 other_tool_var = tk.StringVar()
 other_tool_flag = tk.IntVar()
 

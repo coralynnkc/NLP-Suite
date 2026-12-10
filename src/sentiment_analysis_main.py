@@ -691,12 +691,12 @@ window.bind("<Escape>", clear)
 
 # the ALL options hub, the file checker and statistics in "Open another tool" (batch 2's Semantic analysis); the
 # hub was a full-width button of its own (1.6.58)
-OTHER_TOOLS = {
-    "Sentiments & emotions (all their tools)": "sentiments_emotions_ALL_main.py",
-    "Shape of stories": "shape_of_stories_main.py",
-    "File pre-processing tools": "file_checker_pre_processing_pipeline_main.py",
-    "Compute document statistics": "statistics_txt_main.py",
-}
+OTHER_TOOLS = GUI_IO_util.other_tools(
+    "sentiments_emotions_ALL_main.py",
+    "shape_of_stories_main.py",
+    "file_checker_pre_processing_pipeline_main.py",
+    "statistics_txt_main.py",
+)
 
 extra_GUIs_var.set(0)
 extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(

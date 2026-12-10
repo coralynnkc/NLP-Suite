@@ -639,18 +639,19 @@ complexity_readability_analysis_menu_var = tk.StringVar()
 vocabulary_analysis_menu_var = tk.StringVar()
 
 extra_GUIs_var.set(0)
+OTHER_TOOLS = GUI_IO_util.other_tools(
+    "file_spell_checker_main.py",
+    "statistics_txt_main.py",
+    "NGrams_CoOccurrences_main.py",
+    "nominalization_main.py",
+    "CoNLL_table_analyzer_main.py",
+    "semantic_aggregation_main.py",
+    "corpus_profiler_main.py",
+)
 extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
     y_multiplier_integer,
-    [
-        "Spelling/grammar checker (Open GUI)",
-        "Corpus statistics (Open GUI)",
-        "N-grams & Co-Occurrences (Open GUI)",
-        "Nominalization (Open GUI)",
-        "CoNLL table analyzer (Open GUI)",
-        "WordNet (Open GUI)",
-        "Corpus Profiler (Open GUI)",
-    ],
+    list(OTHER_TOOLS),
     extra_GUIs_menu_var,
     extra_GUIs_var,
     text_info="Select other related types of analysis you wish to perform"
@@ -660,20 +661,9 @@ extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
 
 def open_GUI(*args):
     if extra_GUIs_menu_var.get():
-        if "Spelling" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("file_spell_checker_main.py")
-        if "statistics" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("statistics_txt_main.py")
-        if "N-grams" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("NGrams_CoOccurrences_main.py")
-        if "Nominalization" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("nominalization_main.py")
-        if "CoNLL" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("CoNLL_table_analyzer_main.py")
-        if "WordNet" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("semantic_aggregation_main.py")
-        if "Profile" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("corpus_profiler_main.py")
+        script = OTHER_TOOLS.get(extra_GUIs_menu_var.get())
+        if script:
+            run_script_util.run_script(script)
 
 
 extra_GUIs_menu_var.trace_add("write", open_GUI)

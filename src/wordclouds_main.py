@@ -217,7 +217,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=2,
 )  # to be added for full display
 
-GUI_label = "Graphical User Interface (GUI) for Wordclouds"
+GUI_label = "Graphical User Interface (GUI) for Word Clouds"
 config_filename = "NLP_default_IO_config.csv"
 head, scriptName = os.path.split(os.path.basename(__file__))
 
@@ -304,10 +304,15 @@ extra_GUIs_var = tk.IntVar()
 extra_GUIs_menu_var = tk.StringVar()
 
 extra_GUIs_var.set(0)
+OTHER_TOOLS = GUI_IO_util.other_tools(
+    "statistics_csv_main.py",
+    "data_visualization_main.py",
+    "parsers_annotators_main.py",
+)
 extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
     y_multiplier_integer,
-    ["Statistics csv file", "Data visualization", "Parsers & annotators"],
+    list(OTHER_TOOLS),
     extra_GUIs_menu_var,
     extra_GUIs_var,
     text_info=GUI_IO_util.help_text("wordclouds", "extra_GUIs"),
@@ -318,12 +323,9 @@ def open_GUI(*args):
     if not (extra_GUIs_var.get()):
         return
     if extra_GUIs_var.get():
-        if "Statistics" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("statistics_csv_main.py")
-        if "visualization" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("data_visualization_main.py")
-        elif "Parsers" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("parsers_annotators_main.py")
+        script = OTHER_TOOLS.get(extra_GUIs_menu_var.get())
+        if script:
+            run_script_util.run_script(script)
 
 
 extra_GUIs_menu_var.trace_add("write", open_GUI)

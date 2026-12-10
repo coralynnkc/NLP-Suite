@@ -256,7 +256,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=1,
 )  # to be added for full display
 
-GUI_label = "Graphical User Interface (GUI) for Relational Database SQL queries"
+GUI_label = "Graphical User Interface (GUI) for SQL Queries of a Relational Database"
 head, scriptName = os.path.split(os.path.basename(__file__))
 
 # hardcode the default config at module init: config_filename_selected_config is empty this early,

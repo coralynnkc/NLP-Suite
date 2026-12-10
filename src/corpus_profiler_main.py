@@ -335,7 +335,8 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=1,
 )
 
-GUI_label = "Corpus Profiler: what's in your corpus?"  # the line under it says the rest
+# the line under the title says the rest
+GUI_label = "Graphical User Interface (GUI) for Corpus Profiler: What's in Your Corpus?"
 config_filename = "NLP_default_IO_config.csv"
 # ...but honour an I/O config handed over by a launching GUI (--config). The config -- NOT the live vars --
 # is what the INPUT/OUTPUT box is rendered from, so without this we would DISPLAY the default config while

@@ -72,7 +72,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=1,
 )
 
-GUI_label = "Graphical User Interface (GUI) for a Text Classifier (logistic regression)"
+GUI_label = "Graphical User Interface (GUI) for Text Classifier (Logistic Regression)"
 head, scriptName = os.path.split(os.path.basename(__file__))
 config_filename = "NLP_default_IO_config.csv"
 # input file, input dir, secondary dir, output dir: a corpus folder and an output folder

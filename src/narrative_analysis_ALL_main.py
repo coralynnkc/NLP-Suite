@@ -155,18 +155,19 @@ extra_GUIs_menu_var = tk.StringVar()
 # ── 0. GUIs available for narrative analysis ──
 
 extra_GUIs_var.set(0)
+OTHER_TOOLS = GUI_IO_util.other_tools(
+    "topic_modeling_main.py",
+    "style_analysis_main.py",
+    "NGrams_CoOccurrences_main.py",
+    "sentiment_analysis_main.py",
+    "word2vec_main.py",
+    "semantic_aggregation_main.py",
+    "corpus_profiler_main.py",
+)
 extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
     y_multiplier_integer,
-    [
-        "Topic modeling (Open GUI)",
-        "Style analysis (Open GUI)",
-        "N-grams & Co-Occurrences (Open GUI)",
-        "Sentiment analysis (Open GUI)",
-        "Word2Vec/BERT embeddings (Open GUI)",
-        "WordNet (Open GUI)",
-        "Corpus Profiler (Open GUI)",
-    ],
+    list(OTHER_TOOLS),
     extra_GUIs_menu_var,
     extra_GUIs_var,
     text_info=GUI_IO_util.help_text("narrative_analysis_ALL", "other_tools"),
@@ -175,20 +176,9 @@ extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
 
 def open_extra_GUI(*args):
     if extra_GUIs_var.get() and extra_GUIs_menu_var.get():
-        if "Topic" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("topic_modeling_main.py")
-        if "Style" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("style_analysis_main.py")
-        if "N-grams" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("NGrams_CoOccurrences_main.py")
-        if "Sentiment" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("sentiment_analysis_main.py")
-        if "Word2Vec" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("word2vec_main.py")
-        if "WordNet" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("semantic_aggregation_main.py")
-        if "Profile" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("corpus_profiler_main.py")
+        script = OTHER_TOOLS.get(extra_GUIs_menu_var.get())
+        if script:
+            run_script_util.run_script(script)
 
 
 extra_GUIs_menu_var.trace_add("write", open_extra_GUI)

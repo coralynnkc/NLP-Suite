@@ -68,7 +68,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=2,
 )  # to be added for full display
 
-GUI_label = "Graphical User Interface (GUI) for Semantic Role Labelling (SRL)"
+GUI_label = "Graphical User Interface (GUI) for Semantic Role Labeling (SRL)"
 
 head, scriptName = os.path.split(os.path.basename(__file__))
 # hardcode the default config here (as every other GUI does): at module-init time
@@ -105,15 +105,15 @@ extra_GUIs_menu_var = tk.StringVar()
 SRL_var = tk.IntVar()
 
 # the "Select INPUT CSV file" row is gone (1.6.58): SRL reads the txt INPUT, and run() never read the csv chosen
-OTHER_TOOLS = {  # three entries said "not available" when picked: each opens its window now
-    "Subject-Verb-Object (SVO)": "SVO_main.py",
-    "Semantic analysis": "semantic_analysis_main.py",
-    "Parsers & annotators": "parsers_annotators_main.py",
-    "N-grams & Co-Occurrences": "NGrams_CoOccurrences_main.py",
-    "CoNLL table analyzer": "CoNLL_table_analyzer_main.py",
-    "WordNet (Semantic aggregation)": "semantic_aggregation_main.py",
-    "Corpus profiler": "corpus_profiler_main.py",
-}
+OTHER_TOOLS = GUI_IO_util.other_tools(
+    "SVO_main.py",
+    "semantic_analysis_main.py",
+    "parsers_annotators_main.py",
+    "NGrams_CoOccurrences_main.py",
+    "CoNLL_table_analyzer_main.py",
+    "semantic_aggregation_main.py",
+    "corpus_profiler_main.py",
+)
 
 
 def open_GUI(*args):

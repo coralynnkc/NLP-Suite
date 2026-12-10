@@ -914,16 +914,15 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 )
 
 PARSE_FIRST = "Parse your texts first (Parsers & annotators)"
-OTHER_TOOLS = {
-    # was the tick 'Run the default parser (Open GUI)', which did it on Run (1.6.58: it opens at once)
-    PARSE_FIRST: "parsers_annotators_main.py",
-    "N-grams searches & viewer": "NGrams_CoOccurrences_main.py",
-    "Word searches": "file_search_byWord_main.py",
-    "WordNet searches": "semantic_aggregation_main.py",
-    "Data manipulation (more queries of the CoNLL table)": "data_manipulation_main.py",
-    "Corpus statistics": "statistics_txt_main.py",
-    "Style analysis": "style_analysis_main.py",
-}
+OTHER_TOOLS = GUI_IO_util.other_tools(
+    (PARSE_FIRST, "parsers_annotators_main.py"),
+    "NGrams_CoOccurrences_main.py",
+    "file_search_byWord_main.py",
+    "semantic_aggregation_main.py",
+    "data_manipulation_main.py",
+    "statistics_txt_main.py",
+    "style_analysis_main.py",
+)
 extra_GUIs_var.set(0)
 extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,

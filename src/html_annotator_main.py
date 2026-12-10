@@ -180,7 +180,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=2,
 )  # to be added for full display
 
-GUI_label = "Graphical User Interface (GUI) for Annotating Documents in HTML Format"
+GUI_label = "Graphical User Interface (GUI) for HTML Annotator"
 head, scriptName = os.path.split(os.path.basename(__file__))
 # hardcode the default config at module init: config_filename_selected_config is empty this early,
 # which would make the startup I/O check falsely report the INPUT/OUTPUT fields as missing
@@ -252,11 +252,11 @@ html_annotator_extractor_var = tk.IntVar()  # to extract annotations in csv form
 # three Open GUI buttons, one row each (1.6.58: the Open another tool menu)
 other_tools_var = tk.StringVar()
 other_tools_flag_var = tk.IntVar()
-OTHER_TOOLS = {
-    "Knowledge graphs: DBpedia, YAGO and Wikipedia (Open GUI)": "knowledge_graphs_main.py",
-    "WordNet (Open GUI)": "semantic_aggregation_main.py",
-    "Gender annotator (Open GUI)": "html_annotator_gender_main.py",
-}
+OTHER_TOOLS = GUI_IO_util.other_tools(
+    "knowledge_graphs_main.py",
+    "semantic_aggregation_main.py",
+    "html_annotator_gender_main.py",
+)
 other_tools_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
     y_multiplier_integer,

@@ -316,15 +316,16 @@ window.bind("<Escape>", clear)
 
 
 extra_GUIs_var.set(0)
+OTHER_TOOLS = GUI_IO_util.other_tools(
+    "NGrams_CoOccurrences_main.py",
+    "CoNLL_table_analyzer_main.py",
+    "style_analysis_main.py",
+    "corpus_profiler_main.py",
+)
 extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
     y_multiplier_integer,
-    [
-        "N-grams & Co-occurrences",
-        "CoNLL Table Analyzer (Open GUI)",
-        "Style Analysis (Open GUI)",
-        "Corpus Profiler (Open GUI)",
-    ],
+    list(OTHER_TOOLS),
     extra_GUIs_menu_var,
     extra_GUIs_var,
     text_info="Select other related types of analysis you wish to perform"
@@ -336,14 +337,9 @@ def open_GUI(*args):
     if not (extra_GUIs_var.get()):
         return
     if extra_GUIs_var.get():
-        if "CoNLL" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("CoNLL_table_analyzer_main.py")
-        if "Style" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("style_analysis_main.py")
-        if "grams" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("NGrams_CoOccurrences_main.py")
-        if "Profile" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("corpus_profiler_main.py")
+        script = OTHER_TOOLS.get(extra_GUIs_menu_var.get())
+        if script:
+            run_script_util.run_script(script)
 
 
 extra_GUIs_menu_var.trace_add("write", open_GUI)

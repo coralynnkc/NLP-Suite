@@ -472,7 +472,7 @@ GUI_util.run_button.configure(command=run)
 # the GUIs are all setup to run with a brief I/O display or full display (with filename, inputDir, outputDir)
 #   just change the next statement to True or False IO_setup_display_brief=True
 
-GUI_label = "Graphical User Interface (GUI) for NLP parsers & annotators"
+GUI_label = "Graphical User Interface (GUI) for Parsers and Annotators"
 # The 4 values of config_option refer to:
 #   input file
 # 1 for CoNLL file
@@ -563,12 +563,11 @@ annotators_var = tk.IntVar()
 annotators_menu_var = tk.StringVar()
 quote_var = tk.IntVar()
 
-OTHER_TOOLS = {
-    "File checking & cleaning": "file_checker_converter_cleaner_main.py",
-    "Coreference resolution": "coreference_main.py",
-    # was an annotator that opened its GUI on Run (batch 2 review question 2, as in Semantic analysis)
-    "Word embeddings (Word2Vec)": "word2vec_main.py",
-}
+OTHER_TOOLS = GUI_IO_util.other_tools(
+    "file_checker_converter_cleaner_main.py",
+    "coreference_main.py",
+    "word2vec_main.py",
+)
 
 
 def open_GUI(*args):

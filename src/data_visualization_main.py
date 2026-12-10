@@ -751,15 +751,15 @@ csv_field_visualization_var_SV = ""
 # ── Shared widgets on window (GUIs available + csv file display) ──────────────
 
 
-OTHER_TOOLS = {  # the Geographic tab's buttons and the Wordclouds tab, which only opened these GUIs, are here
-    "Data manipulation": "data_manipulation_main.py",
-    "Texts to maps": "GIS_main.py",
-    "Google Earth Pro": "GIS_Google_Earth_main.py",
-    "Proportional circle map": "GIS_main.py",
-    "Symbolic (non-geocodable) space": "GIS_symbolic_main.py",
-    "HTML annotator": "html_annotator_main.py",
-    "Wordclouds": "wordclouds_main.py",
-}
+OTHER_TOOLS = GUI_IO_util.other_tools(
+    "data_manipulation_main.py",
+    "GIS_main.py",
+    "GIS_Google_Earth_main.py",
+    ("Proportional-symbol maps (GIS)", "GIS_main.py"),
+    "GIS_symbolic_main.py",
+    "html_annotator_main.py",
+    "wordclouds_main.py",
+)
 
 
 def open_GUI(*args):

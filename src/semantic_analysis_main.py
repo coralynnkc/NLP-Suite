@@ -356,22 +356,22 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 
 # every tool this window opens in its own window, in one menu (batch 2 review question 1, Cora, 9 Dec): it had the
 # SRL tick (opened on Run), two (Open GUI) buttons, entries of More semantic analyses and this menu
-OTHER_TOOLS = {
-    "Word embeddings: Word2Vec & BERT": "word2vec_main.py",
-    "Aggregate words by semantics (WordNet, VerbNet, FrameNet)": "semantic_aggregation_main.py",
-    "Semantic role labelling (SRL)": "SRL_main.py",
-    "Coreference resolution": "coreference_main.py",
-    "Nominalization": "nominalization_main.py",
-    "Topic modeling": "topic_modeling_main.py",
-    "Spelling/grammar checker": "file_spell_checker_main.py",
-    "Corpus statistics": "statistics_txt_main.py",
-    "N-grams & Co-Occurrences": "NGrams_CoOccurrences_main.py",
-    "CoNLL table analyzer": "CoNLL_table_analyzer_main.py",
-    "Corpus profiler": "corpus_profiler_main.py",
-}
+OTHER_TOOLS = GUI_IO_util.other_tools(
+    "word2vec_main.py",
+    "semantic_aggregation_main.py",
+    "SRL_main.py",
+    "coreference_main.py",
+    "nominalization_main.py",
+    "topic_modeling_main.py",
+    "file_spell_checker_main.py",
+    "statistics_txt_main.py",
+    "NGrams_CoOccurrences_main.py",
+    "CoNLL_table_analyzer_main.py",
+    "corpus_profiler_main.py",
+)
 # the downloaded NLP Suite cannot set up SRL (it needs its own conda Python 3.8 environment)
 if IO_libraries_util.downloaded_build():
-    del OTHER_TOOLS["Semantic role labelling (SRL)"]
+    del OTHER_TOOLS[GUI_IO_util.TOOL_NAMES["SRL_main.py"]]
 
 extra_GUIs_var.set(0)
 extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(

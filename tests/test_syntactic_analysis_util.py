@@ -42,10 +42,7 @@ def test_each_menu_entry_opens_one_existing_GUI():
 
 
 def test_the_right_GUIs():
-    assert (
-        syntactic_analysis_util.extra_GUI_script("N-grams & Co-Occurrences (Open GUI)")
-        == "NGrams_CoOccurrences_main.py"
-    )
-    assert syntactic_analysis_util.extra_GUI_script("Corpus Profiler (Open GUI)") == "corpus_profiler_main.py"
-    assert syntactic_analysis_util.extra_GUI_script("Corpus statistics (Open GUI)") == "statistics_txt_main.py"
+    assert syntactic_analysis_util.extra_GUI_script("N-grams & co-occurrences") == "NGrams_CoOccurrences_main.py"
+    assert syntactic_analysis_util.extra_GUI_script("Corpus profiler") == "corpus_profiler_main.py"
+    assert syntactic_analysis_util.extra_GUI_script("Corpus statistics") == "statistics_txt_main.py"
     assert syntactic_analysis_util.extra_GUI_script("") == ""

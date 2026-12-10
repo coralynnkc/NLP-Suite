@@ -171,7 +171,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=2,
 )  # to be added for full display
 
-GUI_label = "Graphical User Interface (GUI) for Word2Vec/Word embeddings with BERT & Gensim"
+GUI_label = "Graphical User Interface (GUI) for Word Embeddings: Word2Vec, BERT and Gensim"
 config_filename = "NLP_default_IO_config.csv"
 head, scriptName = os.path.split(os.path.basename(__file__))
 

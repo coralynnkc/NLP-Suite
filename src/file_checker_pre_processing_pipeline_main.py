@@ -272,7 +272,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=1,
 )  # to be added for full display
 
-GUI_label = "Graphical User Interface (GUI) for the Pre-processing Pipeline: Data Checking and Cleaning"
+GUI_label = "Graphical User Interface (GUI) for Pre-processing Pipeline: Data Checking and Cleaning"
 config_filename = "NLP_default_IO_config.csv"
 head, scriptName = os.path.split(os.path.basename(__file__))
 
@@ -339,12 +339,12 @@ def clear(e):
 
 window.bind("<Escape>", clear)
 
-OTHER_TOOLS = {
-    "File checker/converter/cleaner": "file_checker_converter_cleaner_main.py",
-    "Spell checker": "file_spell_checker_main.py",
-    "File splitter": "file_splitter_main.py",
-    "File word search": "file_search_byWord_main.py",
-}
+OTHER_TOOLS = GUI_IO_util.other_tools(
+    "file_checker_converter_cleaner_main.py",
+    "file_spell_checker_main.py",
+    "file_splitter_main.py",
+    "file_search_byWord_main.py",
+)
 
 
 def open_GUI(*args):

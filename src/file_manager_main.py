@@ -565,7 +565,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=1,
 )  # to be added for full display
 
-GUI_label = "Graphical User Interface (GUI) for File Manager (by Filename)"
+GUI_label = "Graphical User Interface (GUI) for File Manager"
 head, scriptName = os.path.split(os.path.basename(__file__))
 # config_filename = scriptName.replace('_main.py', '_config.csv')
 

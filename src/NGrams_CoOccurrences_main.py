@@ -525,7 +525,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=1,
 )  # to be added for full display
 
-GUI_label = "Graphical User Interface (GUI) for N-Grams and Word Co-Occurrences"
+GUI_label = "Graphical User Interface (GUI) for N-Grams and Co-Occurrences"
 config_filename = "NLP_default_IO_config.csv"
 
 head, scriptName = os.path.split(os.path.basename(__file__))
@@ -589,10 +589,17 @@ useLemma = tk.IntVar()
 fullInfo = tk.IntVar()
 
 extra_GUIs_var.set(0)
+OTHER_TOOLS = GUI_IO_util.other_tools(
+    "file_search_byWord_main.py",
+    "semantic_aggregation_main.py",
+    "CoNLL_table_analyzer_main.py",
+    "statistics_txt_main.py",
+    "style_analysis_main.py",
+)
 extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
     y_multiplier_integer,
-    ["Word searches", "Wordnet searches", "CoNLL table analyzer", "Corpus statistics", "Style analysis"],
+    list(OTHER_TOOLS),
     extra_GUIs_menu_var,
     extra_GUIs_var,
     text_info="Select other related types of analysis you wish to perform"
@@ -604,16 +611,9 @@ def open_GUI(*args):
     if not (extra_GUIs_var.get()):
         return
     if extra_GUIs_var.get():
-        if "CoNLL" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("CoNLL_table_analyzer_main.py")
-        if "statistics" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("statistics_txt_main.py")
-        if "Style" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("style_analysis_main.py")
-        if "WordNet" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("semantic_aggregation_main.py")
-        if "Word search" in extra_GUIs_menu_var.get():
-            run_script_util.run_script("file_search_byWord_main.py")
+        script = OTHER_TOOLS.get(extra_GUIs_menu_var.get())
+        if script:
+            run_script_util.run_script(script)
 
 
 extra_GUIs_menu_var.trace_add("write", open_GUI)

@@ -30,7 +30,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=1,
 )  # to be added for full display
 
-GUI_label = "Graphical User Interface (GUI) for setting up the default NLP packages and the language of your corpus"
+GUI_label = "Graphical User Interface (GUI) for NLP Package and Language Setup"
 head, scriptName = os.path.split(os.path.basename(__file__))
 
 config_filename = GUI_util.config_filename_selected_config.get()

@@ -41,7 +41,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=1,
 )  # to be added for full display
 
-GUI_label = "Graphical User Interface (GUI) for setting up external software used in the NLP Suite (e.g., Stanford CoreNLP, Gephi)"
+GUI_label = "Graphical User Interface (GUI) for External Software Setup"
 config_filename = "NLP_setup_external_software_config.csv"
 head, scriptName = os.path.split(os.path.basename(__file__))
 

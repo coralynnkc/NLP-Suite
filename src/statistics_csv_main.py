@@ -361,7 +361,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=2,
 )  # to be added for full display
 
-GUI_label = "Graphical User Interface (GUI) for Statistical Analyses of csv Files"
+GUI_label = "Graphical User Interface (GUI) for Statistics for csv Files"
 config_filename = "NLP_default_IO_config.csv"
 # ...but honour an I/O config handed over by a launching GUI (--config), e.g. DB_SQL passing on the config
 # its query result was produced under. The config -- NOT the live vars -- is what the INPUT/OUTPUT box is

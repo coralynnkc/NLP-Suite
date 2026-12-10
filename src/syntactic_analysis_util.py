@@ -2,9 +2,9 @@
 
 # The GUI that each entry of the "GUIs available for more analyses" menu opens
 EXTRA_GUIS = {
-    "Corpus statistics (Open GUI)": "statistics_txt_main.py",
-    "N-grams & Co-Occurrences (Open GUI)": "NGrams_CoOccurrences_main.py",
-    "Corpus Profiler (Open GUI)": "corpus_profiler_main.py",
+    "Corpus statistics": "statistics_txt_main.py",
+    "N-grams & co-occurrences": "NGrams_CoOccurrences_main.py",
+    "Corpus profiler": "corpus_profiler_main.py",
 }
 
 

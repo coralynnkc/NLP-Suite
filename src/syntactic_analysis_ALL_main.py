@@ -101,7 +101,7 @@ extra_GUIs_var.set(0)
 extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
     y_multiplier_integer,
-    ["Corpus statistics (Open GUI)", "N-grams & Co-Occurrences (Open GUI)", "Corpus Profiler (Open GUI)"],
+    ["Corpus statistics", "N-grams & co-occurrences", "Corpus profiler"],
     extra_GUIs_menu_var,
     extra_GUIs_var,
     text_info=GUI_IO_util.help_text("syntactic_analysis_ALL", "other_tools"),

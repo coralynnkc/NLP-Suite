@@ -459,7 +459,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=2,
 )  # to be added for full display
 
-GUI_label = "Graphical User Interface (GUI) for the Corpus checker (PC-ACE data)"
+GUI_label = "Graphical User Interface (GUI) for PC-ACE Corpus Checker"
 config_filename = "NLP_default_IO_config.csv"
 head, scriptName = os.path.split(os.path.basename(__file__))
 
@@ -523,10 +523,14 @@ selectedFile_var = tk.StringVar()  # the noun/verb file to be used for ancestor
 extra_GUIs_var = tk.IntVar()
 extra_GUIs_menu_var = tk.StringVar()
 
+OTHER_TOOLS = GUI_IO_util.other_tools(
+    "DB_PCACE_data_analysis_main.py",
+    "DB_PCACE_data_validation_main.py",
+)
 extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
     window,
     y_multiplier_integer,
-    ["PC-ACE data analysis (Open GUI)", "PC-ACE data validation (Open GUI)"],
+    list(OTHER_TOOLS),
     extra_GUIs_menu_var,
     extra_GUIs_var,
     text_info=GUI_IO_util.help_text("corpus_checker_PCACE", "other_tools"),
@@ -536,10 +540,9 @@ extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
 def open_GUI(*args):
     if not extra_GUIs_var.get():
         return
-    if "validation" in extra_GUIs_menu_var.get():
-        run_script_util.run_script("DB_PCACE_data_validation_main.py")
-    elif "analysis" in extra_GUIs_menu_var.get():
-        run_script_util.run_script("DB_PCACE_data_analysis_main.py")
+    script = OTHER_TOOLS.get(extra_GUIs_menu_var.get())
+    if script:
+        run_script_util.run_script(script)
 
 
 extra_GUIs_menu_var.trace_add("write", open_GUI)

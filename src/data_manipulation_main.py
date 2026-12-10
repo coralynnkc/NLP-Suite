@@ -180,7 +180,7 @@ if __name__ == "__main__":
         increment=1,
     )  # to be added for full display
 
-    GUI_label = "Graphical User Interface (GUI) for csv Data Manipulation"
+    GUI_label = "Graphical User Interface (GUI) for Data Manipulation of csv Files"
     config_filename = "NLP_default_IO_config.csv"
     head, scriptName = os.path.split(os.path.basename(__file__))
     # The 4 values of config_option refer to:
@@ -387,14 +387,11 @@ if __name__ == "__main__":
     )
 
     extra_GUIs_var.set(0)
+    OTHER_TOOLS = GUI_IO_util.other_tools("DB_SQL_main.py", "data_visualization_main.py", "statistics_csv_main.py")
     extra_GUIs_menu, y_multiplier_integer = GUI_IO_util.more_tools(
         window,
         y_multiplier_integer,
-        [
-            "CSV data manipulation with SQL (Open GUI)",
-            "CSV data visualization (Open GUI)",
-            "Statistics on csv files (Open GUI)",
-        ],
+        list(OTHER_TOOLS),
         extra_GUIs_menu_var,
         extra_GUIs_var,
         text_info="Select other related types of analysis you wish to perform"
@@ -404,13 +401,9 @@ if __name__ == "__main__":
     def open_GUI(*args):
         if not (extra_GUIs_var.get()):
             return
-        if extra_GUIs_var.get():
-            if "Statistics" in extra_GUIs_menu_var.get():
-                run_script_util.run_script("statistics_csv_main.py")
-            elif "SQL" in extra_GUIs_menu_var.get():
-                run_script_util.run_script("DB_SQL_main.py")
-            elif "visualization" in extra_GUIs_menu_var.get():
-                run_script_util.run_script("data_visualization_main.py")
+        script = OTHER_TOOLS.get(extra_GUIs_menu_var.get())
+        if script:
+            run_script_util.run_script(script)
 
     extra_GUIs_menu_var.trace_add("write", open_GUI)
 

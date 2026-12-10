@@ -355,7 +355,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=2,
 )
 
-GUI_label = "Graphical User Interface (GUI) for Non-geocodable (Symbolic) Space: from Text to Narrative-Space Map"
+GUI_label = "Graphical User Interface (GUI) for Symbolic Space: From Text to Narrative-Space Map"
 head, scriptName = os.path.split(os.path.basename(__file__))
 config_filename = "NLP_default_IO_config.csv"
 
@@ -493,13 +493,13 @@ csv_file = pack(theme.file_field(input_row, csv_file_var), 0)
 csv_file.config(state="disabled")
 place_row(input_row, "input_csv")
 
-OTHER_TOOLS = {
-    "GIS: map geocodable space": "GIS_main.py",
-    "SVO: who did what where": "SVO_main.py",
-    "NER: extract place mentions": "NER_main.py",
-    "Semantic analysis": "semantic_analysis_main.py",
-    "Narrative analysis": "narrative_analysis_ALL_main.py",
-}
+OTHER_TOOLS = GUI_IO_util.other_tools(
+    "GIS_main.py",
+    "SVO_main.py",
+    "NER_main.py",
+    "semantic_analysis_main.py",
+    "narrative_analysis_ALL_main.py",
+)
 
 
 def open_GUI(*args):

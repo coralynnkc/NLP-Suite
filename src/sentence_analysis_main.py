@@ -262,10 +262,10 @@ def clear(e):
 window.bind("<Escape>", clear)
 
 # the two "(Open GUI)" buttons, which opened their window at once, are in "Open another tool" (1.6.58)
-OTHER_TOOLS = {
-    "Style analysis": "style_analysis_main.py",
-    "Search/extract sentences from the corpus": "file_search_byWord_main.py",
-}
+OTHER_TOOLS = GUI_IO_util.other_tools(
+    "style_analysis_main.py",
+    "file_search_byWord_main.py",
+)
 other_tool_var = tk.StringVar()
 other_tool_flag = tk.IntVar()
 

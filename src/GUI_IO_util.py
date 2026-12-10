@@ -896,6 +896,59 @@ def _container(window):
     return grid_container if grid_container is not None else window
 
 
+# Each tool's name in every "Open another tool" menu (docs/copy-style.md): one name per tool, in sentence case, the
+# tool list's where it has one. A window's menu is other_tools(script, ...), so a name is written once, here.
+TOOL_NAMES = {
+    "CoNLL_table_analyzer_main.py": "CoNLL table analyzer",
+    "DB_PCACE_data_analysis_main.py": "PC-ACE table analyzer",
+    "DB_PCACE_data_validation_main.py": "PC-ACE data validation",
+    "DB_SQL_main.py": "SQL queries",
+    "GIS_Google_Earth_main.py": "Google Earth Pro",
+    "GIS_main.py": "Maps from texts (GIS)",
+    "GIS_symbolic_main.py": "Symbolic space",
+    "NER_main.py": "Named entity recognition (NER)",
+    "NGrams_CoOccurrences_main.py": "N-grams & co-occurrences",
+    "SRL_main.py": "Semantic role labeling (SRL)",
+    "SVO_main.py": "Subject-verb-object (SVO)",
+    "coreference_main.py": "Coreference resolution",
+    "corpus_profiler_main.py": "Corpus profiler",
+    "data_manipulation_main.py": "Data manipulation",
+    "data_visualization_main.py": "Data visualization",
+    "file_checker_converter_cleaner_main.py": "File checker, converter & cleaner",
+    "file_checker_pre_processing_pipeline_main.py": "Pre-processing pipeline",
+    "file_search_byWord_main.py": "Search by word",
+    "file_spell_checker_main.py": "Spell checker",
+    "file_splitter_main.py": "File splitter",
+    "html_annotator_gender_main.py": "Gender annotator",
+    "html_annotator_main.py": "HTML annotator",
+    "knowledge_graphs_main.py": "Knowledge graphs",
+    "narrative_analysis_ALL_main.py": "Narrative analysis",
+    "nominalization_main.py": "Nominalization",
+    "parsers_annotators_main.py": "Parsers & annotators",
+    "semantic_aggregation_main.py": "WordNet, VerbNet & FrameNet",
+    "semantic_analysis_main.py": "Semantic analysis",
+    "sentiment_analysis_main.py": "Sentiment analysis",
+    "sentiments_emotions_ALL_main.py": "Sentiments & emotions (all tools)",
+    "shape_of_stories_main.py": "Shape of stories",
+    "statistics_csv_main.py": "Statistics for csv files",
+    "statistics_txt_main.py": "Corpus statistics",
+    "style_analysis_main.py": "Style analysis",
+    "topic_modeling_main.py": "Topic modeling",
+    "word2vec_main.py": "Word embeddings (Word2Vec, BERT)",
+    "wordclouds_main.py": "Word clouds",
+}
+
+
+def other_tools(*entries):
+    """{name: script} for an "Open another tool" menu: each entry a script, named from TOOL_NAMES, or (name, script)
+    where a window points to one use of a tool ("Parse your texts first (Parsers & annotators)")."""
+    menu = {}
+    for entry in entries:
+        name, script = entry if isinstance(entry, tuple) else (TOOL_NAMES[entry], entry)
+        menu[name] = script
+    return menu
+
+
 def more_tools(window, y_multiplier_integer, values, menu_var, flag_var, *, text_info=""):
     """The "Open another tool" menu (1.6.58), in place of a "GUIs available for more analyses" tick that only
     enabled a menu beside it (Cora, 8 Dec: two clicks to open a tool, and the tick did nothing on Run).

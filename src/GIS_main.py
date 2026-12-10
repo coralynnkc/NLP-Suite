@@ -420,7 +420,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=2,
 )  # to be added for full display
 
-GUI_label = "Graphical User Interface (GUI) for GIS (Geographic Information System) Pipeline from Text to Map"
+GUI_label = "Graphical User Interface (GUI) for Geographic Information System (GIS): From Text to Map"
 config_filename = "NLP_default_IO_config.csv"
 head, scriptName = os.path.split(os.path.basename(__file__))
 
@@ -654,12 +654,10 @@ def get_csv_file(window, title, fileType, annotate):
     return filePath
 
 
-OTHER_TOOLS = {
-    # the button beside "MAP characters" (1.6.58: in Open another tool, as in the other windows)
-    "Symbolic (non-geocodable) space": "GIS_symbolic_main.py",
-    # was a tick that opened it after Run; it opens at once now
-    "Google Earth Pro": "GIS_Google_Earth_main.py",
-}
+OTHER_TOOLS = GUI_IO_util.other_tools(
+    "GIS_symbolic_main.py",
+    "GIS_Google_Earth_main.py",
+)
 extra_GUIs_var = tk.IntVar()
 extra_GUIs_menu_var = tk.StringVar()
 extra_GUIs_menu_var.trace_add(

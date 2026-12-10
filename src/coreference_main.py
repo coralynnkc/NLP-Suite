@@ -334,7 +334,9 @@ corefed_txt_file_var = tk.StringVar()
 
 
 # the file checker was a full-width button above the options (batch 3 review question 3, as in Parsers & annotators)
-OTHER_TOOLS = {"File checking & cleaning": "file_checker_converter_cleaner_main.py"}
+OTHER_TOOLS = GUI_IO_util.other_tools(
+    "file_checker_converter_cleaner_main.py",
+)
 other_tool_var = tk.StringVar()
 other_tool_flag = tk.IntVar()
 

@@ -215,7 +215,7 @@ GUI_size, y_multiplier_integer, increment = GUI_IO_util.GUI_settings(
     increment=1,
 )  # to be added for full display
 
-GUI_label = "Graphical User Interface (GUI) for Computing Geodesic and Great-Circle Distances between Locations"
+GUI_label = "Graphical User Interface (GUI) for Distances between Locations"
 head, scriptName = os.path.split(os.path.basename(__file__))
 # hardcode the default config at module init: config_filename_selected_config is empty this early,
 # which would make the startup I/O check falsely report the INPUT/OUTPUT fields as missing
@@ -343,11 +343,11 @@ csv_file = pack(theme.file_field(input_row, csv_file_var), 0)
 csv_file.config(state="disabled")
 place_row(input_row, "input_csv")
 
-OTHER_TOOLS = {
-    "GIS: Mapping locations": "GIS_main.py",
-    "Google Earth Pro": "GIS_Google_Earth_main.py",
-    "Symbolic (non-geocodable) space": "GIS_symbolic_main.py",
-}
+OTHER_TOOLS = GUI_IO_util.other_tools(
+    "GIS_main.py",
+    "GIS_Google_Earth_main.py",
+    "GIS_symbolic_main.py",
+)
 
 
 def open_GUI(*args):

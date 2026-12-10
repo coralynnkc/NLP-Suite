@@ -136,7 +136,7 @@ GUI_util.run_button.configure(command=run)
 
 # the GUIs are all setup to run with a brief I/O display or full display (with filename, inputDir, outputDir)
 #   just change the next statement to True or False IO_setup_display_brief=True
-GUI_label = "Graphical User Interface (GUI) for Sampling a Corpus of Files"
+GUI_label = "Graphical User Interface (GUI) for Sampling a Corpus"
 config_filename = "NLP_default_IO_config.csv"
 head, scriptName = os.path.split(os.path.basename(__file__))
 
