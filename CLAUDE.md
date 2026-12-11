@@ -58,7 +58,7 @@ Ruff (lint + format, line length 120, target py313) and Pyright (standard mode, 
 
 ## Environment
 
-- Use an environment on the release's Python: python-build-standalone 3.13.18 (`20261124`, Tcl/Tk 9 on the Mac), the file `build-installers.yml` downloads, with `requirements.txt` and `requirements-<os>.txt` installed into it. Not Anaconda's 3.13: it segfaults in `test_word2vec_charts_util`, and its Tk is 8.6. On Cora's Mac it is `~/envs/NLP313` (`~/envs/NLP313/bin/python3`). Library versions are pinned in `requirements*.txt` (see the comments there for why).
+- Use an environment on the release's Python: python-build-standalone 3.13.18 (`20261124`, Tcl/Tk 9 on the Mac), the file `build-installers.yml` downloads, with `requirements.txt` and `requirements-<os>.txt` installed into it. Anaconda's 3.13 also passes the tests, but its Tk is 8.6, so on the Mac it does not show what the zip (Tk 9) shows. On Cora's Mac it is `~/envs/NLP313` (`~/envs/NLP313/bin/python3`). Library versions are pinned in `requirements*.txt` (see the comments there for why).
 - Run: `python src/NLP_menu_main.py`, or one tool: `python src/X_main.py`.
 
 ## Branches and releases

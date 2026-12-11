@@ -19,7 +19,7 @@ uv pip install --python ~/envs/NLP -r requirements-mac.txt    # on Windows: requ
 
 Install every package at once from the requirements files, not one by one: they pin the versions the NLP Suite is tested with, and packages installed one at a time can conflict. You do not need to download NLTK data yourself: the NLP Suite downloads what it needs the first time a tool uses it.
 
-Python 3.13 from [python.org](https://www.python.org/downloads/) works too, with `python3.13 -m venv ~/envs/NLP` in place of the first two commands and `~/envs/NLP/bin/pip install -r …` in place of `uv pip install`. Avoid Anaconda's Python 3.13: one of the NLP Suite's chart libraries crashes on it, and its Tk is older.
+Python 3.13 from [python.org](https://www.python.org/downloads/) works too, with `python3.13 -m venv ~/envs/NLP` in place of the first two commands and `~/envs/NLP/bin/pip install -r …` in place of `uv pip install`. Anaconda's Python 3.13 works as well (`conda create -n NLP python=3.13`, then `conda activate NLP` and `pip install -r …` as above); on a Mac its Tk is the older 8.6, so the windows look a little different from the zip's.
 
 ## Java
 

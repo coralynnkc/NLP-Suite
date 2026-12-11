@@ -294,7 +294,7 @@ Each piece lands on `roberto` as its own squash-merged PR. `release/vX` is `robe
 
 ### Python 3.13 (1.6.56)
 
-1.6.56 bundles CPython 3.13.18 from python-build-standalone `20261124` (3.11.18 before), with Tcl/Tk 9 on the Mac and 8.6 on Windows; the build's Tcl check expects exactly that. Support runs to October 2029. Not Anaconda's 3.13: it segfaults in `test_word2vec_charts_util` while collecting garbage, and the standalone build does not.
+1.6.56 bundles CPython 3.13.18 from python-build-standalone `20261124` (3.11.18 before), with Tcl/Tk 9 on the Mac and 8.6 on Windows; the build's Tcl check expects exactly that. Support runs to October 2029.
 
 ### Tcl/Tk 9 on the Mac (since 1.6.49)
 
