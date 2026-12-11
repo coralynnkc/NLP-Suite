@@ -40,7 +40,7 @@ The chart is on a sheet of its own, named Chart, beside the data. In Excel you c
 
 Microsoft's [chart types page](https://support.microsoft.com/en-us/office/available-chart-types-in-office-a6187218-807e-4103-9e0a-27cdb19afb90) shows every type Excel has, and [Change the display of chart axes](https://support.microsoft.com/en-us/office/change-the-display-of-chart-axes-7d7f394c-c791-4cd2-9069-7ca3fb9cd559) the axis settings.
 
-# When a chart does not open
+# When a chart goes wrong
 
 - **The hover-over labels do not show**: macros are off (see [Enabling macros in Excel](<TIPS_NLP_Excel Enabling macros.pdf>)).
 - **A chart with thousands of categories is unreadable**: Excel draws them all. Keep the most frequent ones first (Data manipulation, or the tool's own options).
