@@ -26,6 +26,7 @@
  "TIPS_NLP_Clause analysis": "45e97ffd4b99a296523b8b605a63e21d6d451c1bbfb6e0de5b232ebc906cf670",
  "TIPS_NLP_Coreference resolution": "63d33c5c6b16f1119a80a355039888df95c490fdab222ed08483ee91ab6925a0",
  "TIPS_NLP_Corpus checker (PC-ACE data)": "bd6f8f322a7892e6c3a9854617c8c55fc7fcf12801148293f2a9c259299c0cf7",
+ "TIPS_NLP_Corpus profiler": "3a298be0e2dac6717ca60198e36d2e5a9129a94f5eb6396099ad6be113d9f3ea",
  "TIPS_NLP_Corpus text analysis tools": "6685dac0fc3b6478cbc8efe7061c8c42123096cfc77780fb619e392caff15fe9",
  "TIPS_NLP_DB SQL GUI": "00f5935c6b7cd419d2effcafd4d9af8b88b25e04f2dccb2eb49e4a3f8e114253",
  "TIPS_NLP_DEPREL (Dependency Relations) Stanford CoreNLP": "290429ea9dcdf314a89383e11cee133d5b84b5b85eeb13395099a3bdbf84805e",

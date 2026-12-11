@@ -655,6 +655,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
 videos_lookup = {"No videos available": ""}
 videos_options = "No videos available"
 TIPS_lookup = {
+    "Corpus profiler": "TIPS_NLP_Corpus profiler.pdf",
     "Text encoding (utf-8)": "TIPS_NLP_Text encoding (utf-8).pdf",
     "Statistical measures": "TIPS_NLP_Statistical measures.pdf",
     "Style analysis": "TIPS_NLP_Style analysis.pdf",

@@ -51,3 +51,36 @@ def test_vocd_is_still_an_estimate_in_range(ld):
 
 def test_vocd_of_a_short_text_is_zero(ld):
     assert ld._vocd(TEXT[:20]) == 0.0
+
+
+def test_a_word_beside_punctuation_is_still_a_word(ld):
+    # the whitespace split kept "calm." and "said," as tokens and then dropped them as not alphabetic:
+    # 13-24% of the words of the sample texts were missing from TTR, MTLD and vocd-D (10 Dec)
+    assert ld._tokenize('My wife, Kathleen, held my hand and tried to look calm. "Yes," she said.') == [
+        "my",
+        "wife",
+        "kathleen",
+        "held",
+        "my",
+        "hand",
+        "and",
+        "tried",
+        "to",
+        "look",
+        "calm",
+        "yes",
+        "she",
+        "said",
+    ]
+
+
+def test_contractions_and_hyphens_stay_one_word(ld):
+    assert ld._tokenize("Don't look at the well-known door; it's 1920.") == [
+        "don't",
+        "look",
+        "at",
+        "the",
+        "well-known",
+        "door",
+        "it's",
+    ]
