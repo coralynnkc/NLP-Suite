@@ -2,267 +2,52 @@
 title: "Data reduction: HC, NMF and SVD"
 ---
 
-## Shape of Stories Parameters
+**Shape of stories** turns each story into a curve of sentiment from beginning to end, then looks for the few shapes that most of the curves follow: Vonnegut's “Man in Hole”, “Cinderella” and the rest (Vonnegut 2005; Reagan et al. 2016). Finding those shapes is a problem of data reduction: many curves, a few patterns. The window offers three ways to do it, under **Data reduction**: **Hierarchical clustering (HC)**, **Non-negative matrix factorization (NMF)** and **Singular value decomposition (SVD)**. For the window itself, see [Shape of stories](<TIPS_NLP_Shape of stories.pdf>).
 
-### Parameters of the Shape of Stories Tool
+# From sentences to curves
 
-Once the selected Shape of Story algorithm starts running, it will ask you for parameter preferences in order to have maximized results depending on your corpus characteristics (Size & Type). Each one of the 3 parameters will give you recommended values computed by the NLP Suite that best suits your corpus. However, you are free to adjust parameters to your convenience if you wish to experiment.
+The sentiment scores come from the **Algorithm** chosen in the window, sentence by sentence (see [Sentiment analysis](<TIPS_NLP_Sentiment analysis.pdf>), and [Sentiment analysis with BERT](<TIPS_NLP_BERT Sentiment Analysis.pdf>) for what a BERT score measures). When it runs, three windows ask for the settings, each starting at a value the Suite recommends for your corpus:
 
-### Window Size
+- **Window size**: how many sentences are averaged into one point of the curve. Smaller windows keep more detail and more noise; larger ones smooth the curve and take longer.
+- **Sentiment vector size**: how many points each story's curve is reduced to, so that stories of different lengths can be compared point by point. Too many points and the patterns found fit the noise.
+- **Number of clusters**: how many shapes to look for. Too few and the shapes are vague; too many and each is a story or two. **Best topic estimation** compares several numbers for you (see [Shape of stories: choosing the number of topics](<TIPS_NLP_Shape of stories_Best topic estimation.pdf>)).
 
-First, it will ask you for the “Window Size” which is the number of sentences the algorithm will use to output a Sentiment Score of a point in the story arc. This has a huge impact on precision but at the same time it can drastically increase running time when too large. A lower Window Size means more points generated for each text but also fewer sentences incorporated in a single point, meaning that each point will be highly sensitive to the sentiment score of a single sentence.
+The horizontal axis of every chart is that vector: position in the story, from beginning to end, not sentence number or time.
 
-A window with a slider asks you to select the window size, the number of sentences averaged to obtain one point of the story arc. The slider starts at the recommended value, which the message gives; click OK to accept it or move the slider first.
+# Hierarchical clustering (HC)
 
-### Sentiment Vector Size
-
-Second, it will ask you for the “Sentiment Vector Size” which is the number of points or “length” of the vector that is computed for each text. A large vector size can lead to overfitting and bad results.
-
-A window with a slider asks you to select the sentiment vector size, the number of values each document will be represented with, again starting at the recommended value.
-
-### Number of Clusters
-
-Finally, it will ask for the number of clusters created by the algorithm. The more clusters you get the more precise your clusters. Too much precision will prevent you from highlighting common trends in your corpus while not enough will only give you superficial results. If you would like to experiment with the number of clusters k, please tick the Best topic estimation checkbox.
-
-To learn more about Best topic estimation, read [Shape of stories: choosing the number of topics](<TIPS_NLP_Shape of stories_Best topic estimation.pdf>).
-
-A window with a slider asks you to select the number of clusters (modes), starting at the recommended value.
-
-**References**
-
-Burrows, J.F. 1987. “Word-Patterns and Story-Shapes: The Statistical Analysis of Narrative Style.” _Literary and Linguistic Computing_, Vol. 2, No. 2, pp. 61-70.
-
-Franzosi, Roberto. 2004. _From Words to Numbers_. Cambridge, UK: Cambridge University Press.
-
-Franzosi, Roberto. 2010. _Quantitative Narrative Analysis_. Thousand Oaks, CA: Sage.
-
-Reagan, Andrew J., Lewis Mitchell, Dilan Kiley, Christopher M. Danforth, and Peter Sheridan Dodds. 2016. “The Emotional Arcs of Stories Are Dominated by Six Basic Shapes.” _EPJ Data Science_, Vol. 5, No. 31, pp. 1-12.
-
-Vonnegut, Kurt. [Shape of Stories (YouTube)](https://www.youtube.com/watch?v=oP3c1h8v2ZQ)
-
-Vonnegut, Kurt. [Shape of Stories lecture (YouTube)](https://www.youtube.com/watch?v=GOGru_4z1Vc)
-
-Vonnegut, Kurt. 2005. “Here is a Lesson in Creative Writing.” In: pp. 23-28, Kurt Vonnegut, _A Man Without a Country_, edited by Daniel Simon. New York: Seven Stories Press.
-
-## Hierarchical Clustering (HC)
-
-### What is Hierarchical Clustering?
-
-Hierarchical clustering is an algorithm that groups similar objects into clusters. In the NLP Suite it groups texts with similar Sentiment Analysis Score patterns together. The endpoint is a set of clusters, where each cluster is distinct from each other cluster, and the objects within each cluster are broadly similar to each other.
-
-The way the algorithm works is that it iteratively identifies the 2 most similar clusters and merges them together until a tree is created. This tree is called a Dendrogram.
-
-![](media/TIPS_NLP_Data_reduction_algorithms/02-0001-05.png)
-
-![](media/TIPS_NLP_Data_reduction_algorithms/02-0001-06.png)
-
-Images from Tim Bock, Displayr (see References).
-
-### Output
-
-#### Dendrogram
-
-The first plot produced by the HC algorithm is the Dendrogram which shows hierarchies between clusters. It allows you to judge which clusters have strong links between themselves and which are far away in terms of sentiment analysis.
-
-(Here and below: the ten sample stories and newspaper articles of the NLP Suite, scored with Stanza.)
+Starts with each story as its own cluster and joins, again and again, the two clusters whose curves are most alike, until one is left. The record of the joins is a tree, the **dendrogram**: stories joined low down are alike, stories joined only near the top are not. Cutting the tree at the chosen number of clusters gives the groups. The ten sample texts of the Suite, scored with Stanza:
 
 ![](media/TIPS_NLP_Data_reduction_algorithms/02-dendrogram.png)
 
-One issue with the dendrogram is that it is very hard to read when you have a large corpus.
-
-#### HC Clusters graphs
-
-HC Clusters are displayed in the NLP Suite by line plots. Each Blue line represents a single text while the red line represents the general trend of the cluster.
+For each cluster, a chart draws each story's curve in blue and the cluster's mean in red, and a second chart gives each story a panel of its own, for a closer reading:
 
 ![](media/TIPS_NLP_Data_reduction_algorithms/02-hc_cluster_1.png)
 
-It is important to notice that the x-axis corresponds to the vector size set up by the user before running the algorithm and the y-axis is the sentiment score. One graph will be created for each cluster.
+A dendrogram of hundreds of stories cannot be read; use the cluster charts.
 
-#### HC Clusters Subplots
+# Non-negative matrix factorization (NMF)
 
-The subplots generated let you have separated graphs for each text in your cluster. These subplots are ideal if you want to do closer reading onto a single text.
-
-![](media/TIPS_NLP_Data_reduction_algorithms/02-hc_cluster_1_subplot.png)
-
-#### csv
-
-In addition to the 3 above graphs, you can use the csv file _Hierarchical Clustering Documents.csv_ (in the HC_cluster subfolder of your output directory) to find the content of each cluster.
-
-| Cluster ID | Original File Name |
-|---|---|
-| Cluster 1 | Barkskins_Annie Proulx_William T Vollmann_06-17-2016.txt |
-| Cluster 1 | Murphy - Miracles thicker than fog.txt |
-| Cluster 1 | The Three Little Pigs.txt |
-| Cluster 2 | Career of Evil_JK Rowling_Charles Finch_10-29-2015.txt |
-| Cluster 2 | Professor Dumbass.txt |
-| Cluster 2 | The Fixer_Joseph Finder_Ken Tucker_06-10-2015.txt |
-| Cluster 3 | Faulkner - Dry September.txt |
-| Cluster 3 | Sweetbitter_Stephanie Danler_Gabrielle Hamilton_05-24-2016.txt |
-| Cluster 4 | A Spool of Blue Thread_Anne Tyler_Rebecca Pepper Sinkler_02-13-2015.txt |
-| Cluster 4 | Bunin - Gentle breath.txt |
-
-The csv file contains the Cluster ID of each text as well as the directory of the original .txt file and the directory of the Sentiment Scores of the .txt file. You can use the csv file generated to find the content of each cluster (the file name and cluster number) for the HC results.
-
-### References
-
-Burrows, J.F. 1987. “Word-Patterns and Story-Shapes: The Statistical Analysis of Narrative Style.” _Literary and Linguistic Computing_, Vol. 2, No. 2, pp. 61-70.
-
-Franzosi, Roberto. 2004. _From Words to Numbers_. Cambridge, UK: Cambridge University Press.
-
-Franzosi, Roberto. 2010. _Quantitative Narrative Analysis_. Thousand Oaks, CA: Sage.
-
-Reagan, Andrew J., Lewis Mitchell, Dilan Kiley, Christopher M. Danforth, and Peter Sheridan Dodds. 2016. “The Emotional Arcs of Stories Are Dominated by Six Basic Shapes.” _EPJ Data Science_, Vol. 5, No. 31, pp. 1-12.
-
-Vonnegut, Kurt. [Shape of Stories (YouTube)](https://www.youtube.com/watch?v=oP3c1h8v2ZQ)
-
-Vonnegut, Kurt. [Shape of Stories lecture (YouTube)](https://www.youtube.com/watch?v=GOGru_4z1Vc)
-
-Vonnegut, Kurt. 2005. “Here is a Lesson in Creative Writing.” In: pp. 23-28, Kurt Vonnegut, _A Man Without a Country_. Edited by Daniel Simon. New York: Seven Stories Press.
-
-Bock, T. (2022, January 17). _What is hierarchical clustering?_ Displayr. Retrieved April 16, 2022, from [displayr.com](https://www.displayr.com/what-is-hierarchical-clustering/)
-
-## Non-Negative Matrix Factorization (NMF)
-
-### What is Non-Negative Matrix Factorization (NMF)?
-
-Non-negative matrix factorization (NMF) is a group of algorithms in multivariate analysis and linear algebra where a matrix V is factorized into two matrices W and H, with the property that all three matrices have no negative elements. This non-negativity makes the resulting matrices easier to inspect.
-
-### Clustering in NMF
-
-Non-Negative Matrix Factorization (NMF) is an unsupervised technique which means that there are no labeling of clusters that the model will be trained on. The way it works is that, NMF decomposes high-dimensional vectors into a lower-dimensional representation. These lower-dimensional vectors are non-negative which also means their coefficients are non-negative. Using the original matrix V, NMF will give you two matrices (W and H). W gathers the clusters found and H is the coefficients (weights) for those clusters. In other words, V is the table of sentiment scores (computed with the package selected in the Shape of Stories GUI, BERT by default), W holds the clusters and H the weight of each cluster in each text.
-
-$$V_{(:,j)} \approx \sum_{i=1}^{k} W_{(:,i)} \, H_{(i,j)}, \qquad W \ge 0,\; H \ge 0$$
-
-where $V_{(:,j)}$ is the $j$-th document, $W_{(:,i)}$ the $i$-th cluster (a typical story shape) and $H_{(i,j)}$ the importance of cluster $i$ in document $j$.
-
-### Output
-
-The NLP Suite produces 2 different output graphs for each cluster: a main plot showing NMF sentiment score throughout each cluster and a more precise subplot that shows distinct sentiment score for each text in each cluster.
-
-### NMF Clusters plots
-
-NMF Clusters are displayed in the NLP Suite by line plots. Each Blue line represents a single text while the red line represents the general trend of the cluster.
+Writes each story's curve as a weighted sum of a few typical curves, with no negative numbers anywhere: the typical curves are the shapes, and the weights say how much of each shape is in a story (Lee and Seung 1999). Each story goes to the cluster of the shape it has most of. Because nothing is subtracted, the shapes look like story curves themselves, which makes them easy to read; but the scores must be shifted to be positive first, so the level of a shape says less than its rise and fall.
 
 ![](media/TIPS_NLP_Data_reduction_algorithms/03-nmf_cluster_2.png)
 
-It is important to notice that the x-axis corresponds to the vector size set up by the user before running the algorithm and the y-axis is the sentiment score. One graph will be created for each cluster.
+# Singular value decomposition (SVD)
 
-### NMF Clusters Subplots
-
-The subplots generated let you have separated graphs for each text in your cluster. These subplots are ideal if you want to do closer reading onto a single text.
-
-![](media/TIPS_NLP_Data_reduction_algorithms/03-nmf_cluster_2_subplot.png)
-
-(The first four of the cluster's five texts.)
-
-### csv
-
-In addition to the 2 above graphs, you can use the csv file generated to find the content of each cluster in _NMF_Documents.csv_ (in the NMF_cluster subfolder of the output directory)
-
-| Cluster ID | Original File Name |
-|---|---|
-| Cluster 1 | Barkskins_Annie Proulx_William T Vollmann_06-17-2016.txt |
-| Cluster 1 | The Three Little Pigs.txt |
-| Cluster 2 | Career of Evil_JK Rowling_Charles Finch_10-29-2015.txt |
-| Cluster 2 | Murphy - Miracles thicker than fog.txt |
-| Cluster 2 | Professor Dumbass.txt |
-| Cluster 2 | Sweetbitter_Stephanie Danler_Gabrielle Hamilton_05-24-2016.txt |
-| Cluster 2 | The Fixer_Joseph Finder_Ken Tucker_06-10-2015.txt |
-| Cluster 3 | Faulkner - Dry September.txt |
-| Cluster 4 | A Spool of Blue Thread_Anne Tyler_Rebecca Pepper Sinkler_02-13-2015.txt |
-| Cluster 4 | Bunin - Gentle breath.txt |
-
-The csv file contains the Cluster ID of each text as well as the directory of the original .txt file and the directory of the Sentiment Scores of the .txt file. You can use the csv file generated to find the content of each cluster (the file name and cluster number) for the NMF results.
-
-### References
-
-Burrows, J.F. 1987. “Word-Patterns and Story-Shapes: The Statistical Analysis of Narrative Style.” _Literary and Linguistic Computing_, Vol. 2, No. 2, pp. 61-70.
-
-Franzosi, Roberto. 2004. _From Words to Numbers_. Cambridge, UK: Cambridge University Press.
-
-Franzosi, Roberto. 2010. _Quantitative Narrative Analysis_. Thousand Oaks, CA: Sage.
-
-Reagan, Andrew J., Lewis Mitchell, Dilan Kiley, Christopher M. Danforth, and Peter Sheridan Dodds. 2016. “The Emotional Arcs of Stories Are Dominated by Six Basic Shapes”. _EPJ Data Science_, Vol. 5, No. 31, pp. 1-12.
-
-Vonnegut, Kurt. [Shape of Stories (YouTube)](https://www.youtube.com/watch?v=oP3c1h8v2ZQ)
-
-Vonnegut, Kurt. [Shape of Stories lecture (YouTube)](https://www.youtube.com/watch?v=GOGru_4z1Vc)
-
-Vonnegut, Kurt. 2005. “Here is a Lesson in Creative Writing.” In: pp. 23-28, Kurt Vonnegut, _A Man Without a Country. Edited by Daniel Simon._ New York: Seven Stories Press.
-
-Salgado, R. (2020, April 16). _Topic modeling articles with NMF_. Medium. Retrieved April 17, 2022, from [towardsdatascience.com](https://towardsdatascience.com/topic-modeling-articles-with-nmf-8c6b2a227a45)
-
-## Singular Value Decomposition (SVD)
-
-### What is Singular Value Decomposition?
-
-The Singular Value Decomposition (SVD) of a matrix is a factorization of that matrix into three matrices. It has some interesting algebraic properties and conveys important geometrical and theoretical insights about linear transformations.
-
-The SVD of the m × n matrix A is given by the formula:
-
-$$A = U \Sigma V^T$$
-
-where:
-
-- U: m × m orthogonal matrix
-
-- Σ: m × n diagonal matrix with nonnegative real entries on the diagonal.
-
-- Vᵀ: n × n orthogonal matrix
-
-![](media/TIPS_NLP_Data_reduction_algorithms/04-0001-10.png)
-
-The goal of SVD is to reduce the dimension of your problem in order to get rid of any noise impacting your analysis. If A is a matrix representing some dataset, in our case the table of sentiment scores of each document (computed by default with BERT), and you provide a small integer k, then the singular value decomposition computes the rank k matrix Aₖ which best approximates A. And since now we’re comfortable identifying a data matrix with the subspace defined by the data, this is the same thing as finding the k-dimensional subspace of the sentiments scores in A which is the best approximation of the data. Here k would be the number of clusters.
-
-### Output
-
-#### Positive & Negative Decomposition graphs
-
-In the NLP Suite, the Singular Value decomposition is displayed by two plots per cluster (SVD_Positive_cluster_N.png and SVD_Negative_cluster_N.png) showing the Sentiment Score breakdown done by the decomposition. SVD has broken down sentiment scores into positive and negative sentiment scores for each cluster.
-
-Here is a quick preview of the output of the Shape of Stories tool for a single cluster:
+Finds the curves that account for the most variation among the stories, in order: the first is the single shape that best describes the corpus, the second the next best, independent of the first (Reagan et al. 2016 used it to find their six shapes). A story can follow a shape or its mirror image, so each shape comes in two: **SVD_Positive** and **SVD_Negative**, rise-then-fall and fall-then-rise. The two charts of a cluster are mirror images by construction.
 
 ![](media/TIPS_NLP_Data_reduction_algorithms/04-svd_positive_1.png)
 
-![](media/TIPS_NLP_Data_reduction_algorithms/04-svd_negative_1.png)
+# What it writes
 
-You will notice that unsurprisingly Negative and Positive decomposition seem to follow opposite symmetric path which is to be expected since they model opposite sentiments!
+In a subfolder per method (HC_cluster, NMF_cluster, SVD), the charts above, one per cluster, and a csv file of which story is in which cluster, with links to each story and to its sentiment scores (`Hierarchical Clustering Documents.csv`, `NMF_Documents.csv`, `SVD_Positive_Documents.csv` and `SVD_Negative_Documents.csv`). On the ten sample texts, HC puts *The Three Little Pigs*, Murphy's story and the review of *Barkskins* together, and Bunin's story with the review of *A Spool of Blue Thread*.
 
-#### csv
+The three methods group the same stories differently, and none is right by definition: a short corpus of mixed genres has no common shapes to find. Read the stories of a cluster before naming its shape, and trust a shape that the methods agree on.
 
-In addition to the 2 above graphs, you can use the csv file generated to find the content of each cluster in both the Positive and Negative Decompositions _SVD_Positive_Documents.csv_ and _SVD_Negative_Documents.csv_.
+# References
 
-_SVD_Positive_Documents.csv_ for the ten sample texts:
-
-| Cluster ID | Original File Name |
-|---|---|
-| Cluster 1 | Career of Evil_JK Rowling_Charles Finch_10-29-2015.txt |
-| Cluster 1 | Professor Dumbass.txt |
-| Cluster 1 | Sweetbitter_Stephanie Danler_Gabrielle Hamilton_05-24-2016.txt |
-| Cluster 1 | The Fixer_Joseph Finder_Ken Tucker_06-10-2015.txt |
-| Cluster 2 | The Three Little Pigs.txt |
-| Cluster 3 | A Spool of Blue Thread_Anne Tyler_Rebecca Pepper Sinkler_02-13-2015.txt |
-| Cluster 4 | Barkskins_Annie Proulx_William T Vollmann_06-17-2016.txt |
-| Cluster 4 | Bunin - Gentle breath.txt |
-| Cluster 4 | Faulkner - Dry September.txt |
-| Cluster 4 | Murphy - Miracles thicker than fog.txt |
-
-The csv file has three columns: Cluster ID, Sentiment Score File Name (the csv of the document’s sentiment scores) and Original File Name (the .txt document), both written as links to the files. You can use the csv file generated to find the content of each cluster (the file name and cluster number) for the SVD results.
-
-### References
-
-Burrows, J.F. 1987. “Word-Patterns and Story-Shapes: The Statistical Analysis of Narrative Style.” _Literary and Linguistic Computing_, Vol. 2, No. 2, pp. 61-70.
-
-Franzosi, Roberto. 2004. _From Words to Numbers_. Cambridge, UK: Cambridge University Press.
-
-Franzosi, Roberto. 2010. _Quantitative Narrative Analysis_. Thousand Oaks, CA: Sage.
-
-Reagan, Andrew J., Lewis Mitchell, Dilan Kiley, Christopher M. Danforth, and Peter Sheridan Dodds. 2016. “The Emotional Arcs of Stories Are Dominated by Six Basic Shapes”. _EPJ Data Science_, Vol. 5, No. 31, pp. 1-12.
-
-Vonnegut, Kurt. [Shape of Stories (YouTube)](https://www.youtube.com/watch?v=oP3c1h8v2ZQ)
-
-Vonnegut, Kurt. [Shape of Stories lecture (YouTube)](https://www.youtube.com/watch?v=GOGru_4z1Vc)
-
-Vonnegut, Kurt. 2005. “Here is a Lesson in Creative Writing.” In: pp. 23-28, Kurt Vonnegut, _A Man Without a Country_. Edited by Daniel Simon. New York: Seven Stories Press.
-
-Nakagome, S. (2019, February 10). _Linear Algebra 101 - part 9: Singular value decomposition (SVD)_. Medium. Retrieved April 17, 2022, from [medium.com](https://medium.com/sho-jp/linear-algebra101-part-9-singular-value-decomposition-svd-a6c53ed2319e)
+- Burrows, John F. 1987. “Word-Patterns and Story-Shapes: The Statistical Analysis of Narrative Style.” *Literary and Linguistic Computing* 2 (2): 61–70.
+- Franzosi, Roberto. 2010. *Quantitative Narrative Analysis*. Thousand Oaks, CA: Sage.
+- Lee, Daniel D. and H. Sebastian Seung. 1999. “Learning the Parts of Objects by Non-Negative Matrix Factorization.” *Nature* 401: 788–791.
+- Reagan, Andrew J., Lewis Mitchell, Dilan Kiley, Christopher M. Danforth and Peter Sheridan Dodds. 2016. “The Emotional Arcs of Stories Are Dominated by Six Basic Shapes.” *EPJ Data Science* 5: 31.
+- Vonnegut, Kurt. 2005. “Here Is a Lesson in Creative Writing.” In *A Man Without a Country*, edited by Daniel Simon, 23–28. New York: Seven Stories Press. See also his [lecture on the shapes of stories](https://www.youtube.com/watch?v=oP3c1h8v2ZQ).
