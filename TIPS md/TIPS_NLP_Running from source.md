@@ -6,24 +6,20 @@ title: "Running from source: Python, Java and the NLP environment"
 
 ## Python and the NLP environment
 
-The NLP Suite is built and tested on Python 3.13. The easiest way to get it is Anaconda, from [anaconda.com](https://www.anaconda.com/download): it installs Python together with conda, which keeps each project's packages in its own *environment*. On Windows, work in the **Anaconda Prompt** (in the Start menu), not the regular command prompt; on a Mac, in the Terminal.
-
-Create an environment called NLP and switch to it (give the `python=3.13` flag: without it, the new environment has no pip):
+The NLP Suite is built and tested on Python 3.13.18, in the build the zip ships with (python-build-standalone, which on the Mac carries Tcl/Tk 9 for the windows). The simplest way to get the same kind of Python (the newest 3.13 that uv offers) is **uv**, a small installer for Python and its packages ([docs.astral.sh/uv](https://docs.astral.sh/uv/getting-started/installation/)). Install it, then, in a terminal (on Windows, PowerShell), create an environment called NLP in your home folder and install the packages into it from the main NLP Suite folder:
 
 ```bash
-conda create -n NLP python=3.13 -y
-conda activate NLP
+uv python install 3.13
+uv venv --python 3.13 ~/envs/NLP
+cd <your NLP Suite folder>
+uv pip install --python ~/envs/NLP -r requirements.txt
+uv pip install --python ~/envs/NLP -r requirements-mac.txt    # on Windows: requirements-windows.txt
+~/envs/NLP/bin/python -m spacy download en_core_web_sm        # on Windows: ~/envs/NLP/Scripts/python
 ```
 
-Then, from the main NLP Suite folder, install every package at once, not one by one (one at a time can lead to version conflicts). The requirements files pin the versions the NLP Suite is tested with:
+Install every package at once from the requirements files, not one by one: they pin the versions the NLP Suite is tested with, and packages installed one at a time can conflict. You do not need to download NLTK data yourself: the NLP Suite downloads what it needs the first time a tool uses it.
 
-```bash
-pip install -r requirements.txt
-pip install -r requirements-windows.txt    # on a Mac: requirements-mac.txt
-python -m spacy download en_core_web_sm
-```
-
-You do not need to download NLTK data yourself: the NLP Suite downloads what it needs the first time a tool uses it.
+Python 3.13 from [python.org](https://www.python.org/downloads/) works too, with `python3.13 -m venv ~/envs/NLP` in place of the first two commands and `~/envs/NLP/bin/pip install -r …` in place of `uv pip install`. Avoid Anaconda's Python 3.13: one of the NLP Suite's chart libraries crashes on it, and its Tk is older.
 
 ## Java
 
@@ -37,46 +33,12 @@ To check, open a new terminal and type `java -version`. The first line should na
 ## Run the NLP Suite
 
 ```bash
-conda activate NLP
 cd <your NLP Suite folder>
-python src/NLP_menu_main.py
+~/envs/NLP/bin/python src/NLP_menu_main.py      # on Windows: ~/envs/NLP/Scripts/python
 ```
 
-or `python src/<tool>_main.py` to open one tool directly. The first command opens the NLP Suite menu:
+or `src/<tool>_main.py` to open one tool directly. To type `python` alone, activate the environment first: `source ~/envs/NLP/bin/activate` on a Mac, `~/envs/NLP/Scripts/activate` on Windows; the prompt then starts with `(NLP)`.
 
-![](media/TIPS_NLP_Running_from_source/01-0007-00.png)
+## Installing a package
 
-If `python` is not recognized in the environment, try `py` instead.
-
-## Useful conda and pip commands
-
-Every pip command acts on the environment you are in: the prompt starts with its name, `(NLP)` or `(base)`.
-
-| Command | What it does |
-|---|---|
-| `conda activate NLP` | Switch to the NLP environment |
-| `conda deactivate` | Leave it |
-| `conda env list` | List your environments (at least *base* and *NLP*) |
-| `conda list` | List the packages in the environment you are in |
-| `conda env remove --name NLP` | Delete an environment (leave it first with `conda deactivate`); create it again as above |
-| `pip install pandas` | Install a package |
-| `pip install pandas==2.2.3` | Install a specific version |
-| `pip uninstall pandas` | Uninstall a package |
-| `pip show pandas` | Show the installed version |
-| `pip install pdfminer.six --user` | Install for your user only, if pip gives a permission error |
-
-When the NLP Suite tells you a package is missing (a new tool may need one that was not in `requirements.txt` when you installed), install it in the NLP environment with `pip install` and the package name.
-
-To let someone reproduce your environment, export it with `conda env export > environment.yml` (in the NLP environment); they create theirs with `conda env create -f environment.yml`. See also the [conda guide to environments](https://conda.io/projects/conda/en/latest/user-guide/tasks/manage-environments.html).
-
-## pip says the package is installed, but the NLP Suite says it is not
-
-Packages are installed in one environment at a time, and the NLP Suite runs in the NLP environment. A new terminal usually opens in *base*, and a package installed there is invisible to the NLP Suite. Switch first, then install:
-
-```bash
-conda activate NLP
-pip install pandas
-```
-
-**Mac:** since macOS 10.15 (Catalina) the default shell is zsh. If packages (e.g., spaCy) still fail to install, you may be running the older bash shell: switch with `chsh -s /bin/zsh`, or stay with bash and run `conda init bash`, then install the packages again.
-
+When the NLP Suite tells you a package is missing (a new tool may need one that was not in the requirements files when you installed), install it into the NLP environment: `uv pip install --python ~/envs/NLP <package>`. A package installed with another Python's pip is invisible to the NLP Suite, which is the usual reason pip says a package is installed and the NLP Suite says it is not. To see what is installed, `uv pip list --python ~/envs/NLP`; to start over, delete the `~/envs/NLP` folder and create it again as above.

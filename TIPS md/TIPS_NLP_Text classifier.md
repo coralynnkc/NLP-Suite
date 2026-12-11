@@ -8,7 +8,11 @@ Label some documents yourself; a classifier learns from them, says how well it d
 
 Content analysis often starts with a coding scheme: you read documents and put each in a category (editorial or news story, favorable or critical, fiction or review). Coding a whole corpus by hand takes long. A supervised classifier learns from the documents you have coded which words go with which category, and codes the others. Its results are only as good as your coding and as the words' power to tell the categories apart, so the tool also measures how well it does on documents you have already coded.
 
-# Input: a csv file of labels
+# Running it
+
+Open **Text classifier (label some documents, classify the rest)** from the menu, select the folder of txt files, then the csv file of labels.
+
+## The csv file of labels
 
 A csv file with two columns:
 
@@ -17,9 +21,9 @@ A csv file with two columns:
 
 You need at least two labels, and at least two coded documents for each. More is better: a few dozen documents per label is a reasonable start.
 
-Tick **Write a label template** and RUN to get a csv of the INPUT folder's .txt files with an empty Label column: fill in labels for some of them, save, select the file with **Select labels csv file**, untick the template box, and RUN again.
+Tick **Write a label template (the corpus's documents, Label column empty)** and click **Run** to get a csv of the INPUT folder's .txt files with an empty Label column: fill in labels for some of them, save, select the file with **Select labels csv file**, untick the template box, and click **Run** again.
 
-The NLP Suite comes with an example, lib/sampleData/classifier_labels_sample.csv: four book reviews and four short stories labeled, one of each left for the classifier.
+The NLP Suite comes with an example, `classifier_labels_sample.csv`, in the sample data,: four book reviews and four short stories labeled, one of each left for the classifier.
 
 # How it works
 
@@ -35,8 +39,8 @@ The NLP Suite comes with an example, lib/sampleData/classifier_labels_sample.csv
 
 The **Features** menu chooses what the numbers of step 1 are.
 
-- **Words (TF-IDF)**, the default: the numbers stand for words, so the tool can list the words that weigh most for each label (see below). But the classifier knows only the words your coded documents use: if they talk about “goalkeepers” and a new document about “strikers”, nothing links the two.
-- **Meaning (sentence embeddings)**: a sentence-embedding model, trained on a large amount of English, turns each document into a vector of 384 numbers (with the default model, bge-small-en-v1.5) in which documents about the same thing lie close together even when they share few words. The model reads a few hundred words at a time, so a long document is read in pieces of 150 words and its vector is the average of theirs. The model is the Embedding model of the Parser & language setup, if one is chosen there; it is downloaded the first time (about 130 MB for the default).
+- **Words (TF-IDF): shows the words behind each label**, the default: the numbers stand for words, so the tool can list the words that weigh most for each label (see below). But the classifier knows only the words your coded documents use: if they talk about “goalkeepers” and a new document about “strikers”, nothing links the two.
+- **Meaning (sentence embeddings): better with few labels**: a sentence-embedding model, trained on a large amount of English, turns each document into a vector of 384 numbers (with the default model, bge-small-en-v1.5) in which documents about the same thing lie close together even when they share few words. The model reads a few hundred words at a time, so a long document is read in pieces of 150 words and its vector is the average of theirs. The model is the Embedding model of the Parser & language setup, if one is chosen there; it is downloaded the first time (about 130 MB for the default).
 
 Meaning needs far fewer coded documents. On four topics of a standard collection of newsgroup posts (hockey, medicine, computer graphics, gun politics), with 400 posts held out, the F1 averaged over the topics was:
 
@@ -49,7 +53,7 @@ Meaning needs far fewer coded documents. On four topics of a standard collection
 
 What Meaning cannot do is explain itself: the 384 numbers are not words, so there is no top words file. A good way to work is to run both. If Meaning does much better, your categories are about topics the words of a few documents do not capture yet; if both do about as well, Words tells you why.
 
-# Output
+# What it writes
 
 - **NLP_text_classifier_predictions.csv**: every document, your label, the predicted label (cross-validated for the coded ones), and, for the documents the classifier coded, the probability of its choice. A probability near 1 / (number of labels) means the classifier could hardly tell; read those documents yourself.
 - **NLP_text_classifier_report.csv**: for each label, precision (of the documents predicted with that label, the share that have it), recall (of the documents with that label, the share predicted with it) and F1 (their harmonic mean), plus the overall accuracy.
