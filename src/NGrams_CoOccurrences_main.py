@@ -675,7 +675,7 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     False,
     90,
     GUI_IO_util.labels_x_indented_coordinate + 80,
-    "Select the number of N-grams to be computed. 1-grams and hapax legomena (once-occurring words) are always computed automatically; pick Hapax legomena (once-occurring unigrams) to keep numbers and symbols among them too. Normalize N-grams adds each n-gram's share of its document. For words repeated across sentences, use the repetition finder of the CoNLL Table Analyzer.",
+    "Select the number of N-grams to be computed. 1-grams and hapax legomena (once-occurring words) are always computed; tick Hapax: keep numbers and symbols in Options to keep numbers and symbols among the hapax too. Normalize N-grams adds each n-gram's share of its document. For words repeated across sentences, use the repetition finder of the CoNLL Table Analyzer.",
 )
 
 ngrams_options_menu_lb = tk.Label(window, text="Options")
@@ -688,8 +688,7 @@ ngrams_options_menu = theme.tick_menu(
     GUI_IO_util.tool_parent(window),
     [
         "Case insensitive",
-        "Hapax legomena (once-occurring words)",
-        "Hapax legomena (once-occurring unigrams)",
+        "Hapax: keep numbers and symbols",
         "Lemmatize",
         "Normalize N-grams",
         "Exclude punctuation (word N-grams only)",

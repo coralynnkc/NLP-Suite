@@ -194,9 +194,9 @@ def with_relative_frequency(rows):
 
 
 def hapax_words_only(options):
-    """The hapax list keeps only words (with a letter) unless "once-occurring unigrams" is chosen, which keeps
-    numbers and symbols too."""
-    return "unigrams" not in str(options)
+    """The hapax list keeps only words (with a letter) unless "Hapax: keep numbers and symbols" is ticked.
+    "once-occurring unigrams", the entry's name before 1.6.59, is still read the same way."""
+    return "numbers and symbols" not in str(options) and "unigrams" not in str(options)
 
 
 def hapax(data, hapax_words):

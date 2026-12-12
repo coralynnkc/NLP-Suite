@@ -23,6 +23,8 @@ def test_hapax_of_words_or_of_every_unigram():
     assert NGrams_util.hapax_words_only(["Case sensitive (default)"]) is True
     assert NGrams_util.hapax_words_only(["Hapax legomena (once-occurring words)"]) is True
     assert NGrams_util.hapax_words_only(["Hapax legomena (once-occurring unigrams)"]) is False
+    # 1.6.59: one entry, named for what it does
+    assert NGrams_util.hapax_words_only(["Hapax: keep numbers and symbols"]) is False
 
 
 def test_tokens_keep_numbers_and_accented_letters(tmp_path):

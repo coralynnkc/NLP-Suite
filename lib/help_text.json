@@ -99,13 +99,14 @@
    "N-grams are computed for words (character N-grams are not available).",
    "N-grams frequencies are exported by document and by corpus in all case-sensitive variations (e.g., It is necessary, it Is necessary, It is Necessary,...).",
    "In INPUT the script expects a single txt file or a directory containing a set of txt files.",
-   "In OUTPUT, the script generates a set of csv files each containing word N-grams between 1 and 3.",
+   "In OUTPUT, the script generates a set of csv files of word N-grams, from 1-grams up to the number chosen (at most 6), and a csv file of the hapax legomena (once-occurring words).",
    "When N-grams are computed by sentence index, the sentence displayed in output is always the first occurring sentence."
   ],
   "ngrams_number_menu_lb": [
    "Please, tick the N-grams options you want in the menu; the menu shows what is ticked, and its Reset goes back to the defaults.",
    "In INPUT the script expects a single txt file or a directory containing a set of txt files.",
-   "In OUTPUT, the script generates the following three files:\n  1. csv file of frequencies of the twenty most frequent words;\n  2. csv file of the following statistics for each column in the previous csv file and for each document in the corpus: Count, Mean, Mode, Median, Standard deviation, Minimum, Maximum, Skewness, Kurtosis, 25% quantile, 50% quantile; 75% quantile;\n  3. Excel line chart of the number of sentences and words for each document."
+   "The hapax legomena (once-occurring words) are always computed, of words only. Tick Hapax: keep numbers and symbols to keep numbers and symbols (1861, %) among them too.",
+   "In OUTPUT, the script generates a set of csv files of word N-grams, from 1-grams up to the number chosen (at most 6), and a csv file of the hapax legomena."
   ],
   "search_words_lb": "Please, enter the comma-separated list of single words or collocations (multi-word expressions) (i.e., sets of words such as coming out, beautiful sunny day) for which you want to know N-Grams/Co-occurrences statistics (e.g., woman, man, job). Leave blank if you do not want NGrams data. Both NGrams and co-occurrences words can be entered.",
   "viewer_menu_lb": [

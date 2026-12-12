@@ -499,7 +499,7 @@ NG_OFF = dict(
 for key, options in (
     ("plain", []),
     ("lemmatized_no_stopwords", ["Lemmatize", "Exclude all stopwords (word N-grams only)"]),
-    ("hapax", ["Hapax legomena (once-occurring words)"]),
+    ("hapax", ["Hapax: keep numbers and symbols"]),
     ("by_sentence", ["By sentence index"]),
     ("collocations", ["Collocation statistics (PMI, log-likelihood, chi-squared, t-score)"]),
 ):
