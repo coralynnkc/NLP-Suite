@@ -10,9 +10,10 @@ It has two parts. **Open work** is the to-do pool: delete an item, or the fixed 
 - [UI overhaul](#ui-overhaul)
 - [Outdated NLP tools and models](#outdated-nlp-tools-and-models)
 - [Documentation site](#documentation-site)
+- [Course needs](#course-needs)
 - [Performance](#performance)
 - [Python 3.14 and gensim](#python-314-and-gensim)
-- [Outdated flows and copy](#outdated-flows-and-copy) (Google Earth Pro, INPUT and OUTPUT in capitals, N-grams hapax entries, TIPS)
+- [Outdated flows and copy](#outdated-flows-and-copy) (Google Earth Pro, INPUT and OUTPUT in capitals, TIPS)
 - [Open issues](#open-issues)
 - [Tech debt](#tech-debt)
 - [Bundle size](#bundle-size)
@@ -155,6 +156,15 @@ Decided by Cora on 3 Dec: Docusaurus on GitHub Pages under the NLP-Suite organiz
 - **Design it with** the new menu and the course site mock-up (cards for each tool, search, a picture of the categories; artifact "QTM 446W course site", #corpora) so the three look like one product.
 - **Cora on the preview (7 Dec):** no "read all docs" entry; the nav pane's +/− toggles sit too low (align them with their row's text); use the Suite's logo and colours.
 
+## Course needs
+
+What QTM 446W (spring 2027, from 11 Jan) asks of the suite, from the course site mock-up and the curriculum proposal (artifacts "QTM 446W course site" and "QTM 446W, modernized", 3 and 10 Dec), against the code on 12 Dec.
+
+- **Check the machine** (every homework hand-checks 20 outputs of one tool): done in 1.6.59, in Statistics (csv). `machine_check_util` draws the rows (seeded by the file, so a sample can be redrawn) and scores the filled sheet with a Wilson interval. The course site's homework pages can name it: Statistics (csv) ▸ Check the machine.
+- **MALLET in the zip** ("the suite brings its own … MALLET", the course site's setup page): true from 1.6.57, whose build adds it; not in 1.6.56.
+- **Sample corpora** for weeks 1 and 2: the proposal asked for one each of news, fiction, speeches and social media, pre-profiled; `lib/sampleData` has the five book reviews and a few short stories, and the course site now promises only those. Adding corpora needs them chosen (and their licences checked): Cora's call.
+- **Characters from coreference** (week 10): works as three steps (Coreference, parse the coreferenced text, then the character network or quote attribution), measured on a hand-coded chapter on 4 Dec; no one-click option. The course site does not show the three steps yet.
+
 ## Performance
 
 ### Opening a GUI
@@ -196,10 +206,6 @@ Keep until June 2027, then remove (Cora, 3 Dec), on its own branch, swept: the G
 Cora, 10 Dec: write them in sentence case after 1.6.58 ("Select input files directory", "Setup input/output configuration"), on its own branch, not in 1.6.58, where every window's screenshot would then differ from the baseline. The copy pass of 10 Dec kept them as the one exception to "no capitals for emphasis" (`docs/copy-style.md`), but the app already mixes the two (about 268 lines in `src/` in capitals, about 299 in lower case), and the I/O rows stand apart by their place, not their letters.
 
 - **What it touches:** about 70 files in `src/`, 164 places in `lib/help_text.json`, the GOLDEN labels in `tests/gui_smoke.py` ("Select INPUT csv file"), the TIPS and wiki pages that quote the labels, `docs/copy-style.md` (drop the exception) and `tests/test_copy_style.py` (then fail on INPUT/OUTPUT in labels). A CHANGELOG line, as every window changes.
-
-### N-grams: two hapax entries
-
-Found rewriting the N-grams TIPS (Cora, 10 Dec). The Options menu of **N-grams & co-occurrences** has two entries, "Hapax legomena (once-occurring words)" and "Hapax legomena (once-occurring unigrams)". The hapax list is always written (`NGrams_util.hapax_words_only` keeps words only unless "unigrams" is chosen), so the "words" entry does nothing: in `NGrams_CoOccurrences_main.run` it sets `frequency = 1` only when it is the sole option, and in `statistics_txt_util` that only renames the output folder `N-grams_hapax` when N-grams is 1. Drop it, and name the other for what it does ("Hapax: keep numbers and symbols"); update the ⓘ text in `lib/help_text.json` (`ngrams_number_menu_lb`, which also says the files hold N-grams "between 1 and 3", though the menu goes to 6), the GOLDEN labels if any, and the N-grams TIPS.
 
 ### TIPS files
 
