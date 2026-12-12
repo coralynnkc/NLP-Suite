@@ -163,10 +163,30 @@ for key, label in (
         R(
             "coreference_" + key,
             "coreference_main",
-            set=dict(CoRef_var=label, manual_Coref_var=0, continue_manual_Coref_var=0, split_coreferenced_files_var=0),
+            set=dict(
+                CoRef_var=label,
+                manual_Coref_var=0,
+                characters_var=0,
+                continue_manual_Coref_var=0,
+                split_coreferenced_files_var=0,
+            ),
             needs=("corenlp",) if key == "CoreNLP" else (),
         )
     )
+# characters from the resolved text in the same Run (1.6.59): parse, character network, quote attribution
+add(
+    R(
+        "coreference_BERT_characters",
+        "coreference_main",
+        set=dict(
+            CoRef_var="BERT",
+            manual_Coref_var=0,
+            characters_var=1,
+            continue_manual_Coref_var=0,
+            split_coreferenced_files_var=0,
+        ),
+    )
+)
 
 # ------------------------------------------------------------------ topic modeling
 TM_OFF = dict(BERT_var=0, Gensim_var=0, MALLET_var=0)

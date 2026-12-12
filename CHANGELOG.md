@@ -5,6 +5,7 @@ on the corresponding GitHub Release page (the top section is added automatically
 release workflow). Keep the newest version's section at the very top and update it before tagging.
 
 ## Unreleased (1.6.59): ready for the course
+- **Characters from coreference in one Run.** In Coreference, tick "Then find the characters": the coreferenced text is parsed with the package of Setup > Parser and language, and the character network and quote attribution run on it, so "Harry left. He met Ron." counts Harry meeting Ron. It took three tools: Coreference, Parsers & annotators on the coreferenced files, then the CoNLL table analyzer.
 - **N-grams: one hapax entry.** The Options menu had two, and "Hapax legomena (once-occurring words)" did nothing: the hapax are always computed, of words only. The other is now "Hapax: keep numbers and symbols", which is what it does. The help no longer says the N-grams files go from 1 to 3: they go up to the number chosen.
 - **Shape of stories builds each story's sentiment vector at once.** It went sentence by sentence through a table lookup, about a tenth of a second for a 3,000-sentence story; now it takes half a millisecond, with the same vectors. On the homework tools the rest of the running time is the parser and the charts, not the NLP Suite's own code (profiled on the sample data, 12 Dec).
 

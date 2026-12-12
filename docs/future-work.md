@@ -163,7 +163,7 @@ What QTM 446W (spring 2027, from 11 Jan) asks of the suite, from the course site
 - **Check the machine** (every homework hand-checks 20 outputs of one tool): not in the suite. Built on the 1.6.59 branch and taken out (Cora, 12 Dec): students draw and score the 20 rows in a spreadsheet.
 - **MALLET in the zip** ("the suite brings its own … MALLET", the course site's setup page): true from 1.6.57, whose build adds it; not in 1.6.56.
 - **Sample corpora** for weeks 1 and 2: the proposal asked for one each of news, fiction, speeches and social media, pre-profiled; `lib/sampleData` has the five book reviews and a few short stories, and the course site now promises only those. Adding corpora needs them chosen (and their licences checked): Cora's call.
-- **Characters from coreference** (week 10): works as three steps (Coreference, parse the coreferenced text, then the character network or quote attribution), measured on a hand-coded chapter on 4 Dec; no one-click option. The course site does not show the three steps yet.
+- **Characters from coreference** (week 10): one Run from 1.6.59: Coreference's "Then find the characters" parses the coreferenced text and runs the character network and quote attribution (`coref_characters_util`); before, three steps (measured on a hand-coded chapter on 4 Dec). The course site's week 10 can name the tick.
 
 ## Performance
 

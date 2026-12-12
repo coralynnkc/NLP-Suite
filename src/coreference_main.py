@@ -51,6 +51,7 @@ def run():
     earlier_file = earlier_file_var.get()
     Coref = "" if earlier_file else CoRef_var.get()
     Manual_Coref_var = 0 if earlier_file else manual_Coref_var.get()
+    find_characters = 0 if earlier_file else characters_var.get()
     split_coreferenced_files_var = earlier_file and globals()["split_coreferenced_files_var"].get()
     continue_manual_Coref_var = earlier_file and globals()["continue_manual_Coref_var"].get()
     corefed_txt_file = corefed_txt_file_var.get()
@@ -208,6 +209,15 @@ def run():
             inputFilename = ""
             inputDir = outputCorefedDir
 
+        # characters from the resolved text in the same Run (1.6.59): parse it, then the character network and quotes
+        if find_characters:
+            import coref_characters_util
+
+            try:
+                filesToOpen.extend(coref_characters_util.run(files_to_open, outputDir, package, parsers))
+            except ValueError as e:
+                mb.showwarning(title="Characters", message="The characters could not be found: " + str(e))
+
         if len(files_to_open) > 0:
             # mb.showwarning("Output directory",
             #                "All output files have been saved to a subdirectory of the selected output directory at\n\n" + str(
@@ -316,6 +326,7 @@ def clear(e):
     earlier_file_var.set(0)
     CoRef_var.set(config_util.default_coref_package(config_util.read_NLP_package_language_config()[4]))
     manual_Coref_var.set(0)
+    characters_var.set(0)
     corefed_txt_file_var.set("")
     continue_manual_Coref_var.set(0)
     split_coreferenced_files_var.set(0)
@@ -328,6 +339,7 @@ language_var = tk.StringVar()
 earlier_file_var = tk.IntVar()
 CoRef_var = tk.StringVar()
 manual_Coref_var = tk.IntVar()
+characters_var = tk.IntVar()
 split_coreferenced_files_var = tk.IntVar()
 continue_manual_Coref_var = tk.IntVar()
 corefed_txt_file_var = tk.StringVar()
@@ -453,6 +465,20 @@ y_multiplier_integer = GUI_IO_util.placeWidget(
     row_help=GUI_IO_util.help_text("coreference", "manual_Coref_checkbox"),
 )
 
+characters_var.set(0)
+characters_checkbox = theme.checkbox(
+    GUI_IO_util.tool_parent(window),
+    "Then find the characters (character network and quote attribution)",
+    characters_var,
+)
+y_multiplier_integer = GUI_IO_util.placeWidget(
+    window,
+    GUI_IO_util.labels_x_indented_coordinate,
+    y_multiplier_integer,
+    characters_checkbox,
+    row_help=GUI_IO_util.help_text("coreference", "characters_checkbox"),
+)
+
 
 def get_corefed_txt_file(window, title, fileType):
     # the folder of the file chosen before: the test compared the file field widget with "", so it always failed
@@ -536,7 +562,9 @@ GUI_util.input_main_dir_path.trace_add("write", lambda x, y, z: changed_filename
 
 # only what applies shows (1.6.58): the earlier file's row and what can be done with it while the tick is on, the
 # package and manual edit while it is off
-GUI_IO_util.show_when(lambda: not earlier_file_var.get(), [earlier_file_var], coref_row, manual_Coref_checkbox)
+GUI_IO_util.show_when(
+    lambda: not earlier_file_var.get(), [earlier_file_var], coref_row, manual_Coref_checkbox, characters_checkbox
+)
 GUI_IO_util.show_when(
     earlier_file_var.get,
     [earlier_file_var],
