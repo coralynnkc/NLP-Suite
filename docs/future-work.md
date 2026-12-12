@@ -177,7 +177,7 @@ What QTM 446W (spring 2027, from 11 Jan) asks of the suite, from the course site
 
 ### The analyses themselves
 
-Not profiled. Read from the code: 96 `iterrows()` / row-append patterns in 29 files, most in `DB_PCACE_data_analysis_util` (35), `charts_util` (13) and `corpus_profiler_util` (6); they grow quadratically on large tables. Time one real corpus run per tool with `cProfile` and fix what the profile shows. Python 3.11 left the analyses' speed unchanged (27 Nov, 20 sweep recipes, 629 → 615 s): their time is in PyTorch, spaCy, numpy/pandas and Java. One sweep's timings are not a benchmark: CoreNLP alone varied by -38 to +73 % between two sweeps.
+Not profiled. Read from the code: 96 `iterrows()` / row-append patterns in 29 files, most in `DB_PCACE_data_analysis_util` (35), `charts_util` (13) and `corpus_profiler_util` (6); they grow quadratically on large tables. Time one real corpus run per tool with `cProfile` and fix what the profile shows. Python 3.11 left the analyses' speed unchanged (27 Nov, 20 sweep recipes, 629 → 615 s): their time is in PyTorch, spaCy, numpy/pandas and Java. One sweep's timings are not a benchmark: CoreNLP alone varied by -38 to +73 % between two sweeps. Profiled 12 Dec (`SWEEP_PROFILE=1`, 20 homework recipes, spaCy, sample data): the NLP Suite's own functions took under 1 s of each 7 to 31 s run; Shape of stories' vectorizer, the one row-by-row loop on a homework path that scales with the corpus, was rewritten (0.09 s to 0.0005 s per 3,000-sentence story). The sample data is small: a profile on a full course corpus could still find others.
 
 ## Python 3.14 and gensim
 

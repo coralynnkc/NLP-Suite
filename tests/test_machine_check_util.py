@@ -89,7 +89,7 @@ def test_a_sample_is_not_drawn_from_a_sample(tmp_path):
 def fill(sample_path, marks):
     rows = read_csv(sample_path)
     right = rows[0].index(mc.RIGHT_COLUMN)
-    for row, mark in zip(rows[1:], marks):
+    for row, mark in zip(rows[1:], marks, strict=False):
         row[right] = mark
     with open(sample_path, "w", newline="", encoding="utf-8") as f:
         csv.writer(f).writerows(rows)

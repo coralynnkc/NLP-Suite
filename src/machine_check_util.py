@@ -9,10 +9,10 @@ Standard library only (csv, random, math): no pandas, so the tests run on CI's b
 """
 
 import csv
+from dataclasses import dataclass
 import math
 import random
 import zlib
-from dataclasses import dataclass
 
 ROW_COLUMN = "Row"
 RIGHT_COLUMN = "Right (1 = right, 0 = wrong)"
@@ -105,8 +105,7 @@ class Score:
     def sentence(self):
         """The result as a student would report it."""
         text = (
-            f"{self.right} of {self.checked} right ({self.share:.0%}; "
-            f"95% interval {self.low:.0%} to {self.high:.0%})."
+            f"{self.right} of {self.checked} right ({self.share:.0%}; 95% interval {self.low:.0%} to {self.high:.0%})."
         )
         if self.unchecked:
             text += f" {self.unchecked} row{'s' if self.unchecked > 1 else ''} not marked, left out."
