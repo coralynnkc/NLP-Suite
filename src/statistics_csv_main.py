@@ -44,6 +44,9 @@ def run():
     stat_freq_col1 = stat_freq_col1_var.get()
     stat_freq_col2 = stat_freq_col2_var.get()
     stat_corpus_col = stat_corpus_col_var.get()
+    machine_check = machine_check_var.get()
+    machine_check_action = machine_check_menu_var.get()
+    machine_check_rows = machine_check_rows_var.get()
 
     config_filename = GUI_util.config_filename_selected_config.get()
 
@@ -338,8 +341,47 @@ def run():
                     if outputFiles:
                         filesToOpen.extend(outputFiles)
 
+    if machine_check:
+        csv_file = input_csv_file_var.get() if input_csv_file_var.get() else inputFilename
+        outputFile = run_machine_check(csv_file, outputDir, machine_check_action, machine_check_rows)
+        if outputFile:
+            filesToOpen.append(outputFile)
+
     if openOutputFiles:
         IO_files_util.OpenOutputFiles(GUI_util.window, openOutputFiles, filesToOpen, outputDir, scriptName)
+
+
+def run_machine_check(csv_file, outputDir, action, rows):
+    """Check the machine: draw rows of a tool's csv to hand-check, or score a hand-checked sample (1.6.59).
+    Returns the file written, or "" after telling the user why nothing was."""
+    import machine_check_util
+
+    if csv_file == "" or not csv_file.endswith(".csv"):
+        mb.showwarning(title="Input error", message="Check the machine needs a csv file in input.")
+        return ""
+    try:
+        if action == MACHINE_CHECK_SCORE:
+            score = machine_check_util.score_sample(csv_file)
+            outputFile = IO_files_util.generate_output_file_name(csv_file, "", outputDir, ".csv", "check_score")
+            machine_check_util.write_score(score, outputFile)
+            mb.showinfo(title="Check the machine: score", message=score.sentence())
+            return outputFile
+        n = int(rows) if str(rows).strip().isdigit() else 20
+        outputFile = IO_files_util.generate_output_file_name(csv_file, "", outputDir, ".csv", "check_sample")
+        machine_check_util.draw_sample(csv_file, outputFile, n=n)
+        mb.showinfo(
+            title="Check the machine: rows to check",
+            message="The rows to check are in\n\n"
+            + outputFile
+            + "\n\nRead each row in its document (Row is its line in the tool's csv) and type 1 if the tool got it "
+            "right, 0 if wrong, in the column '"
+            + machine_check_util.RIGHT_COLUMN
+            + "'. Save the file as csv, select it as INPUT, and choose Score a hand-checked sample.",
+        )
+        return outputFile
+    except (ValueError, OSError) as e:
+        mb.showwarning(title="Check the machine", message=str(e))
+        return ""
 
 
 # the values of the GUI widgets MUST be entered in the command otherwise they will not be updated
@@ -504,6 +546,9 @@ def clear(e):
     stat_freq_col1_var.set("")
     stat_freq_col2_var.set("")
     stat_corpus_col_var.set("")
+    machine_check_var.set(0)
+    machine_check_menu_var.set(MACHINE_CHECK_DRAW)
+    machine_check_rows_var.set("20")
     # n_grams_menu_var.set('Word')
     # reset_n_grams_list()
     reset_csv_list()
@@ -775,11 +820,41 @@ stat_test_var.trace_add("write", activate_stat_test_options)
 stat_test_menu_var.trace_add("write", activate_stat_test_options)
 activate_stat_test_options()
 
+# Check the machine row (1.6.59) ───────────────────────────────────────────────
+# every homework of the course hand-checks 20 outputs of one tool and reports the share right
+MACHINE_CHECK_DRAW = "Draw rows to hand-check"
+MACHINE_CHECK_SCORE = "Score a hand-checked sample"
+machine_check_var = tk.IntVar(value=0)
+machine_check_menu_var = tk.StringVar(value=MACHINE_CHECK_DRAW)
+machine_check_rows_var = tk.StringVar(value="20")
+
+check_row = theme.row_frame(P)
+pack(theme.checkbox(check_row, "Check the machine", machine_check_var), 16)
+pack(theme.menu_button(check_row, [MACHINE_CHECK_DRAW, MACHINE_CHECK_SCORE], machine_check_menu_var), 16)
+machine_check_rows_label = pack(theme.label(check_row, "Rows"), 10)
+machine_check_rows_entry = pack(theme.text_field(check_row, machine_check_rows_var, width=4, digits=True), 0)
+place_row(check_row, "machine_check", GUI_IO_util.labels_x_coordinate)
+
+
+def activate_machine_check_rows(*args):
+    # the number of rows matters only to a draw
+    drawing = machine_check_var.get() == 1 and machine_check_menu_var.get() == MACHINE_CHECK_DRAW
+    machine_check_rows_entry.configure(state="normal" if drawing else "disabled")
+
+
+machine_check_var.trace_add("write", activate_machine_check_rows)
+machine_check_menu_var.trace_add("write", activate_machine_check_rows)
+activate_machine_check_rows()
+
 
 def run_reason():
     """Why Run waits (GUI_util.run_requirement), or "" when it can start: the popups run() showed."""
-    if not (all_csv_stats_var.get() or csv_field_freq_var.get() or stat_test_var.get()):
+    if not (all_csv_stats_var.get() or csv_field_freq_var.get() or stat_test_var.get() or machine_check_var.get()):
         return "Tick an option"
+    if machine_check_var.get() and machine_check_menu_var.get() == MACHINE_CHECK_DRAW:
+        rows = machine_check_rows_var.get().strip()
+        if not rows.isdigit() or int(rows) < 1:
+            return "Type the number of rows"
     if csv_field_freq_var.get() and not csv_field_var.get():
         return "Choose a csv field"
     if stat_test_var.get():
