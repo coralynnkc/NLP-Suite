@@ -54,6 +54,13 @@ def test_the_same_seed_draws_the_same_rows_and_another_seed_others(tmp_path):
     assert a != c
 
 
+def test_without_a_seed_the_same_file_draws_the_same_rows(tmp_path):
+    src = ner_output(tmp_path)
+    a = read_csv(mc.draw_sample(src, str(tmp_path / "a.csv"), n=20))
+    b = read_csv(mc.draw_sample(src, str(tmp_path / "b.csv"), n=20))
+    assert a == b
+
+
 def test_a_file_shorter_than_the_sample_gives_every_row(tmp_path):
     rows = read_csv(mc.draw_sample(ner_output(tmp_path, n=5), str(tmp_path / "s.csv"), n=20, seed=3))
     assert [r[0] for r in rows[1:]] == ["2", "3", "4", "5", "6"]

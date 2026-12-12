@@ -702,7 +702,7 @@
   ],
   "machine_check": [
    "Tick Check the machine to hand-check a sample of a tool's output and measure how often the tool is right.",
-   "Draw rows to hand-check: select a tool's csv output as INPUT (NER, sentiment, SVO, geocoded places...) and type the number of rows (20 by default). The rows are drawn at random, so the share right estimates the tool's accuracy on the whole corpus, not on its first rows. The sheet has a Row column, the row's line in the tool's csv, and an empty column Right (1 = right, 0 = wrong).",
+   "Draw rows to hand-check: select a tool's csv output as INPUT (NER, sentiment, SVO, geocoded places...) and type the number of rows (20 by default). The rows are drawn at random, so the share right estimates the tool's accuracy on the whole corpus, not on its first rows. The same file always gives the same rows, so a sample can be drawn again and checked by someone else. The sheet has a Row column, the row's line in the tool's csv, and an empty column Right (1 = right, 0 = wrong).",
    "Read each row in its document and type 1 or 0 in the Right column (yes/no also work; leave a row blank to skip it). Save the file as csv.",
    "Score a hand-checked sample: select the filled sheet as INPUT. The result, such as 17 of 20 right (85%; 95% interval 64% to 95%), is shown and written to a csv file. The interval (Wilson) says how far 20 rows can be trusted: about plus or minus 15 points."
   ]

@@ -11,6 +11,7 @@ Standard library only (csv, random, math): no pandas, so the tests run on CI's b
 import csv
 import math
 import random
+import zlib
 from dataclasses import dataclass
 
 ROW_COLUMN = "Row"
@@ -51,8 +52,10 @@ def draw_sample(csv_path, out_path, n=20, seed=None):
 
     The sheet adds a Row column first (the row's line in the tool's csv, the header being line 1, so a student
     can find it and read the rows around it) and, last, an empty Right column to mark and a Note column.
-    Blank rows are never drawn. A file with n rows or fewer gives every row. seed makes a draw repeatable.
-    Returns out_path; raises ValueError with a message for the user."""
+    Blank rows are never drawn. A file with n rows or fewer gives every row. Without a seed the draw is seeded by
+    the file's contents, so the same file always gives the same rows: a teaching assistant can redraw a student's
+    sample, and a student cannot redraw until the rows look good. Returns out_path; raises ValueError with a
+    message for the user."""
     if n < 1:
         raise ValueError("The sample must have at least 1 row.")
     header, rows = _read(csv_path)
@@ -64,6 +67,9 @@ def draw_sample(csv_path, out_path, n=20, seed=None):
     candidates = [(i + 2, row) for i, row in enumerate(rows) if any(cell.strip() for cell in row)]
     if not candidates:
         raise ValueError("The csv file has no rows to draw from.")
+    if seed is None:
+        with open(csv_path, "rb") as f:
+            seed = zlib.crc32(f.read())
     chosen = candidates if len(candidates) <= n else random.Random(seed).sample(candidates, n)
     chosen.sort(key=lambda pair: pair[0])
     width = len(header)
