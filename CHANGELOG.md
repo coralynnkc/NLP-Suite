@@ -5,7 +5,6 @@ on the corresponding GitHub Release page (the top section is added automatically
 release workflow). Keep the newest version's section at the very top and update it before tagging.
 
 ## Unreleased (1.6.59): ready for the course
-- **Check the machine**, in Statistics (csv): tick it, select a tool's csv output (NER, sentiment, SVO, geocoded places…) and Run, and 20 of its rows (or the number you type) are drawn at random into a sheet with a column to mark each one right (1) or wrong (0). Mark them, save as csv, select the sheet and choose "Score a hand-checked sample": the result reads "17 of 20 right (85%; 95% interval 64% to 95%)" and is written to a csv file. The same file always gives the same rows, so a sample can be drawn again and checked by someone else.
 - **N-grams: one hapax entry.** The Options menu had two, and "Hapax legomena (once-occurring words)" did nothing: the hapax are always computed, of words only. The other is now "Hapax: keep numbers and symbols", which is what it does. The help no longer says the N-grams files go from 1 to 3: they go up to the number chosen.
 - **Shape of stories builds each story's sentiment vector at once.** It went sentence by sentence through a table lookup, about a tenth of a second for a 3,000-sentence story; now it takes half a millisecond, with the same vectors. On the homework tools the rest of the running time is the parser and the charts, not the NLP Suite's own code (profiled on the sample data, 12 Dec).
 

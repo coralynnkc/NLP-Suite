@@ -554,17 +554,9 @@ STAT_OFF = dict(
     hover_over_list=[],
     groupBy_list=[],
     input_csv_file_var="",
-    machine_check_var=0,
 )
 add(
     R("statistics_csv_all_columns", "statistics_csv_main", input=VADER, set={**STAT_OFF, "all_csv_stats_var": 1}),
-    # Check the machine (1.6.59): 20 rows of the VADER table to hand-check; the draw is seeded by the file
-    R(
-        "statistics_csv_machine_check_draw",
-        "statistics_csv_main",
-        input=VADER,
-        set={**STAT_OFF, "machine_check_var": 1, "machine_check_menu_var": "Draw rows to hand-check"},
-    ),
     R(
         "statistics_csv_field_frequency",
         "statistics_csv_main",

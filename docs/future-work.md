@@ -160,7 +160,7 @@ Decided by Cora on 3 Dec: Docusaurus on GitHub Pages under the NLP-Suite organiz
 
 What QTM 446W (spring 2027, from 11 Jan) asks of the suite, from the course site mock-up and the curriculum proposal (artifacts "QTM 446W course site" and "QTM 446W, modernized", 3 and 10 Dec), against the code on 12 Dec.
 
-- **Check the machine** (every homework hand-checks 20 outputs of one tool): done in 1.6.59, in Statistics (csv). `machine_check_util` draws the rows (seeded by the file, so a sample can be redrawn) and scores the filled sheet with a Wilson interval. The course site's homework pages can name it: Statistics (csv) ▸ Check the machine.
+- **Check the machine** (every homework hand-checks 20 outputs of one tool): not in the suite. Built on the 1.6.59 branch and taken out (Cora, 12 Dec): students draw and score the 20 rows in a spreadsheet.
 - **MALLET in the zip** ("the suite brings its own … MALLET", the course site's setup page): true from 1.6.57, whose build adds it; not in 1.6.56.
 - **Sample corpora** for weeks 1 and 2: the proposal asked for one each of news, fiction, speeches and social media, pre-profiled; `lib/sampleData` has the five book reviews and a few short stories, and the course site now promises only those. Adding corpora needs them chosen (and their licences checked): Cora's call.
 - **Characters from coreference** (week 10): works as three steps (Coreference, parse the coreferenced text, then the character network or quote attribution), measured on a hand-coded chapter on 4 Dec; no one-click option. The course site does not show the three steps yet.
