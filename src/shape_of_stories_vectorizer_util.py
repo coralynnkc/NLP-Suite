@@ -5,7 +5,6 @@ from tkinter import messagebox
 
 import numpy as np
 import pandas as pd  # Angel
-from sklearn.decomposition import PCA
 
 import csv_words_util
 import IO_csv_util  # Angel
@@ -16,6 +15,30 @@ i.e. class names: CamelNotation, variable names: like_this
 
 if possible have a look at google python coding guidelines: http://google.github.io/styleguide/pyguide.html
 """
+
+
+def sentiment_vector(scores, window_size, vector_size):
+    """A document's shape: vector_size averages of a window of window_size sentiment scores, one at the start of each
+    of vector_size equal buckets of its sentences.
+
+    The window starts on the first window_size scores and, from row window_size - 1 on, slides one row each row;
+    each row whose index is a multiple of the bucket length (len(scores) // vector_size) takes the window's mean,
+    until vector_size means are taken. Until 1.6.59 this ran over DataFrame.iterrows() with an iloc lookup per
+    row, which costs far more than the arithmetic on a corpus of long documents; the result is the same
+    (tests/test_shape_of_stories_vectorizer_util.py checks it against that loop)."""
+    n = len(scores)
+    rows_per_bucket = n // vector_size
+    window = list(scores[:window_size])
+    vector = []
+    buckets_left = vector_size
+    for i in range(n):
+        if i >= window_size - 1 and i + 1 < n:
+            window.append(scores[i + 1])
+            del window[0]
+        if i % rows_per_bucket == 0 and buckets_left > 0:
+            buckets_left -= 1
+            vector.append(sum(window) / len(window))  # only vector_size times
+    return vector
 
 
 class Vectorizer:
@@ -208,27 +231,9 @@ class Vectorizer:
                 continue
             df.reset_index(inplace=True)
             # ================================= End of Angel ===============================================
-            sentimentVector = []
-            addIndex = int(len(df) / self.sentiment_vector_size)  # number of rows per bucket
             files_lengths.append(len(df))
-            bucket = self.sentiment_vector_size  # always 10 buckets
-            window = [
-                float(row["Sentiment score"]) for i, row in df.iterrows() if i < self.window_size
-            ]  # take the first [window_size] records and get the sentiment score
-            for i, row in df.iterrows():
-                if i >= (self.window_size - 1):
-                    # if get out of window_size: slide the window to next bucket
-                    if i + 1 < len(df):
-                        window.append(float(df.iloc[i + 1]["Sentiment score"]))
-                        del window[0]
-                try:
-                    # Divides left hand operand by right hand operand and returns remainder
-                    mod = i % addIndex  # decides which bucket the row goes into
-                except Exception:
-                    pass
-                if mod == 0 and bucket > 0:
-                    bucket -= 1  # go to the next bucket
-                    sentimentVector.append(sum(window) / len(window))
+            scores = [float(score) for score in df["Sentiment score"].tolist()]
+            sentimentVector = sentiment_vector(scores, self.window_size, self.sentiment_vector_size)
             sentimentVectors.append(sentimentVector)  # hold representative of each file
             file_list.append(df.iloc[0]["Document"])  # append document name
             scoresFile_list.update({str(df.iloc[0]["Document"]): str(df.iloc[0]["scoresFilename"])})  # ANGEL
@@ -241,6 +246,8 @@ class Vectorizer:
     @staticmethod
     def compute_suggested_n_clusters(sentiment_vectors, expl_var_thr=0.9):
         n_features = len(sentiment_vectors[0])
+        from sklearn.decomposition import PCA  # at RUN, not at import: the tests load this module without it
+
         pca = PCA(n_components=n_features)
         if len(sentiment_vectors) < n_features:
             messagebox.showwarning(
