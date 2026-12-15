@@ -4,6 +4,9 @@ The most recent release is at the top. Each release's bullets are shown as **"Wh
 on the corresponding GitHub Release page (the top section is added automatically by the
 release workflow). Keep the newest version's section at the very top and update it before tagging.
 
+## Unreleased (1.6.60)
+- **The wiki's Home, Installation, Troubleshooting and Supported systems pages rewritten** for the zip as it is now: what the Suite is for and how to start, in place of feature lists; installing in a few steps; strange characters in a csv opened in Excel.
+
 ## v1.6.59
 
 ### Ready for the course
