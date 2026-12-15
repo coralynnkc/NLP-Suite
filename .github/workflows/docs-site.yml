@@ -6,7 +6,7 @@ name: Documentation site
 
 on:
   push:
-    branches: [roberto]
+    branches: [roberto, docs-preview]  # docs-preview: the fork's preview copy
     paths:
       - "docs-site/**"
       - "TIPS md/**"
